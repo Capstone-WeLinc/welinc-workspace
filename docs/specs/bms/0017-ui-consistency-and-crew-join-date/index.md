@@ -20,6 +20,8 @@ Touches `welinc-web-bms` (items 1–8) and, for item 5 only, `welinc-backend-bms
 
 Applies to every table in Admin, Operations and Customer Service. Set once in shared styles so new tables follow it too.
 
+> **Updated by [spec 0024](../0024-ai-demand-forecast-tabs/index.md), part 6:** rows are now at least 48px, the header 40px, and cells use 8px vertical / 12px horizontal padding. The rest of this section (one standard for every table, minimum not fixed height, centred cells) still holds.
+
 **What it does:**
 
 - **Row height:** 64px for every body row, set globally in `index.css`. It's a minimum: a row with more content (two lines, badges, wrapped text) grows to fit. Empty-state and loading rows keep their own taller padding.
