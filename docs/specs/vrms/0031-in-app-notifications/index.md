@@ -1,7 +1,7 @@
 # 0031. In app notifications: the bell, live updates and email
 
 **Date**: 2026-11-28
-**Status**: Proposed
+**Status**: In Progress
 
 ## Summary
 
