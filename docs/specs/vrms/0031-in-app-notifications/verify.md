@@ -180,3 +180,16 @@ Value sourcing: toast suppression = the current route's ticket id against `repai
 
 - AC-6 steps 5 · AC-9 step 3 · AC-12 steps 1, 2 and 4 · AC-14 steps 8 and 9 · AC-15 steps 2, 6 and 7 · AC-16 steps 10 to 12 · AC-17 steps 13 and 14
 - Unit tested: the relay (lock handoff, roll call, visibility map, no Web Locks), the title prefix, the toast rules, the backend signals (matrix and settings versions, directory role changes, roster changes)
+
+## Slice 6: housekeeping (task 22, built 2026-11-29)
+
+1. Insert four rows for one person: read 100 days ago, unread 100 days ago, email only (`in_app` false) 8 days ago, and read 1 day ago. Run the job (it fires at 3:45 AM Manila; locally you can call `NotificationRetentionJob.run()` from a script, or wait a night). Only the old read row and the email only row should be gone. Checked on 2026-11-29 against the real table with the job's conditions in a rolled back transaction. → AC-28
+2. In Settings, Notifications, set read retention to 30 days. The next run should also delete read rows older than 30 days, and keep unread ones until the unread retention. → AC-28, AC-20
+3. Make a ticket overdue, let the alert run, then delete its notifications by hand. The next due alerts run should not alert again, because the marker lives on the ticket. → AC-4
+4. Break the job (for example stop the database during a run). It should log the error, report `notification-retention` to Sentry when a DSN is set, and the app should keep running. → AC-28
+
+Value sourcing: read age = `notifications.read_retention_days`; unread age = `notifications.unread_retention_days`; email only age = a fixed 7 days; every age counts from `createdAt`.
+
+## Acceptance criteria coverage (slice 6)
+
+- AC-28 steps 1, 2 and 4 · AC-4 (no repeat after retention) step 3
