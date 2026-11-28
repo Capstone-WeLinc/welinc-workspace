@@ -84,8 +84,8 @@ _These are recommendations to keep your build orderly, not requirements. Skip an
 | 72 | Realistic demo data across the suite | Release | planned |
 | 66 | Workflow review against real shops | Slice 2 | planned |
 | 67 | Describe first issue picker | Slice 2 | planned |
-| 28 | In-app notifications | Slice 2 | in-progress |
-| 29 | Notification badge & queue counts | Slice 2 | in-progress |
+| 28 | In-app notifications | Slice 2 | done |
+| 29 | Notification badge & queue counts | Slice 2 | done |
 | 30 | Transfer requests | Slice 2 | planned |
 | 31 | On hold for parts | Slice 2 | planned |
 | 32 | Repair history timeline | Slice 2 | planned |

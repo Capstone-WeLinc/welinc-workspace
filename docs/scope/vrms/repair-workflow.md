@@ -258,7 +258,7 @@ On the repair form, you type what is wrong first and known fixes are suggested f
 - [ ] Design it (spec): `/architect describe first issue picker`
 - [ ] Polish it (optional, ask first): `web-design-guidelines` · `break-ui` (long descriptions, no matches, many matches)
 
-### 28. In-app notifications · in-progress
+### 28. In-app notifications · done
 WL-304. The shared notification service every alert uses, across in app, email and push to the mobile app.
 **Done when:** assignments, transfers, holds, verifications and deadline alerts create notifications, clicking one opens the ticket, new ones appear without a reload, and each alert also goes out by email or push where its rule says so.
 - Note (2026-10-29): channels are in app, email and push to the mobile app. SMS is out of scope: it costs money per message (about 0.56 pesos a text at Semaphore, double for OTP) and in app plus push already reach mechanics. Today only welinc-auth sends email (OTP, reset, setup codes), and VMMS and BMS each run their own mail sender. Email goes through Brevo over SMTP, subject to change at the integration meeting or in the spec (it needs only new `SMTP_*` values). Today welinc-auth sends through a personal Gmail account, which is fine for development but must move to Brevo with a sender address you control before staging. The spec decides which alert goes on which channel. Feature 56 may turn this into one notification service for all three systems.
@@ -284,18 +284,18 @@ WL-304. The shared notification service every alert uses, across in app, email a
   - [x] Preferences and defaults: the gear's settings view, the Settings section (AC-18 to AC-20)
   - [x] Email: Mailpit, `NOTIFY_SMTP_*`, the worker's email branch and bundling, the Deliveries tab, the staging sender and variables on welinc-auth's Brevo account (AC-22 to AC-26)
   - [x] Live polish and housekeeping: one stream per browser, the fallback poll, toasts and tab title, the permissions signal, desktop pop ups, retention (AC-6, AC-9, AC-12, AC-14 to AC-17, AC-28)
-- [ ] Verify it: `/check verify in-app notifications`
-- [ ] Test it: `/test in-app notifications`
+- [x] Verify it: `/check verify in-app notifications`
+- [x] Test it: `/test in-app notifications`
 - [ ] Polish it (optional, ask first): `emil-design-eng` (notification popover and toasts) · `web-design-guidelines`
 
-### 29. Notification badge & queue counts · in-progress
+### 29. Notification badge & queue counts · done
 WL-301. Unread count on the bell and counts on queue menus.
 **Done when:** the bell shows the unread count (99+ above 99) updating without a refresh, and sidebar queues show their pending counts.
 - Note (2026-11-01, replan): from spec 0015. The verification queue has no sidebar item, so its count lives in the summary band and the For verification section of the Chief's dashboard (the tiles are gone, spec 0022). Reconsider a badge there.
 - Note (2026-11-23, from spec 0027): the sidebar queue counts are delivered by feature 70 (`/vrms/nav/counts`); what is left here is the bell and its unread count, after feature 28.
 - Note (2026-11-28, from spec 0027 AC-9b): the bell goes in the VRMS top bar, left of the grid switcher, as a 40px round button like it.
 - Note (2026-11-28, `/architect`): the bell and its unread count are designed in spec [0031](../../specs/vrms/0031-in-app-notifications/index.md) (AC-5, AC-6, AC-9) and built with feature 28. The badge counts tickets with unread items. Mark this done when feature 28 is done.
-- [ ] Build it: built with feature 28 (`/develop in-app notifications`)
+- [x] Build it: built with feature 28 (`/develop in-app notifications`)
 - [ ] Polish it (optional, ask first): `emil-design-eng` (badge changes) · `web-design-guidelines` · `break-ui` (0, 99 and 1000+ counts)
 
 ### 30. Transfer requests · planned
