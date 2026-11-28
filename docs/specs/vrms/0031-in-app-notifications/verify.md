@@ -140,3 +140,17 @@ _Juan `mech.juan@welinc.com` (mechanic1234) needs no emailed code. The Settings 
 3. Sign in as `vrms.admin@welinc.com` (emailed code). You should see 4 types (verification, overdue with a free switch, referral, expedite).
 4. Optional: give a custom role none of `ticket.assignable`, `ticket.verify` or `integration.respond` in the portal. Its holder should see "Nothing in VRMS notifies you yet."
 5. Checked live on 2026-11-28: steps 1 and 2 through the API. Steps 3 and 4 are covered by unit tests only.
+
+## Slice 4: email, local part (tasks 13 to 15, built 2026-11-29)
+
+Tip: to skip the 10 minute wait, set **Email delay** to 0 in Settings, Notifications, and put it back to 10 after.
+
+1. Start the stack and open `http://localhost:8025` (Mailpit). As the Chief, assign `mech.juan@welinc.com` to a ticket. Once the delay passes, one email should arrive for Juan, with a subject starting `[VRMS] Assigned to`, an Open in VRMS button to the ticket, and a "Choose which emails you get" link to `/?notifications=settings`. Checked live on 2026-11-29 (SMTP 250). → AC-22, AC-24
+2. Assign Juan to another ticket and mark the item read in his bell before the delay ends. No email should arrive, and the Deliveries tab should show the row as Dismissed with "Read in VRMS or turned off". Checked live on 2026-11-29. → AC-22
+3. Assign Juan to three tickets within one delay. You should get one email, "3 updates in VRMS", listing all three with their links. Unit tested only. → AC-23
+4. Turn Juan's Email switch off for assigned, then assign him again. No email should be queued. Turning it off after the email was queued should dismiss it at send time. → AC-19, AC-22
+5. Stop Mailpit (`docker stop welinc_vrms_mailpit`) and assign Juan. The row should stay Sending with `ECONNECTION` or `ETIMEDOUT` and retry. Start Mailpit again and it should be sent. → AC-25
+6. As the Admin, open Audit logs, Deliveries, and filter Target Email. The rows should read "Notification email by email", and the payload should show only `recipientUserId` and `notificationIds`, with no address or text. Not checked live (the Admin needs an emailed code). → AC-25
+7. Blank `NOTIFY_SMTP_HOST` in the compose file, then recreate the backend. Assignments should queue no email, and the Email switches should be disabled with the note. → AC-26
+
+Value sourcing: due time = now plus `notifications.email_delay_minutes`; bundled rows = the claimed row plus the person's other due `PENDING` email rows; address = `VrmsPerson.email` at send time (change Juan's email in the portal before the delay ends, and the email should go to the new address); retry or fail = SMTP code into `lastStatusCode`.
