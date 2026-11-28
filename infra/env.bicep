@@ -207,6 +207,13 @@ var vrmsSettings = {
   STORAGE_CONTAINER: 'vrms-attachments'
   // API docs at /vrms/docs on staging only, as for auth above (VRMS spec 0026)
   API_DOCS_ENABLED: prod ? 'false' : 'true'
+  // Notification email (VRMS spec 0031, task 16): welinc-auth's Brevo account and login, its own
+  // sender. NOTIFY_SMTP_SECURE stays unset (false): 587 upgrades with STARTTLS. The key goes on
+  // the vrms app only (below), so the migrate and seed jobs never hold it
+  NOTIFY_SMTP_HOST: 'smtp-relay.brevo.com'
+  NOTIFY_SMTP_PORT: '587'
+  NOTIFY_SMTP_USER: smtpUser
+  NOTIFY_SMTP_FROM: 'WeLinc VRMS <alerts@${domain}>'
   SENTRY_DSN: sentryDsn.?vrmsBackend ?? ''
   SENTRY_ENVIRONMENT: sentryEnvironment
 }
@@ -286,6 +293,8 @@ module vrms 'modules/container-app.bicep' = {
     settings: vrmsSettings
     secretSettings: union(vrmsSecrets, {
       DATABASE_URL: dbUrl(dbHost, 'vrms', 'app', secrets.roles.vrms.app)
+      // The same Brevo key as welinc-auth's SMTP_PASS: rotate it once in the private file
+      NOTIFY_SMTP_PASS: secrets.auth.smtpPass
     })
     registryServer: registryServer
     pullIdentityId: platform.outputs.pullIdentityId

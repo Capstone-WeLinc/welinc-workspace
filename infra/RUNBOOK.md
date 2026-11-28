@@ -48,6 +48,7 @@ IP=$(curl -s https://api.ipify.org)
 - **One setting on one app or job:** `bash infra/scripts/rotate-secret.sh staging <app or job>-staging <SETTING>`. It reads the value without echo and restarts the revision (a running revision keeps the old value until then). Put the same value in `infra/private/staging.json`, or the next apply sets the old one back.
 - **welinc-auth's signing keys:** one step at a time with `PATH="$HOME/.local/bin:$PATH" bash infra/scripts/rotate-signing-keys.sh staging <add|promote|remove> [--now] [<kid>]`. It runs `keys:rotate` on the key set in `infra/private/staging.json`, writes it back, and sets it on `auth-service-staging` (restarted) and both auth jobs. The order, the waits and the leak steps are in welinc-auth `docs/keys.md`. Stay signed in to VRMS throughout: being sent to the login page means a step went too early. Last rotation: 2026-11-20 (current key `auth-20261120-5d7341`). Update the 1Password copy of `staging.json` after each step.
 - **A client key** (`vrms`, `vmms`, `bms`, `bms-analytics`): `npm run keys:client` in welinc-auth, then the private half on that app and the public half on auth, both through `rotate-secret.sh`.
+- **The Brevo SMTP key:** welinc-auth (`SMTP_PASS`) and the VRMS backend (`NOTIFY_SMTP_PASS`) use the same key. Change `auth.smtpPass` once in `infra/private/staging.json` (and its 1Password copy), then run `apply.sh staging --domains`; both apps take the new key on their next revision.
 
 ## Stopping staging (saves the credit)
 
@@ -88,7 +89,7 @@ Always `bash infra/scripts/apply.sh staging --domains` (and `--what-if` first). 
 2. `infra/private/staging.json` from 1Password, then `apply.sh staging` (pass 1, runs `db-init.sh`).
 3. DNS records at Name.com, wait for `dns-records.sh staging --check`, then `apply.sh staging --domains`.
 4. Entra app registrations: one deploy login per group plus the purge login, with GitHub federated credentials; fill `env/logins.json`, run `apply.sh shared` and `apply.sh staging` again, then `set-repo-variables.sh staging`.
-5. Brevo: add `welinc.app`, its records, and the sender `WeLinc <noreply@welinc.app>`.
+5. Brevo: add `welinc.app`, its records, and two senders: `WeLinc <noreply@welinc.app>` (welinc-auth's codes) and `WeLinc VRMS <alerts@welinc.app>` (VRMS notification email, VRMS spec 0031).
 6. Branches: `main` in auth, backend-vrms, web-portal and web-vrms was fast forwarded to `development` by hand twice (Nov 19, and Nov 20 to carry the production guard). A new subscription needs neither: nothing deploys from `main` while production isn't hosted.
 7. Push to `development` in each repo (deploys), then run the `auth-seed-staging` and `vrms-seed-staging` jobs once.
 
@@ -224,6 +225,7 @@ Brevo adds an unsubscribe header to every email, and we can't remove it on our p
   Encode `+` as `%2B` and `@` as `%40`. It answers 204 when unblocked, 404 when the address wasn't blocked.
 - **Before each defense:** check that the blocked list holds none of the team inbox addresses or your own.
 - A spam complaint can block an address again; if the same address keeps coming back, mark the email "Not spam" in that inbox.
+- VRMS notification email (`alerts@welinc.app`, VRMS spec 0031) goes through the same Brevo account, so it shares this blocked list and the 300 a day limit: an Unsubscribe click on a notification email also stops that address's sign in codes, and a busy notification day can use up the codes' quota. Unblock it the same way.
 
 ## Security grades (feature 69)
 
