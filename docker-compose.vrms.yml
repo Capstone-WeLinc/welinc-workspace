@@ -40,6 +40,23 @@ services:
       timeout: 5s
       retries: 5
 
+  # Spec 0031: catches every notification email locally (SMTP 1025, inbox at http://localhost:8025),
+  # so a local run never sends real mail
+  mailpit:
+    image: axllent/mailpit:v1.34.0
+    container_name: welinc_vrms_mailpit
+    restart: unless-stopped
+    ports:
+      - "1025:1025"
+      - "8025:8025"
+    networks:
+      - welinc-network
+    healthcheck:
+      test: ["CMD", "/mailpit", "readyz"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
   vrms-backend:
     build:
       context: ./welinc-backend-vrms
@@ -82,11 +99,18 @@ services:
       STORAGE_CONNECTION_STRING: DefaultEndpointsProtocol=http;AccountName=devstoreaccount1;AccountKey=Eby8vdM02xNOcqFlqUwJPLlmEtlCDXJ1OUzFT50uSRZ6IFsuFq2UVErCz4I6tq/K1SZFPTOtr/KBHBeksoGMGw==;BlobEndpoint=http://azurite:10000/devstoreaccount1;
       STORAGE_CONTAINER: vrms-attachments
       STORAGE_PUBLIC_URL: http://localhost:10000/devstoreaccount1
+      # Spec 0031: notification email goes to Mailpit, which needs no login
+      NOTIFY_SMTP_HOST: mailpit
+      NOTIFY_SMTP_PORT: 1025
+      NOTIFY_SMTP_SECURE: "false"
+      NOTIFY_SMTP_FROM: WeLinc VRMS <alerts@alerts.welinc.app>
     depends_on:
       vrms-db:
         condition: service_healthy
       azurite:
         condition: service_healthy
+      mailpit:
+        condition: service_started
     networks:
       - welinc-network
 

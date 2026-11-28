@@ -67,7 +67,7 @@ Docker Desktop's start and stop buttons do the same once setup has run: start `a
 | `welinc-web-bms` | BMS | Booking web app | React, Vite, Tailwind | 8003 | [link](https://github.com/Capstone-WeLinc/welinc-web-bms) |
 | `welinc-mobile-bms` | BMS | Mobile app for drivers and helpers | Expo, React Native | | [link](https://github.com/Capstone-WeLinc/welinc-mobile-bms) |
 
-Other local ports: auth database 5432, VRMS database 5433, VRMS file storage (Azurite) 10000.
+Other local ports: auth database 5432, VRMS database 5433, VRMS file storage (Azurite) 10000, VRMS mail catcher (Mailpit) 1025 for SMTP and 8025 for its inbox.
 
 VMMS and BMS use these ports on the shared login (suite row S11).
 
