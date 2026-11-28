@@ -56,7 +56,7 @@ Each event writes notification rows and any email delivery in the same transacti
 **Cons**:
 - Long lived streams need care: heartbeats, a 180 second recycle for Azure's 240 second limit, a dedicated `LISTEN` connection per replica, a cap per user.
 - The browser can't use the built in `EventSource` (no headers), so it reads the stream with `fetch`.
-- More to build than polling: preferences, digest, delay, a second Brevo account.
+- More to build than polling: preferences, digest, delay, and a sender to set up (a second Brevo account in the first design, dropped 2026-11-29).
 
 ### Option 4: A hosted notification platform (Knock, Novu Cloud)
 
@@ -77,6 +77,8 @@ Option 3 is the only one that meets all of Jira's requirements (live, mark read,
 
 The email design follows the RUNBOOK's Brevo gotcha. Sending notification email from a separate Brevo account and subdomain is standard deliverability practice (separate message streams), and it is the only way to guarantee an Unsubscribe click can never lock someone out of sign in. Per person switches, a footer link to them, a 10 minute delay that skips items already read, and one bundled email per person per send all reduce the email people would want to unsubscribe from. Only assignments and overdue tickets email by default, because those are where a missed bell costs repair time.
 
+**Amended 2026-11-29: no second Brevo account.** The engineer chose to send notification email through welinc-auth's existing Brevo account and SMTP key, from its own address `alerts@welinc.app`, and to accept the shared blocked list. Why it is acceptable here: staging is the only hosted environment, its real recipients are the team's seed inboxes, an accidental Unsubscribe is undone in a minute through the RUNBOOK, and it saves a second account, a subdomain, DNS records and another key to rotate before the Azure credit ends. The per person switches, the delay, the read check and bundling, which keep people from wanting to unsubscribe, all stay. Runner up was the separate account (still the right call for a real production rollout with outside recipients); a blank `NOTIFY_SMTP_HOST` on staging (email off, Mailpit only) was the other option, rejected because it loses the live email demo.
+
 Storing each event as its own row but grouping by ticket in the API matches how fleet and general tools present an inbox (one entry per work order or issue) without making writes update existing rows. Doing the grouping in SQL, not in the browser, keeps Show more from splitting a ticket. The API answers in VMMS's envelope with additive fields, because the only reader that needs a shared shape is the mobile app, and matching it there costs nothing. The storage underneath stays VRMS's own: one table, a fine grained `type` for preferences, `readAt` for retention, the actor for readable text. VMMS's two table merge and `source` path are not copied.
 
 ### Industry comparison (the recheck before writing)
@@ -89,7 +91,7 @@ Storing each event as its own row but grouping by ticket in the API matches how 
 | Never notify the actor | Same | GitHub, Jira, Linear, Slack | Holds |
 | Per person settings, a few locked, admin defaults | Fleetio per user settings; Samsara admin alert config | GitHub, Linear | Holds |
 | Email after a delay, skipped if read | not found | Slack, Linear, Notion | Holds |
-| Separate sender for notification mail | common at scale | Postmark message streams, SendGrid subusers | Holds |
+| Separate sender for notification mail | common at scale | Postmark message streams, SendGrid subusers | Partly: own sender address, shared account (amended 2026-11-29) |
 | Outbox in the change's transaction | event driven systems generally | same | Holds; same as spec 0029 |
 | Separate rows grouped by subject | Fleetio by work order | GitHub threads, Linear | Holds |
 | Live stream with a poll backup | Samsara's dashboard updates live | Slack, GitHub | Holds, within Azure's 240 second limit |
@@ -123,6 +125,10 @@ It found 16 gaps; the engineer chose to apply every recommended fix. The ones th
 - Email rows carry **no ticket**, after the claim query in `delivery-store.ts` was confirmed to block a ticket's line behind a failed row.
 
 The rest settled details the builder would otherwise invent: the SMTP retry mapping, the direct database connection for `LISTEN`, stream failure counting and a random 150 to 180 second end, the overdue lock for verifiers, grouped inbox paging and unread counts, the actor of a recomputed due date, one item per person per action, the wording table, at least once email, `NOTIFY_SMTP_SECURE`, and the seed writing no email.
+
+### Cross check of the 2026-11-29 amendment (a separate model, read only)
+
+It found 8 possible gaps; 2 were not real (the Summary wording was already right, and the `SMTP_*` block in `staging.parameters.json` is BMS's own app settings). The engineer applied the other 6: the key goes only on the `vrms` app (not the migrate and seed jobs), `NOTIFY_SMTP_USER` comes from the existing `smtpUser` parameter, the plain values sit in `vrmsSettings` with the sender built from `domain`, production is set the same way as code only, the RUNBOOK lines have a place, and `verify.md` has staging steps. It also noted that Brevo's answer at the daily limit follows AC-25's rule as it is.
 
 ## References
 

@@ -5,7 +5,7 @@
 
 ## Summary
 
-VRMS gets its own notification system. Every change that needs someone's attention (a new assignment, a ticket sent back, a ticket waiting for verification, a deadline, a referral or expedite from another system) becomes an item in a bell at the top of every page. New items arrive live, without a reload. A few urgent kinds also go out by email, through a separate Brevo sender so notification email can never block sign in codes. Each person picks which kinds reach their bell and their email. This spec covers scope features 28 (notifications) and the bell half of 29 (the unread badge).
+VRMS gets its own notification system. Every change that needs someone's attention (a new assignment, a ticket sent back, a ticket waiting for verification, a deadline, a referral or expedite from another system) becomes an item in a bell at the top of every page. New items arrive live, without a reload. A few urgent kinds also go out by email, through the Brevo account welinc-auth already uses, from their own sender address (amended 2026-11-29: no second account). Each person picks which kinds reach their bell and their email. This spec covers scope features 28 (notifications) and the bell half of 29 (the unread badge).
 
 ## Requirements
 
@@ -51,7 +51,7 @@ VRMS gets its own notification system. Every change that needs someone's attenti
 *Email*
 - **AC-22**: A notification with email on queues an `EMAIL` delivery in the spec 0029 outbox, in the same transaction, to send after the email delay, with no ticket on the delivery row (so one failed email never holds back another). When it is due, the worker sends only the items still unread, to the person's current address, if they are still active and still have email on for that type. With nothing left to send it dismisses the delivery with the reason "Read in VRMS or turned off". Email is at least once: a crash after the mail server accepted a message may send it again.
 - **AC-23**: When the worker sends a person's email, it also takes every other due email delivery for that person and sends them as one email. One item reads as a normal email; several become a list ("4 updates in VRMS"), up to 20 items and then "and N more", each with its link. This applies to every type, so a burst of assignments or overdue tickets is one email.
-- **AC-24**: Each email has a plain subject starting `[VRMS]`, the item's text, a button to the target at `WEB_APP_URL`, and a footer linking to the bell's settings view ("Choose which emails you get"). It goes out through Nodemailer over SMTP from the notification sender (`NOTIFY_SMTP_*`), never welinc-auth's sender.
+- **AC-24**: Each email has a plain subject starting `[VRMS]`, the item's text, a button to the target at `WEB_APP_URL`, and a footer linking to the bell's settings view ("Choose which emails you get"). It goes out through Nodemailer over SMTP with VRMS's own settings (`NOTIFY_SMTP_*`), from the notification address `NOTIFY_SMTP_FROM`, never welinc-auth's `noreply` address. On staging those settings point at welinc-auth's Brevo account (amended 2026-11-29).
 - **AC-25**: Email failures follow spec 0029's retry timing in a separate email branch of the worker: an SMTP 4xx answer, a connection error or a 5 second timeout retries until `integration.retryWindowHours`; an SMTP 5xx answer fails at once; the SMTP code goes in `lastStatusCode`. They show on the Deliveries tab with target Email, the SMTP code and the error. The payload shows notification ids only, never addresses or text.
 - **AC-26**: When `NOTIFY_SMTP_HOST` is blank, nothing is queued for email, the Email switches show "Email isn't set up on this server" and are disabled, and everything else works.
 
@@ -204,7 +204,7 @@ The flat view's cursor orders by (`createdAt` desc, `id` desc). The grouped view
 | Email send | which deliveries go in one email | the claimed row plus every other `PENDING` email row due now with the same `payload.recipientUserId`, claimed in the same lease |
 | Email send | address | `VrmsPerson.email` at send time |
 | Email send | which items | payload ids, minus rows with `readAt` set, minus types now switched off, minus inactive or deleted people; at most 20 listed, then "and N more" |
-| Email send | retry or fail | SMTP reply code (4xx retry, 5xx fail), connection error or 5 second timeout (retry), into `lastStatusCode` and `lastError` |
+| Email send | retry or fail | SMTP reply code (4xx retry, 5xx fail), connection error or 5 second timeout (retry), into `lastStatusCode` and `lastError`; Brevo's answer once the shared 300 a day limit is reached follows the same rule, with no special case |
 | Email | links | `WEB_APP_URL` plus the target path; settings link `WEB_APP_URL/?notifications=settings` (opens the bell on its gear view) |
 | Email | sender | `NOTIFY_SMTP_FROM` |
 | Email | date text | `dueAt` formatted in Asia/Manila |
@@ -235,16 +235,16 @@ The flat view's cursor orders by (`createdAt` desc, `id` desc). The grouped view
 - A notification never grants access. The ticket and referral pages still check permissions on open.
 - The stream needs the same bearer token as every API call, and ends at token expiry.
 - Notification text holds names, plates and ticket numbers, the same as the ticket list; no costs. Titles and messages render as text, never HTML. Emails escape every inserted value.
-- Notification email uses its own Brevo account and sender domain (`alerts.welinc.app`), so an Unsubscribe click there never blocks welinc-auth's sign in codes (RUNBOOK "A person stops getting emails").
+- Notification email shares welinc-auth's Brevo account and SMTP key, with its own sender address (`alerts@welinc.app`) on the already verified `welinc.app` domain (amended 2026-11-29, engineer's call). Accepted risk: Brevo keeps one blocked list per account, so an Unsubscribe click on a notification email also blocks that address's sign in codes; the RUNBOOK's "A person stops getting emails" steps unblock it. The key is read only from VRMS's own `NOTIFY_SMTP_PASS` secret, never from welinc-auth's container.
 
 ### Configuration required
 
-- `NOTIFY_SMTP_HOST`, `NOTIFY_SMTP_PORT`, `NOTIFY_SMTP_USER`: the notification sender's SMTP server and login (Mailpit locally, the second Brevo account on staging). Blank host turns email off (AC-26).
-- `NOTIFY_SMTP_PASS`: the SMTP key (secret; a Container Apps secret on staging, 1Password `WeLinc` vault). Startup validation requires `USER` and `PASS` together; both blank is allowed (Mailpit needs no login).
+- `NOTIFY_SMTP_HOST`, `NOTIFY_SMTP_PORT`, `NOTIFY_SMTP_USER`: the notification sender's SMTP server and login (Mailpit locally; on staging `smtp-relay.brevo.com`, port 587, and the same login as welinc-auth's `SMTP_USER`). Blank host turns email off (AC-26).
+- `NOTIFY_SMTP_PASS`: the SMTP key (secret). On staging it is VRMS's own Container Apps secret holding the same Brevo key as welinc-auth's `smtpPass` in the private parameters file (1Password `WeLinc` vault, "WeLinc private (staging)"), so rotating that one key updates both. Startup validation requires `USER` and `PASS` together; both blank is allowed (Mailpit needs no login).
 - `NOTIFY_SMTP_SECURE`: `true` for port 465 (TLS from the start); `false` (default) for 587, which Nodemailer upgrades with STARTTLS, and for Mailpit on 1025.
-- `NOTIFY_SMTP_FROM`: `WeLinc VRMS <alerts@alerts.welinc.app>` on staging.
+- `NOTIFY_SMTP_FROM`: `WeLinc VRMS <alerts@welinc.app>` on staging, added as a sender in Brevo (the domain is already verified there, so no new DNS).
 - Existing `WEB_APP_URL` builds every link.
-- Prerequisites before the email slice: a second free Brevo account, the domain `alerts.welinc.app` added to it with its DKIM and DMARC records at Name.com (through `infra/scripts/dns-records.sh`), and its SMTP key stored in 1Password.
+- Prerequisite before task 16: the sender `WeLinc VRMS <alerts@welinc.app>` added in welinc-auth's Brevo account. No new account, domain, DNS record or key.
 - Local: a Mailpit service in `docker-compose.vrms.yml` (SMTP 1025, inbox UI 8025), so local runs never send real mail.
 
 ### Critical test scenarios
@@ -290,7 +290,11 @@ Tracer Bullet: the first slice runs one event (`ticket.assigned`) through every 
 13. Mailpit in `docker-compose.vrms.yml`; `NOTIFY_SMTP_*` in `.env.example` and env validation (blank host turns email off), satisfies **AC-24**, **AC-26**
 14. Queue `EMAIL` deliveries in `notify()` with the delay and no ticket; the worker's separate email branch (claim the person's other due email rows, Nodemailer, read and preference checks, one item or a list of up to 20, SMTP code to retry or fail), templates, satisfies **AC-22**, **AC-23**, **AC-24**, **AC-25**
 15. The Deliveries tab: target Email in its filter and payload view, satisfies **AC-25**
-16. Staging: the second Brevo account, `alerts.welinc.app` DNS records, the Container Apps secret and variables in `env.bicep` (applied with `--domains`), a RUNBOOK note, satisfies **AC-24**
+16. Staging: the `alerts@welinc.app` sender in welinc-auth's Brevo account; the `NOTIFY_SMTP_*` variables for the VRMS backend in `env.bicep`, with `NOTIFY_SMTP_PASS` as a VRMS Container Apps secret fed from the private file's `smtpPass` (applied with `--domains`); a RUNBOOK note that notification email shares welinc-auth's Brevo account, blocked list and 300 a day limit (amended 2026-11-29), satisfies **AC-24**. Exact shape (from the 2026-11-29 cross check):
+    - `vrmsSettings` in `infra/env.bicep` gains `NOTIFY_SMTP_HOST: 'smtp-relay.brevo.com'`, `NOTIFY_SMTP_PORT: '587'`, `NOTIFY_SMTP_USER: smtpUser` (the existing parameter) and `NOTIFY_SMTP_FROM: 'WeLinc VRMS <alerts@${domain}>'` (built from `domain`, like welinc-auth's `SMTP_FROM`); `NOTIFY_SMTP_SECURE` stays unset (false, STARTTLS on 587).
+    - `NOTIFY_SMTP_PASS: secrets.auth.smtpPass` goes only on the `vrms` app's `secretSettings` (its `union(...)`), not in `vrmsSecrets`, so the migrate and seed jobs don't get the key. No new field in `private.example.json`.
+    - Production is set the same way, as code only (never applied, spec 0008 AC-24); prod's own `smtpPass` follows automatically.
+    - `infra/RUNBOOK.md`: the sender `WeLinc VRMS <alerts@welinc.app>` in the Brevo setup list; one line in "A person stops getting emails" that notification mail shares the blocked list and the 300 a day limit; one line on rotation (change `smtpPass` once in the private file, run `apply.sh staging --domains`, and both apps take the new key on their next revision).
 
 **Slice 5: live polish**
 17. One stream per browser (Web Locks, BroadcastChannel, visibility reports, takeover), and read and unread changes reaching every tab, satisfies **AC-9**, **AC-12**
@@ -315,7 +319,7 @@ Tracer Bullet: the first slice runs one event (`ticket.assigned`) through every 
 - A long lived stream is a new kind of request to operate: a dedicated database connection per replica for `LISTEN`, open connections per user, and a reconnect every 3 minutes.
 - Writing notifications inside the change's transaction means a failing notification insert fails the change itself, and the recipient lookups add a few small reads while the ticket row is locked. They stay inside on purpose: the assignment rows they read change in that same transaction.
 - Email is at least once: a worker crash right after sending can repeat an email.
-- A second Brevo account, a subdomain and new secrets to keep, renew and hand over.
+- Notification email shares welinc-auth's Brevo account (amended 2026-11-29): one blocked list, so an Unsubscribe click on a notification email also stops that address's sign in codes until it is unblocked, and one free plan limit of 300 emails a day for both. Accepted for the capstone; the 10 minute delay, the read check and bundling keep notification volume low.
 - About 15 new settings on the Settings page (12 email defaults, the delay and two retention numbers), and one more page section to maintain.
 - Grouping in SQL makes the grouped inbox query the most complex read in this feature.
 

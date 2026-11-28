@@ -193,3 +193,10 @@ Value sourcing: read age = `notifications.read_retention_days`; unread age = `no
 ## Acceptance criteria coverage (slice 6)
 
 - AC-28 steps 1, 2 and 4 · AC-4 (no repeat after retention) step 3
+
+## Task 16: staging email (amended 2026-11-29, shared Brevo account)
+
+1. After `apply.sh staging --domains`, the `vrms-staging` app should have `NOTIFY_SMTP_HOST`, `NOTIFY_SMTP_PORT`, `NOTIFY_SMTP_USER` and `NOTIFY_SMTP_FROM` as plain values and `NOTIFY_SMTP_PASS` as a secret; the VRMS migrate and seed jobs should not have `NOTIFY_SMTP_PASS`. Check with `az containerapp show` (names only, no values). → AC-24
+2. On staging, assign a seed mechanic whose address is a team inbox (`welinc.demo+…@gmail.com`). After the delay, one email should arrive from `WeLinc VRMS <alerts@welinc.app>`, and the Deliveries tab should show it Sent with SMTP 250. → AC-22, AC-24
+3. Right after, sign in to the portal as a seed account that gets an emailed code: the code should still arrive, from `noreply@welinc.app`. → shared account check
+4. Optional: click Unsubscribe on a notification email for one seed address, confirm its sign in code stops arriving, then unblock it with the RUNBOOK's "A person stops getting emails" steps and confirm the code arrives again. → accepted risk, RUNBOOK

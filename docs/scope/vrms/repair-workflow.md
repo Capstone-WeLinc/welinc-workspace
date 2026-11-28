@@ -281,7 +281,7 @@ WL-304. The shared notification service every alert uses, across in app, email a
   - [x] One event end to end: the migration, the type catalog and `notify()`, `ticket.assigned`, the inbox routes, the stream, the bell and panel, the seed (AC-1 to AC-3, AC-5, AC-7, AC-8, AC-10, AC-11, AC-13, AC-21, AC-27, AC-29 to AC-31)
   - [x] Every event and the timed job: the remaining hooks, Due soon and overdue with the ticket markers (AC-1 to AC-4, AC-29, AC-31)
   - [x] Preferences and defaults: the gear's settings view, the Settings section (AC-18 to AC-20)
-  - [ ] Email: Mailpit, `NOTIFY_SMTP_*`, the worker's email branch and bundling, the Deliveries tab, the staging Brevo account and DNS (AC-22 to AC-26)
+  - [ ] Email: Mailpit, `NOTIFY_SMTP_*`, the worker's email branch and bundling, the Deliveries tab, the staging sender and variables on welinc-auth's Brevo account (AC-22 to AC-26)
   - [x] Live polish and housekeeping: one stream per browser, the fallback poll, toasts and tab title, the permissions signal, desktop pop ups, retention (AC-6, AC-9, AC-12, AC-14 to AC-17, AC-28)
 - [ ] Verify it: `/check verify in-app notifications`
 - [ ] Test it: `/test in-app notifications`
