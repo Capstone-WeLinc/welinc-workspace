@@ -132,3 +132,11 @@ _Juan `mech.juan@welinc.com` (mechanic1234) needs no emailed code. The Settings 
 
 - AC-18 gear view, locks, overdue note, 422 `TYPE_LOCKED` · AC-19 stored as set, Reset, Bell off writes nothing, rollback toast · AC-20 Settings section, limits, default reaches people who haven't chosen · AC-21 own choices only, no user id accepted · AC-26 Email switches disabled without a host · AC-30 OpenAPI and no-store
 - Built here, used by slice 4: Bell off plus Email on already writes the `in_app` false row; the `EMAIL` delivery itself is queued in slice 4
+
+## Task 11a: the settings view lists only what you can receive (AC-18, amended 2026-11-28)
+
+1. Sign in as `mech.juan@welinc.com` and open the bell's gear. You should see 9 types in Your work and Deadlines, with no Verification or Other systems group, and overdue locked ("Always on for your own work").
+2. Sign in as `vrms.chief@welinc.com`. You should see 10 types, with overdue free to switch and the note "Your own tickets always reach the bell".
+3. Sign in as `vrms.admin@welinc.com` (emailed code). You should see 4 types (verification, overdue with a free switch, referral, expedite).
+4. Optional: give a custom role none of `ticket.assignable`, `ticket.verify` or `integration.respond` in the portal. Its holder should see "Nothing in VRMS notifies you yet."
+5. Checked live on 2026-11-28: steps 1 and 2 through the API. Steps 3 and 4 are covered by unit tests only.
