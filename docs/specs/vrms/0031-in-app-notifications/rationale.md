@@ -111,6 +111,7 @@ Settled by the architect (with the runner up):
 - **One stream per browser** with Web Locks and BroadcastChannel: avoids the 6 connection limit on local HTTP/1.1 and duplicate toasts and pop ups; runner up a stream per tab.
 - **Timed job every 5 minutes** claiming tickets through two markers on `RepairTicket` with one atomic update: safe across replicas without locks, and untouched by retention; runner up a unique `dedupeKey` on `Notification` (dropped after the cross check: retention deleted the guard).
 - **Mailpit locally**: no real mail from local runs; runner up a Gmail test account.
+- **Settings view lists what you can receive** (amended 2026-11-28, after slice 3 was built): the first build listed all 12 types for everyone, so a mechanic saw referral and verification switches that do nothing for them. Preference centers (Slack, GitHub, Jira) show only what reaches you. The rule reads the catalog's recipients against the caller's keys, so a new type or a custom role needs no extra code. Stored choices for a hidden type are kept, not deleted, because a role change can bring the type back and the person's choice should survive it.
 - **Email payload**: `Delivery` keeps the recipient and ids in its payload rather than a `notificationId` column, and no ticket, because one email may cover several items and a ticket on the row would let one failed email block the ticket's line.
 
 ### Cross check (2026-11-28, a separate model, read only)

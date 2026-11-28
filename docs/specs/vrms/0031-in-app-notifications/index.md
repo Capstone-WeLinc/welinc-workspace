@@ -43,7 +43,7 @@ VRMS gets its own notification system. Every change that needs someone's attenti
 - **AC-17**: Desktop pop ups are an opt in switch behind the bell's gear, kept per browser. Turning it on asks the browser's permission. Once allowed, a new item shows a system notification only when no VRMS tab of that browser is visible, once per item even with several tabs, and clicking it focuses VRMS on the item's target. If the browser blocks permission, the switch explains how to allow it in the browser's settings.
 
 *Preferences and defaults*
-- **AC-18**: The bell's gear opens a settings view in the panel listing every notification type with a Bell switch and an Email switch. `ticket.assigned` and `ticket.sent_back` show the Bell switch on and locked ("Always on for your own work"). `ticket.overdue`'s Bell switch can be turned off, but only for alerts received as a verifier; the switch says "Your own tickets always reach the bell". Every Email switch can be turned off.
+- **AC-18**: The bell's gear opens a settings view in the panel listing, with a Bell switch and an Email switch, only the notification types the person can receive today: a type whose recipients are a ticket's mechanics shows when their roles grant `ticket.assignable`, and a type sent to permission holders shows when their roles grant that key (`ticket.overdue` shows with either). A group with no type left is hidden, and someone who can receive nothing sees "Nothing in VRMS notifies you yet." `ticket.assigned` and `ticket.sent_back` show the Bell switch on and locked ("Always on for your own work"). `ticket.overdue`'s Bell switch can be turned off, but only for alerts received as a verifier: with both keys the switch says "Your own tickets always reach the bell", with `ticket.assignable` alone it is locked like your own work, and with `ticket.verify` alone it is free. Every Email switch can be turned off. A stored choice for a type the person no longer sees is kept and applies again if the type comes back; the Settings defaults (AC-20) still list all 12 types.
 - **AC-19**: A switch a person touches is stored as they set it, even when it matches today's default; untouched types follow the defaults, and "Reset to defaults" clears every stored choice. A type with Bell off and Email on still sends the email but never appears in the bell, its count or the stream. A type with both off writes nothing. Changes apply to notifications created afterwards; existing items stay.
 - **AC-20**: Settings has a Notifications section (for `settings.manage` holders, spec 0012) with one "Email by default" switch per type, the email delay in minutes (0 to 60, default 10), and the read and unread retention in days (default 90 and 180). Only `ticket.assigned` and `ticket.overdue` start with email on. Changing a default reaches everyone who hasn't set that type themselves.
 - **AC-21**: Everyone signed in to VRMS reads and changes only their own notifications and preferences. Every route takes the person from the access token and never from the request. Another person's notification id answers 404.
@@ -175,8 +175,8 @@ All routes are under `/vrms/notifications`, need a VRMS session token, are scope
 | `/inbox/tickets/:ticketId/read` | PATCH | `ticketId` uuid | `{ counts }` | session | none (no items is a no op) |
 | `/inbox/read-all` | PATCH | none | `{ counts }` | session | none |
 | `/stream` | GET | `Authorization` bearer header | `text/event-stream` with events `notification` (a flat item), `read` (`{ ids } \| { ticketId } \| { all: true }` plus counts), `unread` (`{ id }` plus counts), `permissions` (`{}`), `ping` | session | 401 no token, 429 `STREAM_LIMIT` above 5 open streams per person per replica |
-| `/preferences` | GET | none | `{ emailAvailable, types: [{ type, label, group, bell, bellLocked, email, emailDefault }] }` | session | none |
-| `/preferences` | PUT | `[{ type, bell?: boolean \| null, email?: boolean \| null }]`; null clears a choice ("Reset to defaults" sends null for every type) | same as GET | session | 422 `UNKNOWN_TYPE`, 422 `TYPE_LOCKED` (Bell off for `ticket.assigned` or `ticket.sent_back`) |
+| `/preferences` | GET | none | `{ emailAvailable, types: [{ type, label, group, bell, bellLocked, email, emailDefault, customized }] }`, only the types the caller can receive (AC-18); `bellLocked` is worked out for the caller (`ticket.overdue` answers `all`, `assigned` or `none` by their keys) | session | none |
+| `/preferences` | PUT | `[{ type, bell?: boolean \| null, email?: boolean \| null }]`; null clears a choice ("Reset to defaults" sends null for every type in the view); any catalog type is accepted, also one the caller can't receive today, so a permission change while the view is open never fails a save | same as GET | session | 422 `UNKNOWN_TYPE`, 422 `TYPE_LOCKED` (Bell off for `ticket.assigned` or `ticket.sent_back`) |
 | `/vrms/settings` (existing, spec 0012) | PUT | the new `notifications.*` keys | as today | `settings.manage` | as today |
 
 The flat view's cursor orders by (`createdAt` desc, `id` desc). The grouped view's cursor orders groups by (newest item time desc, group key desc) and the query groups in SQL, so Show more never splits a group. Both only read `inApp` rows.
@@ -196,6 +196,7 @@ The flat view's cursor orders by (`createdAt` desc, `id` desc). The grouped view
 | Create | title, message, `data` | the *Wording* table, filled from the ticket row (`repairNumber`, vehicle plate, first issue's category name), the actor's name (session, "VMMS", "BMS", or "VRMS" for the job), and the change (old and new priority, old and new `dueAt`, remarks or reason); referral and expedite values from their stored rows |
 | Create | actor of a recomputed due date | the person whose issue edit triggered the recompute |
 | Create | one item per person per action | the service collects every event of one action before writing, and merges priority plus due date into one `ticket.priority_changed` |
+| Settings view | which types it lists, and `ticket.overdue`'s lock | the catalog's recipients rule against `PermissionsService.keysFor(user.roles)`: `changed` and `assigned` need `ticket.assignable` (the roster key, the only people a ticket can name), `permission` needs its key |
 | Create | `inApp`, email or nothing | `NotificationPreference` for (recipient, type), else defaults: bell on, email `notifications.email.<type>`; lock rule from the catalog; email off when `NOTIFY_SMTP_HOST` is blank |
 | Timed job | which tickets are Due soon or overdue | spec 0030: `dueSoonAt()` in `due-dates.ts` and the open statuses the Due soon and Overdue chips use; `RepairTicket.dueAt` |
 | Timed job | alert once per due date | `RepairTicket.dueSoonAlertedFor` and `overdueAlertedFor` claimed by an atomic update (data model) |
@@ -256,6 +257,7 @@ The flat view's cursor orders by (`createdAt` desc, `id` desc). The grouped view
 - One action: an accepted expedite that raises priority and pulls the date in gives the mechanic one item naming both, verifies **AC-31**
 - Email line: one recipient's address refused with 550 leaves the other recipients' emails about the same ticket sending, verifies **AC-22**, **AC-25**
 - Preferences: Bell off and Email on for `ticket.verified` sends email but shows nothing in the bell; Bell off for `ticket.assigned` answers 422 `TYPE_LOCKED`, verifies **AC-18**, **AC-19**
+- Settings view per role: with the seeded matrix, a Mechanic sees 9 types (overdue locked), the Chief 10 (overdue with the verifier note) and the Admin 4 (verification, overdue free, both integration types); a role with none of the three keys sees the empty note, verifies **AC-18**
 - Stream limits: the stream ends at 180 seconds and the client reconnects with no gap; killing the stream 3 times switches to the 30 second poll, verifies **AC-13**, **AC-14**
 - Email failure: Mailpit down retries; a 550 refusal fails at once and shows on the Deliveries tab with ids only, verifies **AC-25**
 - Auth: another person's notification id answers 404 on read and unread; the stream without a token answers 401, verifies **AC-21**
@@ -281,6 +283,7 @@ Tracer Bullet: the first slice runs one event (`ticket.assigned`) through every 
 
 **Slice 3: preferences and defaults**
 11. `GET` and `PUT /preferences` with the lock rule; the gear's settings view in the panel; `?notifications=settings` opens it, satisfies **AC-18**, **AC-19**, **AC-21**
+11a. Filter the settings view to the types the caller can receive, with `ticket.overdue`'s per person lock, empty groups hidden and the empty note (amended 2026-11-28), satisfies **AC-18**
 12. The new settings catalog keys and the Notifications section on the Settings page, satisfies **AC-20**
 
 **Slice 4: email**
