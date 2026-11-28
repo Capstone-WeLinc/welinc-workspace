@@ -100,6 +100,7 @@ A complete, industry realistic reseed of every system (VRMS, VMMS, BMS, auth), s
 - Note (2026-11-27, replan, from spec 0029): VRMS's seed must stop creating trucks and garages and run `fleet:link` and the sync after VMMS's seed.
 - Note (2026-11-27, from spec 0030): reseed with the due date rules so staging shows a realistic mix of on time, Due soon and Overdue tickets.
 - Note (2026-11-28, from spec 0031 slice 2): the bell seed (`prisma/seeds/notifications.seed.ts`) builds its items from the seeded history, so AC-29's other six types need that history in the repair seed: send backs (M6 status rows), priority and due date edits (`TICKET_EDITED` rows), mechanics removed by a person, and referral and expedite rows. Once those exist, all 12 types appear with no change to the bell seed.
+- Note (2026-11-29, from spec 0031 AC-29 amended): the repair seed now writes send backs, priority and due date edits and mechanics removed, so the bell seed covers 10 of 12 types. This feature owes only `referral.received` and `expedite.received`: seed `referrals` and `expedite_requests` rows once the VRMS seed links to VMMS's seeded trucks (`fleet:link`, VMMS truck and work order ids) and BMS's Job Orders. The bell seed projects them with no change.
 - [ ] Design it (spec): `/architect realistic demo data`
 
 ## Integration

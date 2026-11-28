@@ -130,6 +130,8 @@ The rest settled details the builder would otherwise invent: the SMTP retry mapp
 
 It found 8 possible gaps; 2 were not real (the Summary wording was already right, and the `SMTP_*` block in `staging.parameters.json` is BMS's own app settings). The engineer applied the other 6: the key goes only on the `vrms` app (not the migrate and seed jobs), `NOTIFY_SMTP_USER` comes from the existing `smtpUser` parameter, the plain values sit in `vrmsSettings` with the sender built from `domain`, production is set the same way as code only, the RUNBOOK lines have a place, and `verify.md` has staging steps. It also noted that Brevo's answer at the daily limit follows AC-25's rule as it is.
 
+**Amended 2026-11-29: the seed covers 10 of 12 types.** `referral.received` and `expedite.received` need a referral or expedite row, and those carry ids owned by the other systems: a referral needs the truck's VMMS id (every seeded truck has none until `fleet:link` runs against VMMS's seed) and a VMMS work order, an expedite a BMS Job Order. Made up ids would look fine in the bell but break the demo: an Admin opening a seeded waiting referral would send VMMS an event for a work order it doesn't know, and the delivery would retry for hours. The runner up was seeding only decided, historical referrals and expedites with invented numbers, rejected because feature 72 would replace them anyway and the bell would point at records no other system shows. The other ten types now come from real seeded history (send backs, priority and due date edits, mechanics removed), and the bell seed keeps every type in both read states.
+
 ## References
 
 **Project sources**:

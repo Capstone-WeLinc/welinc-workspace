@@ -58,7 +58,7 @@ VRMS gets its own notification system. Every change that needs someone's attenti
 *Shape, retention and seed*
 - **AC-27**: `GET /vrms/notifications/inbox` (flat view) answers in the shape VMMS's inbox uses (vmms/0030, mobile PR #8): `{ items, nextCursor, counts: { total, unread } }`, with each item holding `id`, `source: "vrms"`, `category`, `title`, `message`, `severity`, `isRead`, `createdAt` and `actionTarget: { type, id } | null`, plus the additive `type`, `readAt`, `actorName` and `repairTicketId`. The shared mobile app can read it by switching `/vmms` to `/vrms`.
 - **AC-28**: A nightly job deletes read items older than the read retention and unread items older than the unread retention, and items kept only for email (Bell off) after 7 days.
-- **AC-29**: `npm run seed` creates realistic notifications for every type, for the seed people who would really receive them, in both read and unread states, matching the seeded tickets. It writes the rows directly, queues no email, and stamps the alert markers of seeded Due soon and overdue tickets, so the job's first run doesn't email seed people.
+- **AC-29**: `npm run seed` creates realistic notifications for 10 of the 12 types (`ticket.assigned`, `ticket.unassigned`, `ticket.sent_back`, `ticket.verify_requested`, `ticket.verified`, `ticket.cancelled`, `ticket.priority_changed`, `ticket.due_changed`, `ticket.due_soon` and `ticket.overdue`), for the seed people who would really receive them, matching the seeded tickets and their audit history. Each of the 10 has at least one read and one unread item. It writes the rows directly, queues no email, and stamps the alert markers of seeded Due soon and overdue tickets, so the job's first run doesn't email seed people. The two integration types come with feature 72's linked suite seed (amended 2026-11-29, see Follow-up).
 - **AC-30**: Every new route is in VRMS's OpenAPI (spec 0026) with its errors, and answers `Cache-Control: no-store`.
 
 ## Decision
@@ -279,7 +279,7 @@ Tracer Bullet: the first slice runs one event (`ticket.assigned`) through every 
 **Slice 2: every event**
 8. Hook the rest of the catalog: unassign and reassign (admin edit, Chief roster actions), `apply-status-move.ts` for sent back, verify requested, verified, cancelled; priority and due date changes (ticket edits, expedite accept, `set-due-at.ts`, due recompute); referral intake and expedite intake, satisfies **AC-1**, **AC-2**, **AC-3**
 9. The 5 minute timed job claiming tickets through their alert markers, satisfies **AC-4**
-10. Seed: every type, both read states, satisfies **AC-29**
+10. Seed: every type from VRMS's own history (10 of 12), both read states; the repair seed writes the send backs, priority and due date edits and mechanics removed it projects from (amended 2026-11-29), satisfies **AC-29**
 
 **Slice 3: preferences and defaults**
 11. `GET` and `PUT /preferences` with the lock rule; the gear's settings view in the panel; `?notifications=settings` opens it, satisfies **AC-18**, **AC-19**, **AC-21**
@@ -329,6 +329,8 @@ Tracer Bullet: the first slice runs one event (`ticket.assigned`) through every 
 - Locally, mail lands in Mailpit (`http://localhost:8025`) instead of a real inbox.
 
 ## Follow-up
+
+- [ ] Feature 72 (realistic demo data across the suite): seed `referral.received` and `expedite.received` once the VRMS seed links to VMMS's seeded trucks (`fleet:link`) and BMS's Job Orders. The bell seed already projects them from `referrals` and `expedite_requests` rows, so it needs no change; only the rows are owed. Until then AC-29 covers 10 of 12 types (amended 2026-11-29).
 
 - [ ] Feature 48 (VRMS tab in the shared mobile app): add push as a third channel (a `push` switch per type, Expo push tokens), and point the app's inbox at `/vrms/notifications/inbox`.
 - [ ] Watching a ticket you're not assigned to (Fleetio and Jira style watchers): left out on purpose; the catalog's recipient rules can take a "watchers" source later.

@@ -78,7 +78,7 @@ _Run `npm run seed` first. Admin `vrms.admin@welinc.com` (admin1234), Chief `vrm
 - [ ] Move the overdue ticket's date into the future and back past now by hand: one more overdue round, not two → AC-4
 - [ ] Run a second backend (`node dist/src/main.js` on another port, same database) through one job tick: still one alert per ticket per date → AC-4
 - [ ] Clear a ticket's due date in the database: the job never alerts it → AC-4
-- [ ] `npm run seed` prints "Notifications: N (… unread, 6 types)"; `select type, count(*) from notifications group by 1` shows assigned, verify requested, verified, cancelled, due soon and overdue; no row has `recipient_user_id = actor_user_id`; the job's next tick sends nothing for seeded tickets → AC-29, AC-2, AC-4
+- [ ] `npm run seed` prints "Notifications: N (… unread, 10 types)"; `select type, count(*), count(*) filter (where read_at is null) from notifications group by 1` shows assigned, unassigned, sent back, verify requested, verified, cancelled, priority changed, due changed, due soon and overdue, each with read and unread rows; at least one ticket has `sent_back_at` set (the "Sent back to me" list); no row has `recipient_user_id = actor_user_id`; the job's next tick sends nothing for seeded tickets → AC-29, AC-2, AC-4
 
 ## Value sourcing
 
@@ -91,7 +91,7 @@ _Run `npm run seed` first. Admin `vrms.admin@welinc.com` (admin1234), Chief `vrm
 
 ## Acceptance criteria coverage (slice 2)
 
-- AC-1 every hooked event · AC-2 actor skipped on each · AC-3 custom role and deactivated people · AC-4 job, two replicas, changed and cleared dates, seed markers · AC-29 seed (6 of 12 types; the rest with feature 72) · AC-31 priority plus date as one item
+- AC-1 every hooked event · AC-2 actor skipped on each · AC-3 custom role and deactivated people · AC-4 job, two replicas, changed and cleared dates, seed markers · AC-29 seed (10 of 12 types; referral and expedite with feature 72, amended 2026-11-29) · AC-31 priority plus date as one item
 
 ---
 
