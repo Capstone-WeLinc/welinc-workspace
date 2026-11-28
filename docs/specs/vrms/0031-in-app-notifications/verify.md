@@ -92,3 +92,43 @@ _Run `npm run seed` first. Admin `vrms.admin@welinc.com` (admin1234), Chief `vrm
 ## Acceptance criteria coverage (slice 2)
 
 - AC-1 every hooked event · AC-2 actor skipped on each · AC-3 custom role and deactivated people · AC-4 job, two replicas, changed and cleared dates, seed markers · AC-29 seed (6 of 12 types; the rest with feature 72) · AC-31 priority plus date as one item
+
+---
+
+# Slice 3: preferences and defaults · updated 2026-11-28
+
+_Juan `mech.juan@welinc.com` (mechanic1234) needs no emailed code. The Settings section needs `settings.manage` (the Admin, who gets a code by email; for `@welinc.com` it is printed in the auth log). Check stored choices with `select type, in_app, email from notification_preferences` in `welinc_vrms_db`._
+
+## UI / manual
+
+- [ ] As Juan, open the bell and click the gear: "Notification settings" lists all 12 types in four groups (Your work, Verification, Deadlines, Other systems), each row with a Bell and an Email switch → AC-18
+- [ ] "You are assigned to a ticket" and "Your ticket is sent back" show the Bell switch on and disabled, with "Always on for your own work" → AC-18
+- [ ] "A ticket is overdue" says "Your own tickets always reach the bell" and its Bell switch can be turned off → AC-18
+- [ ] With `NOTIFY_SMTP_HOST` blank: the note "Email isn't set up on this server…" shows and every Email switch is off and disabled → AC-26
+- [ ] Turn off the Bell for "Your ticket is verified and closed": it stays off after closing and reopening the bell, a row `ticket.verified | f |` exists, and "Reset to defaults" is now enabled → AC-19
+- [ ] Click "Reset to defaults": every switch goes back to its default and `notification_preferences` holds no rows for Juan → AC-19
+- [ ] Stop the backend and flip a switch: it springs back and a toast says it couldn't save; start the backend, open the gear again: the error state with Retry shows while it is down → AC-19
+- [ ] Open `http://localhost:8001/dashboard?notifications=settings`: the bell opens straight on its gear view and the parameter leaves the URL; Back loads the inbox → AC-24 (settings link)
+- [ ] As the Admin, Settings shows a Notifications section at `/settings/notifications` with "Email by default" (12 switches, only assigned and overdue on) and "Delivery and history" (Wait before emailing 10 minutes, read 90 days, unread 180 days); Thresholds no longer lists any of them → AC-20
+- [ ] As the Admin, try 61 minutes for the email wait: the field says "Enter a number from 0 to 60." and Save stays disabled → AC-20
+- [ ] As a Mechanic, `/settings/notifications` shows the 403 page; the gear footer shows "Defaults for everyone" only to `settings.manage` holders → AC-20
+
+## Commands
+
+- [ ] `GET /vrms/notifications/preferences` with Juan's token → 200, `Cache-Control: no-store`, `emailAvailable` false locally, 12 `types` with `bell`, `bellLocked` (`all`, `assigned` or `none`), `email`, `emailDefault`, `customized` → AC-18, AC-30
+- [ ] `PUT` `[{"type":"ticket.assigned","bell":false}]` → 422 `TYPE_LOCKED`; `[{"type":"ticket.nope","email":true}]` → 422 `UNKNOWN_TYPE`; a body with `"userId"` → 400; a body that isn't a list → 400; nothing is stored by any of them → AC-18, AC-21
+- [ ] `PUT` `[{"type":"ticket.verified","bell":false,"email":true}]` → the reply shows `bell: false, email: true, customized: true`; then `[{"type":"ticket.verified","bell":null,"email":null}]` deletes the row → AC-19
+- [ ] A choice is per person: Juan's choices don't change the chief's `GET` → AC-21
+- [ ] `npm run openapi:check` passes and `docs/openapi.json` lists `GET` and `PUT /vrms/notifications/preferences` with 422 `UNKNOWN_TYPE` and `TYPE_LOCKED` → AC-30
+
+## Value sourcing
+
+- [ ] Email default from Settings: store `notifications.email.ticket_cancelled = true` (Admin Save, or `app_settings` plus a `settings_state.version` bump): Juan's `GET` shows `email: true` for it at once; Juan, after choosing Email off, keeps off → AC-20, AC-19
+- [ ] `inApp` from the stored choice: with Bell off for `ticket.unassigned`, remove Juan from a ticket (Edit mechanics): no `notifications` row for him; turn it back on and do it again: a row → AC-19
+- [ ] Bell lock from the catalog: with Juan's Bell off for `ticket.overdue`, an overdue round on a ticket assigned to Juan still writes his row with `in_app` true; a verifier with Bell off gets no row (email off locally) → AC-18
+- [ ] `emailAvailable` from `NOTIFY_SMTP_HOST`: set `NOTIFY_SMTP_HOST=mailpit` and `NOTIFY_SMTP_FROM` in `.env`, recreate the backend container: `emailAvailable` turns true and the Email switches enable; `NOTIFY_SMTP_USER` without `NOTIFY_SMTP_PASS` stops the boot with the pairing message → AC-26
+
+## Acceptance criteria coverage (slice 3)
+
+- AC-18 gear view, locks, overdue note, 422 `TYPE_LOCKED` · AC-19 stored as set, Reset, Bell off writes nothing, rollback toast · AC-20 Settings section, limits, default reaches people who haven't chosen · AC-21 own choices only, no user id accepted · AC-26 Email switches disabled without a host · AC-30 OpenAPI and no-store
+- Built here, used by slice 4: Bell off plus Email on already writes the `in_app` false row; the `EMAIL` delivery itself is queued in slice 4
