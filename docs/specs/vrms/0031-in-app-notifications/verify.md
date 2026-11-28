@@ -49,3 +49,46 @@ Mint tokens with check-system's web flow, or sign in through the portal and copy
 
 - AC-1 rollback step · AC-2 actor skip · AC-3 value sourcing (slice 2 event) · AC-4 seed markers · AC-5 badge steps · AC-7 panel and grouped paging · AC-8 click step · AC-9 mark unread and idempotent read · AC-10 sheet, keyboard, live region · AC-11 live and cross replica · AC-13 stream end · AC-21 404 and 401 · AC-27 flat shape · AC-29 seed · AC-30 OpenAPI and no-store · AC-31 one item per action
 - Not yet built (later slices): AC-4 job, AC-6, AC-12, AC-14 to AC-20, AC-22 to AC-26, AC-28
+
+---
+
+# Slice 2: every event and the timed job · updated 2026-11-28
+
+_Run `npm run seed` first. Admin `vrms.admin@welinc.com` (admin1234), Chief `vrms.chief@welinc.com` (chief1234), Mechanic Juan `mech.juan@welinc.com` (mechanic1234). Check rows with `select type, recipient_user_id, actor_name, title, message, severity from notifications order by created_at desc limit 20` in `welinc_vrms_db`._
+
+## UI / manual
+
+- [ ] As Juan, start work on one of his tickets and send it for verification; as the Chief, open the bell: a "REP-… waits for verification" item from Juan → AC-1, AC-3
+- [ ] As the Chief, Return to mechanic with remarks: Juan's bell shows "REP-… sent back" with the remarks quoted, severity warning; the Chief gets nothing → AC-1, AC-2
+- [ ] Send it again and Close it as the Chief: Juan's bell shows "REP-… closed", and the message names the Chief ("<Chief> verified and closed <plate>.") → AC-1
+- [ ] As the Admin, cancel an Assigned ticket with a reason: each assigned mechanic gets "REP-… cancelled" with the reason; the Admin gets nothing → AC-1, AC-2
+- [ ] As the Admin, raise a ticket's priority in Edit details (its due date is automatic, so it moves too): each assigned mechanic gets exactly one item, "REP-… is now High", whose message ends "Due Nov 29, 3:00 PM." and no separate due date item → AC-31
+- [ ] As the Admin, change the due date by hand to an earlier time: "REP-… due date changed", "Now due … (was …)", severity warning; to a later time: severity info → AC-1
+- [ ] As the Admin, edit an issue's system so the automatic date moves: the mechanics get one due date item naming the Admin (the person whose edit moved it) → AC-1, Value sourcing
+- [ ] As the Admin, remove Juan from a ticket in Edit mechanics: Juan gets "Removed from REP-…" → AC-1
+- [ ] A referral item opens `/repairs?view=referrals&referral=<id>`; an expedite item opens its ticket → AC-8
+
+## Commands
+
+- [ ] Send a test referral as VMMS (`POST /vrms/integrations/vmms/repair-referrals` with a `vmms` service token, see `docs/integration/repair-integration.md`): one `referral.received` row per `integration.respond` holder, actor "VMMS", "New referral from VMMS", "<plate>, N findings from <WO>"; resending the same body adds no rows → AC-1, AC-3
+- [ ] Send a test expedite as BMS (`POST /vrms/integrations/bms/expedite-requests` with a `bms` service token): one `expedite.received` row per `integration.respond` holder, actor "BMS", severity warning, the reason quoted → AC-1, AC-3
+- [ ] Accept that expedite with a higher priority and a date: each assigned mechanic gets one `ticket.priority_changed` naming the new date, no `ticket.due_changed` → AC-31
+- [ ] Timed job: set an open assigned ticket's `due_at` to one minute ago and another's to an hour from now (clear both markers), wait up to 5 minutes: one `ticket.overdue` per assigned mechanic plus each `ticket.verify` holder, actor "VRMS", severity critical; one `ticket.due_soon` for the assigned mechanics; the log says "Sent 2 due date alerts"; both markers equal `due_at` (overdue also stamps `due_soon_alerted_for`) → AC-4
+- [ ] Wait another 5 minutes: no new rows for those two tickets → AC-4
+- [ ] Move the overdue ticket's date into the future and back past now by hand: one more overdue round, not two → AC-4
+- [ ] Run a second backend (`node dist/src/main.js` on another port, same database) through one job tick: still one alert per ticket per date → AC-4
+- [ ] Clear a ticket's due date in the database: the job never alerts it → AC-4
+- [ ] `npm run seed` prints "Notifications: N (… unread, 6 types)"; `select type, count(*) from notifications group by 1` shows assigned, verify requested, verified, cancelled, due soon and overdue; no row has `recipient_user_id = actor_user_id`; the job's next tick sends nothing for seeded tickets → AC-29, AC-2, AC-4
+
+## Value sourcing
+
+- [ ] Recipients by permission: give a custom role `ticket.verify` in the portal; a move to For verification notifies a person holding only that role, and not a deactivated one → AC-3
+- [ ] Recipients by assignment: a mechanic deactivated in the portal stops getting sent back, closed and overdue items for tickets still listing them → AC-3
+- [ ] Actor of a recomputed date is the person whose edit triggered it (issue edit, priority edit, knowledge link), never "VRMS" → Value sourcing
+- [ ] A priority edit on an unlocked Closed ticket notifies nobody (open tickets only) → Event catalog
+- [ ] Wording dates are Asia/Manila: a ticket due at 00:57 UTC reads "8:57 AM" → Wording
+- [ ] The job's Due soon line matches the Due soon chip: a ticket shows the chip on the list at the same tick it gets the alert (spec 0030's `dueSoonAt`, `tickets.due_soon_hours`) → AC-4
+
+## Acceptance criteria coverage (slice 2)
+
+- AC-1 every hooked event · AC-2 actor skipped on each · AC-3 custom role and deactivated people · AC-4 job, two replicas, changed and cleared dates, seed markers · AC-29 seed (6 of 12 types; the rest with feature 72) · AC-31 priority plus date as one item
