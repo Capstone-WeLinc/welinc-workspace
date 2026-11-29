@@ -194,9 +194,14 @@ Value sourcing: read age = `notifications.read_retention_days`; unread age = `no
 
 - AC-28 steps 1, 2 and 4 · AC-4 (no repeat after retention) step 3
 
-## Task 16: staging email (amended 2026-11-29, shared Brevo account)
+## Task 16: staging email (2026-11-29, shared Brevo account)
 
-1. After `apply.sh staging --domains`, the `vrms-backend-staging` app should have `NOTIFY_SMTP_HOST`, `NOTIFY_SMTP_PORT`, `NOTIFY_SMTP_USER` and `NOTIFY_SMTP_FROM` as plain values and `NOTIFY_SMTP_PASS` as a secret; the VRMS migrate and seed jobs should not have `NOTIFY_SMTP_PASS`. Check with `az containerapp show` (names only, no values). → AC-24
-2. On staging, assign a seed mechanic whose address is a team inbox (`welinc.demo+…@gmail.com`). After the delay, one email should arrive from `WeLinc VRMS <alerts@welinc.app>`, and the Deliveries tab should show it Sent with SMTP 250. → AC-22, AC-24
-3. Right after, sign in to the portal as a seed account that gets an emailed code: the code should still arrive, from `noreply@welinc.app`. → shared account check
-4. Optional: click Unsubscribe on a notification email for one seed address, confirm its sign in code stops arriving, then unblock it with the RUNBOOK's "A person stops getting emails" steps and confirm the code arrives again. → accepted risk, RUNBOOK
+Run on 2026-11-30: step 1 passed (`vrms-backend-staging` has all five `NOTIFY_SMTP_*` names; `vrms-seed-staging` and `vrms-migrate-staging` have none). Step 2 half passed: assigning Juan dela Cruz on REP-20261116-XKIU gave one `EMAIL` delivery, Sent on the first try with SMTP 250, but to `mech.juan@welinc.com`, a domain we don't own, so nothing reached the team inbox. That finding led to the 2026-11-30 amendment; steps 2 to 4 are replaced by tasks 24 to 27 below.
+
+## Tasks 24 to 27: own account, no links, staging redirect (amended 2026-11-30)
+
+1. Unit tests: no `<a` and no `http` in either part of a single or bundled email; the redirect sends a seed address to its tagged inbox, leaves a real address as is, does nothing when blank; startup refuses a template without one `{tag}` and any value in production. → AC-24, AC-24a
+2. After `apply.sh staging --domains`: `vrms-backend-staging` has `NOTIFY_MAIL_REDIRECT` set beside the five `NOTIFY_SMTP_*` names; the migrate and seed jobs still have none of them. Check with `az containerapp show` (names only). → AC-24, AC-24a
+3. On staging, set Wait before emailing to 0, assign Juan dela Cruz (`mech.juan@welinc.com`) to a ticket he isn't on. One email arrives at `to:welinc.demo+mech.juan` from `WeLinc VRMS <alerts@welinc.app>`, with no link or button, naming `staging-vrms.welinc.app` and the ticket number; Deliveries shows it Sent with 250. Put the delay back to 10. → AC-22, AC-24, AC-24a
+4. Right after, sign in to the portal as `vrms.admin@welinc.com`: the code arrives at `to:welinc.demo+vrms.admin` from `noreply@welinc.app`. → shared account check
+5. A teammate's real address (added through Add a user with VRMS Mechanic) assigned to a ticket gets the email in their own inbox, not the team inbox. → AC-24a

@@ -132,6 +132,14 @@ It found 8 possible gaps; 2 were not real (the Summary wording was already right
 
 **Amended 2026-11-29: the seed covers 10 of 12 types.** `referral.received` and `expedite.received` need a referral or expedite row, and those carry ids owned by the other systems: a referral needs the truck's VMMS id (every seeded truck has none until `fleet:link` runs against VMMS's seed) and a VMMS work order, an expedite a BMS Job Order. Made up ids would look fine in the bell but break the demo: an Admin opening a seeded waiting referral would send VMMS an event for a work order it doesn't know, and the delivery would retry for hours. The runner up was seeding only decided, historical referrals and expedites with invented numbers, rejected because feature 72 would replace them anyway and the bell would point at records no other system shows. The other ten types now come from real seeded history (send backs, priority and due date edits, mechanics removed), and the bell seed keeps every type in both read states.
 
+**Amended 2026-11-30: one Brevo account per manager, no links, and the staging redirect.** Three things came out of the first staging email test:
+
+- **The 300 a day limit is shared by more than we thought.** BMS's `bms-booking` already sends its customer email with welinc-auth's Brevo login and key, so sign in codes, BMS customer email and VRMS notifications all shared one free limit. A burst on demo day could use it up, and then no admin can sign in to any system. The first pick was one Brevo account per system; the engineer then chose one account per person who manages it: welinc-auth and VRMS (both the lead's) share one, BMS and VMMS each get their own, 3 in all. That keeps the 2026-11-29 shared account for codes and notifications, with its shared blocked list, while taking BMS's volume off it. Brevo stays the tool everywhere, for consistency. Runner up was Resend for VRMS (100 a day, 3,000 a month, SMTP, click tracking off by default, so the emails could keep their buttons); the engineer preferred one tool across the suite over working buttons.
+- **Brevo's click tracking breaks every link.** Suite spec 0009 found that Brevo rewrites links through `sendibt*.com`, which some Philippine networks can't reach, and that turning tracking off is Enterprise only. The first design of this spec missed that its Open button and settings link go through the same rewrite. A new Brevo account doesn't change it, so the emails name the place in plain words, exactly like welinc-auth's (AC-24). The cost is one more step for the reader.
+- **Seed addresses were being mailed for real.** The worker sent to `VrmsPerson.email`, so a seed mechanic's email went to `mech.juan@welinc.com`, a domain WeLinc doesn't own: mail to a stranger's server, and bounces that hurt the sending account's standing (hard bounces can get a free account suspended). welinc-auth already solved this on staging with `SEED_MAIL_REDIRECT` (suite spec 0009 AC-33). VRMS now takes the same template from the same Bicep parameter and the same tag rule, so a seed person's codes and notifications land side by side in the team inbox (AC-24a), and the demo can show an email arriving for any seed person. Only seed domains are redirected, so a teammate added with their own Gmail still gets real mail; redirecting every address was the runner up, rejected because it rules out a live moment on a real phone.
+
+The sender stays `alerts@welinc.app`, already verified in the account; a `notify.welinc.app` subdomain was picked while VRMS was getting its own account, to keep two accounts' DNS records apart, and dropped with it.
+
 ## References
 
 **Project sources**:
@@ -141,7 +149,8 @@ It found 8 possible gaps; 2 were not real (the Summary wording was already right
 - vmms/0029 and vmms/0030, and `welinc-mobile-vrms_vmms` PR #8 (the inbox shape the mobile app reads)
 - `infra/RUNBOOK.md`, "A person stops getting emails" (the Brevo unsubscribe gotcha)
 - `infra/env.bicep` (VRMS backend max 2 replicas) and `infra/gateway/templates/default.conf.template` (the `/vrms/` read timeout)
-- welinc-auth `src/shared/mail.service.ts` (Nodemailer over SMTP)
+- welinc-auth `src/shared/mail.service.ts` (Nodemailer over SMTP), `src/shared/dev-email-domains.ts` (seed domains and the tag rule, amended 2026-11-30)
+- Suite spec 0009, AC-33 (the seed mail redirect) and AC-34 with its rationale (no links, Brevo click tracking)
 
 **Practices & standards**:
 - Transactional outbox pattern
@@ -154,4 +163,6 @@ It found 8 possible gaps; 2 were not real (the Summary wording was already right
 - WAI-ARIA live regions for announcing new items
 
 **Links** (web verified):
+- Resend pricing, the runner up ("limited to 100 emails per day", SMTP relay on every plan), checked 2026-11-30: https://resend.com/pricing
+- Resend open and click tracking ("disabled by default for all domains"), checked 2026-11-30: https://resend.com/docs/dashboard/domains/tracking
 - Azure Container Apps ingress overview ("Request time out is 240 seconds"; HTTP/2 support): https://learn.microsoft.com/en-us/azure/container-apps/ingress-overview

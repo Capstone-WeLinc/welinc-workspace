@@ -2,10 +2,11 @@
 
 **Date**: 2026-11-28
 **Status**: Accepted
+**Amended**: 2026-11-30 (`/architect`, in place): VRMS email stays on welinc-auth's Brevo account, which the lead manages for both (BMS and VMMS each get their own, so the suite has 3 accounts), carries no links because Brevo's click tracking can't be turned off on our plan (AC-24), and on staging a seed `@welinc.com` recipient is redirected to the team inbox with the same tag rule as welinc-auth (AC-24a). New tasks 24 to 27.
 
 ## Summary
 
-VRMS gets its own notification system. Every change that needs someone's attention (a new assignment, a ticket sent back, a ticket waiting for verification, a deadline, a referral or expedite from another system) becomes an item in a bell at the top of every page. New items arrive live, without a reload. A few urgent kinds also go out by email, through the Brevo account welinc-auth already uses, from their own sender address (amended 2026-11-29: no second account). Each person picks which kinds reach their bell and their email. This spec covers scope features 28 (notifications) and the bell half of 29 (the unread badge).
+VRMS gets its own notification system. Every change that needs someone's attention (a new assignment, a ticket sent back, a ticket waiting for verification, a deadline, a referral or expedite from another system) becomes an item in a bell at the top of every page. New items arrive live, without a reload. A few urgent kinds also go out by email, through the Brevo account welinc-auth also uses (one account for the two services the lead manages; BMS and VMMS keep their own), from `alerts@welinc.app` (amended 2026-11-30). Each person picks which kinds reach their bell and their email. This spec covers scope features 28 (notifications) and the bell half of 29 (the unread badge).
 
 ## Requirements
 
@@ -50,8 +51,9 @@ VRMS gets its own notification system. Every change that needs someone's attenti
 
 *Email*
 - **AC-22**: A notification with email on queues an `EMAIL` delivery in the spec 0029 outbox, in the same transaction, to send after the email delay, with no ticket on the delivery row (so one failed email never holds back another). When it is due, the worker sends only the items still unread, to the person's current address, if they are still active and still have email on for that type. With nothing left to send it dismisses the delivery with the reason "Read in VRMS or turned off". Email is at least once: a crash after the mail server accepted a message may send it again.
-- **AC-23**: When the worker sends a person's email, it also takes every other due email delivery for that person and sends them as one email. One item reads as a normal email; several become a list ("4 updates in VRMS"), up to 20 items and then "and N more", each with its link. This applies to every type, so a burst of assignments or overdue tickets is one email.
-- **AC-24**: Each email has a plain subject starting `[VRMS]`, the item's text, a button to the target at `WEB_APP_URL`, and a footer linking to the bell's settings view ("Choose which emails you get"). It goes out through Nodemailer over SMTP with VRMS's own settings (`NOTIFY_SMTP_*`), from the notification address `NOTIFY_SMTP_FROM`, never welinc-auth's `noreply` address. On staging those settings point at welinc-auth's Brevo account (amended 2026-11-29).
+- **AC-23**: When the worker sends a person's email, it also takes every other due email delivery for that person and sends them as one email. One item reads as a normal email; several become a list ("4 updates in VRMS"), up to 20 items and then "and N more", each with its ticket number (amended 2026-11-30: no links, AC-24). This applies to every type, so a burst of assignments or overdue tickets is one email.
+- **AC-24** (amended 2026-11-30): Each email has a plain subject starting `[VRMS]`, the item's text, a line naming where to find it in plain words ("Open VRMS at staging-vrms.welinc.app and find REP-20261116-XKIU", the host taken from `WEB_APP_URL`), and a footer in plain words ("To choose which emails you get, open the bell in VRMS and click the gear"). Like welinc-auth's emails (suite spec 0009 AC-34), no email holds a link the builder adds: no `<a` tag in the HTML part and no `http://` or `https://` in either part, because Brevo rewrites every link through its click tracking domain, which some Philippine networks can't reach, and our plan can't turn that off. It goes out through Nodemailer over SMTP with VRMS's own settings (`NOTIFY_SMTP_*`), from `NOTIFY_SMTP_FROM`, never welinc-auth's `noreply` address. On staging those settings point at the Brevo account VRMS shares with welinc-auth, with VRMS's own sender address.
+- **AC-24a** (added 2026-11-30): When `NOTIFY_MAIL_REDIRECT` is set (staging only), an email whose recipient is on a seed domain (the same list as welinc-auth's `DEV_EMAIL_DOMAINS`: `welinc.com`, `localhost`, `test.com`, `example.com`) is sent to that template instead, with `{tag}` filled by welinc-auth's rule (the local part, lowercased, anything outside a to z, 0 to 9, `.`, `_` and `-` turned into `-`, cut to 40 characters). `mech.juan@welinc.com` with `welinc.demo+{tag}@gmail.com` goes to `welinc.demo+mech.juan@gmail.com`, the same inbox as his sign in codes. Any other address is sent as is. Blank leaves every address as is. Startup checks the template with a copy of welinc-auth's `isSeedMailTemplate` (exactly one `{tag}`, before the `@`, a valid address once filled), and refuses any value when `SENTRY_ENVIRONMENT` is `production`; the real production guard is Bicep never setting it there. The Deliveries payload still holds ids only, and neither address is ever written to logs, Sentry or `lastError` (it keeps only the SMTP code, as today); one log line `notification email redirected` with no address marks a redirect for debugging.
 - **AC-25**: Email failures follow spec 0029's retry timing in a separate email branch of the worker: an SMTP 4xx answer, a connection error or a 5 second timeout retries until `integration.retryWindowHours`; an SMTP 5xx answer fails at once; the SMTP code goes in `lastStatusCode`. They show on the Deliveries tab with target Email, the SMTP code and the error. The payload shows notification ids only, never addresses or text.
 - **AC-26**: When `NOTIFY_SMTP_HOST` is blank, nothing is queued for email, the Email switches show "Email isn't set up on this server" and are disabled, and everything else works.
 
@@ -113,7 +115,7 @@ Written once per type in the catalog file, filled from the `data` snapshot, froz
 | `referral.received` | New referral from VMMS | {plate}, {findingsCount} findings from {woNumber}. | plate, woNumber, findingsCount |
 | `expedite.received` | Expedite request for {repairNumber} | BMS asks to hurry {plate} for {joNumber}: "{reason}" (first 120 characters). | repairNumber, plate, joNumber, reason |
 
-Email: the subject is `[VRMS] ` plus the title for one item, or `[VRMS] {n} updates` for a bundle. The body repeats each item's title and message with an Open button, then the settings footer. Transfers (feature 30), holds (feature 31) and stuck alerts (feature 43) add their own rows to this table when they are built.
+Email: the subject is `[VRMS] ` plus the title for one item, or `[VRMS] {n} updates` for a bundle. The body repeats each item's title and message with the line naming where to find it, then the settings footer, all as plain text (amended 2026-11-30, AC-24). Transfers (feature 30), holds (feature 31) and stuck alerts (feature 43) add their own rows to this table when they are built.
 
 ### Data model sketch
 
@@ -202,11 +204,12 @@ The flat view's cursor orders by (`createdAt` desc, `id` desc). The grouped view
 | Timed job | alert once per due date | `RepairTicket.dueSoonAlertedFor` and `overdueAlertedFor` claimed by an atomic update (data model) |
 | Email delivery | due time | `now()` plus `notifications.email_delay_minutes` into `Delivery.nextAttemptAt` |
 | Email send | which deliveries go in one email | the claimed row plus every other `PENDING` email row due now with the same `payload.recipientUserId`, claimed in the same lease |
-| Email send | address | `VrmsPerson.email` at send time |
+| Email send | address | `VrmsPerson.email` at send time; on a seed domain with `NOTIFY_MAIL_REDIRECT` set, the template filled with that address's tag (AC-24a) |
 | Email send | which items | payload ids, minus rows with `readAt` set, minus types now switched off, minus inactive or deleted people; at most 20 listed, then "and N more" |
-| Email send | retry or fail | SMTP reply code (4xx retry, 5xx fail), connection error or 5 second timeout (retry), into `lastStatusCode` and `lastError`; Brevo's answer once the shared 300 a day limit is reached follows the same rule, with no special case |
-| Email | links | `WEB_APP_URL` plus the target path; settings link `WEB_APP_URL/?notifications=settings` (opens the bell on its gear view) |
+| Email send | retry or fail | SMTP reply code (4xx retry, 5xx fail), connection error or 5 second timeout (retry), into `lastStatusCode` and `lastError`; Brevo's answer once VRMS's account reaches its 300 a day limit follows the same rule, with no special case |
+| Email | where to find it (amended 2026-11-30) | `new URL(WEB_APP_URL).host` as plain text, plus the target named by its `targetType`: `REPAIR_TICKET` (expedites included) by `data.repairNumber` ("find REP-…"); `REFERRAL` as "Repair tickets, then Referrals"; `OTHER`, a null target or a missing `repairNumber` gives only "Open VRMS at {host}". The sender's item query selects `data` for this. No URL (AC-24) |
 | Email | sender | `NOTIFY_SMTP_FROM` |
+| Email | redirected recipient (amended 2026-11-30) | `NOTIFY_MAIL_REDIRECT` with `{tag}` replaced once, from copies of welinc-auth's `isDevAddress` (domain trimmed, lowercased, exact match on the list, so `sub.welinc.com` is not redirected) and `seedMailRecipient` (local part before the last `@`, lowercased, outside `a-z0-9._-` to `-`, so `Mech.Juan+X@WELINC.com` gives `mech.juan-x`, cut to 40) |
 | Email | date text | `dueAt` formatted in Asia/Manila |
 | Badge, tab title | count | `unreadGroups` from `/inbox/count`, the stream's counts, or the 30 second poll |
 | Panel group | ticket number, plate | `data.repairNumber`, `data.plate` snapshot |
@@ -235,16 +238,18 @@ The flat view's cursor orders by (`createdAt` desc, `id` desc). The grouped view
 - A notification never grants access. The ticket and referral pages still check permissions on open.
 - The stream needs the same bearer token as every API call, and ends at token expiry.
 - Notification text holds names, plates and ticket numbers, the same as the ticket list; no costs. Titles and messages render as text, never HTML. Emails escape every inserted value.
-- Notification email shares welinc-auth's Brevo account and SMTP key, with its own sender address (`alerts@welinc.app`) on the already verified `welinc.app` domain (amended 2026-11-29, engineer's call). Accepted risk: Brevo keeps one blocked list per account, so an Unsubscribe click on a notification email also blocks that address's sign in codes; the RUNBOOK's "A person stops getting emails" steps unblock it. The key is read only from VRMS's own `NOTIFY_SMTP_PASS` secret, never from welinc-auth's container.
+- Notification email shares welinc-auth's Brevo account and SMTP key, from its own sender `alerts@welinc.app` (2026-11-29, kept on 2026-11-30: the lead manages both services, so one account for the two; BMS and VMMS each use their own, never this one). Accepted risk: one blocked list, so an Unsubscribe click on a notification email also blocks that address's sign in codes (the RUNBOOK unblocks it), and one 300 a day limit for codes and notifications; the delay, the read check and bundling keep notification volume low. The key is read only from VRMS's own `NOTIFY_SMTP_PASS` secret.
+- On staging, seed addresses never reach `welinc.com`, a domain WeLinc doesn't own (AC-24a). Anyone with the team Gmail login reads every seed account's notifications there; that is the point, and the same as welinc-auth's codes. Real people's addresses get real mail.
 
 ### Configuration required
 
 - `NOTIFY_SMTP_HOST`, `NOTIFY_SMTP_PORT`, `NOTIFY_SMTP_USER`: the notification sender's SMTP server and login (Mailpit locally; on staging `smtp-relay.brevo.com`, port 587, and the same login as welinc-auth's `SMTP_USER`). Blank host turns email off (AC-26).
-- `NOTIFY_SMTP_PASS`: the SMTP key (secret). On staging it is VRMS's own Container Apps secret holding the same Brevo key as welinc-auth's `smtpPass` in the private parameters file (1Password `WeLinc` vault, "WeLinc private (staging)"), so rotating that one key updates both. Startup validation requires `USER` and `PASS` together; both blank is allowed (Mailpit needs no login).
+- `NOTIFY_SMTP_PASS`: the SMTP key (secret). On staging it is VRMS's own Container Apps secret holding the same Brevo key as welinc-auth's `auth.smtpPass` in the private parameters file (1Password `WeLinc` vault, "WeLinc private (staging)"), so rotating that one key updates both. Startup validation requires `USER` and `PASS` together; both blank is allowed (Mailpit needs no login).
+- `NOTIFY_MAIL_REDIRECT` (added 2026-11-30): staging only, the team inbox template with `{tag}`; Bicep passes the existing `seedMailRedirect` parameter, so welinc-auth and VRMS always share one template. Blank locally (Mailpit catches everything) and in production (AC-24a).
 - `NOTIFY_SMTP_SECURE`: `true` for port 465 (TLS from the start); `false` (default) for 587, which Nodemailer upgrades with STARTTLS, and for Mailpit on 1025.
-- `NOTIFY_SMTP_FROM`: `WeLinc VRMS <alerts@welinc.app>` on staging, added as a sender in Brevo (the domain is already verified there, so no new DNS).
-- Existing `WEB_APP_URL` builds every link.
-- Prerequisite before task 16: the sender `WeLinc VRMS <alerts@welinc.app>` added in welinc-auth's Brevo account. No new account, domain, DNS record or key.
+- `NOTIFY_SMTP_FROM`: `WeLinc VRMS <alerts@welinc.app>` on staging, built from `domain` in Bicep, a sender already added in the Brevo account.
+- Existing `WEB_APP_URL` gives the host the emails name in plain text (AC-24).
+- No new account, domain, DNS record or key (amended 2026-11-30). Separately (it blocks no task here): BMS moves `bms-booking` off this account's login and key to their own Brevo account, so the 300 a day serves only codes and VRMS.
 - Local: a Mailpit service in `docker-compose.vrms.yml` (SMTP 1025, inbox UI 8025), so local runs never send real mail.
 
 ### Critical test scenarios
@@ -290,7 +295,7 @@ Tracer Bullet: the first slice runs one event (`ticket.assigned`) through every 
 13. Mailpit in `docker-compose.vrms.yml`; `NOTIFY_SMTP_*` in `.env.example` and env validation (blank host turns email off), satisfies **AC-24**, **AC-26**
 14. Queue `EMAIL` deliveries in `notify()` with the delay and no ticket; the worker's separate email branch (claim the person's other due email rows, Nodemailer, read and preference checks, one item or a list of up to 20, SMTP code to retry or fail), templates, satisfies **AC-22**, **AC-23**, **AC-24**, **AC-25**
 15. The Deliveries tab: target Email in its filter and payload view, satisfies **AC-25**
-16. Staging: the `alerts@welinc.app` sender in welinc-auth's Brevo account; the `NOTIFY_SMTP_*` variables for the VRMS backend in `env.bicep`, with `NOTIFY_SMTP_PASS` as a VRMS Container Apps secret fed from the private file's `smtpPass` (applied with `--domains`); a RUNBOOK note that notification email shares welinc-auth's Brevo account, blocked list and 300 a day limit (amended 2026-11-29), satisfies **AC-24**. Exact shape (from the 2026-11-29 cross check):
+16. (Built 2026-11-29; its account, login, key and sender are replaced by task 26, amended 2026-11-30.) Staging: the `alerts@welinc.app` sender in welinc-auth's Brevo account; the `NOTIFY_SMTP_*` variables for the VRMS backend in `env.bicep`, with `NOTIFY_SMTP_PASS` as a VRMS Container Apps secret fed from the private file's `smtpPass` (applied with `--domains`); a RUNBOOK note that notification email shares welinc-auth's Brevo account, blocked list and 300 a day limit (amended 2026-11-29), satisfies **AC-24**. Exact shape (from the 2026-11-29 cross check):
     - `vrmsSettings` in `infra/env.bicep` gains `NOTIFY_SMTP_HOST: 'smtp-relay.brevo.com'`, `NOTIFY_SMTP_PORT: '587'`, `NOTIFY_SMTP_USER: smtpUser` (the existing parameter) and `NOTIFY_SMTP_FROM: 'WeLinc VRMS <alerts@${domain}>'` (built from `domain`, like welinc-auth's `SMTP_FROM`); `NOTIFY_SMTP_SECURE` stays unset (false, STARTTLS on 587).
     - `NOTIFY_SMTP_PASS: secrets.auth.smtpPass` goes only on the `vrms` app's `secretSettings` (its `union(...)`), not in `vrmsSecrets`, so the migrate and seed jobs don't get the key. No new field in `private.example.json`.
     - Production is set the same way, as code only (never applied, spec 0008 AC-24); prod's own `smtpPass` follows automatically.
@@ -307,6 +312,13 @@ Tracer Bullet: the first slice runs one event (`ticket.assigned`) through every 
 22. The nightly retention job, satisfies **AC-28**
 23. Mark scope features 28 and 29 done through `/develop`; feature 29's `Build it` box closes with this spec, satisfies **AC-5**
 
+**Slice 7: own account, no links, staging redirect (amended 2026-11-30)**
+24. The email templates (single and bundle) drop the Open button and the settings link for the plain words of AC-24; a unit test fails the build on any `<a` or `http` in either part, the same check as welinc-auth's, satisfies **AC-23**, **AC-24**
+24a. The sender's item query selects `data`; the place line per target type from Value sourcing; the host from `new URL(WEB_APP_URL).host`; tests for each target type, a missing number, and a `WEB_APP_URL` with a trailing slash, asserting neither part matches `/<a\b|:\/\//i`, satisfies **AC-23**, **AC-24**
+25. `NOTIFY_MAIL_REDIRECT` in `env.ts` (a copy of `isSeedMailTemplate`, refused with `SENTRY_ENVIRONMENT=production`), `.env.example` and the env tests (including the value set with `SENTRY_ENVIRONMENT` unset, and a blank host with a redirect set, both accepted); the sender applies the redirect right before Nodemailer, with exact copies of `DEV_EMAIL_DOMAINS`, `isDevAddress` and `seedMailRecipient` from welinc-auth's `dev-email-domains.ts` (a comment in both files says to change them together); no address in logs, Sentry or `lastError`, one `redirected` log line; unit tests for a seed address, `Mech.Juan+X@WELINC.com`, a real address, `a@sub.welinc.com` (not redirected), an empty and a 60 character local part, and blank, satisfies **AC-24a**
+26. Infra: `var vrmsNotifySettings = union({ NOTIFY_SMTP_HOST, NOTIFY_SMTP_PORT, NOTIFY_SMTP_USER: smtpUser, NOTIFY_SMTP_FROM: 'WeLinc VRMS <alerts@${domain}>' }, prod || empty(seedMailRedirect) ? {} : { NOTIFY_MAIL_REDIRECT: seedMailRedirect })`, the same shape as welinc-auth's line 267, still only in the `vrms` app's `settings`, never the migrate or seed jobs. Login, key and sender stay as task 16 built them. Applied with `apply.sh staging --domains`, satisfies **AC-24a**
+27. Docs: `infra/RUNBOOK.md` (one line that BMS and VMMS use their own Brevo accounts, never this one's key; one line on the redirect), `docs/integration/seed-accounts.md` (VRMS notification email follows the same redirect on staging), (replace the line added 2026-11-30 about changing a mechanic's email with: "On staging, VRMS notification email follows the same redirect, so a seed person's notifications land beside their codes"), satisfies **AC-24a**
+
 ## Consequences
 
 **Positive**:
@@ -319,7 +331,10 @@ Tracer Bullet: the first slice runs one event (`ticket.assigned`) through every 
 - A long lived stream is a new kind of request to operate: a dedicated database connection per replica for `LISTEN`, open connections per user, and a reconnect every 3 minutes.
 - Writing notifications inside the change's transaction means a failing notification insert fails the change itself, and the recipient lookups add a few small reads while the ticket row is locked. They stay inside on purpose: the assignment rows they read change in that same transaction.
 - Email is at least once: a worker crash right after sending can repeat an email.
-- Notification email shares welinc-auth's Brevo account (amended 2026-11-29): one blocked list, so an Unsubscribe click on a notification email also stops that address's sign in codes until it is unblocked, and one free plan limit of 300 emails a day for both. Accepted for the capstone; the 10 minute delay, the read check and bundling keep notification volume low.
+- Notification email shares welinc-auth's Brevo account: one blocked list, so an Unsubscribe click on a notification email also stops that address's sign in codes until it is unblocked, and one 300 a day limit for both. Accepted (2026-11-30) because the lead manages both services; BMS moving to its own account keeps the limit for these two.
+- At the account's 300 a day limit the bell, toasts and stream keep working; email deliveries retry and then show Failed on the Deliveries tab. Bundling and the delay keep demo day well under it.
+- No links in the emails (AC-24): a person reads the ticket number and opens VRMS themselves, one more step than a button. The same trade welinc-auth made, for the same reason.
+- The seed domain list and tag rule exist twice (welinc-auth and VRMS), kept in step by hand, with a comment in both.
 - About 15 new settings on the Settings page (12 email defaults, the delay and two retention numbers), and one more page section to maintain.
 - Grouping in SQL makes the grouped inbox query the most complex read in this feature.
 
@@ -332,6 +347,8 @@ Tracer Bullet: the first slice runs one event (`ticket.assigned`) through every 
 
 - [ ] Feature 72 (realistic demo data across the suite): seed `referral.received` and `expedite.received` once the VRMS seed links to VMMS's seeded trucks (`fleet:link`) and BMS's Job Orders. The bell seed already projects them from `referrals` and `expedite_requests` rows, so it needs no change; only the rows are owed. Until then AC-29 covers 10 of 12 types (amended 2026-11-29).
 
+- [x] Told BMS and VMMS on 2026-11-30 that each moves to its own Brevo account. (amended 2026-11-30): `bms-booking` sends its customer email with welinc-auth's Brevo login and key, so its volume eats the sign in path's 300 a day. They get their own Brevo account (and their own key in their app settings). VMMS starts with its own account when it adds email. The suite then has 3 accounts: welinc-auth and VRMS, BMS, VMMS.
+- [ ] Deliveries drawer polish (seen on staging 2026-11-30): "Last error" shows `250` on a sent email (label it "SMTP answer" or show it only on failures), the title reads "Notification email by email", and the page subtitle still says "Every message VRMS sends to VMMS and BMS".
 - [ ] Feature 48 (VRMS tab in the shared mobile app): add push as a third channel (a `push` switch per type, Expo push tokens), and point the app's inbox at `/vrms/notifications/inbox`.
 - [ ] Watching a ticket you're not assigned to (Fleetio and Jira style watchers): left out on purpose; the catalog's recipient rules can take a "watchers" source later.
 - [ ] Spec 0019: once this ships, consider replacing the 3 second ticket poll (`useVisiblePoll`) with a `ticket` message on this stream.

@@ -188,13 +188,18 @@ var authSecrets = {
 // Notification email (VRMS spec 0031, task 16): welinc-auth's Brevo account and login, its own
 // sender. NOTIFY_SMTP_SECURE stays unset (false): 587 upgrades with STARTTLS. On the vrms app
 // only, next to its key (NOTIFY_SMTP_PASS below): the migrate and seed jobs send no email, and
-// their env check refuses a login without its key, so they get none of it
-var vrmsNotifySettings = {
-  NOTIFY_SMTP_HOST: 'smtp-relay.brevo.com'
-  NOTIFY_SMTP_PORT: '587'
-  NOTIFY_SMTP_USER: smtpUser
-  NOTIFY_SMTP_FROM: 'WeLinc VRMS <alerts@${domain}>'
-}
+// their env check refuses a login without its key, so they get none of it. NOTIFY_MAIL_REDIRECT
+// (task 26, AC-24a) is welinc-auth's own seedMailRedirect, so a seed person's notifications land
+// beside their codes; never in production, where the VRMS backend refuses it too
+var vrmsNotifySettings = union(
+  {
+    NOTIFY_SMTP_HOST: 'smtp-relay.brevo.com'
+    NOTIFY_SMTP_PORT: '587'
+    NOTIFY_SMTP_USER: smtpUser
+    NOTIFY_SMTP_FROM: 'WeLinc VRMS <alerts@${domain}>'
+  },
+  prod || empty(seedMailRedirect) ? {} : { NOTIFY_MAIL_REDIRECT: seedMailRedirect }
+)
 
 var vrmsSettings = {
   NODE_ENV: 'production'

@@ -258,7 +258,7 @@ On the repair form, you type what is wrong first and known fixes are suggested f
 - [ ] Design it (spec): `/architect describe first issue picker`
 - [ ] Polish it (optional, ask first): `web-design-guidelines` · `break-ui` (long descriptions, no matches, many matches)
 
-### 28. In-app notifications · done
+### 28. In-app notifications · in-progress
 WL-304. The shared notification service every alert uses, across in app, email and push to the mobile app.
 **Done when:** assignments, transfers, holds, verifications and deadline alerts create notifications, clicking one opens the ticket, new ones appear without a reload, and each alert also goes out by email or push where its rule says so.
 - Note (2026-10-29): channels are in app, email and push to the mobile app. SMS is out of scope: it costs money per message (about 0.56 pesos a text at Semaphore, double for OTP) and in app plus push already reach mechanics. Today only welinc-auth sends email (OTP, reset, setup codes), and VMMS and BMS each run their own mail sender. Email goes through Brevo over SMTP, subject to change at the integration meeting or in the spec (it needs only new `SMTP_*` values). Today welinc-auth sends through a personal Gmail account, which is fine for development but must move to Brevo with a sender address you control before staging. The spec decides which alert goes on which channel. Feature 56 may turn this into one notification service for all three systems.
@@ -286,6 +286,14 @@ WL-304. The shared notification service every alert uses, across in app, email a
   - [x] Live polish and housekeeping: one stream per browser, the fallback poll, toasts and tab title, the permissions signal, desktop pop ups, retention (AC-6, AC-9, AC-12, AC-14 to AC-17, AC-28)
 - [x] Verify it: `/check verify in-app notifications`
 - [x] Test it: `/test in-app notifications`
+- Note (2026-11-30, `/architect`): spec 0031 amended after the first staging email went to `mech.juan@welinc.com`, a domain we don't own. Emails carry no links (Brevo's click tracking, as in suite spec 0009 AC-34), and on staging seed addresses go to the team inbox with welinc-auth's tag rule (AC-24a). VRMS keeps sharing welinc-auth's Brevo account and `alerts@welinc.app` (your call: one account for the two services you manage; BMS and VMMS get their own, 3 in all). Tasks 24 to 27, no prerequisite.
+- Note (2026-11-30, `/develop` slice 7, tasks 24 to 27): code in `welinc-backend-vrms/src/modules/notifications/email/` (`notification-email.ts` for the plain wording, `seed-mail.ts` for the copies of welinc-auth's helpers) on `feat/notification-email-plain`, plus a change together comment in welinc-auth on `chore/seed-mail-copy-note` (both local commits). Local wording choices: a referral reads "Open VRMS at {host} and go to Repair tickets, then Referrals."; in a bundle each item gets its own "Find REP-…." line and the email ends with one "Open VRMS at {host} to see them." `apply.sh staging --domains` ran on 2026-11-30: `NOTIFY_MAIL_REDIRECT` is on `vrms-backend-staging` only, and staging ignores it until the backend branch merges and deploys.
+- [x] Build the amendment: `/develop in-app notifications` (spec 0031 slice 7)
+  - [x] Plain text emails: no links, the place line per target type from `data`, the host from `WEB_APP_URL` (AC-23, AC-24)
+  - [x] Staging redirect: `NOTIFY_MAIL_REDIRECT`, the copied seed domain and tag rule, no address in logs (AC-24a)
+  - [x] Infra and docs: `NOTIFY_MAIL_REDIRECT` from `seedMailRedirect` on the `vrms` app, RUNBOOK and seed accounts doc, applied with `--domains` (AC-24a)
+- [ ] Verify the amendment: `/check verify in-app notifications` (`verify.md`, tasks 24 to 27)
+- [ ] Test the amendment: `/test in-app notifications`
 - [ ] Polish it (optional, ask first): `emil-design-eng` (notification popover and toasts) · `web-design-guidelines`
 
 ### 29. Notification badge & queue counts · done
@@ -314,6 +322,7 @@ WL-208, built on proposed defaults. Pause a ticket for missing parts with the re
 - Note (2026-11-01, replan): from spec 0015. Default the Chief Mechanic's "approve a parts hold" key to **on**.
 - Note (2026-11-08, replan): feature 66 may widen this to a hold with a reason (parts, approval, tech away) shown on the dashboard. Design it after feature 66.
 - Note (2026-11-27, from spec 0030): decide whether time on hold extends the due date; today On hold tickets can go Overdue.
+- Note (2026-11-29, replan, from spec 0027): add an On hold sub page under Repair tickets (`view=onhold`) and its count in `/vrms/nav/counts`.
 - [ ] Design it (spec): `/architect on hold for parts`
 - [ ] Polish it (optional, ask first): `web-design-guidelines`
 
@@ -343,3 +352,11 @@ Let an Admin add or fix costs on a closed ticket without unlocking it, the way s
 - Note (2026-11-04, replan): from spec 0021. A cost change on a closed ticket writes `COST_UPDATE` with no unlock, so its own note is the reason, not an unlock reason.
 - [ ] Design it (spec): `/architect costs after close`
 - [ ] Polish it (optional, ask first): `web-design-guidelines`
+
+### 74. Live ticket updates on the notification stream · planned · from spec 0031
+Swap the shared 3 second ticket poll (`useVisiblePoll`, spec 0019) on the detail page, list and dashboard for a `ticket` message on the notification stream feature 28 built, keeping the poll only as the fallback when the stream is down.
+**Done when:** a change made in one browser shows in another within 2 s with no 3 second requests while the stream is up, and the page falls back to polling when the stream drops.
+- Note (2026-11-29, replan): enrolled from spec 0031's follow up. Optional, a performance and polish win, not a defense need. Small enough to build without a spec unless the message shape needs a decision.
+- [ ] Build it: `/develop live ticket updates on the notification stream`
+- [ ] Verify it: `/check verify live ticket updates on the notification stream`
+- [ ] Test it: `/test live ticket updates on the notification stream`

@@ -19,7 +19,7 @@ _These are recommendations to keep your build orderly, not requirements. Skip an
 |---|---|---|
 | Foundations | [foundations.md](foundations.md) | 8 existing, 7 done, 1 planned |
 | UI refresh | [ui-refresh.md](ui-refresh.md) | 5 done, 6 in-progress, 2 planned, 1 dropped |
-| Repair workflow | [repair-workflow.md](repair-workflow.md) | 12 done, 1 in-progress, 9 planned, 1 dropped |
+| Repair workflow | [repair-workflow.md](repair-workflow.md) | 13 done, 2 in-progress, 8 planned, 1 dropped |
 | Platform | [platform.md](platform.md) | 2 done, 4 in-progress, 4 planned, 3 dropped |
 | Outsourcing | [outsourcing.md](outsourcing.md) | 4 planned |
 | Operations | [operations.md](operations.md) | 1 done, 5 planned, 1 dropped |
@@ -84,13 +84,14 @@ _These are recommendations to keep your build orderly, not requirements. Skip an
 | 72 | Realistic demo data across the suite | Release | planned |
 | 66 | Workflow review against real shops | Slice 2 | planned |
 | 67 | Describe first issue picker | Slice 2 | planned |
-| 28 | In-app notifications | Slice 2 | done |
+| 28 | In-app notifications | Slice 2 | in-progress |
 | 29 | Notification badge & queue counts | Slice 2 | done |
 | 30 | Transfer requests | Slice 2 | planned |
 | 31 | On hold for parts | Slice 2 | planned |
 | 32 | Repair history timeline | Slice 2 | planned |
 | 33 | Admin status override | Slice 2 | planned |
 | 62 | Costs after close | Slice 2 | planned |
+| 74 | Live ticket updates on the notification stream | Slice 2 | planned |
 | 34 | Admin OTP | Slice 3 | dropped (suite S10) |
 | 35 | reCAPTCHA on login | Slice 3 | planned |
 | 36 | Outsourced shop directory | Slice 4 | planned |
