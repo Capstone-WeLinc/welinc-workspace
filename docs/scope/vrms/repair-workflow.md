@@ -287,10 +287,11 @@ WL-304. The shared notification service every alert uses, across in app, email a
 - [x] Verify it: `/check verify in-app notifications`
 - [x] Test it: `/test in-app notifications`
 - Note (2026-11-30, `/architect`): spec 0031 amended after the first staging email went to `mech.juan@welinc.com`, a domain we don't own. Emails carry no links (Brevo's click tracking, as in suite spec 0009 AC-34), and on staging seed addresses go to the team inbox with welinc-auth's tag rule (AC-24a). VRMS keeps sharing welinc-auth's Brevo account and `alerts@welinc.app` (your call: one account for the two services you manage; BMS and VMMS get their own, 3 in all). Tasks 24 to 27, no prerequisite.
-- [ ] Build the amendment: `/develop in-app notifications` (spec 0031 slice 7)
-  - [ ] Plain text emails: no links, the place line per target type from `data`, the host from `WEB_APP_URL` (AC-23, AC-24)
-  - [ ] Staging redirect: `NOTIFY_MAIL_REDIRECT`, the copied seed domain and tag rule, no address in logs (AC-24a)
-  - [ ] Infra and docs: `NOTIFY_MAIL_REDIRECT` from `seedMailRedirect` on the `vrms` app, RUNBOOK and seed accounts doc, applied with `--domains` (AC-24a)
+- Note (2026-11-30, `/develop` slice 7, tasks 24 to 27): code in `welinc-backend-vrms/src/modules/notifications/email/` (`notification-email.ts` for the plain wording, `seed-mail.ts` for the copies of welinc-auth's helpers) on `feat/notification-email-plain`, plus a change together comment in welinc-auth on `chore/seed-mail-copy-note` (both local commits). Local wording choices: a referral reads "Open VRMS at {host} and go to Repair tickets, then Referrals."; in a bundle each item gets its own "Find REP-…." line and the email ends with one "Open VRMS at {host} to see them." `apply.sh staging --domains` ran on 2026-11-30: `NOTIFY_MAIL_REDIRECT` is on `vrms-backend-staging` only, and staging ignores it until the backend branch merges and deploys.
+- [x] Build the amendment: `/develop in-app notifications` (spec 0031 slice 7)
+  - [x] Plain text emails: no links, the place line per target type from `data`, the host from `WEB_APP_URL` (AC-23, AC-24)
+  - [x] Staging redirect: `NOTIFY_MAIL_REDIRECT`, the copied seed domain and tag rule, no address in logs (AC-24a)
+  - [x] Infra and docs: `NOTIFY_MAIL_REDIRECT` from `seedMailRedirect` on the `vrms` app, RUNBOOK and seed accounts doc, applied with `--domains` (AC-24a)
 - [ ] Verify the amendment: `/check verify in-app notifications` (`verify.md`, tasks 24 to 27)
 - [ ] Test the amendment: `/test in-app notifications`
 - [ ] Polish it (optional, ask first): `emil-design-eng` (notification popover and toasts) · `web-design-guidelines`

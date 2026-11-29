@@ -14,7 +14,7 @@ The passwords are public on purpose: these are test accounts only.
 Admins (and `state.unverified@`) type a 6 digit code from their email when they sign in. Seed addresses aren't real inboxes, so:
 
 - **Your machine:** the code is printed in the auth log: `docker logs welinc_auth_service`.
-- **Staging:** the code goes to the team inbox `welinc.demo@gmail.com`. Each account has its own tag: `vrms.admin@welinc.com` gets mail at `welinc.demo+vrms.admin@gmail.com`, so search `to:welinc.demo+vrms.admin`. Ask the lead for access. Only welinc-auth's mail is redirected this way (its `seedMailRedirect` setting): VRMS notification email goes to the account's own `@welinc.com` address, which isn't a real inbox. To see one arrive, change a mechanic's email to a `welinc.demo+…@gmail.com` address first.
+- **Staging:** the code goes to the team inbox `welinc.demo@gmail.com`. Each account has its own tag: `vrms.admin@welinc.com` gets mail at `welinc.demo+vrms.admin@gmail.com`, so search `to:welinc.demo+vrms.admin`. Ask the lead for access. On staging, VRMS notification email follows the same redirect, so a seed person's notifications land beside their codes.
 - **Real addresses** (an account you made with your own Gmail) get real mail, on your machine too. Don't send codes or resets to real people while testing.
 
 ## Suite admin

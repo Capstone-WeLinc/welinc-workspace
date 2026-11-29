@@ -48,7 +48,7 @@ IP=$(curl -s https://api.ipify.org)
 - **One setting on one app or job:** `bash infra/scripts/rotate-secret.sh staging <app or job>-staging <SETTING>`. It reads the value without echo and restarts the revision (a running revision keeps the old value until then). Put the same value in `infra/private/staging.json`, or the next apply sets the old one back.
 - **welinc-auth's signing keys:** one step at a time with `PATH="$HOME/.local/bin:$PATH" bash infra/scripts/rotate-signing-keys.sh staging <add|promote|remove> [--now] [<kid>]`. It runs `keys:rotate` on the key set in `infra/private/staging.json`, writes it back, and sets it on `auth-service-staging` (restarted) and both auth jobs. The order, the waits and the leak steps are in welinc-auth `docs/keys.md`. Stay signed in to VRMS throughout: being sent to the login page means a step went too early. Last rotation: 2026-11-20 (current key `auth-20261120-5d7341`). Update the 1Password copy of `staging.json` after each step.
 - **A client key** (`vrms`, `vmms`, `bms`, `bms-analytics`): `npm run keys:client` in welinc-auth, then the private half on that app and the public half on auth, both through `rotate-secret.sh`.
-- **The Brevo SMTP key:** welinc-auth (`SMTP_PASS`) and the VRMS backend (`NOTIFY_SMTP_PASS`) use the same key. Change `auth.smtpPass` once in `infra/private/staging.json` (and its 1Password copy), then run `apply.sh staging --domains`; both apps take the new key on their next revision.
+- **The Brevo SMTP key:** welinc-auth (`SMTP_PASS`) and the VRMS backend (`NOTIFY_SMTP_PASS`) use the same key. BMS and VMMS send through their own Brevo accounts and never get this one's key. Change `auth.smtpPass` once in `infra/private/staging.json` (and its 1Password copy), then run `apply.sh staging --domains`; both apps take the new key on their next revision.
 
 ## Stopping staging (saves the credit)
 
@@ -226,6 +226,7 @@ Brevo adds an unsubscribe header to every email, and we can't remove it on our p
 - **Before each defense:** check that the blocked list holds none of the team inbox addresses or your own.
 - A spam complaint can block an address again; if the same address keeps coming back, mark the email "Not spam" in that inbox.
 - VRMS notification email (`alerts@welinc.app`, VRMS spec 0031) goes through the same Brevo account, so it shares this blocked list and the 300 a day limit: an Unsubscribe click on a notification email also stops that address's sign in codes, and a busy notification day can use up the codes' quota. Unblock it the same way.
+- On staging, VRMS notification email to a seed address follows welinc-auth's redirect (`NOTIFY_MAIL_REDIRECT` is set from the same `seedMailRedirect`), so it lands in the team inbox under the same tag as that account's codes. Real addresses get real mail.
 
 ## Security grades (feature 69)
 
