@@ -49,7 +49,7 @@ These are API integrations, not shared-database access. All three are BMS-to-VMM
 
 Use the established service-to-service pattern in [repair integration](repair-integration.md#how-every-call-works): client-credentials service token, VMMS audience, gateway address, and receiver checks for audience, scope, and exact client ID. No user JWT may impersonate BMS.
 
-Proposed delivery behavior follows the retry guidance in [BMS integration](bms-integration.md#the-retry-rule):
+Proposed delivery behavior follows the retry guidance in [BMS with VMMS](bms-vmms-integration.md#the-retry-rule):
 
 | Response | Sender behavior |
 |---|---|
