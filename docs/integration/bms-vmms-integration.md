@@ -1,0 +1,374 @@
+# BMS with VMMS (trucks and maintenance)
+
+How BMS works with the trucks system. VMMS owns the trucks and plans maintenance. BMS plans bookings and Job Orders around them. Two flows: **A**, the fleet list and truck availability (VMMS > BMS); and **B**, maintenance dates that avoid booked trips, protected by a short hold (VMMS <> BMS). Your checklist is first. The exact routes and payloads are in the [reference](#reference) below.
+
+The rules every call follows (tokens, duplicates, the retry rule) are in [how every call works](#how-every-call-works) below. Repairs with VRMS are in [bms-vrms-integration.md](bms-vrms-integration.md).
+
+## BMS checklist
+
+Flow A's reads already work (see [fleet-api.md](fleet-api.md)). Everything else below is new.
+
+**Flow A, fleet and availability:**
+
+- [x] **Read the fleet from VMMS** (route A1), with the list cached 30 s. Built: `bms-dispatch-service/src/fleet/vmms-fleet.provider.ts`.
+- [x] **Check the truck fresh before assigning:** refuse a truck that isn't Available or is deleted with 409 `VEHICLE_UNAVAILABLE`, and answer 503 `FLEET_UNAVAILABLE` when VMMS is offline. Built: `vmms-fleet.provider.ts` and `fleet.service.ts`.
+- [x] **Route your gateway:** add `/bms/integrations/vmms/*` to `bms-gateway/src/routes.ts`. Built ([BMS spec 0025](../specs/bms/0025-vmms-fleet-receivers/index.md)): dispatch checks the service token, the scope and client `vmms`.
+- [x] **Receive truck status changes** ([route A2](#route-a2-truck-status-vmms-sends-bms-receives)). Built (spec 0025): BMS keeps the latest status per truck, highest version only. Checked live with a real VMMS token; VMMS's own sender still needs the fix in the [VMMS checklist](#vmms-checklist).
+- [x] **Receive fleet changes** ([route A3](#route-a3-fleet-change-vmms-sends-bms-receives)) and read the record fresh (route A1), like VRMS does. Built (spec 0025): BMS drops its cached lists, so the next read goes to VMMS. Checked live end to end. Treating `VEHICLE_DEACTIVATED` like `VEHICLE_DELETED` (flagging the truck's work) comes with the next item.
+- [ ] **Flag only the affected work:** when a truck turns unavailable or is deactivated, flag the bookings and Job Orders it can't serve "Needs update" and notify Operations and Customer Support. Use the smallest window known ([which trips get flagged](#which-trips-get-flagged)): the maintenance dates, the repair's expected return, or the next 7 days. A deactivated truck flags every upcoming trip.
+- [ ] **Refuse every unassignable truck** with its own reason ([when assignment is refused](#when-assignment-is-refused)), including a deactivated or deleted truck.
+- [ ] **Run the daily catch-up** ([daily catch-up](#daily-catch-up)): once a day and on start, read the full list (route A1), fix any status that's different, and flag trips again.
+- [ ] **Update the availability page right away**, with no refresh.
+- [x] **Filter by garage and truck type**, next to the status filter. For example: "Available trucks in the Valenzuela garage". Built ([BMS spec 0026](../specs/bms/0026-fleet-page-filters-and-offline-list/index.md)).
+- [x] **Show "Managed in VMMS"** on the truck page instead of edit buttons. Built (spec 0026): a note in the truck details window.
+- [x] **Keep the last fleet list** and show it with "VMMS offline, last updated Nov 21, 9:40 AM" when VMMS can't be reached. Assigning still reads fresh and refuses with 503 ([fleet-api.md](fleet-api.md#bms-rules)): showing an old copy is fine, acting on one isn't. Built (spec 0026): the copy is kept in memory, so a dispatch restart while VMMS is down loses it.
+
+**Flow B, maintenance:**
+
+- [ ] **Serve the truck's upcoming schedule** to VMMS ([route B1](#route-b1-upcoming-schedule-bms-serves)): the same answer as repair route 9.
+- [ ] **Serve the date check** ([route B2](#route-b2-date-check-bms-serves)): conflicts plus the nearest free days. It's a preview only: it holds nothing.
+- [ ] **Serve the hold request** ([route B3](#route-b3-hold-request-vmms-calls-bms-serves)): check for conflicts and create the hold in one step, under the same per-truck lock dispatch uses to assign. Refuse with the conflicts when there are any, unless VMMS sends an override with a reason.
+- [ ] **Serve hold confirm and release** ([routes B4 and B5](#routes-b4-and-b5-confirm-and-release-vmms-calls-bms-serves)). Confirm turns the hold into the permanent date block and shows "Maintenance scheduled (VMMS WO-…)" on the calendar. Release removes it.
+- [ ] **Let holds expire** after the agreed timeout ([hold timeout](#hold-timeout)). An expired hold stops blocking straight away, without waiting for a cleanup job.
+- [ ] **Receive cancellations** ([route B6](#route-b6-cancellation-vmms-sends-bms-receives)): remove the block and check the truck's bookings again.
+- [ ] **Flag clashing work on an override**, once the hold is confirmed: "Clashes with maintenance WO-…", and notify Operations and Customer Support.
+- [ ] **Refuse assignment on a held or blocked date**, naming the WO (or "maintenance being scheduled in VMMS" for a hold), so the dispatcher picks another truck.
+
+- [ ] **Test flows A and B** with VMMS once both sides are in ([When you can test](#when-you-can-test)).
+
+## VMMS checklist
+
+Flow A's senders and fleet reads are already built. Flow B is new.
+
+- [ ] **Flow A, fix the A2 sender:** it fails on every run before sending anything. At `bms-availability.service.ts:149`, `$queryRaw` runs `SELECT pg_advisory_xact_lock(...)`, which returns `void`, and Prisma answers "Failed to deserialize column of type 'void'". Using `$executeRaw` there fixes it. Found on 2026-11-29 while testing BMS's receiver; it never showed before because no status message had been queued.
+- [ ] **Flow A:** keep sending routes A2 and A3. One fix left toward BMS: **stop retrying a 400 forever in the A3 sender** (`bms-fleet-changes.service.ts`), as A2 already does.
+- [ ] **Flow A, say when a truck is deactivated:** add `isActive: boolean` to `FleetVehicle` in `GET /vmms/fleet/vehicles/:id` ([route A1](#route-a1-fleet-reads-bms-reads-as-built)). Today that read returns a deactivated truck like any other, so BMS can't refuse it at assignment. Done: the A2 sender marks a 400 failed for good and lets the truck's later events through, and the fleet routes accept only `client_id` `bms` (`@ServiceRoute('fleet.read', 'bms')`).
+- [ ] **Flow B, read the schedule:** when maintenance comes due, read the truck's upcoming trips (route B1) and check the proposed dates (route B2).
+- [ ] **Flow B, hold the dates:** request a hold for the chosen dates (route B3) before saving the schedule. On a conflict, let staff pick a free day or override it with a reason when it can't wait (for example an overdue safety item).
+- [ ] **Flow B, confirm or release:** save the schedule, then confirm the hold (route B4). If saving fails or staff cancel, release it (route B5). Send B4 and B5 from your every-minute outbox with the [retry rule](#the-retry-rule) and a VMMS Admin retry button.
+- [ ] **Flow B, recover an expired hold:** if B4 answers 410 `HOLD_EXPIRED`, request a new hold for the same dates and confirm it. If that hits a conflict, mark the schedule "Needs date check" for VMMS staff.
+- [ ] **Flow B, move and cancel:** move the maintenance with a new hold (B3, same `maintenanceScheduleId`) and confirm it (B4). Cancel with route B6.
+
+## When you can test
+
+**Flow A** (once BMS has routes A2 and A3; the `vmms` grants are already applied; local stacks with shared, VMMS and BMS up and migrated):
+1. In VMMS, set a truck that has a confirmed Job Order tomorrow to Under Maintenance.
+2. Within a minute, BMS's availability page shows it Under Maintenance without a refresh, the Job Order shows "Needs update", and Operations gets a notification.
+3. Add a truck in VMMS. It appears in BMS's list.
+4. Stop BMS, change a truck's status, and start BMS again. The event arrives within a minute (VMMS retries).
+5. **Only affected trips:** give a truck one trip in 3 days and one in 20 days, then set it Under Repair. Only the trip in 3 days is flagged. Once VRMS sends an expected return 25 days out, the trip in 20 days is flagged "Affected by repair" too.
+6. **Deactivated truck:** retire a truck in VMMS. Every upcoming trip is flagged, and assigning it is refused with 409 `VEHICLE_UNAVAILABLE` and "This truck was retired in VMMS."
+7. **Catch-up:** stop BMS, change a truck's status in VMMS, and mark that event failed so it isn't resent. Start BMS: the catch-up fixes the status and flags the trips.
+
+**Flow B:**
+1. In VMMS, plan maintenance on a day the truck has a Job Order. The check names the JO and suggests free days, and a hold request without an override is refused with the same conflicts.
+2. Override it with a reason: BMS holds the date, and once VMMS confirms, BMS blocks it, flags the JO, and refuses a new assignment on that day with the WO number.
+3. **The race:** request a hold on a free day, and before confirming, try to assign the truck that day in BMS. BMS refuses ("maintenance being scheduled in VMMS"). Assign first and then request the hold: the hold is refused with that trip as the conflict.
+4. Request a hold and neither confirm nor release it. After the timeout the date can be assigned again, and a late confirm answers 410 `HOLD_EXPIRED`.
+5. Request a hold and cancel in VMMS before saving: VMMS releases it and the date is free at once.
+
+---
+
+# Reference
+
+## Who owns what
+
+| System | Owns | Never does |
+|---|---|---|
+| VMMS | trucks, garages, truck status, maintenance plans and dates | stores bookings, clients or Job Orders |
+| BMS | bookings, dispatch, Job Orders, crew | edits trucks or truck status, books maintenance |
+
+BMS shares only schedule details with VMMS: booking and JO numbers, dates, times and status. Client names, addresses and rates stay in BMS.
+
+## How every call works
+
+The same as [repair-integration.md](repair-integration.md#how-every-call-works), which VRMS keeps:
+
+- **Tokens:** a service token from `POST /auth/token` (`client_credentials`, the target system as `audience`, the scope). The copied `service-token-client.ts` does it.
+- **Gateway:** call through the suite gateway's internal address, `SUITE_GATEWAY_INTERNAL_URL`. The one exception is route A1, which BMS already calls on the internal network at `VMMS_INTERNAL_URL` ([fleet-api.md](fleet-api.md)).
+- **Receivers check:** `aud` is their own system, the scope, and the caller's `client_id` (403 `FORBIDDEN` otherwise). Every answer carries `Cache-Control: no-store`.
+- **Duplicates:** every message has an id (`eventId`, or `holdRequestId` for a hold). The same id with the same body answers success again with `duplicate: true`. The same id with a different body answers 409.
+- **Full state:** events carry the full current state plus an `eventVersion` (per truck for A2, per work order for B6). Keep the highest, ignore lower ones. Times are UTC ISO 8601 ending in `Z`; plain dates are `YYYY-MM-DD` in Asia/Manila.
+
+### The retry rule
+
+| Answer | Sender does |
+|---|---|
+| any 2xx | done |
+| 401, 403, 408, 429, 5xx, network error, timeout (5 s) | retry after 30 s, doubling up to 1 hour |
+| any other 4xx | failed at once; keep the code and show it to an Admin |
+| still failing 24 hours after the first try | failed |
+
+A failed message gets a Retry button for the sender's Admin, and Retry restarts the 24 hours. Messages for one truck (A2) or one work order (B4 to B6) go in order: a later one waits while an earlier one is failed. The hold request (B3) is the exception: staff are waiting on it, so it's tried once and staff try again.
+
+### Flags for affected work
+
+BMS keeps one flag per booking with its cause, shared with repairs ([bms-vrms-integration.md](bms-vrms-integration.md#flag-for-affected-work)), so Operations has one list to work through:
+
+| Cause | Label | Clears when |
+|---|---|---|
+| Truck unavailable or deactivated (A), only the trips in [the window](#which-trips-get-flagged) | "Needs update" | reassigned, rescheduled, or the truck is Available again |
+| Maintenance confirmed with an override on that date (B) | "Clashes with maintenance WO-…" | reassigned, rescheduled, or the maintenance moves or is cancelled |
+
+### Auth grants
+
+| Client | Audience | Scopes | For | Granted in welinc-auth today |
+|---|---|---|---|---|
+| `bms` | `VMMS` | `fleet.read` | route A1 | yes |
+| `vmms` | `BMS` | `fleet.availability.write`, `fleet.change.write` | routes A2, A3 | yes (since 2026-11-27, VRMS spec 0029) |
+| `vmms` | `BMS` | `schedule.read` (B1, B2), `maintenance.write` (B3 to B6) | routes B1 to B6 | no: added once VMMS agrees the B1 to B6 shapes |
+
+"Today" means `welinc-auth/prisma/seeds/clients.seed.ts`, applied locally and on staging on 2026-11-27. Only Flow B's scopes are still missing. The shared services lead adds them in welinc-auth once VMMS agrees the B1 to B6 shapes. The hold routes need no new scope: they use `maintenance.write`, like the cancellation. Until then those calls are refused at the token request.
+
+### Today's VMMS senders
+
+Today's VMMS senders (A2, A3) don't follow the [retry rule](#the-retry-rule) exactly. They retry failures starting at 30 s and doubling up to 1 hour, with no 24-hour limit and no Admin retry. A2 marks a 400 failed for good and lets that truck's later events through (`bms-availability.service.ts`); it retries every other failure and keeps one truck's events in order (a later one waits while an earlier one is retrying). A3 still retries every failure, 400 included. It sends in time order but holds nothing back, so a later fleet change can arrive before an earlier one that is still retrying. That is harmless for BMS, which reads the record fresh on every A3. The [VMMS checklist](#vmms-checklist) asks VMMS to stop retrying a 400 in A3.
+
+## Routes
+
+| # | Caller → served by | Route | Scope | Built |
+|---|---|---|---|---|
+| A1 | BMS → VMMS | `GET /vmms/fleet/vehicles`, `/vehicles/:id`, `/garages` | `fleet.read` | yes, both |
+| A2 | VMMS → BMS | `POST /bms/integrations/vmms/vehicle-availability` | `fleet.availability.write` | BMS yes; grant yes; VMMS sender built but failing (see the VMMS checklist) |
+| A3 | VMMS → BMS | `POST /bms/integrations/vmms/fleet-changes` | `fleet.change.write` | yes, both; grant yes |
+| B1 | VMMS → BMS | `GET /bms/integrations/vmms/vehicles/:vmmsVehicleId/schedule` | `schedule.read` | no |
+| B2 | VMMS → BMS | `GET /bms/integrations/vmms/vehicles/:vmmsVehicleId/maintenance-check` | `schedule.read` | no |
+| B3 | VMMS → BMS | `POST /bms/integrations/vmms/maintenance-holds` | `maintenance.write` | no |
+| B4 | VMMS → BMS | `POST /bms/integrations/vmms/maintenance-holds/:holdId/confirm` | `maintenance.write` | no |
+| B5 | VMMS → BMS | `POST /bms/integrations/vmms/maintenance-holds/:holdId/release` | `maintenance.write` | no |
+| B6 | VMMS → BMS | `POST /bms/integrations/vmms/maintenance-events` | `maintenance.write` | no |
+
+Route A1 is called on the internal network at `VMMS_INTERNAL_URL` ([fleet-api.md](fleet-api.md)). Every other route goes through the suite gateway.
+
+## Flow A: fleet list and availability (VMMS > BMS)
+
+BMS shows VMMS's garages and trucks with their live status, so Admin and Operations see which trucks can be assigned. BMS never edits fleet records.
+
+1. **BMS loads the fleet** (route A1): garages, and each truck's plate, type, capacity, garage and status. Read only; the truck page shows "Managed in VMMS".
+2. **BMS adds its own side:** a truck VMMS marks Available that has a Job Order today shows "Assigned" with the JO number. Filters: garage, status, truck type.
+3. **VMMS tells BMS when the fleet changes** (routes A2 and A3): status changes, and trucks or garages added, edited, moved or deactivated.
+4. **BMS updates and flags:** the page updates right away. The bookings and Job Orders the truck can't serve are flagged "Needs update", with Operations and Customer Support notified. Only the trips inside the [window](#which-trips-get-flagged) are flagged, not every upcoming trip.
+5. **BMS checks again before assigning:** it reads the one truck fresh from VMMS (the list is cached 30 s, this read never is) and refuses it with its [reason](#when-assignment-is-refused), even when the list on screen is a few minutes old. The Available check is built. The other reasons are new.
+6. **BMS catches up once a day** ([daily catch-up](#daily-catch-up)), so a lost message can't leave a wrong status for long.
+
+### Which trips get flagged
+
+A status change doesn't say how long the truck will be out, so BMS flags only the trips inside the smallest window it knows:
+
+| The truck is… | BMS flags trips… |
+|---|---|
+| Under Maintenance, inside a confirmed Flow B block | on the block's dates only. Trips flagged "Clashes with maintenance WO-…" at confirm aren't flagged a second time |
+| Under Repair, after VRMS sent an expected return (route C2) | before the expected return, as "Affected by repair REP-…" ([Flow C](bms-vrms-integration.md#flow-c-repairs-and-job-orders-bms--vrms)) |
+| Under Repair or Under Maintenance, with no date known | in the next **7 days** (proposed; see [open questions](#open-questions)). The [daily catch-up](#daily-catch-up) flags new trips as they come inside the 7 days |
+| Deactivated or deleted | every upcoming trip: the truck isn't coming back |
+
+When a date arrives later (C2 or a Flow B block), BMS swaps the 7-day window for that date: it flags trips that are now affected and clears flags on trips that are now safe. When the truck turns Available, every "Needs update" flag on it clears.
+
+### When assignment is refused
+
+BMS reads the one truck fresh at every assignment and refuses for the first reason that applies. The dispatcher sees the message and picks another truck.
+
+| Reason | Answer | The dispatcher sees |
+|---|---|---|
+| VMMS doesn't answer in 3 s, or answers 5xx | 503 `FLEET_UNAVAILABLE` | "VMMS is offline. Try again in a moment." |
+| Deleted or unknown truck (VMMS answers 404) | 409 `VEHICLE_UNAVAILABLE`, as built ([`vmms-fleet.provider.ts`](../../welinc-backend-bms/bms-dispatch-service/src/fleet/vmms-fleet.provider.ts)) | "This truck is no longer in VMMS." |
+| Deactivated truck (`isActive` false) | 409 `VEHICLE_UNAVAILABLE` | "This truck was retired in VMMS." |
+| Status isn't Available | 409 `VEHICLE_UNAVAILABLE` | "This truck is Under Repair" (or Under Maintenance) |
+| Date held for maintenance (B3) | 409 `VEHICLE_ON_MAINTENANCE_HOLD` | "Maintenance is being scheduled in VMMS for this date." |
+| Date blocked for maintenance (B4) | 409 `VEHICLE_MAINTENANCE_BLOCKED` | "Maintenance scheduled on this date (VMMS WO-…)." |
+| Truck already taken on that date | dispatch's existing answer | unchanged |
+
+A deleted, deactivated or not-Available truck all answer `VEHICLE_UNAVAILABLE`, and only the message differs. Refusing a deactivated truck needs VMMS to add `isActive` to the single-truck read ([VMMS checklist](#vmms-checklist)). Until it does, a deactivated truck passes this check.
+
+### Daily catch-up
+
+Messages can be lost: a VMMS sender gives up after 24 hours, or an event fails for good. To fix that without help from VMMS, BMS catches up once a day (proposed 02:00 Asia/Manila) and every time it starts:
+
+1. Read the full list (route A1, not the cache).
+2. **A different status:** apply it as if route A2 had sent it, with the same flags and notifications. The fresh read wins, and BMS keeps the stored `eventVersion`, so the next real A2 still applies.
+3. **A truck missing from the list:** treat it as deactivated (the list holds only active trucks).
+4. **Roll the 7-day window forward:** flag trips that just came inside it ([which trips get flagged](#which-trips-get-flagged)).
+5. Record how many trucks it fixed, for the BMS Admin.
+
+If VMMS is offline, the catch-up tries again in an hour and changes nothing in the meantime.
+
+### Route A1: fleet reads (BMS reads, as built)
+
+See [fleet-api.md](fleet-api.md): `FleetVehicle` with `status` `AVAILABLE`, `UNDER_REPAIR` or `UNDER_MAINTENANCE`. Proposed addition: `isActive: boolean` on the single-truck read, so BMS can refuse a deactivated truck ([VMMS checklist](#vmms-checklist)). The list already leaves inactive trucks out.
+
+### Route A2: truck status (VMMS sends, BMS receives)
+
+As VMMS's sender builds it (`bms-availability.service.ts`), one per status change:
+
+```ts
+{
+  eventId: string;
+  eventVersion: number;          // per truck: VMMS vehicles.availabilityVersion; keep the highest, ignore lower
+  vmmsVehicleId: string;
+  vehiclePlate: string;
+  status: 'AVAILABLE' | 'UNDER_REPAIR' | 'UNDER_MAINTENANCE';
+  occurredAt: string;
+}
+```
+
+| BMS answers (proposed) | When |
+|---|---|
+| 202 `{ eventId, duplicate: false }` | applied, or ignored because a higher version is already in |
+| 202 `{ …, duplicate: true }` | the same event again |
+| 409 `EVENT_ID_REUSED` | the same id with a different body |
+| 400 | a bad id, version or status |
+
+VMMS treats only 200 and 202 as done. BMS never answers 4xx for a truck it doesn't know: it stores the status and reads the truck on the next list.
+
+### Route A3: fleet change (VMMS sends, BMS receives)
+
+```ts
+{
+  eventId: string;
+  entityType: 'VEHICLE' | 'GARAGE';
+  entityId: string;              // VMMS vehicles.id or garages.id
+  changeType: 'VEHICLE_CREATED' | 'VEHICLE_IMPORTED' | 'VEHICLE_UPDATED' | 'VEHICLE_DELETED' | 'VEHICLE_DEACTIVATED'
+            | 'ODOMETER_UPDATED' | 'GARAGE_CREATED' | 'GARAGE_UPDATED' | 'GARAGE_DELETED';
+  occurredAt: string;
+}
+```
+
+As VMMS's sender builds it (`bms-fleet-changes.service.ts`); the change types are every value VMMS records today. BMS answers 202 and reads the record fresh (route A1). It never uses the message's fields beyond the ids. `VEHICLE_DELETED` is VMMS's soft delete (`deletedAt` set, `isActive` false). `VEHICLE_DEACTIVATED` is new: VMMS sends it when Operations approves a truck retirement that VRMS asked for (`isActive` false; VRMS flow 4, `vrms-retirement-requests.service.ts`). BMS treats both the same way: it flags that truck's upcoming bookings and Job Orders "Needs update". A move to another garage arrives as `VEHICLE_UPDATED`. `ODOMETER_UPDATED` needs nothing in BMS.
+
+## Flow B: maintenance dates (VMMS <> BMS)
+
+Before VMMS books preventive maintenance, it checks the truck's trips in BMS, so maintenance lands on days the truck isn't needed.
+
+**Why a hold:** the date check (B2) is read only. Without a hold, a dispatcher could book the truck in the gap between BMS saying "free" and VMMS's confirmation arriving, and both would end up on the same day. The hold closes that gap: BMS checks and blocks in one step, so nothing can slip in between. In exchange, both sides take on hold expiry and recovery.
+
+1. **VMMS plans maintenance:** it comes due by date or distance. VMMS proposes a start date and length, for example "Nov 26, 1 day".
+2. **VMMS reads the truck's upcoming schedule** (route B1) **and checks the proposed dates** (route B2). This is a preview: nothing is held yet.
+3. **VMMS requests a hold** for the chosen dates (route B3). In one step, BMS checks for trips and, if the dates are clear, blocks new assignments on them for a short time. If there's a conflict, BMS refuses and lists it, unless VMMS sent an override.
+4. **Urgent maintenance despite trips:** VMMS staff can override with a reason (for example an overdue safety item). BMS takes the hold anyway. The existing trips stay as they are until the hold is confirmed.
+5. **VMMS saves the schedule and confirms the hold** (route B4). BMS turns it into the permanent date block and shows "Maintenance scheduled (VMMS WO-…)". On an override, it also flags the clashing work "Clashes with maintenance WO-…" and notifies Operations and Customer Support.
+6. **If saving fails or staff cancel, VMMS releases the hold** (route B5). If VMMS never confirms or releases, the hold **expires on its own** after the [timeout](#hold-timeout) and the dates are free again.
+7. **BMS refuses assignment on a held or blocked date**: "maintenance being scheduled in VMMS" for a hold, the WO number for a block.
+8. **VMMS moves the maintenance** with a new hold on the new dates (B3, same `maintenanceScheduleId`) and confirms it (B4). The confirm replaces the old block in one step. **VMMS cancels** with route B6, and BMS removes the block and checks its bookings again. When the maintenance starts, the truck turns Under Maintenance through route A2.
+
+### Hold timeout
+
+A hold lasts **15 minutes** (proposed; see [open questions](#open-questions)), counted from when BMS created it. That's long enough for VMMS to save and confirm, even with retries, and short enough that a lost hold doesn't block dispatch for long.
+
+- BMS treats a hold as gone once `expiresAt` has passed, at the moment it checks, so no cleanup timer has to run first. A cleanup job can remove old rows later.
+- A confirm on an expired or released hold answers 410 `HOLD_EXPIRED`, and VMMS recovers: it requests a new hold for the same dates (B3). If they're still clear, it confirms that one. If they now clash, it marks the schedule "Needs date check" so VMMS staff pick again or override.
+- Release is safe to repeat: releasing an expired, released or unknown hold still answers 200.
+
+### Route B1: upcoming schedule (BMS serves)
+
+`GET …/schedule?days=14` (1 to 31). The same answer as [repair route 9](repair-integration.md#route-9-upcoming-trips-bms-serves):
+
+```ts
+{ items: {
+  bookingNumber: string;           // BN-…
+  jobOrderNumber: string | null;   // JO-…
+  serviceDate: string;             // YYYY-MM-DD
+  dispatchTime: string | null;     // HH:MM
+  status: string;
+}[] }
+```
+
+`DispatchAssignment` rows for that `vehicleId` whose `state` is `PENDING` or `CONFIRMED`, from today (Asia/Manila), ordered by date and time. No client name, address or rate. Subcon rows have no `vehicleId`, so they never appear. `RELEASING` is left out on purpose, although dispatch's own active list counts it: that truck is being taken off the trip, so the trip is no longer its.
+
+### Route B2: date check (BMS serves)
+
+`GET …/maintenance-check?start=YYYY-MM-DD&days=1` (`days` 1 to 14):
+
+```ts
+{
+  conflict: boolean;
+  conflicts: { bookingNumber: string; jobOrderNumber: string | null; serviceDate: string; dispatchTime: string | null; status: string }[];
+  nearestFreeStarts: string[];     // up to 3 start dates (YYYY-MM-DD) within 30 days with no trip for `days` days; empty if none
+}
+```
+
+Read only: nothing is held, so the answer can be out of date a moment later. Only a hold (B3) reserves dates. A date already blocked by another work order counts as a conflict and is listed with `jobOrderNumber: null` and `status: 'MAINTENANCE WO-…'`. A date held by another hold is listed the same way, with `status: 'MAINTENANCE HOLD'`.
+
+### Route B3: hold request (VMMS calls, BMS serves)
+
+Staff are waiting on this call, so VMMS doesn't put it in its outbox: it shows an error and staff try again.
+
+```ts
+{
+  holdRequestId: string;             // VMMS-made id; the same id again returns the same hold
+  vmmsVehicleId: string;
+  vehiclePlate: string;
+  maintenanceScheduleId: string;     // VMMS schedule this hold is for
+  startDate: string;                 // YYYY-MM-DD, first day to hold
+  endDate: string;                   // YYYY-MM-DD, last day, inclusive; at most 14 days
+  override: { reason: string } | null; // urgent: hold despite conflicts; reason required (1 to 500 characters)
+}
+```
+
+**Atomic check:** BMS takes the same per-truck lock that dispatch takes to assign the truck, checks the truck's `PENDING` and `CONFIRMED` assignments and its other holds and blocks on those dates, and creates the hold before letting the lock go. Dispatch checks holds and blocks under that lock too, so only one of the two can win a date.
+
+| BMS answers | When |
+|---|---|
+| 201 `{ holdId, expiresAt, conflicts: [], override: false }` | dates clear: hold created |
+| 201 `{ holdId, expiresAt, conflicts: [ … ], override: true }` | override: hold created despite the listed conflicts |
+| 200 `{ …, duplicate: true }` | the same `holdRequestId` and body again: the same hold |
+| 409 `MAINTENANCE_CONFLICT` `{ conflicts, nearestFreeStarts }` | conflicts and no override: nothing held (the same shapes as B2) |
+| 409 `EVENT_ID_REUSED` | the same `holdRequestId` with a different body |
+| 400 | bad dates (`endDate` before `startDate`, more than 14 days), ids, or an override without a reason |
+
+### Routes B4 and B5: confirm and release (VMMS calls, BMS serves)
+
+Both go through VMMS's outbox with the [retry rule](#the-retry-rule). Retrying either one is harmless.
+
+**B4 confirm**, `POST …/maintenance-holds/:holdId/confirm`:
+
+```ts
+{
+  workOrderNumber: string;           // WO-…
+  maintenanceScheduleId: string;     // must match the hold
+}
+```
+
+| BMS answers | When |
+|---|---|
+| 200 `{ holdId, blocked: true }` | the hold is now the permanent block, replacing any earlier block for that `maintenanceScheduleId` (a move). Clashing work is flagged on an override |
+| 200 `{ …, duplicate: true }` | already confirmed with the same body |
+| 410 `HOLD_EXPIRED` | expired or released: nothing blocked. VMMS recovers ([hold timeout](#hold-timeout)); it doesn't retry |
+| 400 | `maintenanceScheduleId` doesn't match the hold |
+
+**B5 release**, `POST …/maintenance-holds/:holdId/release`, with no body. It always answers 200 `{ holdId, released: true }`, including for a hold that already expired, was already released or is unknown. Releasing a hold that's already confirmed answers 409 `HOLD_CONFIRMED`: cancel it with B6 instead.
+
+### Route B6: cancellation (VMMS sends, BMS receives)
+
+For maintenance that's already confirmed. Moving goes through B3 and B4.
+
+```ts
+{
+  eventId: string;
+  eventVersion: number;              // per work order; keep the highest, ignore lower
+  eventType: 'CANCELLED';
+  vmmsVehicleId: string;
+  maintenanceScheduleId: string;
+  workOrderNumber: string;           // WO-…
+  occurredAt: string;
+}
+```
+
+| BMS answers | When |
+|---|---|
+| 202 `{ eventId, duplicate: false }` | block removed, and bookings checked again |
+| 202 `{ …, duplicate: true }` | the same event again |
+| 409 `EVENT_ID_REUSED` | the same id with a different body |
+| 400 | bad ids |
+
+## Open questions
+
+1. **Flow B route shapes** (B1 to B6) are a BMS proposal for VMMS to review before either side builds them.
+2. **Hold timeout:** 15 minutes is a proposal. VMMS and BMS agree the number before building.
+3. **Who may override:** which VMMS roles may send an override, and whether BMS should limit how often one truck can be overridden.
+4. **The 7-day window:** how far ahead BMS flags trips when it doesn't know how long a truck will be out. 7 days is a proposal.
+5. **`isActive` on the single-truck read:** VMMS agrees to add it, and [fleet-api.md](fleet-api.md) is updated to match.
+
+Settled:
+
+- **The offline list** (agreed 2026-11-27): when VMMS is down, the list shows the last copy with "VMMS offline, last updated …", and assignment keeps reading fresh and refusing with 503 `FLEET_UNAVAILABLE`. Showing an old copy is fine; acting on one isn't. [fleet-api.md](fleet-api.md#bms-rules) is updated to match.
+- **Flow B scopes** (agreed 2026-11-27): `schedule.read` and `maintenance.write` for client `vmms` on audience `BMS` get added in welinc-auth once VMMS agrees the B1 to B3 shapes (now B1 to B6 with the hold; the scopes stay the same).
