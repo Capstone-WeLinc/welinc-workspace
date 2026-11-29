@@ -14,7 +14,7 @@ The passwords are public on purpose: these are test accounts only.
 Admins (and `state.unverified@`) type a 6 digit code from their email when they sign in. Seed addresses aren't real inboxes, so:
 
 - **Your machine:** the code is printed in the auth log: `docker logs welinc_auth_service`.
-- **Staging:** the code goes to the team inbox `welinc.demo@gmail.com`. Each account has its own tag: `vrms.admin@welinc.com` gets mail at `welinc.demo+vrms.admin@gmail.com`, so search `to:welinc.demo+vrms.admin`. Ask the lead for access.
+- **Staging:** the code goes to the team inbox `welinc.demo@gmail.com`. Each account has its own tag: `vrms.admin@welinc.com` gets mail at `welinc.demo+vrms.admin@gmail.com`, so search `to:welinc.demo+vrms.admin`. Ask the lead for access. Only welinc-auth's mail is redirected this way (its `seedMailRedirect` setting): VRMS notification email goes to the account's own `@welinc.com` address, which isn't a real inbox. To see one arrive, change a mechanic's email to a `welinc.demo+…@gmail.com` address first.
 - **Real addresses** (an account you made with your own Gmail) get real mail, on your machine too. Don't send codes or resets to real people while testing.
 
 ## Suite admin
@@ -101,12 +101,125 @@ Admins (and `state.unverified@`) type a 6 digit code from their email when they 
 
 ### Mechanics and crew
 
-| Group | Count | Ids | Roles | Password |
+**Named mechanics** (the ones to use first):
+
+| Id | Email | Name | Roles | Password |
 |---|---|---|---|---|
-| Named mechanics | 5 | 4101 to 4105 (`mech.juan@`, `mech.pedro@`, `mech.rommel@`, `mech.isabel@`, `mech.carl@`) | VRMS Mechanic, VMMS Mechanic | `mechanic1234` |
-| Bulk mechanics | 60 | 4201 to 4260 | VRMS Mechanic, VMMS Mechanic | `mechanic1234` |
-| BMS drivers | 12 | 3401 to 3412 (`driver.ramon@` to `driver.antonio@`) | BMS Driver | `driver1234` |
-| BMS helpers | 20 | 3501 to 3520 (`helper.markanthony@` to `helper.bryan@`) | BMS Helper | `helper1234` |
+| 4101 | `mech.juan@welinc.com` | Juan dela Cruz | VRMS Mechanic, VMMS Mechanic | `mechanic1234` |
+| 4102 | `mech.pedro@welinc.com` | Pedro Santos | VRMS Mechanic, VMMS Mechanic | `mechanic1234` |
+| 4103 | `mech.rommel@welinc.com` | Rommel Cruz | VRMS Mechanic, VMMS Mechanic | `mechanic1234` |
+| 4104 | `mech.isabel@welinc.com` | Isabel Reyes | VRMS Mechanic, VMMS Mechanic | `mechanic1234` |
+| 4105 | `mech.carl@welinc.com` | Carl Santos | VRMS Mechanic, VMMS Mechanic | `mechanic1234` |
+
+**BMS drivers:**
+
+| Id | Email | Name | Roles | Password | Phone |
+|---|---|---|---|---|---|
+| 3401 | `driver.ramon@welinc.com` | Ramon Dela Cruz | BMS Driver | `driver1234`  `+639171234501` |
+| 3402 | `driver.danilo@welinc.com` | Danilo Ramos | BMS Driver | `driver1234`  `+639171234502` |
+| 3403 | `driver.edgardo@welinc.com` | Edgardo Santos | BMS Driver | `driver1234`  `+639171234503` |
+| 3404 | `driver.eduardo@welinc.com` | Eduardo Bautista | BMS Driver | `driver1234`  `+639171234504` |
+| 3405 | `driver.rogelio@welinc.com` | Rogelio Mendoza | BMS Driver | `driver1234`  `+639171234505` |
+| 3406 | `driver.ernesto@welinc.com` | Ernesto Villanueva | BMS Driver | `driver1234`  `+639171234506` |
+| 3407 | `driver.alberto@welinc.com` | Alberto Garcia | BMS Driver | `driver1234`  `+639171234507` |
+| 3408 | `driver.ricardo@welinc.com` | Ricardo Aquino | BMS Driver | `driver1234`  `+639171234508` |
+| 3409 | `driver.fernando@welinc.com` | Fernando Castillo | BMS Driver | `driver1234`  `+639171234509` |
+| 3410 | `driver.manuel@welinc.com` | Manuel Reyes | BMS Driver | `driver1234`  `+639171234510` |
+| 3411 | `driver.jose@welinc.com` | Jose Navarro | BMS Driver | `driver1234`  `+639171234511` |
+| 3412 | `driver.antonio@welinc.com` | Antonio Flores | BMS Driver | `driver1234`  `+639171234512` |
+
+**BMS helpers:**
+
+| Id | Email | Name | Roles | Password | Phone |
+|---|---|---|---|---|---|
+| 3501 | `helper.markanthony@welinc.com` | Mark Anthony Cruz | BMS Helper | `helper1234`  `+639172350001` |
+| 3502 | `helper.johnpaul@welinc.com` | John Paul Reyes | BMS Helper | `helper1234`  `+639172350002` |
+| 3503 | `helper.christian@welinc.com` | Christian Bautista | BMS Helper | `helper1234`  `+639172350003` |
+| 3504 | `helper.jerome@welinc.com` | Jerome Santos | BMS Helper | `helper1234`  `+639172350004` |
+| 3505 | `helper.kevin@welinc.com` | Kevin Mendoza | BMS Helper | `helper1234`  `+639172350005` |
+| 3506 | `helper.ryan@welinc.com` | Ryan Villanueva | BMS Helper | `helper1234`  `+639172350006` |
+| 3507 | `helper.joshua@welinc.com` | Joshua Garcia | BMS Helper | `helper1234`  `+639172350007` |
+| 3508 | `helper.markjoseph@welinc.com` | Mark Joseph Aquino | BMS Helper | `helper1234`  `+639172350008` |
+| 3509 | `helper.carlo@welinc.com` | Carlo Castillo | BMS Helper | `helper1234`  `+639172350009` |
+| 3510 | `helper.jayson@welinc.com` | Jayson Torres | BMS Helper | `helper1234`  `+639172350010` |
+| 3511 | `helper.arnel@welinc.com` | Arnel Ramos | BMS Helper | `helper1234`  `+639172350011` |
+| 3512 | `helper.rodel@welinc.com` | Rodel Fernandez | BMS Helper | `helper1234`  `+639172350012` |
+| 3513 | `helper.jomar@welinc.com` | Jomar Pascual | BMS Helper | `helper1234`  `+639172350013` |
+| 3514 | `helper.renato@welinc.com` | Renato Salazar | BMS Helper | `helper1234`  `+639172350014` |
+| 3515 | `helper.dennis@welinc.com` | Dennis Ocampo | BMS Helper | `helper1234`  `+639172350015` |
+| 3516 | `helper.allan@welinc.com` | Allan Domingo | BMS Helper | `helper1234`  `+639172350016` |
+| 3517 | `helper.vincent@welinc.com` | Vincent Manalo | BMS Helper | `helper1234`  `+639172350017` |
+| 3518 | `helper.jerwin@welinc.com` | Jerwin Soriano | BMS Helper | `helper1234`  `+639172350018` |
+| 3519 | `helper.paolo@welinc.com` | Paolo Mercado | BMS Helper | `helper1234`  `+639172350019` |
+| 3520 | `helper.bryan@welinc.com` | Bryan Galang | BMS Helper | `helper1234`  `+639172350020` |
+
+<details>
+<summary><strong>Bulk mechanics</strong> (60, ids 4201 to 4260, VRMS Mechanic and VMMS Mechanic, password <code>mechanic1234</code>)</summary>
+
+| Id | Email | Name |
+|---|---|---|
+| 4201 | `edgardo.gonzales1@welinc.com` | Edgardo Gonzales |
+| 4202 | `ramon.bulaon2@welinc.com` | Ramon Bulaon |
+| 4203 | `arnel.perez3@welinc.com` | Arnel Perez |
+| 4204 | `bernardo.aquino4@welinc.com` | Bernardo Aquino |
+| 4205 | `catalino.torres5@welinc.com` | Catalino Torres |
+| 4206 | `dionisio.delacruz6@welinc.com` | Dionisio dela Cruz |
+| 4207 | `juan.panganiban7@welinc.com` | Juan Panganiban |
+| 4208 | `pedro.lopez8@welinc.com` | Pedro Lopez |
+| 4209 | `rommel.sebastian9@welinc.com` | Rommel Sebastian |
+| 4210 | `roberto.guzman10@welinc.com` | Roberto Guzman |
+| 4211 | `generoso.ramos11@welinc.com` | Generoso Ramos |
+| 4212 | `jaime.reyes12@welinc.com` | Jaime Reyes |
+| 4213 | `manuel.mendoza13@welinc.com` | Manuel Mendoza |
+| 4214 | `restituto.mercado14@welinc.com` | Restituto Mercado |
+| 4215 | `reynaldo.bautista15@welinc.com` | Reynaldo Bautista |
+| 4216 | `salvador.tolentino16@welinc.com` | Salvador Tolentino |
+| 4217 | `vicente.ocampo17@welinc.com` | Vicente Ocampo |
+| 4218 | `wilfredo.soriano18@welinc.com` | Wilfredo Soriano |
+| 4219 | `renato.castillo19@welinc.com` | Renato Castillo |
+| 4220 | `gregorio.delrosario20@welinc.com` | Gregorio del Rosario |
+| 4221 | `leopoldo.corpuz21@welinc.com` | Leopoldo Corpuz |
+| 4222 | `rolando.cruz22@welinc.com` | Rolando Cruz |
+| 4223 | `armando.castro23@welinc.com` | Armando Castro |
+| 4224 | `francisco.pascual24@welinc.com` | Francisco Pascual |
+| 4225 | `ernesto.dizon25@welinc.com` | Ernesto Dizon |
+| 4226 | `fernando.garcia26@welinc.com` | Fernando Garcia |
+| 4227 | `mario.villanueva27@welinc.com` | Mario Villanueva |
+| 4228 | `antonio.espiritu28@welinc.com` | Antonio Espiritu |
+| 4229 | `joseph.gomez29@welinc.com` | Joseph Gomez |
+| 4230 | `alberto.santiago30@welinc.com` | Alberto Santiago |
+| 4231 | `ricardo.valdez31@welinc.com` | Ricardo Valdez |
+| 4232 | `ferdinand.santos32@welinc.com` | Ferdinand Santos |
+| 4233 | `eduardo.gonzales33@welinc.com` | Eduardo Gonzales |
+| 4234 | `roger.bulaon34@welinc.com` | Roger Bulaon |
+| 4235 | `enrique.perez35@welinc.com` | Enrique Perez |
+| 4236 | `luis.aquino36@welinc.com` | Luis Aquino |
+| 4237 | `carlos.torres37@welinc.com` | Carlos Torres |
+| 4238 | `oscar.delacruz38@welinc.com` | Oscar dela Cruz |
+| 4239 | `winston.panganiban39@welinc.com` | Winston Panganiban |
+| 4240 | `benjamin.lopez40@welinc.com` | Benjamin Lopez |
+| 4241 | `danilo.sebastian41@welinc.com` | Danilo Sebastian |
+| 4242 | `edgardo.guzman42@welinc.com` | Edgardo Guzman |
+| 4243 | `ramon.ramos43@welinc.com` | Ramon Ramos |
+| 4244 | `arnel.reyes44@welinc.com` | Arnel Reyes |
+| 4245 | `bernardo.mendoza45@welinc.com` | Bernardo Mendoza |
+| 4246 | `catalino.mercado46@welinc.com` | Catalino Mercado |
+| 4247 | `dionisio.bautista47@welinc.com` | Dionisio Bautista |
+| 4248 | `juan.tolentino48@welinc.com` | Juan Tolentino |
+| 4249 | `pedro.ocampo49@welinc.com` | Pedro Ocampo |
+| 4250 | `rommel.soriano50@welinc.com` | Rommel Soriano |
+| 4251 | `roberto.castillo51@welinc.com` | Roberto Castillo |
+| 4252 | `generoso.delrosario52@welinc.com` | Generoso del Rosario |
+| 4253 | `jaime.corpuz53@welinc.com` | Jaime Corpuz |
+| 4254 | `manuel.cruz54@welinc.com` | Manuel Cruz |
+| 4255 | `restituto.castro55@welinc.com` | Restituto Castro |
+| 4256 | `reynaldo.pascual56@welinc.com` | Reynaldo Pascual |
+| 4257 | `salvador.dizon57@welinc.com` | Salvador Dizon |
+| 4258 | `vicente.garcia58@welinc.com` | Vicente Garcia |
+| 4259 | `wilfredo.villanueva59@welinc.com` | Wilfredo Villanueva |
+| 4260 | `renato.espiritu60@welinc.com` | Renato Espiritu |
+
+</details>
 
 Drivers and helpers carry a `+63` phone. BMS no longer gives crew an employee ID (spec bms/0012), so they're matched by their account id.
 

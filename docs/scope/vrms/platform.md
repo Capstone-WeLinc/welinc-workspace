@@ -78,6 +78,7 @@ spec [0026](../../specs/vrms/0026-api-docs/index.md) · code in `welinc-auth/src
   - [x] backend-vrms: the same setup copied, tags, schemes, generic errors, the four ticket response classes and tests (AC-1 to AC-9, AC-12)
 - [x] Verify it: `/check verify API docs`
 - [x] Test it: `/test API docs`
+- Note (2026-11-29, replan, from the notifications build): the `ApiGenericErrors` helper leaves 401 off about 21 user routes that list their own errors. A small separate fix in welinc-backend-vrms, then `npm run openapi`; the row stays `done`.
 
 ### 69. Security checks · in-progress
 Free checks that catch leaks and weaknesses, with reports to cite in the papers. Added 2026-11-16. No spec needed: the tools and their place are settled.
