@@ -114,21 +114,23 @@ VRMS seeds these rows on its side with the ids below, whether or not your seed h
 
 | Request id | Job order | On which repair | Received | Reason | Outcome in VRMS |
 |---|---|---|---|---|---|
-| `5eed0032-0000-4000-8000-000000000301` | `JO-<year>-0901` | a ticket that was open then, closed since | about 120 days before the run | "Customer moved the delivery to Friday; the truck is booked for it" | granted: priority raised to High, due date moved earlier |
-| `5eed0032-0000-4000-8000-000000000302` | `JO-<year>-0902` | a ticket that was open then, closed since | about 25 days before | "Two bookings this weekend need this truck" | declined: "Parts arrive Thursday; it can't be finished sooner" |
-| `5eed0032-0000-4000-8000-000000000303` | `JO-<year>-0903` | the ticket open on the day of the run | the day of the run | "Booked for a Monday morning move in Sta. Rosa" | waiting for a decision |
+| `5eed0032-0000-4000-8000-000000000301` | `JO-<year>-0901` | the newest ticket after the waiting one's (an open one first, else the most recently closed) | while that ticket was open | "Customer moved the delivery to Friday; the truck is booked for it" | granted: priority raised to High (Critical when it was High already), due date moved earlier |
+| `5eed0032-0000-4000-8000-000000000302` | `JO-<year>-0902` | the next newest ticket | while that ticket was open | "Two bookings this weekend need this truck" | declined: "Parts arrive Thursday; it can't be finished sooner" |
+| `5eed0032-0000-4000-8000-000000000303` | `JO-<year>-0903` | a ticket open on the day of the run (the first in the shop) | while it is open, in the last few days | "Booked for a Monday morning move in Sta. Rosa" | waiting for a decision |
 
-`<year>` is the Manila year the request was received. `neededBy` is a date a few days after it was received. The body follows the expedite route in [repair-integration.md](repair-integration.md): `requestId`, `vmmsVehicleId`, `jobOrderNumber`, `reason`, `neededBy`.
+`<year>` is the Manila year the request was received. With few trucks in the shop the decided requests sit on recently closed tickets, so their dates follow those tickets (VRMS spec 0032, AC-16). `neededBy` is a date a few days after it was received. The body follows the expedite route in [repair-integration.md](repair-integration.md): `requestId`, `vmmsVehicleId`, `jobOrderNumber`, `reason`, `neededBy`.
 
 ## C. Asks for BMS
 
 1. **Make `npm run seed` your supported demo seed**, in each service (booking, dispatch, completion, analytics): the baseline (catalogs, drivers, helpers) plus the demo (bookings and trips), safe to run again, and runnable as a Container Apps job with `SEED_ALLOW=staging`. The reseed calls only that command, so once it seeds bookings, the next reseed shows them with no change on VRMS's side.
-2. **Spread bookings across the trucks, drivers and helpers by size and garage**: a booking for a `4W L300 FB Van` goes to a Light Duty van, and drivers mostly take trucks from their own garage.
-3. **Real looking customers and Philippine addresses**: names like a small business or a family moving house, addresses with a barangay, city and province (Marikina, Pasig, Sta. Rosa, Biñan, Calamba, Malolos, Pulilan), no "Test Customer 1".
-4. **A 12 month window that moves with today**, instead of a fixed start date, so the dashboards look live after every reseed.
-5. **Driver licences matching VRMS**: the 12 drivers below are the people.json people with your Driver role; VRMS shows these licence numbers on its tickets.
-6. **Heavy trucks**: your truck rates have no type for the Heavy Duty trucks (Forward, Giga, Hino 500, Tornado). Add one (for example a 10 wheeler wing van) if you want them bookable; otherwise BMS simply never books them.
-7. **The expedites in B** with the same ids, if you seed expedite requests.
+2. **Spread bookings across the trucks, drivers and helpers by size and garage**: a booking for a `4W L300 FB Van` goes to a Light Duty van, and drivers mostly take trucks from their own garage. One helper rides on a Light Duty job, two on a Medium or Heavy Duty one.
+3. **Volume like a working company**: about one job per working truck per working day, so roughly 15 to 25 bookings a day over the 12 months (fewer on Sundays and in the rains, more before Christmas). That gives your demand forecast a real history to learn from.
+4. **The grown crew**: people.json now holds about 24 drivers and 42 helpers (from 12 and 20), about 0.7 drivers per truck plus spare helpers for absences. When you refresh your copy of people.json, drop the exact count check in `bms-dispatch-service/scripts/seed-crew.mjs` (it throws unless there are 12 drivers and 20 helpers) in the same change. Until you refresh, nothing breaks: `linkedCrew()` in `crew-roster.ts` makes the missing driver and helper rows the first time an admin opens Team Management. Before that, a new driver signing in on mobile simply sees no jobs.
+5. **Real looking customers and Philippine addresses**: names like a small business or a family moving house, addresses with a barangay, city and province (Marikina, Pasig, Sta. Rosa, Biñan, Calamba, Malolos, Pulilan), no "Test Customer 1".
+6. **A 12 month window that moves with today**, instead of a fixed start date, so the dashboards look live after every reseed.
+7. **Driver licences matching VRMS**: the 24 drivers below are the people.json people with your Driver role; VRMS shows these licence numbers on its tickets.
+8. **Heavy trucks**: your truck rates have no type for the Heavy Duty trucks (Forward, Giga, Hino 500, Tornado). Add one (for example a 10 wheeler wing van) if you want them bookable; otherwise BMS simply never books them.
+9. **The expedites in B** with the same ids, if you seed expedite requests.
 
 | Driver | Email | People id | Licence |
 |---|---|---|---|
@@ -144,13 +146,27 @@ VRMS seeds these rows on its side with the ids below, whether or not your seed h
 | Manuel Reyes | driver.manuel@welinc.com | `00000000-0000-4000-8000-000000003410` | A62-54-808172 |
 | Jose Navarro | driver.jose@welinc.com | `00000000-0000-4000-8000-000000003411` | F68-23-102868 |
 | Antonio Flores | driver.antonio@welinc.com | `00000000-0000-4000-8000-000000003412` | P64-54-039484 |
+| Rolando Pangilinan | driver.rolando@welinc.com | `00000000-0000-4000-8000-000000003413` | J50-11-471069 |
+| Wilfredo Dizon | driver.wilfredo@welinc.com | `00000000-0000-4000-8000-000000003414` | F66-18-216449 |
+| Romeo Lagman | driver.romeo@welinc.com | `00000000-0000-4000-8000-000000003415` | J00-93-198687 |
+| Alfredo Sison | driver.alfredo@welinc.com | `00000000-0000-4000-8000-000000003416` | W37-74-944925 |
+| Leonardo Macaraeg | driver.leonardo@welinc.com | `00000000-0000-4000-8000-000000003417` | C78-61-362722 |
+| Gregorio Tolentino | driver.gregorio@welinc.com | `00000000-0000-4000-8000-000000003418` | Z20-64-231065 |
+| Nestor Bernardo | driver.nestor@welinc.com | `00000000-0000-4000-8000-000000003419` | D06-42-364292 |
+| Arturo Cabrera | driver.arturo@welinc.com | `00000000-0000-4000-8000-000000003420` | Z35-49-870849 |
+| Virgilio Dimaculangan | driver.virgilio@welinc.com | `00000000-0000-4000-8000-000000003421` | V39-07-819304 |
+| Rodrigo Samson | driver.rodrigo@welinc.com | `00000000-0000-4000-8000-000000003422` | P79-20-054328 |
+| Reynaldo Valdez | driver.reynaldo@welinc.com | `00000000-0000-4000-8000-000000003423` | W01-26-642379 |
+| Domingo Ilagan | driver.domingo@welinc.com | `00000000-0000-4000-8000-000000003424` | G96-49-861382 |
 
 ## D. Asks for VMMS
 
 1. **Let VRMS read the fleet** (the fix at the top).
 2. **Keep VRMS's integration rows on a reseed.** Your seed's `cleanDatabase` deletes them today, while your spec 0027 `verify.md` says it doesn't. Keeping them means a reseed never leaves a referral or a repair event pointing at nothing.
 3. **Keep the truck ids stable**: `seedId('vehicle:<plate>')` already does this; keep it for the new trucks too, so VRMS's link survives every reseed.
-4. **Seed the 36 trucks in A**, with their capacity (today every truck has capacity 0).
+4. **Seed the 36 trucks in A** in place of today's fixed list of 6 plates, with their capacity (today every truck has capacity 0), and preventive maintenance on every truck across the year.
 5. **Match the 12 month window**, moving with today, for schedules and work orders.
 6. **Seed the referrals in B** with the same ids, if you seed referrals.
 7. **Align the analytics mock rows** in `welinc-backend-vmms-analytics-ai` with the same trucks and window.
+8. **Your mechanics list shrinks from 70 to 20.** people.json keeps the 5 named mechanics and 10 bulk mechanics (ids 4201 to 4210) and removes the other 50 (4211 to 4260), plus `vrms.chief4@` and `vrms.chief5@`: about one mechanic per 2 to 3 trucks, since the same people do your maintenance and VRMS's repairs. The auth seed deletes the removed people like a portal delete, so your directory sync hears of it. Your seed names only the 5 named mechanics, so it still runs.
+9. **Consider one chief per garage**: VRMS now has one chief per garage (`vrms.chief@` Sta. Rosa, `vrms.chief2@` Marikina, `vrms.chief3@` Pulilan). Your own office accounts (`vmms.chief@` to `vmms.chief5@`) are yours; trimming them to three would match.
