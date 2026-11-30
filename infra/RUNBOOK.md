@@ -91,7 +91,26 @@ Always `bash infra/scripts/apply.sh staging --domains` (and `--what-if` first). 
 4. Entra app registrations: one deploy login per group plus the purge login, with GitHub federated credentials; fill `env/logins.json`, run `apply.sh shared` and `apply.sh staging` again, then `set-repo-variables.sh staging`.
 5. Brevo: add `welinc.app`, its records, and two senders: `WeLinc <noreply@welinc.app>` (welinc-auth's codes) and `WeLinc VRMS <alerts@welinc.app>` (VRMS notification email, VRMS spec 0031).
 6. Branches: `main` in auth, backend-vrms, web-portal and web-vrms was fast forwarded to `development` by hand twice (Nov 19, and Nov 20 to carry the production guard). A new subscription needs neither: nothing deploys from `main` while production isn't hosted.
-7. Push to `development` in each repo (deploys), then run the `auth-seed-staging` and `vrms-seed-staging` jobs once.
+7. Push to `development` in each repo (deploys), then reseed with `scripts/seed-demo.sh staging --confirm` (*Demo reseed* below).
+
+## Demo reseed (VRMS spec 0032)
+
+`scripts/seed-demo.sh staging` reseeds the whole suite in one order: welinc-auth, VMMS, VRMS's fleet link (a dry run, then `--confirm`), VRMS, then the four BMS services. Each step is its Container Apps job (`auth-seed-staging`, `vmms-seed-staging`, `vrms-seed-staging`, `bms-<service>-seed-staging`), and each job runs the seed image its system's migrate job ran last, so the seed always matches the schema staging is on. Deploy a seed change to `development` first, or the reseed runs the old one.
+
+1. Pick the time: at least a day before a defense, outside the 2 hour merge freeze, and again on the demo morning if you will show Temporary access or Sessions (the two live grants run out about 7 hours after the reseed, the seeded web sessions within 25 minutes).
+2. Read the plan, which changes nothing: `PATH="$HOME/.local/bin:$PATH" bash scripts/seed-demo.sh staging`. It lists each job, its command, the image it will run and what it wipes, and stops with "Not ready" when a job is missing (run `apply.sh staging --domains`) or a migrate job still runs the placeholder (deploy that repo).
+3. Run it: the same with `--confirm`, then type `staging`. Each step takes a few minutes (the VRMS seed with photos the longest, under 30); the script polls every 10 s, waits at most 35 minutes per step, prints the fleet link plan, and prints a job's log when it fails.
+4. A failed step stops the run, and the steps after it don't run. Fix the cause and run it again: every seed starts from its own cleanup. If the log didn't print, read it in Log Analytics (`ContainerAppConsoleLogs_CL`, the execution name the script printed).
+5. Whatever happens, the script sets `auth-seed-staging` and `vrms-seed-staging` back to `npm run env:check`, so a start by hand never reseeds. The group seed jobs keep `npm run seed`, which `apply.sh` sets.
+
+What it needs and what to know:
+
+- The seed jobs exist only on staging (`infra/env.bicep`); `seed-demo.sh` refuses `prod`, and only the lead runs it (the group logins have no rights on the seed jobs).
+- `auth-seed-staging` and `vrms-seed-staging` use the owner database role, since both seeds switch append only triggers off for their own rows. `vrms-seed-staging` has its own identity with Storage Blob Data Contributor on `vrms-attachments` and Storage Blob Delegator on the account, for the seed photos. A narrower role later means deleting the old assignment by hand (Bicep never removes one).
+- The fleet link calls VMMS through the gateway with VRMS's service token. While VMMS binds `/vmms/fleet/*` to the `bms` client only, step 3 fails with 403 (`docs/integration/demo-data.md`, first item).
+- The reseed wipes all VRMS demo data on staging, including tickets QA made by hand. welinc-auth keeps every real person and real action (its seed replaces only its own seed id space).
+- BMS runs `npm run seed` per service only, never its internal demo steps; staging BMS gets bookings once BMS makes that its supported demo seed.
+- Rollback: run the reseed again (the same day gives the same story), or point a seed job at an earlier commit's seed image by hand.
 
 ## Moving to another subscription
 

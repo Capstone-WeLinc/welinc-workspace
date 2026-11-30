@@ -4,7 +4,7 @@ The WeLinc fleet suite is three systems (VRMS, VMMS, BMS) on shared services (au
 
 | Workspace | Scope | Status |
 |---|---|---|
-| VRMS (Vehicle Repair Management System) | [vrms/index.md](vrms/index.md) | 8 existing, 28 done, 12 in-progress, 28 planned, 6 dropped |
+| VRMS (Vehicle Repair Management System) | [vrms/index.md](vrms/index.md) | 8 existing, 28 done, 13 in-progress, 27 planned, 6 dropped |
 | VMMS | [vmms/index.md](vmms/index.md) | 1 done, 7 in-progress (kept by the VMMS group) |
 | BMS | not added yet | |
 | Suite wide (`_root`): shared services | [_root/shared-services.md](_root/shared-services.md) | 18 done, 2 in-progress, 4 planned |

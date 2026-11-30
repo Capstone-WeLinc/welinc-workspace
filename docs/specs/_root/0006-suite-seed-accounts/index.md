@@ -3,6 +3,8 @@
 **Date**: 2026-11-09
 **Status**: Accepted
 
+> **Changed by VRMS spec [0032](../../vrms/0032-realistic-demo-data/index.md) (AC-19a), 2026-11-30:** the roster is now a realistic field crew. Drivers go from 12 to 24 (ids 3413 to 3424 added), helpers from 20 to 42 (3521 to 3542), bulk mechanics from 60 to 10 (4211 to 4260 removed), and `vrms.chief4@` and `vrms.chief5@` are removed: 129 people. The fixed totals below (60 bulk mechanics, ids 4201 to 4260, 12 drivers, 20 helpers, 145 people) are history. The auth seed deletes removed seed people by their listed ids, the way a portal delete does (`prisma/seeds/retired.seed.ts`).
+
 ## Summary
 
 Today each system makes its own copy of the same test people, and the copies have drifted apart (one email is two different people). This spec makes one list of seed people, a JSON file in welinc-auth, that every system copies and links to by fixed ids. The list covers every role in every system, several people per role, people who hold two or three systems, and four broken accounts (locked, deactivated, never verified, deleted) for testing. Running the seed again puts seed people back to their listed state without touching anyone else, and it refuses to run on production.
