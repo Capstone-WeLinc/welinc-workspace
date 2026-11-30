@@ -1,6 +1,6 @@
 # BMS crew seed: follow the grown people.json (24 drivers, 42 helpers)
 
-Status: local, not yet pushed. Backend branch (planned): `BMS/grown-crew-manifest` in `welinc-backend-bms` (into `development`); workspace branch (planned): `docs/bms-grown-crew-manifest` (into `main`).
+Status: merged. Backend: `BMS/grown-crew-manifest` into `development` (welinc-backend-bms PR #84). Spec: `docs/bms-grown-crew-manifest` into `main` (welinc-workspace PR #178).
 
 Decision history: [rationale.md](rationale.md). Review checklist: [verify.md](verify.md).
 
@@ -40,8 +40,10 @@ Our local dispatch database had 12 drivers with licences like `N01-15-102341`. N
 - `npm run seed:crew` in the dispatch container: "Crew seed complete (24 drivers, 42 helpers)". Run twice, same result, nothing duplicated.
 - Dispatch database: 24 active drivers and 42 active helpers.
 - All 24 licences match the table in demo-data.md. A typed-in licence survives a reseed; a `DEMO-1` placeholder is replaced.
+- After the auth seed (`npm run seed` in welinc-auth), `npm run test:live` passes, including "dispatch returns the 24 drivers and 42 helpers".
+- By hand: Team Management shows the grown crew with the VRMS licences, and a new driver can sign in.
 - Backend CI: `lint:ci`, `typecheck`, `build` and `test` pass.
 
 ## Deploy notes
 
-- No new settings. Run `npm run seed` in dispatch (or its seed job on staging) after the auth seed, as in the run order of [demo-data.md](../../../integration/demo-data.md#the-run-order). Without a reseed, `linkedCrew()` still creates the missing rows the first time an admin opens Team Management.
+- No new settings. Run the auth seed first: until welinc-auth is reseeded, the 12 new drivers and 22 new helpers have no account, and BMS doesn't list them. Then run `npm run seed` in dispatch (or its seed job on staging) after the auth seed, as in the run order of [demo-data.md](../../../integration/demo-data.md#the-run-order). Without a reseed, `linkedCrew()` still creates the missing rows the first time an admin opens Team Management.

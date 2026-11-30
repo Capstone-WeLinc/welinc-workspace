@@ -19,10 +19,13 @@ Steps from [index.md](index.md). Ticked only where it was actually checked.
 
 ## Web / manual
 
-- [ ] Team Management lists 24 drivers and 42 helpers, with the VRMS licence numbers
-- [ ] A new driver (for example `driver.domingo@welinc.com`) can sign in on mobile
+- [x] Team Management lists 24 drivers and 42 helpers, with the VRMS licence numbers (checked by hand, after the auth seed)
+- [x] A new driver (for example `driver.domingo@welinc.com`) can sign in (checked by hand)
+- [x] A licence edited in Team Management is kept after `npm run seed:crew` (checked by hand)
 
 ## Commands
 
-- [x] Backend CI (`npm run lint:ci`, `typecheck`, `build`, `test`) passes (before the licence change; `eslint` on `seed-crew.mjs` passes after it)
-- [ ] `npm run test:live`: stopped at `/bms/data/booking` (500, analytics database is missing `bookings.discrepancy_note`; local drift, not part of this change), before reaching the crew check
+- [x] Backend CI (`npm run lint:ci`, `typecheck`, `build`, `test`) passes on the pushed branch
+- [x] `npm run test:live` passes end to end, including "ok dispatch returns the 24 drivers and 42 helpers". It needed two local fixes first, neither part of this change:
+  - the auth seed (`npm run db:deploy`, `seed`, `seed:clients` in welinc-auth), so the new crew have accounts;
+  - our local analytics database was missing 16 `bookings` columns (including `discrepancy_note`), because `analytics_read_model` had been marked applied without running. We added the columns by hand; nothing was dropped.
