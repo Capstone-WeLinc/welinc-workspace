@@ -36,7 +36,7 @@
     }
   },
   "groups": {
-    "vmms-backend": { "SOME_SECRET": "sent privately by the VMMS group" },
-    "bms-booking": { "BMS_INTERNAL_SERVICE_KEY": "sent privately by the BMS group" }
+    "vmms-backend": { "SOME_SECRET": "sent privately by the VMMS group", "SMTP_PASS": "the VMMS group's own Brevo SMTP key (spec _root/0020)" },
+    "bms-booking": { "BMS_INTERNAL_SERVICE_KEY": "sent privately by the BMS group", "SMTP_PASS": "the BMS group's own Brevo SMTP key (spec _root/0020)" }
   }
 }
