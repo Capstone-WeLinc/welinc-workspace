@@ -129,3 +129,27 @@ Run the SQL with `docker exec -i welinc_auth_db psql -U welinc_auth_user -d weli
 ### Acceptance-criteria coverage (milestone 4)
 - AC-19: deletion, grants and custom roles steps · AC-20: Inactive group, locked account, window and last sign in steps · AC-21: sessions and token steps · AC-22: two runs and real event steps · AC-23: VRMS sync and missing key steps
 - Not yet: AC-3, AC-3a, AC-4 (milestone 5)
+
+## Milestone 5: staging · updated 2026-11-30
+_Run once welinc-auth #88 and welinc-backend-vrms #108 are deployed and VMMS opens `/vmms/fleet/*` to the `vrms` client. All commands from the workspace root with `PATH="$HOME/.local/bin:$PATH"`._
+
+### Commands
+- [ ] `bash scripts/seed-demo.sh staging` → the 9 steps in order (auth, VMMS, link dry run, link, VRMS, four BMS), each with its job, command, the image its migrate job runs and what it wipes, "No row counts on staging", "Dry run: nothing was changed"; no job's image or command moved (`az containerapp job show`) → AC-2, AC-3
+- [ ] `bash scripts/seed-demo.sh staging --confirm`, then type `stagin` → "Aborted: nothing was changed", no execution started on any seed job → AC-2
+- [ ] `bash scripts/seed-demo.sh prod` and `... production` → refused, exit 1 → AC-26
+- [ ] A real run (`--confirm`, type `staging`) → each step prints "Started <execution>" and "<job>: Succeeded"; step 3 prints the fleet link plan; ends with "All 9 steps passed" → AC-1, AC-3
+- [ ] After the run: `az containerapp job show -n vrms-seed-staging` and `-n auth-seed-staging` → command `npm run env:check`, image the migrate job's; each `bms-*-seed-staging` and `vmms-seed-staging` → command `npm run seed` → AC-3, AC-3a
+- [ ] A run that fails partway (today: step 3 gets 403 from VMMS) → "Stopped at step 3, Link (dry run)", the job log printed, steps 4 to 9 not started, and `auth-seed-staging` and `vrms-seed-staging` back on `npm run env:check` → AC-1, AC-3
+- [ ] `az containerapp job execution list -n bms-dispatch-seed-staging` → one execution per reseed, and its log shows only `npm run seed` (no `seed-demo.mjs` step) → AC-3a
+- [ ] `az deployment group show -g rg-welinc-staging -n welinc-env --query properties.outputs.jobNames.value` holds the five group seed jobs; `apply.sh prod --what-if` (never applied) creates no `*-seed-prod` group job → AC-4, AC-26
+
+### UI / manual
+- [ ] On `staging-vrms.welinc.app` as `vrms.admin@`, open a closed ticket → its proof photos load (the seed job's identity wrote the blobs, signed links work) → AC-4, AC-18
+- [ ] On `staging-portal.welinc.app` as `suite.admin@` → People shows the Inactive group, 2 deletion requests and 2 live temporary grants (the auth seed ran on the owner role) → AC-4, AC-19, AC-22
+
+### Value sourcing
+- [ ] Deploy a new commit to welinc-backend-vrms `development`, then rerun the dry run → step 3 to 5 show the new `vrms-backend-seed:<sha>` (the image follows the migrate job) → value: job names and execution status
+- [ ] During a real run, `az containerapp job execution show` for the current step moves from Running to Succeeded, and the script waits for it (10 s polls, at most 35 min) → value: job execution status
+
+### Acceptance-criteria coverage (milestone 5)
+- AC-1: real run and partway failure steps · AC-2: dry run and typed confirm steps · AC-3: real run, reset and failure steps · AC-3a: BMS job steps · AC-4: job list, photos and owner role steps · AC-26: prod refused and prod what if steps
