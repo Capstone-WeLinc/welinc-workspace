@@ -2,63 +2,78 @@
 
 ## Context
 
-The Fuel Reports view has fleet-wide, per-vehicle, and anomaly sections. The
-page applies the selected period to fill-up data locally, but anomaly results
-are loaded separately and are not visibly bound to that period. The core fuel
-report API accepts date parameters, while the page currently requests the
-report without them.
+Before this implementation, the VMMS web experience already had period
+selection, date-bounded fuel-entry requests, filtered KPIs, and PDF/XLSX
+exports. The Fuel Log also supports vehicle, date, station, and text filters.
+These filters and the selected period are applied to fuel-entry data; anomaly
+records are fetched separately and do not follow the selected period. The web
+UI does not offer CSV, weighted fleet efficiency, or complete
+report-view/filter context in export audits.
 
 Fuel calculations are based on valid consecutive full-tank cycles, and voided
-records are excluded from operational totals. A simple mean of per-fill-up
-efficiency values can differ from total valid distance divided by total valid
-fuel. Fuel report exports also need consistent filter metadata and format
-coverage.
+records are excluded from operational totals. Existing summaries average
+available per-fill-up efficiency values; a simple mean can differ from total
+valid distance divided by total valid fuel. The existing page shows errors but
+can retain prior data after refresh failure without identifying that data as
+stale.
 
 ## Forces
 
 - The core VMMS fuel service owns fuel records, void status, and access rules.
-- Anomaly and fuel-entry periods need a clear date meaning; anomaly
-  creation/detection can occur after the linked fill-up.
+- Fuel entry dates are stored as date-only values. Anomaly detection can occur
+  after its linked fill-up date, so the report must show and distinguish both.
 - Efficiency must preserve the existing full-tank validation and
   insufficient-data rules.
-- Export contents and audit metadata must match what the user actually
-  selected, including preset periods.
+- Export contents, audit metadata, and the visible report context must match
+  what the user selected, including preset periods and subfilters.
 - Analytics remains a derived read model, not the authority for current fuel
   records or authorization.
+- The enhancement should fit the existing report surfaces rather than
+  introducing a separate reporting workflow.
 
 ## Options considered
 
 1. **Use entry-date periods, linked-fill-up anomaly filtering, and
    distance/fuel-weighted efficiency (recommended).** Aligns reports to the
-   fuel transaction and existing cycle-based calculation.
+   fuel transaction and existing cycle-based calculation. Present one clear
+   report toolbar with visible active filters, consistent across views.
 2. **Filter anomalies by detection date and average displayed efficiency
    values.** Simple but can show anomalies whose fuel event falls outside the
    selected period and can skew fleet efficiency.
-3. **Keep all filtering client-side.** Requires no API work but transfers
-   unnecessary history and makes scale and failure states harder to manage.
+3. **Keep all filtering client-side.** Simpler for the current page but can
+   transfer unnecessary history and makes API failure/stale states harder to
+   manage.
 
-## Proposed decision
+## Decision
 
-Submit Option 1 for approval. Use Manila calendar-date boundaries on the
-linked fuel entry, report anomaly detection dates separately, and calculate
-fleet efficiency from valid cycle distance and fuel. Use server-side date
-filtering where the current core endpoint supports it, and keep the
-authorization and source of truth in the core VMMS service.
+Option 1 was selected for implementation. Preserve inclusive date-only
+fuel-entry periods, filter report anomalies by linked fill-up date, show
+detection time separately, and calculate fleet efficiency from valid cycle
+distance and fuel. Use the existing server-side date filters and add the
+bounded anomaly query and report aggregates. Keep the report UI in its
+existing VMMS surfaces, with shared period context and explicit
+stale/error/empty states.
 
 ## Tradeoffs
 
 - **Benefits:** comparable period totals, consistent anomaly context, less
-  unnecessary data transfer, and more meaningful fleet efficiency.
-- **Costs/limits:** the API may need a small additive aggregate if valid-cycle
-  distance and fuel totals are not currently exposed.
+  unnecessary data transfer, more meaningful fleet efficiency, and clearer
+  report-to-export parity.
+- **Costs/limits:** the additive anomaly query, weighted report aggregates,
+  CSV generation, and richer audit context extend both VMMS API and web work.
 - **Excluded:** new anomaly escalation policy, new fuel data model, analytics
   service authority, and income/profit reporting.
 
-## Decisions awaiting approval
+## Implemented choices
 
-- Use linked fill-up date or anomaly detection date for period membership;
-  the proposal recommends linked fill-up date.
-- Use distance/fuel-weighted fleet efficiency from valid full-tank cycles.
-- Add CSV for each fuel report view and audit effective preset/custom ranges.
-- Confirm failed date-filter requests must show an error rather than fall back
-  to all-time data.
+- Fuel-entry date defines period membership; linked fill-up date defines
+  anomaly membership, while detection time remains separately displayed.
+- Weighted efficiency uses valid full-tank cycles only. Voided, partial, and
+  invalid cycles do not contribute; missing cycles remain `Insufficient Data`.
+- CSV is available for the three report views and Fuel Log. The export audit
+  records the view, format, effective dates, actor, and bounded filter
+  metadata, without report contents.
+- Refresh failures are visible and prevent exporting stale data. Report
+  failures remain distinct from an empty result.
+- Maintenance Reports uses the shared period control rather than duplicating
+  a per-vehicle date picker.

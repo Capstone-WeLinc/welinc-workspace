@@ -18,6 +18,11 @@ Steps derived from the acceptance criteria in [index.md](index.md).
   duplicate audit event → AC-5
 - [ ] Confirm vehicle creation can set an initial reading and general vehicle
   updates cannot accept an odometer field → AC-7
+- [ ] For every inbound integration that carries a master-update candidate,
+  verify receipt leaves `Vehicle.odometer` unchanged and creates pending
+  Operations evidence; acceptance uses the canonical update path and rejection
+  leaves the master unchanged. Evidence-only readings must never update the
+  master or enter the master-update queue → AC-8
 
 ## Mobile / manual
 
@@ -38,3 +43,5 @@ Steps derived from the acceptance criteria in [index.md](index.md).
 - AC-1, AC-2, AC-3, AC-5, AC-7 by API and service tests
 - AC-4 by work-order evidence verification
 - AC-6 by mobile read-only verification
+- AC-8 by source-specific inbound review tests; BMS verification remains blocked
+  until the partner contract and implementation are approved

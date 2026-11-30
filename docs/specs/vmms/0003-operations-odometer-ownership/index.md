@@ -4,6 +4,10 @@
 **Status**: Single-vehicle ownership flow implemented; runtime acceptance pending
 **Scope**: [Module 2: Vehicles, garages, and fleet records](../../../scope/vmms/index.md)
 
+External odometer review coverage: VRMS completed-repair readings are implemented;
+BMS trip-reading intake remains proposed and subject to partner/shared-auth
+approval in [spec 0031](../0031-bms-vmms-operational-handoffs/index.md).
+
 Decision history (context, options, rationale): [rationale.md](rationale.md). Verification steps: [verify.md](verify.md).
 
 ## Summary
@@ -42,6 +46,14 @@ dedicated vehicle workflow.
   general vehicle update API and form do not accept changes to the master
   odometer. Vehicle creation may still set the initial baseline.
 - Admin, Chief Mechanic, and Mechanic cannot update the master odometer.
+- An external-system reading submitted as a candidate for the vehicle master
+  is evidence, not authority to write `Vehicle.odometer`. Keep it pending until
+  Operations accepts it; rejection records the decision and leaves the master
+  unchanged. Every integration must use the existing Operations-owned update
+  path after acceptance.
+- External readings sent only as source-side evidence, such as a VRMS `OPENED`
+  repair reading, do not enter the master-update review queue and must never
+  update `Vehicle.odometer`.
 - A Mechanic may submit a service odometer as work-order evidence. That value
   remains attached to its work-order/service record and does not update the
   vehicle master. Recurring schedule creation uses the Operations-confirmed
@@ -64,6 +76,9 @@ dedicated vehicle workflow.
   separate pending/confirmed/dismissed review record for VRMS `COMPLETED`
   readings is specified in [spec 0024](../0024-vmms-repair-handoff-and-availability/index.md);
   it does not replace or bypass this master-odometer update path.
+- The proposed BMS completed-trip reading flow follows the same rule and remains
+  subject to partner and shared-auth approval in
+  [spec 0031](../0031-bms-vmms-operational-handoffs/index.md).
 - Remove `odometer` from the general vehicle update payload so it cannot bypass
   the dedicated rule.
 
@@ -82,6 +97,10 @@ dedicated vehicle workflow.
 6. Mobile continues to receive master readings through the existing authenticated
    vehicle snapshot sync and does not queue odometer writes offline.
 7. Vehicle creation can still establish an initial odometer baseline.
+8. External readings submitted as candidates do not change the master on
+   receipt; Operations acceptance applies them through the canonical odometer
+   path, while rejection leaves the master unchanged. Evidence-only readings
+   remain outside this queue and never update the master.
 
 ## Security and failure behavior
 

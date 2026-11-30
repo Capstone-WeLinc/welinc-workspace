@@ -1,16 +1,16 @@
 # 0020. Fuel reports filtering and efficiency
 
-**Status**: Draft for approval; implementation is not authorized
+**Status**: Implemented; production builds pass, runtime acceptance remains pending
 **Scope**: [Reports and fleet dashboard](../../../scope/vmms/index.md#7-reports-and-fleet-dashboard)
 
 Decision history: [rationale.md](rationale.md). Verification plan: [verify.md](verify.md).
 
 ## Summary
 
-Propose making Fuel Reports period filters, anomaly results, efficiency
-summaries, exports, and visible data states consistent. Keep the existing
-fleet-wide, per-vehicle, and anomaly report views and use the core VMMS fuel
-service as the authority for fuel records and access.
+Keep the existing fleet-wide, per-vehicle, anomaly, and fuel-log report views
+while applying consistent date bounds, weighted fuel efficiency, audited
+exports, and explicit data states. The core VMMS fuel service remains the
+authority for fuel records and access.
 
 ## Source requirements and related specifications
 
@@ -20,19 +20,24 @@ service as the authority for fuel records and access.
 - Existing scheduled summaries remain defined by the
   [scheduled reports specification](../../../../welinc-backend-vmms/docs/specs/vmms/scheduled-reports-and-escalations/index.md).
 
-## Proposed behavior
+## Implemented behavior
 
 ### Period filters and data states
 
-- Interpret the selected report period as Manila calendar dates on fuel-entry
-  date. Use the existing core `/fuel/report` date parameters where supported
-  rather than downloading the full history for client-side filtering.
-- Apply the effective period to fleet-wide totals, per-vehicle summaries,
-  anomaly results, and exports.
-- For anomaly results, use the linked fill-up entry date for period membership;
-  display the anomaly's detected date separately.
-- Show the effective period, loading state, visible recoverable errors, and
-  empty state. Do not show an empty report when the source request failed.
+- Treat the selected period as inclusive calendar dates on fuel-entry date.
+  The Maintenance Reports fuel tab uses shared Manila date-only ranges and
+  sends the bounds to `GET /fuel/report`; Fuel Management sends its selected
+  bounds to `GET /fuel`. Database `entryDate` remains date-only.
+- Fleet-wide, per-vehicle, and anomaly views share the report period. The
+  per-vehicle view no longer has a competing local date picker. The anomaly
+  report filters by linked fill-up date and displays detection time
+  separately; the operational anomaly endpoint remains unbounded by default.
+- Fuel Management exposes refresh errors and disables exports while data is
+  refreshing or stale. Maintenance Reports clears the previous report during
+  a period load, distinguishes loading/failure/empty states, and disables
+  exports unless current data is available.
+- The report views retain filtered rows and period context in their exports;
+  no all-history client-side filtering is used for Maintenance Reports.
 
 ### Efficiency
 
@@ -40,54 +45,47 @@ service as the authority for fuel records and access.
   existing full-tank-cycle calculation.
 - Define fleet efficiency as total valid distance divided by total valid fuel
   for eligible cycles, not a simple average of per-fill-up km/L values.
-- Preserve `Insufficient Data` when the required full-tank history is absent.
-  Show the valid cycle count and clearly label km/L.
+- Backend report totals/summaries and web fuel summaries use weighted
+  distance/fuel across valid full-tank cycles. They show valid cycle counts,
+  label km/L, and preserve `Insufficient Data` rather than reporting zero.
 
-### Exports and audit
+### UI/UX, exports, and audit
 
-- Add CSV export for fleet-wide, per-vehicle, and anomaly report views, while
-  retaining existing PDF/Excel formats where available.
-- Match export rows and totals to the visible report, including date range,
-  void exclusion, vehicle filters, and anomaly state filters.
-- Record the effective date range for preset and custom periods, report view,
-  format, and actor in the existing fuel report export audit event.
+- CSV, PDF, and Excel export are available for fleet-wide, per-vehicle, and
+  anomaly reports; Fuel Log also offers CSV alongside PDF/XLSX. Export rows
+  match the current period and visible subfilters, with voided rows excluded.
+- Every export is gated on successful audit authorization. The existing
+  `REPORT_EXPORTED` event records format, view, effective bounds, actor, and
+  bounded filter metadata only; it stores no report rows or sensitive values.
+- Export authorization failures are displayed in the report context. Tables
+  retain responsive overflow and the existing VMMS report styling.
 - Do not add a new audit store or log report data values.
-
-## Approval requested
-
-1. Approve Manila fuel-entry-date filtering for report periods and linked
-   fill-up-date filtering for anomalies.
-2. Approve distance/fuel-weighted fleet efficiency based on valid full-tank
-   cycles, with insufficient-data handling retained.
-3. Approve CSV export for all three report views and parity with existing
-   PDF/Excel output.
-4. Confirm export audit records should include effective preset/custom dates,
-   report view, format, and actor.
 
 ## API, data, and migration impact
 
-- Prefer existing core VMMS fuel report date parameters and anomaly/fill-up
-  response fields.
-- Additive response or query changes may be needed only if the current API
-  cannot return valid-cycle totals or filter anomaly results by linked
-  fill-up date.
-- No new schema or migration is planned. Do not move current fuel-record
-  authority to the analytics service.
+- Added optional `from`/`to` parameters to the anomaly endpoint; omitting them
+  preserves its existing operational workflow. `GET /fuel/report` returns
+  period-bounded anomalies and valid-cycle aggregate fields.
+- The existing fuel audit JSON stores the view and bounded filters; no
+  schema migration or new audit store was needed for this spec.
+- No fuel-record authority moved to the analytics service.
 
 ## Security and failure behavior
 
 - Preserve Admin/Operations report access and backend authorization.
 - Keep voided records out of operational totals and exports.
-- Surface invalid date ranges and API failures explicitly; do not silently
-  substitute all-time results.
+- Surface invalid date ranges and API/export failures explicitly; do not
+  silently substitute all-time results or present retained stale data as
+  current.
 - Export only authorized, filtered fields; exclude income/profit data.
 
 ## Affected repositories
 
-- `welinc-web-vmms`: period state, report summaries, CSV export, error/empty
-  states, and export metadata.
-- `welinc-backend-vmms`: only if a required date-filter or valid-cycle
-  aggregate is unavailable from existing routes.
+- `welinc-web-vmms`: shared report filters/context, anomaly period membership,
+  weighted efficiency presentation, CSV export, stale/error/empty states, and
+  export metadata.
+- `welinc-backend-vmms`: bounded anomaly filtering, weighted report
+  aggregates, date validation, and bounded export-audit metadata.
 - No shared service, portal, gateway, analytics authority, mobile, or
   cross-system change is included.
 
@@ -107,8 +105,11 @@ service as the authority for fuel records and access.
 7. Admin/Operations access and existing fuel-entry, voiding, anomaly, and
    escalation rules remain unchanged.
 
-## Verification plan and status
+## Implementation and verification status
 
-- Planned checks are listed in [verify.md](verify.md).
-- No implementation or acceptance evidence is claimed by this draft.
-- Scope status must only be reconciled after approval and verified evidence.
+- The web and backend production builds pass. No tests were run in accordance
+  with VMMS repository guidance.
+- Browser-level date-boundary, export-file, audit persistence, and
+  responsive/accessibility acceptance checks remain outstanding; see
+  [verify.md](verify.md).
+- Do not mark runtime acceptance complete based on build success alone.

@@ -54,3 +54,14 @@ The same domain operation validates the latest reading and updates the vehicle
 and audit record atomically. Lower readings and stale concurrent submissions
 fail explicitly, unchanged readings do not create duplicate audit events, and
 mobile remains read-only.
+
+Readings received from other systems are evidence, not master updates.
+Readings submitted as candidates for the master must remain pending until
+Operations accepts them through the canonical update operation; rejecting one
+leaves the vehicle unchanged. This invariant applies across existing and
+future integration sources so an inbound API cannot bypass VMMS ownership.
+Source-side evidence that is not a master-update candidate, such as a VRMS
+`OPENED` repair reading, remains outside that review queue and never updates the
+master. VRMS completed-repair candidates already use the review pattern. The
+BMS completed-trip flow is described in spec 0031 but remains gated on partner
+and shared-auth approval.
