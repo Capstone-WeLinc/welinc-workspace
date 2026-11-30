@@ -80,5 +80,6 @@ BMS keeps one flag per booking with its cause, shared with the truck and mainten
 6. **The expected date changes** (C2 again): BMS flags newly affected work and clears work that is now safe.
 7. **BMS follows the repair** (C5) on booking and truck pages: status, issues done of total, expected return.
 8. **The repair ends:** VMMS sets the truck's status and tells BMS through route A2. Once it's Available, BMS clears any flags left.
+9. **A finished repair can reopen** (VRMS spec [0033](../specs/vrms/0033-admin-status-override/index.md)): a VRMS Admin can put a closed or cancelled ticket back into an open status to fix a mistake. It is the same ticket, so C2 sends an update with the next `eventVersion`, the open status and a `changeReason` like "Status changed to In progress". Treat it like any open repair: fill the truck's repair reason and flag affected work again. Build this in from the start; your receiver doesn't exist yet.
 
 VRMS never writes truck status, and BMS never sees repair costs or notes: only the ticket number, reason, status and dates.
