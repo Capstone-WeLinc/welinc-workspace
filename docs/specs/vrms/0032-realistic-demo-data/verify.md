@@ -80,9 +80,9 @@ Before you start: run the welinc-auth seed first (`docker exec welinc_auth_servi
 - [ ] Look through every file in `welinc-backend-vrms/prisma/seeds/photos/`: shop or truck photos only, no faces, no watermark, no readable plate or phone number, no other company's name or livery → AC-17
 
 ### Commands
-- [ ] `ls welinc-backend-vrms/prisma/seeds/photos/*.jpg | wc -l` → 32 (30 to 40), each with a `.webp` beside it; `CREDITS.md` lists every file with its source page, author and CC0 1.0 → AC-17
+- [ ] `ls welinc-backend-vrms/prisma/seeds/photos/*.jpg | wc -l` → 32 (30 to 40), each with a `.webp` beside it; `sources.json` names every file's source page, author and CC0 1.0 (no `CREDITS.md`, your call on 2026-11-30) → AC-17
 - [ ] `exiftool welinc-backend-vrms/prisma/seeds/photos/brakes-01.jpg` (or `sharp(...).metadata()`) → no EXIF, GPS or camera tags; longest edge at most 1280 → AC-17
-- [ ] `npm run seed:photos -- vehicle-03` in welinc-backend-vrms rebuilds that pair from its original with its crop, and `git diff --stat` shows only that pair and `CREDITS.md` (or no change) → AC-17
+- [ ] `npm run seed:photos -- vehicle-03` in welinc-backend-vrms rebuilds that pair from its original with its crop, and `git diff --stat` shows only that pair (or no change) → AC-17
 - [ ] After `npm run seed`: per status, `select t.repair_status, count(distinct a.repair_ticket_id), sum((a.kind='PROOF')::int), sum((a.kind='VEHICLE_PHOTO')::int) from repair_tickets t left join attachments a on a.repair_ticket_id = t.id group by 1` → no photos on OPEN or CANCELLED; every ASSIGNED, IN_PROGRESS and ON_HOLD ticket has a Before photo; FOR_VERIFICATION has Before and After; most CLOSED tickets have After photos → AC-18
 - [ ] `PROOF` with `taken_at < work_started_at - 5 min` → exactly 2; `VEHICLE_PHOTO` uploaded at or after `work_started_at` → 0; `PROOF` uploaded before `work_started_at` → 0; any `taken_at` or `created_at` after now → 0 → AC-18
 - [ ] Every `taken_at` falls 07:30 to 17:00 Manila, Monday to Saturday; about 8% of photos have no `taken_at` → AC-18
