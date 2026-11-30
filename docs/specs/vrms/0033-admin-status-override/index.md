@@ -5,7 +5,7 @@
 
 ## Summary
 
-An Admin can put a ticket into a different status when the normal workflow can't fix a mistake, for example a ticket closed by accident. The override goes around the transition table (the list of allowed moves, spec 0014), but it still runs the same side effects as a normal move, needs a written reason, and is logged as `STATUS_OVERRIDE`, so nothing is hidden. The mechanics on the ticket always get one message, and the Chiefs get one when verification is affected. A closed ticket can be reopened as the same ticket, which needs a small, additive change in VMMS (accept a repair that opens again after it finished). There is no database change: one new permission key, two notification types, one route and a dialog in the ticket's ⋮ menu.
+An Admin can put a ticket into a different status when the normal workflow can't fix a mistake, for example a ticket closed by accident. The override goes around the transition table (the list of allowed moves, spec 0014), but it still runs the same side effects as a normal move, needs a written reason, and is logged as `STATUS_OVERRIDE`, so nothing is hidden. The mechanics on the ticket always get one message, and the Chiefs get one when verification is affected. A closed ticket can be reopened as the same ticket, which needs a small, additive change in VMMS (accept a repair that opens again after it finished). A reopen keeps the rule that a truck has at most one open ticket: it's refused when the truck already has another open ticket or has left the active fleet, checked under the truck's row lock like create, and the dialog says so before you confirm. There is no database change: one new permission key, two notification types, one route and a dialog in the ticket's ⋮ menu.
 
 ## Requirements
 
@@ -38,6 +38,13 @@ An Admin can put a ticket into a different status when the normal workflow can't
   - a status outside the six, or a bad reason, with 400.
   
   The mechanic checks run inside the transaction after the conditional update takes the row lock, so an assignment saved at the same moment can't slip past them (a mismatch throws and rolls back). Two overrides racing on one ticket: one wins, the other gets the existing 409 `STALE_TICKET`.
+- **AC-12**: A reopen (an override from Closed or Cancelled to Open, Assigned, In progress or For verification) keeps a truck to one open ticket. The route refuses it, writing nothing:
+  - when the truck has another ticket in any open status (`OPEN_STATUSES`, so On hold, Outsourced and Pending approval count), with 409 `OPEN_TICKET_EXISTS` and the body create uses: `ticket: { id, repairNumber }` and the message "This truck already has an open repair, REP-…. Close or cancel it first.";
+  - when the truck is no longer in the active fleet (`is_active` false or `deleted_at` set), with 409 `TRUCK_INACTIVE` and the message "This truck is no longer in the active fleet, so this ticket can't reopen.".
+
+  Both checks run inside the override's transaction after it locks the truck's `vehicles` row (`FOR UPDATE`, by id), before `applyStatusMove` locks the ticket, in this order: the fleet check first, then the open ticket check (so a truck that fails both answers `TRUCK_INACTIVE`). That is create's lock and create's order (truck, then ticket), so a create and a reopen on one truck, or two reopens of different tickets on one truck, can't both pass: the second waits and then sees the first. A move from Closed to Cancelled or back is not a reopen and takes no truck lock. The guard passing doesn't save a stale request: if the ticket changed after the route loaded it, `applyStatusMove`'s conditional update still answers the existing 409 `STALE_TICKET` and the transaction rolls back.
+
+  The dialog says it first. When the ticket is Closed or Cancelled and either check would fail, it shows one line, in the server's order and with the server's exact text ("This truck is no longer in the active fleet, so this ticket can't reopen." when `truckInFleet` is false, else "This truck already has an open repair, REP-…. Close or cancel it first." with REP-… linking to that ticket), and greys out every open status the dialog offers; Closed or Cancelled stays selectable. If the server still refuses on Confirm (the other ticket opened after the page loaded), the dialog shows the server's message the same way under the picker, keeps the reason, and reloads the ticket.
 
 ## Decision
 
@@ -71,8 +78,8 @@ Reasoning and options: see [rationale.md](rationale.md).
 **API surface**:
 | Endpoint | Method | Key inputs | Key outputs | Auth | Key errors |
 |---|---|---|---|---|---|
-| `/vrms/repairs/:id/status-override` | POST | `status` (one of the six, req), `reason` (string 5..500 trimmed, req), `expectedStatus` (RepairStatus, req) | 200, the ticket detail (same shape as `GET /vrms/repairs/:id`) | user token, `ticket.status.override` | 400 validation · 403 · 404 · 409 `STATUS_CHANGED`, `SAME_STATUS`, `HAS_MECHANICS`, `NO_MECHANICS`, stale ticket |
-| `/vrms/repairs/:id` | GET | | adds `override: { byName, at, reason, from } \| null` and `closedByOverride: boolean` | unchanged | unchanged |
+| `/vrms/repairs/:id/status-override` | POST | `status` (one of the six, req), `reason` (string 5..500 trimmed, req), `expectedStatus` (RepairStatus, req) | 200, the ticket detail (same shape as `GET /vrms/repairs/:id`) | user token, `ticket.status.override` | 400 validation · 403 · 404 · 409 `STATUS_CHANGED`, `SAME_STATUS`, `HAS_MECHANICS`, `NO_MECHANICS`, `OPEN_TICKET_EXISTS` (with `ticket`), `TRUCK_INACTIVE`, stale ticket |
+| `/vrms/repairs/:id` | GET | | adds `override: { byName, at, reason, from } \| null`, `closedByOverride: boolean`, `vehicleOpenTicket: { id, repairNumber } \| null` and `truckInFleet: boolean` | unchanged | unchanged |
 | `/vrms/repairs/history` (History page rows) | GET | | adds `closedByOverride: boolean` per row | unchanged | unchanged |
 
 The new route uses `@ApiErrorMap` with its codes (spec 0026), and `npm run openapi` regenerates `docs/openapi.json`.
@@ -96,6 +103,13 @@ The new route uses `@ApiErrorMap` with its codes (spec 0026), and `npm run opena
 | Send back banner | whether one is in force | `repairs.service.ts` lastRejection read changes its `where` to `action in [STATUS_CHANGE, STATUS_OVERRIDE]`; `lastRejectionFrom` ends the scan with null at any override row |
 | Sent back list | whether the ticket is in it | `sentBackAt`, which every override sets to null |
 | Override to Cancelled | the cancellation reason | input `reason`, trimmed |
+| Reopen guard | whether this move is a reopen | `isFinished(from) && !isFinished(to)` (`ticket-statuses.ts`) |
+| Reopen guard | the truck lock and its state | `SELECT is_active, deleted_at FROM vehicles WHERE id = ticket.vehicleId FOR UPDATE`, inside the override's transaction, before `applyStatusMove` |
+| Reopen guard | the other open ticket in the 409 body | `repairTicket.findFirst({ vehicleId, repairStatus in OPEN_STATUSES, id not this ticket }, orderBy createdAt desc)`, read after the truck lock (uses the `vehicleId` index) |
+| Detail: `vehicleOpenTicket` | the truck's other open ticket | the same `findFirst`, run only when the ticket is Closed or Cancelled and the caller holds `ticket.status.override`; null otherwise (no lock, advice only) |
+| Detail: `truckInFleet` | whether the truck is still in the active fleet | `vehicle.isActive && vehicle.deletedAt === null` in `formatTicket` (`ticketInclude` adds `deletedAt` to its vehicle select). For every ticket, unlike `truckRemoved`, which stays false on finished tickets |
+| Dialog: reopen blocked line | which line, and whether the open statuses are greyed | a pure `reopenBlock(ticket)` in `statusOverride.ts` (returns `{ kind: 'inactive' } \| { kind: 'open', ticket } \| null` from `repairStatus`, `truckInFleet` and `vehicleOpenTicket`), which `overrideTargets` takes |
+| Dialog: refusal on Confirm | the message and the link | the 409 body, read with the existing `getOpenTicketExists` and a new `getTruckInactive(err)` beside it (`welinc-web-vrms/src/lib/api/errors.ts`) |
 
 **Key invariants**:
 - Every status change is either a move from `TICKET_MOVES` or an override. Nothing else writes `repairStatus`.
@@ -106,6 +120,8 @@ The new route uses `@ApiErrorMap` with its codes (spec 0026), and `npm run opena
 - A Chief cleared as verifier by a reopen may then be assigned to the ticket (the rule that bars the verifier from joining reads the cleared fields).
 - `workStartedAt` is never cleared, by override or otherwise (spec 0018).
 - The system actor never overrides. The route takes user tokens only.
+- A truck has at most one open ticket, whether the ticket was created or reopened. Both paths decide it under the truck's `vehicles` row lock.
+- A transaction that locks both a truck and one of its tickets takes the truck first (create, the reopen guard), so the two can't deadlock.
 
 **Security model**: only holders of `ticket.status.override` (Admin by default; an Admin may grant it to a custom role in the portal) may call the route, checked on the server with `@RequirePermission`. It's view scoped like other ticket writes: the ticket must exist and be visible to the caller. Every override is in the append only audit log (spec 0021) with the actor and reason. No PII beyond what the audit row already holds.
 
@@ -118,6 +134,8 @@ The new route uses `@ApiErrorMap` with its codes (spec 0026), and `npm run opena
 - One item per person: an Admin overrides a ticket out of For verification whose assigned mechanic also holds `ticket.verify`. That person gets one item. Verifies **AC-7**.
 - Mechanic race: an assignment saved during an override to Open rolls the override back with a 409. Verifies **AC-11**.
 - Stale and invalid: a dialog opened before a mechanic's Start work gets 409 `STATUS_CHANGED`; Open with a mechanic gets 409 `HAS_MECHANICS`; Assigned with none gets 409 `NO_MECHANICS`; a 4 character reason gets 400. Verifies **AC-2**, **AC-11**.
+- Reopen blocked: a Closed ticket whose truck has another ticket On hold. The dialog shows the line with the link and greys out the open statuses; a direct call answers 409 `OPEN_TICKET_EXISTS` with that ticket; Closed to Cancelled still works. A retired truck answers 409 `TRUCK_INACTIVE`. Verifies **AC-12**.
+- Reopen race: a create and a reopen on one truck in parallel (or two reopens of different closed tickets on it). Exactly one succeeds and the other gets 409 `OPEN_TICKET_EXISTS`; the truck never ends with two open tickets. Verifies **AC-12**.
 - Auth/permission: a Chief Mechanic and a Mechanic get no menu item and 403 on the route. An Admin with the key turned off in Settings gets the same. Verifies **AC-1**.
 
 ## Build plan
@@ -148,6 +166,17 @@ Tracer Bullet: milestone 1 runs one override end to end (route, effects, audit, 
    * Run a reopen locally against the VMMS stack and confirm the failed delivery shows on Deliveries with Retry until VMMS ships.
    
    Satisfies **AC-6**.
+5. **Reopen guard.**
+   * In `repairs.service.ts` `overrideStatus`, inside the transaction and before `applyStatusMove`: when the move is a reopen, lock the truck row, refuse 409 `TRUCK_INACTIVE`, then 409 `OPEN_TICKET_EXISTS`. Put the guard in `status-override.ts` beside the mechanic rule. Move create's inline 409 into one `openTicketExists(ticket, message)` builder in a small shared file (`open-ticket.ts` in `src/modules/vrms/`) that create and the guard both import, so both bodies keep one shape.
+   * Add both codes to the route's `@ApiErrorMap`, then `npm run openapi`.
+   * `vehicleOpenTicket` and `truckInFleet` on the detail response and the web type, as in Value sourcing.
+   * `reopenBlock` in `statusOverride.ts`, the dialog's blocked line, the greyed open statuses, and the refusal under the picker through `getOpenTicketExists` and `getTruckInactive`.
+   * Tests:
+     * Backend unit tests for the guard: other open ticket, inactive, deleted, both (answers `TRUCK_INACTIVE`), and Closed to Cancelled skipping it.
+     * Web: `reopenBlock` and `overrideTargets` in `statusOverride.test.ts`.
+     * The race (create and reopen in parallel) against the real database, like `repairs.create.spec.ts`.
+   
+   Satisfies **AC-12**.
 
 ## Migration plan
 
@@ -170,6 +199,8 @@ Tracer Bullet: milestone 1 runs one override end to end (route, effects, audit, 
 - Skipping the move checks means a ticket can reach For verification with no proof photos or "What fixed it" notes (issues with no `resolvedAt`). The Chief sees that and can return it, but the record is thinner.
 - A ticket reopened to Open or Assigned keeps its old work start time, so anything reading "work started" (the photo strip order) treats it as started.
 - The Chiefs' notice depends on the move's shape, so a Chief can't tell from settings alone which overrides reach them.
+- A ticket closed by mistake can't reopen while its truck has a newer open ticket. The Admin closes or cancels that one first (or adds the work there), so fixing one mistake can take two overrides.
+- `vehicleOpenTicket` adds one indexed query per detail read, but only on Closed or Cancelled tickets read by someone who can override.
 - The override line adds one small audit query per detail read. History rows need no extra query (the flag comes from the ticket's own columns).
 
 **Neutral**:

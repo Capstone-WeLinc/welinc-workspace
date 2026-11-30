@@ -25,6 +25,9 @@ Sign in on the portal (http://localhost:8000) as `vrms.admin@welinc.com` (code i
 - [ ] Send back trap: Chief returns a ticket (it shows in Sent back and the banner shows), Admin removes its mechanics, overrides to Open, assigns again and moves it to In progress → no banner, not in the Sent back list → AC-8
 - [ ] Mechanic's bell after an override of their ticket: one item "REP-… status changed", "<Admin> changed it from <old> to <new>: "<reason>"" → AC-7
 - [ ] A person who is both the assigned mechanic and holds `ticket.verify` gets one item, not two, on an override out of For verification → AC-7
+- [ ] Close a ticket, then create a new ticket for the same truck. As Admin open the closed one's dialog → "This truck has an open repair, REP-…. Close or cancel it first." with a working link; Open, Assigned, In progress and For verification greyed; Cancelled still selectable → AC-12
+- [ ] Open that dialog, then in another tab cancel the newer ticket, and back in the first tab reload → the line is gone and the open statuses are offered → AC-12, Value sourcing (vehicleOpenTicket)
+- [ ] Open the dialog on a closed ticket whose truck has no open ticket, then create one for that truck in another tab, then confirm In progress → the server's message with the link shows under the picker, the reason is kept, the ticket reloads → AC-12
 - [ ] Settings, Notifications lists "An Admin changes your ticket's status" (Your work) and "An override skips or changes verification" (Verification), email off by default → AC-7
 
 ## Commands
@@ -41,6 +44,14 @@ Sign in on the portal (http://localhost:8000) as `vrms.admin@welinc.com` (code i
 - [ ] Two overrides on one ticket at once (same `expectedStatus`) → one 200, the other 409 with no code (stale) → AC-11
 - [ ] With the VMMS stack up (`--build -V`, migrations deployed): reopen a VMMS linked ticket → before VMMS's change the event fails and shows on Deliveries with Retry; after it, route 4 answers the open status and route 5 a null `closedAt` → AC-6
 - [ ] Reopen a ticket whose truck is reopened past its due date → the Overdue alert fires once for that date (`due-alerts.job.ts`), unless that date was alerted before the close → AC-10
+- [ ] Reopen a Closed ticket whose truck has another ticket On hold → 409 `OPEN_TICKET_EXISTS` with `ticket` {id, repairNumber} naming it; no audit row, status unchanged → AC-12
+- [ ] Same ticket Closed to Cancelled → 200 (not a reopen, no guard) → AC-12
+- [ ] Set the truck's `is_active` false, reopen → 409 `TRUCK_INACTIVE`; set it back → AC-12
+- [ ] `GET /vrms/repairs/:id` on that closed ticket: as Admin `vehicleOpenTicket` names the other ticket; as Chief it is null; on an open ticket it is null for everyone → AC-12, Value sourcing (vehicleOpenTicket)
+- [ ] `GET /vrms/repairs/:id` on a closed ticket: `truckInFleet` true; set the truck's `is_active` false → false (and the dialog shows "This truck is no longer in the active fleet, so this ticket can't reopen." with the open statuses greyed); set it back → AC-12, Value sourcing (truckInFleet)
+- [ ] A truck both inactive and with another open ticket → reopen answers 409 `TRUCK_INACTIVE`, and the dialog shows only that line → AC-12
+- [ ] Fire a create and a reopen on one truck at the same moment (two `curl` in parallel) → one succeeds, the other 409 `OPEN_TICKET_EXISTS`; the truck has one open ticket → AC-12
+- [ ] `docs/openapi.json` lists `OPEN_TICKET_EXISTS` and `TRUCK_INACTIVE` on the override route → AC-12
 - [ ] `npm test` in welinc-backend-vrms (apply-status-move, status-override, audit-events, repairs.status specs) and `npx vitest run` in welinc-web-vrms (statusOverride, closedBy) → all pass → AC-2 to AC-11
 
 ## Acceptance-criteria coverage
@@ -55,3 +66,4 @@ Sign in on the portal (http://localhost:8000) as `vrms.admin@welinc.com` (code i
 - AC-9: grey line steps
 - AC-10: consequence line steps, overdue alert command
 - AC-11: stale dialog step, refusal commands, race command
+- AC-12: the three reopen dialog steps, the reopen guard commands, the parallel create and reopen command
