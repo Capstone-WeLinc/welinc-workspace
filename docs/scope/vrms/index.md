@@ -89,7 +89,7 @@ _These are recommendations to keep your build orderly, not requirements. Skip an
 | 30 | Transfer requests | Slice 2 | planned |
 | 31 | On hold for parts | Slice 2 | planned |
 | 32 | Repair history timeline | Slice 2 | planned |
-| 33 | Admin status override | Slice 2 | in-progress |
+| 33 | Admin status override | Slice 2 | done |
 | 62 | Costs after close | Slice 2 | planned |
 | 74 | Live ticket updates on the notification stream | Slice 2 | planned |
 | 75 | Workflow rule switches | Slice 2 | planned |
