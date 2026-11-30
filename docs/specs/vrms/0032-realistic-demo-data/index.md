@@ -1,7 +1,7 @@
 # 0032. Realistic demo data across the suite
 
 **Date**: 2026-11-30
-**Status**: Proposed
+**Status**: In Progress
 
 ## Summary
 
@@ -111,7 +111,7 @@ See [rationale.md](rationale.md).
 
 | Step | Local (from the workspace root) | Staging job and command |
 |---|---|---|
-| Auth | `docker exec welinc_auth npm run db:deploy`, then `npm run seed`, then `npm run seed:clients` (as `scripts/setup.sh` does today) | `auth-seed-staging`: `npm run db:deploy && npm run seed && npm run seed:clients` |
+| Auth | `docker exec welinc_auth_service npm run db:deploy`, then `npm run seed`, then `npm run seed:clients` (as `scripts/setup.sh` does today) | `auth-seed-staging`: `npm run db:deploy && npm run seed && npm run seed:clients` |
 | VMMS | `docker exec welinc_vmms_backend npm run seed` | `vmms-seed-staging`: `npm run seed` |
 | Link (dry run) | `docker exec welinc_vrms_backend npm run fleet:link` | `vrms-seed-staging`: `npm run fleet:link` |
 | Link | `docker exec welinc_vrms_backend npm run fleet:link -- --confirm` | `vrms-seed-staging`: `npm run fleet:link -- --confirm` |

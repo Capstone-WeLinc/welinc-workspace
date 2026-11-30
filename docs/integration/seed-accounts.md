@@ -269,3 +269,5 @@ An id is one person forever, never reused.
 VRMS's version: `welinc-backend-vrms/prisma/seeds/shared-ids.ts`.
 
 Need a new person or role? Ask the lead to add them to `people.json`, then copy the file again.
+
+To line your demo data up with VRMS (the same trucks, drivers, referrals and expedites, and one reseed order for the whole suite), see the proposal in [demo-data.md](demo-data.md).
