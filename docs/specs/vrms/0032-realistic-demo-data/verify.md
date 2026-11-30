@@ -133,6 +133,8 @@ Run the SQL with `docker exec -i welinc_auth_db psql -U welinc_auth_user -d weli
 ## Milestone 5: staging · updated 2026-11-30
 _Run once welinc-auth #88 and welinc-backend-vrms #108 are deployed and VMMS opens `/vmms/fleet/*` to the `vrms` client. All commands from the workspace root with `PATH="$HOME/.local/bin:$PATH"`._
 
+_2026-12-01: the first real run passed steps 1 to 5 through the script; the BMS steps were started by hand after two infra fixes (seed job memory, `VMMS_INTERNAL_URL` on the BMS seed jobs). For the "All 9 steps passed" line, run the whole script once more on the fixed jobs._
+
 ### Commands
 - [ ] `bash scripts/seed-demo.sh staging` → the 9 steps in order (auth, VMMS, link dry run, link, VRMS, four BMS), each with its job, command, the image its migrate job runs and what it wipes, "No row counts on staging", "Dry run: nothing was changed"; no job's image or command moved (`az containerapp job show`) → AC-2, AC-3
 - [ ] `bash scripts/seed-demo.sh staging --confirm`, then type `stagin` → "Aborted: nothing was changed", no execution started on any seed job → AC-2

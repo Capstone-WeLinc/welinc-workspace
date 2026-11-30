@@ -381,6 +381,11 @@ module gateway 'modules/container-app.bicep' = {
 var seedAllow = prod ? {} : { SEED_ALLOW: 'staging' }
 // VRMS spec 0032: a demo reseed (scripts/seed-demo.sh) runs a seed job for up to 30 minutes
 var seedTimeout = 1800
+// and builds a year of history in memory: 1 GiB left Node a ~500 MB heap and auth's seed ran out
+// (2026-12-01), so seed jobs get 1 CPU, 2 GiB and a 1.5 GB heap (idle between reseeds, so free)
+var seedCpu = '1.0'
+var seedMemory = '2Gi'
+var seedNode = { NODE_OPTIONS: '--max-old-space-size=1536' }
 
 module authMigrate 'modules/job.bicep' = {
   name: 'job-auth-migrate'
@@ -412,7 +417,9 @@ module authSeed 'modules/job.bicep' = {
     name: 'auth-seed${nameSuffix}'
     image: images[?'auth-seed${nameSuffix}'] ?? placeholderImage
     replicaTimeout: seedTimeout
-    settings: union(authSettings, seedAllow, {
+    cpu: seedCpu
+    memory: seedMemory
+    settings: union(authSettings, seedAllow, seedNode, {
       API_PUBLIC_URL: url.api
       CLIENT_VRMS_WEB_ADDRESS: url.vrms
       CLIENT_VMMS_WEB_ADDRESS: url.vmms
@@ -461,8 +468,10 @@ module vrmsSeed 'modules/job.bicep' = {
     name: 'vrms-seed${nameSuffix}'
     image: images[?'vrms-seed${nameSuffix}'] ?? placeholderImage
     replicaTimeout: seedTimeout
+    cpu: seedCpu
+    memory: seedMemory
     systemIdentity: true
-    settings: union(vrmsSettings, seedAllow)
+    settings: union(vrmsSettings, seedAllow, seedNode)
     secretSettings: union(vrmsSecrets, {
       DATABASE_URL: dbUrl(dbHost, 'vrms', 'owner', secrets.roles.vrms.owner)
     })
@@ -589,13 +598,21 @@ module groupJob 'modules/job.bicep' = [for j in allGroupJobs: {
     name: '${j.name}${nameSuffix}'
     image: images[?'${j.name}${nameSuffix}'] ?? placeholderImage
     replicaTimeout: (j.?seed ?? false) ? seedTimeout : 600
+    cpu: (j.?seed ?? false) ? seedCpu : '0.5'
+    memory: (j.?seed ?? false) ? seedMemory : '1Gi'
     command: (j.?seed ?? false) ? ['npm', 'run', 'seed'] : []
     // The same settings as the app it migrates, plus the staging seed switch: the lead starts this
     // job once with the group's seed command to seed staging (spec 0008, Seed and bootstrap jobs)
     settings: union(
       groupCommon(filter(groupAppList, a => a.name == j.app)[0], url, issuer, authInternal),
       groupApps[?j.app].?settings ?? {},
-      seedAllow
+      seedAllow,
+      (j.?seed ?? false) ? seedNode : {},
+      // The BMS demo seeds read the real fleet from VMMS (scripts/demo-common.mjs); only dispatch's
+      // app has this address, so every BMS seed job gets it (VRMS spec 0032, 2026-12-01)
+      (j.?seed ?? false) && j.group == 'bms'
+        ? { VMMS_INTERNAL_URL: groupUpstream('vmms', 'vmms-backend', enabledGroups, nameSuffix, internal) }
+        : {}
     )
     secretSettings: union(
       { DATABASE_URL: dbUrl(dbHost, j.database, 'owner', secrets.roles[j.database].owner) },
