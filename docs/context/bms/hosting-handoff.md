@@ -88,55 +88,43 @@ processes can follow the lead's existing staging scale settings.
 
 ## Default seeds
 
-Migrations run first. Per-owner baseline commands remain independent and
-preserve existing edits. All seed entrypoints refuse `NODE_ENV=production`
-unless the job explicitly has `SEED_ALLOW=staging`. Never set that override on
-production jobs.
+Migrations run first. Then `npm run seed` in each service is the whole demo
+(spec [bms/0030](../../specs/bms/0030-year-of-demo-bookings/index.md)), in this
+order. All seed entrypoints refuse `NODE_ENV=production` unless the job
+explicitly has `SEED_ALLOW=staging`. Never set that override on production jobs.
 
-| Seed image | Baseline command |
+| Seed image | `npm run seed` does |
 |---|---|
-| bms-booking-seed | npm run seed (missing catalog rows only) |
-| bms-dispatch-seed | npm run seed (12 linked drivers and 20 linked helpers) |
-| bms-completion-seed | npm run seed (guarded no-op) |
-| bms-analytics-seed | npm run seed (guarded no-op; projection owns demo read models) |
+| bms-booking-seed | missing catalog rows, then plans a year of bookings on the VMMS fleet (two weeks ahead) and inserts what is missing |
+| bms-dispatch-seed | links every driver and helper in people.json, then gives each Assigned or Completed demo booking a truck of its type, a driver and helpers, and its job order |
+| bms-completion-seed | work outcomes, collections, refunds and daily submissions of the completed demo bookings |
+| bms-analytics-seed | guarded no-op; the projection worker brings the demo into the read model |
 
-For the full default demo on the local running stack, from the workspace:
+The suite reseed (`scripts/seed-demo.sh`) runs exactly these four, after auth,
+VMMS and VRMS. Dispatch and completion read bookings and trips through the
+internal APIs (`BOOKING_API_URL`, `DISPATCH_API_URL`, `BMS_INTERNAL_SERVICE_KEY`),
+so the services must be up. For the local running stack, from the workspace:
 
 ```sh
 npm --prefix welinc-backend-bms run seed
 ```
 
-It preflights actual VMMS vehicles and suite directory identities, freezes the
-resource map/anchor, then inserts 150 tagged demo bookings across 90 historical
-days and current/future workflows. It includes completed/cancelled work,
-unassigned/assigned/distributed jobs, unpaid/pending/partial/paid/refunded
-collections and analytics through the real projection. It sends no customer
-notifications, creates no auth accounts or trucks, and performs no reset.
-Catalog and crew baselines can run without VMMS. Full demo requires the fleet
-API; `FLEET_UNAVAILABLE_START_VMMS_FIRST` means restore VMMS and rerun.
+Booking needs the VMMS fleet API the first time (`FLEET_UNAVAILABLE_START_VMMS_FIRST`
+means restore VMMS and rerun); later runs use the stored plan if VMMS is down.
+Volume follows the fleet: about 0.75 jobs per bookable truck per day, at most
+one per truck. Heavy Duty trucks are never booked until BMS has a rate for them.
+The demo sends no customer notifications (emails are `@example.com`), creates no
+auth accounts or trucks, and performs no reset.
 
-The manifest and row ledger make reruns resume interrupted phases without
-duplicates. The original anchor stays fixed. Edited or manually deleted demo
-scenarios are excluded across owners, retaining user changes. The helper
-cleanup migration removes only the exact three untouched, unlinked, unused
-legacy examples; modified or referenced helpers are retained.
+Reruns add only what is missing. A demo row someone edited or deleted is never
+written again. Booking plans again (from that day) when the bookable fleet
+changes, or with `BMS_SEED_REPLAN=1`; each service then removes the old demo
+rows nobody edited (`updated_at` still equal to `created_at`).
+`BMS_SEED_ANCHOR_DATE` optionally sets the plan's "today". Do not put these job
+settings on normal production services.
 
-Hosted full-demo orchestration is an explicit ordered job sequence, after
-baseline seeds, with staging permission and the relevant owner's configuration:
-
-1. Dispatch: `node scripts/seed-resources.mjs` outputs the manifest JSON.
-2. Booking: `node scripts/seed-demo.mjs plan` stores/returns it. On resume use
-   `node scripts/seed-demo.mjs load` and reuse the stored manifest.
-3. Each owner: `node scripts/seed-demo.mjs inspect`. Union returned booking IDs
-   into manifest `excludedBookingIds` so edits stay preserved across owners.
-4. Booking, then dispatch, then completion: `node scripts/seed-demo.mjs apply`.
-5. Projection seed image: `npm run once`.
-6. Booking: `node scripts/seed-demo.mjs complete`.
-
-Pass manifest JSON on stdin or in the job-only `BMS_SEED_MANIFEST` setting.
-`BMS_SEED_ANCHOR_DATE` optionally selects the initial Manila calendar date.
-Do not put these job settings on normal production services. Resource mapping
-contains suite identifiers, so keep it in the job handoff rather than public logs.
+The helper cleanup migration removes only the exact three untouched, unlinked,
+unused legacy examples; modified or referenced helpers are retained.
 
 ## Static web app and delivery
 
