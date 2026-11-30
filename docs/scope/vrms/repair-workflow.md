@@ -349,6 +349,7 @@ spec [0033](../../specs/vrms/0033-admin-status-override/index.md) · code in `we
   - [x] Notices: `ticket.status_overridden` to mechanics and `ticket.override_verification` to verifiers (AC-7)
   - [x] Read side: the override line, "Closed by override", the send back readers, the audit label (AC-4, AC-5, AC-8, AC-9)
   - [ ] Reopen and VMMS: the route 2 contract amendment and a local reopen run (AC-6)
+  - [x] Reopen guard: a reopen refuses 409 `OPEN_TICKET_EXISTS` or `TRUCK_INACTIVE` under the truck's row lock, and the dialog warns first (AC-12)
 - [ ] Verify it: `/check verify admin status override`
 - [ ] Test it: `/test admin status override`
 - [ ] Polish it (optional, ask first): `web-design-guidelines`
