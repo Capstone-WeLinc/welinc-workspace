@@ -1,6 +1,6 @@
 # 0018. Maintenance costing exports and analysis
 
-**Status**: Approved and implemented; migration deployment and runtime acceptance pending
+**Status**: Approved feature and UI/UX improvements implemented in code; migration deployment and runtime acceptance pending.
 **Scope**: [Maintenance costing](../../../scope/vmms/index.md#6-maintenance-costing)
 
 Decision history: [rationale.md](rationale.md). Verification plan: [verify.md](verify.md).
@@ -11,6 +11,9 @@ Complete costing exports and audit evidence, and add period and category
 analysis to the existing read-only Maintenance Costing dashboard.
 Existing rules for eligible completed work, threshold management, role access,
 and exclusion of income/profit remain unchanged.
+
+The approved feature and its UI/UX improvements are implemented in code.
+Database migration deployment and interactive acceptance remain pending.
 
 ## Source requirements and related specifications
 
@@ -57,6 +60,26 @@ and exclusion of income/profit remain unchanged.
 - Admin and Operations retain report read access; only Admin can change the
   threshold. Backend authorization remains authoritative.
 
+## Current implementation baseline
+
+- The costing API uses non-deleted `COMPLETED` and `VERIFIED` schedules,
+  attributes costs by `completedAt`, and returns parts, labor, totals, flags,
+  and work-order detail. The web page loads the selected period and the
+  preceding equivalent period.
+- The web page provides period comparison, maintenance-type and current-garage
+  breakdowns, truck selection/drill-down, PDF and `.xlsx` exports, and an
+  Admin-only threshold form. The page labels garage grouping as current
+  assignment rather than historical attribution.
+- The workbook contains summary and completed-work sheets. The backend audits
+  PDF and XLSX exports with actor, format, period, and optional truck scope;
+  it does not store report amounts or rows. The export-audit migration exists
+  in source, but deployment and runtime acceptance remain pending.
+- The page has labeled native period controls, wrapping filter/export groups,
+  horizontally scrollable tables, a visible loading message, and an alert for
+  load or export errors. It has no manual retry control or last-refreshed
+  indicator. A failed refresh clears the current data instead of identifying
+  retained values as stale. Empty data is shown within the relevant tables.
+
 ## Approval record
 
 Approved by the user on 2026-11-26: retain PDF and add two-sheet `.xlsx`;
@@ -68,17 +91,21 @@ Admin/Operations read access and Admin-only threshold changes.
 An additive export-audit migration was separately approved because the
 existing append-only costing audit records threshold changes only.
 
+On 2026-11-29, the user authorized implementation of specs 0018, 0019, and
+0020 in order, including the UI/UX improvements documented for this spec.
+
 ## API, data, and migration impact
 
-- Reuse the existing maintenance costing API and its eligible completed-work
-  dataset where it contains the fields needed for the proposed breakdowns.
-- If data or audit fields are missing, prefer additive VMMS-only service/API
-  changes that preserve existing response contracts.
-- Add `maintenance_costing_export_audit` for approved export metadata and
-  protect it with the existing append-only database trigger. No historical
-  garage snapshot is added; garage analysis uses and labels current assignments.
-- No shared auth, portal, gateway, analytics service, mobile, or cross-system
-  change is included.
+- The dashboard and period comparison reuse the existing
+  `GET /maintenance-costing` response and eligible completed-work dataset.
+  The backend generates `.xlsx`; PDF remains browser-rendered and calls the
+  backend export-audit endpoint.
+- The additive `maintenance_costing_export_audit` migration and append-only
+  trigger are authored. Migration deployment and runtime audit acceptance
+  remain pending.
+- No historical garage snapshot was added; garage analysis uses and labels
+  current assignments. No shared auth, portal, gateway, analytics service,
+  mobile, or cross-system change is included.
 
 ## Security and failure behavior
 
@@ -117,9 +144,30 @@ existing append-only costing audit records threshold changes only.
    audit behavior remain intact.
 7. No income, profit, revenue, VRMS repair, or fuel costs are included.
 
+## UI/UX enhancements
+
+- Keep the selected period, comparison period, selected truck scope, and
+  current-garage attribution visible alongside the relevant analysis and
+  export controls. Make it clear that comparison and category totals use
+  eligible completed costs.
+- At narrow widths, keep period controls and export actions usable without
+  hiding their labels or scope. Keep wide tables accessible through intentional
+  horizontal scrolling, with keyboard access and visible focus.
+- Distinguish initial loading, a valid empty result, no matching detail,
+  invalid period input, and request/export failure. Provide a retry for an
+  initial load failure.
+- On a failed background refresh, preserve the last successful result only
+  with a clear stale indicator and last-successful-refresh time; prevent stale
+  data from being exported as current until a successful refresh.
+- Announce status and error changes accessibly, and keep period, truck
+  selection, drill-down, threshold, and export interactions operable by
+  keyboard.
+
 ## Verification plan and status
 
 - Verification status and remaining runtime checks are listed in
   [verify.md](verify.md).
 - Backend and web implementation is complete. Automated verification passed;
   database migration deployment and interactive acceptance remain pending.
+- UI/UX state handling and export gating are implemented. Responsive layout,
+  keyboard, and browser acceptance remain unverified.
