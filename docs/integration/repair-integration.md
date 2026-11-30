@@ -15,6 +15,7 @@ Your referral sender already works with VRMS (checked on local stacks on 2026-11
 - [ ] **Retry 401 and 403 within the 24 hours**, like 5xx (your referral sender fails them for good today).
 - [ ] **Accept any `eventVersion` above the last one**, not only +1, and ignore lower ones. A safety net: VRMS never skips.
 - [ ] **Let `LINKS_UPDATED` add only referrals**, without a new schedule. Until then VRMS sends `STATUS_UPDATED` for that case.
+- [ ] **Accept a reopen** ([route 2](#route-2-repair-events-vrms-sends-vmms-receives-as-built)): a `STATUS_UPDATED` with an open status after `COMPLETED` or `CANCELLED` means a VRMS Admin reopened the same ticket (VRMS spec [0033](../specs/vrms/0033-admin-status-override/index.md)). Mark your record of that repair open again and the truck Under Repair, instead of refusing the event. A later close sends `COMPLETED` again. Until you accept it, each reopen shows as a failed delivery on VRMS's Deliveries page, and VRMS's Retry resends it, in order, once you do.
 - [ ] **Mobile:** allow "For Repair" when any checklist item fails (today it needs more failed than passed).
 - [ ] **Your own fixes toward BMS:** stop retrying a 400 forever in the availability sender (it blocks that truck's later events), and check `client_id === 'bms'` on the fleet routes.
 - [ ] **Test flows 1 and 2 with us.** VRMS's side is built (see [When you can test](#when-you-can-test)); your receiver fix above comes first.
@@ -188,8 +189,12 @@ Long text is cut, never refused: the plate at 20 characters, the work order numb
 | VRMS's Pending approval | `STATUS_UPDATED` | `OUTSOURCED`, same shop |
 | verified and closed | `COMPLETED` | `CLOSED` |
 | cancelled | `CANCELLED` | `CANCELLED` |
+| reopened by an Admin (after `COMPLETED` or `CANCELLED`) | `STATUS_UPDATED` | the new open status |
+| closed again after a reopen | `COMPLETED` | `CLOSED` |
 
 Every VRMS ticket is sent, not only referral ones. A ticket a person opened has empty id lists.
+
+**A reopen** (VRMS spec [0033](../specs/vrms/0033-admin-status-override/index.md)): a VRMS Admin can put a closed or cancelled ticket back into an open status to fix a mistake. It is the same ticket (same id, number, issues and history), so the event is a plain `STATUS_UPDATED` with the next `eventVersion`; versions never restart or skip. Treat an open status after `COMPLETED` or `CANCELLED` as a reopen: your record of the repair is open again and the truck is Under Repair. The ticket may then close (`COMPLETED`) or cancel (`CANCELLED`) again, and any number of times. An Admin can also close or cancel a ticket from any status the same way; those send the usual `COMPLETED` or `CANCELLED`.
 
 ### Route 3: referral rejected (VRMS sends)
 
@@ -199,6 +204,7 @@ Every VRMS ticket is sent, not only referral ones. A ticket a person opened has 
 
 - **Route 4** answers `{ repairTicketId, repairTicketNumber, status, outsideShopName }`, with the status as in route 2 and the shop only while `OUTSOURCED` (else null). An unknown id answers 404 `REPAIR_NOT_FOUND`.
 - **Route 5**, `?limit=1..100` (default 50) `&cursor=<opaque>`, answers `{ items, nextCursor }`, newest first: closed tickets plus the open one, never cancelled ones. A truck VRMS has no tickets for answers no items, not 404. A cursor VRMS didn't make answers 400 `INVALID_CURSOR`; `nextCursor` is null on the last page.
+- **After a reopen** (route 2), both read the ticket as it is now: route 4 answers the open status, and route 5 lists it as the open one with `closedAt` null (a cancelled ticket reopened shows up again). A later close sets `closedAt` fresh.
 
 ```ts
 {

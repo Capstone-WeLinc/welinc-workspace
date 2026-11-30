@@ -335,15 +335,24 @@ WL-205. A clickable timeline inside the ticket view, linked from My Repairs.
 - [ ] Build it: `/develop repair history timeline`
 - [ ] Polish it (optional, ask first): `impeccable` · `web-design-guidelines` · `break-ui` (long timelines, events with long notes)
 
-### 33. Admin status override · planned
+### 33. Admin status override · in-progress
 WL-108, built on Jira's proposed rules. Admin fixes a wrong status with a reason.
 **Done when:** Admin can set any valid status with a required reason, the entry is marked Override in the timeline, and the mechanic is notified.
 - Note (2026-11-01, replan): from spec 0014. Build this as the one bypass of the transition table, reusing the `applyStatusMove` effects and its finished field clearing. Until it ships, a ticket closed by mistake can't be reopened in the app.
 - Note (2026-11-03, replan): from spec 0019. A ticket can now be In progress with no mechanic. Today only `ticket.administer` can move such an ownerless ticket; keep that path working here.
 - Note (2026-11-04, replan): from spec 0021. Write `STATUS_OVERRIDE` per its contract and set `statusChangedAt` yourself. Readers of status history (`lastRejectionFrom`, `lastReturnAt`, analytics) must decide on purpose whether to include it.
-- [ ] Build it: `/develop admin status override`
-- [ ] Polish it (optional, ask first): `web-design-guidelines`
 - Note (2026-10-25): this is how you move a ticket back. Follow feature 16's rule for the spec 0007 checklist and "What fixed it" notes on any backward move.
+spec [0033](../../specs/vrms/0033-admin-status-override/index.md) · code in `welinc-backend-vrms/src/modules/vrms/` and `welinc-web-vrms/src/features/repair/`
+- [x] Design it (spec): `/architect admin status override`
+- [ ] Build it: `/develop admin status override`
+  - [x] One override end to end: the `ticket.status.override` key in both catalogs, the `override` option in `applyStatusMove`, the route with its checks and errors, the ⋮ menu dialog (AC-1 to AC-4, AC-10, AC-11)
+  - [x] Notices: `ticket.status_overridden` to mechanics and `ticket.override_verification` to verifiers (AC-7)
+  - [x] Read side: the override line, "Closed by override", the send back readers, the audit label (AC-4, AC-5, AC-8, AC-9)
+  - [ ] Reopen and VMMS: the route 2 contract amendment and a local reopen run (AC-6)
+  - [x] Reopen guard: a reopen refuses 409 `OPEN_TICKET_EXISTS` or `TRUCK_INACTIVE` under the truck's row lock, and the dialog warns first (AC-12)
+- [ ] Verify it: `/check verify admin status override`
+- [ ] Test it: `/test admin status override`
+- [ ] Polish it (optional, ask first): `web-design-guidelines`
 
 ### 62. Costs after close · planned · needs a decision · from spec 0015
 Let an Admin add or fix costs on a closed ticket without unlocking it, the way shops post parts invoices and receipts after the truck has left (a separate financial close).
@@ -360,3 +369,9 @@ Swap the shared 3 second ticket poll (`useVisiblePoll`, spec 0019) on the detail
 - [ ] Build it: `/develop live ticket updates on the notification stream`
 - [ ] Verify it: `/check verify live ticket updates on the notification stream`
 - [ ] Test it: `/test live ticket updates on the notification stream`
+
+### 75. Workflow rule switches · planned · needs a decision · from spec 0033
+A few more yes or no switches in Settings that add or remove one condition on one move, like "Require costs before closing" (spec 0015), without changing the statuses or the transition table.
+**Done when:** each chosen switch is in Settings, Tickets, guards its one move on the server with a clear refusal and a disabled button with the reason, and its changes are logged; the override (feature 33) skips them.
+- Note (2026-12-01): agreed while designing feature 33 instead of an editable workflow. Candidates: proof photos before For verification, skip verification for small jobs, time on hold extends the due date (open on features 31 and 42). The spec picks two or three.
+- [ ] Design it (spec): `/architect workflow rule switches`
