@@ -20,7 +20,7 @@ _These are recommendations to keep your build orderly, not requirements. Skip an
 | Foundations | [foundations.md](foundations.md) | 8 existing, 7 done, 1 planned |
 | UI refresh | [ui-refresh.md](ui-refresh.md) | 5 done, 6 in-progress, 2 planned, 1 dropped |
 | Repair workflow | [repair-workflow.md](repair-workflow.md) | 13 done, 2 in-progress, 8 planned, 1 dropped |
-| Platform | [platform.md](platform.md) | 2 done, 4 in-progress, 4 planned, 3 dropped |
+| Platform | [platform.md](platform.md) | 2 done, 5 in-progress, 3 planned, 3 dropped |
 | Outsourcing | [outsourcing.md](outsourcing.md) | 4 planned |
 | Operations | [operations.md](operations.md) | 1 done, 5 planned, 1 dropped |
 | Reports & AI | [reports-ai.md](reports-ai.md) | 4 planned |
@@ -81,7 +81,7 @@ _These are recommendations to keep your build orderly, not requirements. Skip an
 | 27 | Error monitoring | Release | in-progress |
 | 68 | API docs | Release | done |
 | 69 | Security checks | Release | in-progress |
-| 72 | Realistic demo data across the suite | Release | planned |
+| 72 | Realistic demo data across the suite | Release | in-progress |
 | 66 | Workflow review against real shops | Slice 2 | planned |
 | 67 | Describe first issue picker | Slice 2 | planned |
 | 28 | In-app notifications | Slice 2 | in-progress |
