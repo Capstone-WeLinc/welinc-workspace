@@ -1,4 +1,4 @@
-# Verify: realistic demo data · spec 0032 · updated 2026-11-30
+# Verify: realistic demo data · spec 0032 · updated 2026-11-30 (milestones 1 and 2)
 _Steps derived from spec 0032 acceptance criteria (milestone 1). `/check verify` runs these; `/test` locks the durable ones._
 
 Before you start: the shared, VRMS and VMMS stacks running locally, VMMS migrated (`docker exec welinc_vmms_backend npx prisma migrate deploy`). Until VMMS lets the `vrms` client read `/vmms/fleet/*` (first item of `docs/integration/demo-data.md`), the link steps answer 403; link the trucks by hand to test the VRMS seed.
@@ -33,3 +33,41 @@ Before you start: the shared, VRMS and VMMS stacks running locally, VMMS migrate
 ## Acceptance-criteria coverage
 - AC-1: the usage, stop at step 6 and all nine steps passed steps · AC-2: the dry run step · AC-5: the legacy removal, refusal and skipped garage steps · AC-5a: the truck compare and odometer steps · AC-6: the window step · AC-7: the two runs and the `SEED=7` step · AC-8, AC-8a: the in shop and repair mix steps · AC-10: drivers · AC-11: `seed:check` · AC-12: directory sync · AC-14: the `vehicle_changes` part of the legacy step · AC-24: the proposal doc · AC-25: the dashboard step · AC-26: the prod refusal
 - Not in milestone 1 (later milestones): AC-3, AC-3a, AC-4, AC-8b, AC-9, AC-13, AC-15 to AC-23 (AC-19a included); the AC-8 rule and the AC-24 class, crew and volume wording as updated 2026-11-30
+
+## Milestone 2: states, crew and trails
+
+Before you start: run the welinc-auth seed first (`docker exec welinc_auth_service npm run seed`), then the VRMS seed. For the 36 truck steps, add the proposal's other 30 trucks as linked trucks locally (any `vmms_vehicle_id`), reseed, and afterwards set their `vmms_vehicle_id` to null and reseed again: the seed's legacy cleanup removes them.
+
+### Commands
+- [ ] On VMMS's 6 trucks: exactly 1 open ticket, IN_PROGRESS, on the most worn truck (highest odometer, ties by plate) → AC-8, AC-9
+- [ ] On 36 trucks: 5 open tickets, one each IN_PROGRESS, ON_HOLD, FOR_VERIFICATION, ASSIGNED, OPEN, at least one per garage, every open ticket at its truck's own garage; 290 to 400 tickets in the year, 7 to 11 per truck → AC-8, AC-9
+- [ ] Open ticket ages in working hours before "now": IN_PROGRESS opened 1 to 3 working days ago; ON_HOLD opened 3 to 8 days ago with its M7 row 1 to 4 days ago and a hold note; FOR_VERIFICATION sent within the last working day; ASSIGNED opened within the last working day; OPEN within the last 4 shop hours with no assignment rows → AC-9
+- [ ] `select count(*) from repair_tickets t join audit_logs a on a.repair_ticket_id = t.id where t.repair_status = 'CLOSED' and a.changes->0->>'after' = 'ON_HOLD'` → at least 1; at least one CANCELLED ticket; every history ticket has a MECHANIC_ASSIGNED row that moves OPEN to ASSIGNED → AC-9
+- [ ] Every ticket's earlier tickets on the same truck closed before it opened (no two open tickets on one truck) → AC-9
+- [ ] Run the seed outside shop hours (or check the log on a Sunday): no `created_at` or audit row after the last shop close → AC-7
+- [ ] The seed log's Crews line: on 6 trucks Marikina 4, Pulilan 5, Sta. Rosa 6; on 36 trucks Marikina 5, Pulilan 4, Sta. Rosa 6 → AC-8b
+- [ ] No mechanic has assignments at two garages; no chief (`vrms.chief*`, `multi.*`) has an assignment row; each garage's chief writes its MECHANIC_ASSIGNED, send back and CLOSED rows (`vrms.chief` Sta. Rosa, `vrms.chief2` Marikina, `vrms.chief3` Pulilan); closed tickets show that chief as `verified_by_name` → AC-8b
+- [ ] Each open ticket with mechanics has a demo login (`mech.*`) of its garage on it → AC-8b
+- [ ] welinc-auth seed log: "129 seed people applied, 52 who left the roster deleted" on the first run, no deleted count on the next; `select count(*) from users where deleted_at is null and id in (bulk 4211 to 4260, 1204, 1205)` → 0; each has one DELETED account event with reason "Left the seed roster (VRMS spec 0032)" → AC-19a
+- [ ] After the VRMS seed: 15 active MECHANIC rows in `mechanics` with tickets (the 5 demo logins and 4201 to 4210), 24 drivers with LTO licences → AC-19a, AC-10
+- [ ] `npm --prefix welinc-auth run seed:check -- welinc-backend-vrms/prisma/seeds/people.json` → "Matches people.json" → AC-11
+- [ ] `select key, action, before, after, actor_name from setting_changes order by created_at` → 7 rows by named VRMS admins over the year; `app_settings` holds only `uploads.max_file_mb` 15, `tickets.odometer_jump_warn_km` 15000, `uploads.max_vehicle_photos` 7; `settings_state.version` moved → AC-13
+- [ ] `lookup_value_changes` has the 3 seeded rows (ids `5eed0032-…-000000000501` to `503`); "Calamba Agri Traders Inc" is in the corporation list; a second reseed leaves exactly 3 seeded rows → AC-14
+- [ ] `select field, note, repair_ticket_id is not null from vehicle_changes where actor_name <> 'VMMS'` → 2 `odometer` rows with a note, each linked to a closed ticket; Settings, Vehicles, History shows them as "Odometer" → AC-14
+- [ ] `ai_diagnoses` only on tickets from the last 6 months, about one in five of them, each with `input`, `similar` (earlier issues with the same known fix), `result`, the `GEMINI_MODEL` name, a confidence, a latency; about two thirds with a feedback row → AC-15
+- [ ] With `GEMINI_API_KEY` set, the log shows `ai:embed-all` and `issue_embeddings` equals the issue count; with it blank, "Embeddings skipped" and the seed still passes → AC-15
+- [ ] `referrals` holds ids `…101` to `…105`: 101 to 103 OPENED_TICKET on a ticket with matching issues and no driver plus a REFERRAL_OPENED_TICKET row, 104 REJECTED with its audit row (no ticket), 105 WAITING; `deliveries` has one SENT row per decided referral and none for 105 → AC-16
+- [ ] `expedite_requests` holds `…301` ACCEPTED (priority raised, due date moved, its TICKET_EDITED rows), `…302` DECLINED with the reason, `…303` WAITING on an open ticket; one SENT EXPEDITE_ANSWER per decided request; all received and decided in shop hours → AC-16
+- [ ] Recompute `payload_hash` with `payloadHash()` over each referral's and expedite's body (as in `docs/integration/demo-data.md`) → equal → AC-16
+- [ ] The bell seed log says 12 types; `referral.received` and `expedite.received` items exist → AC-16, spec 0031 AC-29
+- [ ] Two runs on the same day: the list of `repair_number, repair_status, priority, odometer, driver, audit row count` is identical → AC-7
+
+### Value sourcing
+- [ ] Rename a garage in `HOME_GARAGE` to one with no linked trucks, reseed → one warning line, that login fills places like the others → value: each garage's crew
+- [ ] Unlink NRE 471 (set its `vmms_vehicle_id` to null), reseed → referral 101 moves to the next unused linked truck, still with matching issues → value: referral truck
+- [ ] Set `GEMINI_MODEL=some-model` for one seed run → every new `ai_diagnoses.model` is `some-model` → value: AI model name
+- [ ] Open the app as `mech.juan@welinc.com`: his open ticket is in My work; as `vrms.chief@welinc.com`: the For verification list and the bell carry Sta. Rosa's tickets → AC-8b, AC-12
+
+### Acceptance-criteria coverage (milestone 2)
+- AC-7: the shop hours and two runs steps · AC-8, AC-9: the 6 and 36 truck, ages, holds and one open ticket steps · AC-8b: the crews, chiefs and demo login steps · AC-10, AC-11, AC-19a: the roster and `seed:check` steps · AC-13: settings · AC-14: lookups and truck notes · AC-15: AI history and embeddings · AC-16: referrals, expedites, hashes and the bell
+- Not in milestones 1 and 2 (later milestones): AC-3, AC-3a, AC-4, AC-17, AC-18, AC-19 to AC-23
