@@ -35,6 +35,13 @@ Admins (and `state.unverified@`) type a 6 digit code from their email when they 
 | 1201 | `vrms.chief@welinc.com` | Ramon Villanueva | VRMS Chief Mechanic | `chief1234` |
 | 1202 | `vrms.chief2@welinc.com` | Alfredo Bautista | VRMS Chief Mechanic | `chief1234` |
 | 1203 | `vrms.chief3@welinc.com` | Nestor Pineda | VRMS Chief Mechanic | `chief1234` |
+| 1301 | `vrms.parts@welinc.com` | Rosalinda Mercado | VRMS Parts clerk (custom) | `ops1234` |
+| 1302 | `vrms.parts2@welinc.com` | Jerome Lacson | VRMS Parts clerk (custom) | `ops1234` |
+| 1303 | `vrms.parts3@welinc.com` | Analiza Dimaculangan | VRMS Parts clerk (custom) | `ops1234` |
+| 1304 | `vrms.supervisor@welinc.com` | Efren Saldana | VRMS Garage supervisor (custom) | `chief1234` |
+| 1305 | `vrms.supervisor2@welinc.com` | Wilfredo Castro | VRMS Garage supervisor (custom) | `chief1234` |
+
+The two custom roles (`C_PARTS_CLERK`, `C_GARAGE_SUPERVISOR`) are made by the auth seed before it seeds the people (VRMS spec 0032, AC-19). Only VRMS has custom roles, so only VRMS people hold them.
 
 ### VMMS office accounts
 
@@ -226,7 +233,7 @@ Run these in `welinc-auth`.
 
 | Command | What it does |
 |---|---|
-| `npm run seed` | Puts every seed person back to their listed state. Accounts you made by hand stay. Safe to run again |
+| `npm run seed` | Puts every seed person back to their listed state, then rewrites a year of seeded history: sign ins, deletion requests, the suite admin's temporary access, a few live sessions that can't be used to sign in, and the custom roles' history (VRMS spec 0032). Only rows the seed made are replaced; accounts and history you made by hand stay. `SEED=<n>` gives another story. Safe to run again |
 | `npm run seed -- --reset` | Deletes every user first, then seeds. Local only |
 | `npm run seed:check -- <path>` | Checks that your copy of `people.json` matches welinc-auth's |
 

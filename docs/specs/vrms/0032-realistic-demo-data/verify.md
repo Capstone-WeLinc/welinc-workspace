@@ -98,3 +98,34 @@ Before you start: run the welinc-auth seed first (`docker exec welinc_auth_servi
 ### Acceptance-criteria coverage (milestone 3)
 - AC-17: the library, metadata, rebuild and look through steps · AC-18: the per status, takenAt, keys, audit, skip and two runs steps · AC-7: the two runs step
 - Not yet: AC-3, AC-3a, AC-4, AC-19 to AC-23 (milestones 4 and 5)
+
+## Milestone 4: welinc-auth history (added 2026-11-30)
+
+Run the SQL with `docker exec -i welinc_auth_db psql -U welinc_auth_user -d welinc_auth_db`. The build changed three assumptions (scope row 72, note of 2026-11-30 milestone 4): custom roles are VRMS only, every grant is the suite admin's own, and deletion requests are self made.
+
+### UI / manual
+- [ ] As `suite.admin@welinc.com` in the portal: People shows an Inactive group of 8 (the two `vmms.chief4`/`5`, three helpers, one driver, one bulk mechanic, plus anyone the local tests left), and most people show "last signed in" today or this week → AC-20
+- [ ] The launcher's Suite management card shows 2 deletion requests and Temporary access with 2 live grants (VRMS Admin and BMS Admin, ending about 7 hours after the reseed) → AC-19
+- [ ] Open `state.locked@welinc.com`'s activity: four "Sign in failed" (4, 3, 2, 1 tries left) about 35 s apart, then "Locked out" at its lock time → AC-20
+- [ ] Open `vrms.admin@welinc.com`'s sessions: one live laptop session (Chrome or Edge on Windows) until its idle time passes, then shown as ended; `mech.juan@` shows Chrome on Android; a driver shows a phone name on the BMS app → AC-21
+- [ ] Roles page for VRMS: Parts clerk (3 members) and Garage supervisor (2 members), each with History showing "Created from Mechanic" or "Created from Chief Mechanic" months ago, then one edit with its note → AC-19, AC-23
+
+### Commands
+- [ ] `docker exec welinc_auth_service npm run seed` twice on the same day: the second run says "N old seed rows replaced" with the same event count, and the table counts (`account_events`, `sessions`, `account_deletion_requests`, `temporary_grants`, `role_events`, `permission_changes`) are equal after both runs → AC-22
+- [ ] Sign in once through the portal as any seed person (a real event), reseed, then `select count(*) from account_events where user_id = '<id>' and created_at > now() - interval '10 minutes' and type = 'SIGNED_IN'` → still 1 or more; the real rows from before the reseed all stay (count of all events minus the seed's logged count is the same before and after) → AC-22
+- [ ] `select status, count(*) from account_deletion_requests group by 1` → PENDING 2, REJECTED 2, CANCELLED 1 (plus any real ones); each REJECTED has `decided_by_id`, `decided_system` and a `decision_note` → AC-19
+- [ ] `select system, role, end_reason, ended_at is null live from temporary_grants where user_id = '00000000-0000-4000-8000-000000009001' order by started_at` → four ended (two EXPIRED, two ENDED_EARLY) over the year, two live; `select count(*) from user_roles where temporary_grant_id is not null` → 2 → AC-19
+- [ ] `select code, (select count(*) from user_roles u where u.role = sr.code) from system_roles sr where code in ('C_PARTS_CLERK','C_GARAGE_SUPERVISOR')` → 3 and 2; within a minute VRMS's `vrms_people` shows those 5 people with the custom roles and `role_permissions` holds 30 cells for each → AC-19, AC-23
+- [ ] Add a key that doesn't exist (for example `'ticket.fake': true`) to one role's `edit.cells` in `prisma/seeds/custom-roles.seed.ts` and run the seed → it stops with "VRMS has no permission ticket.fake" and writes nothing; undo the change → AC-23
+- [ ] `select count(*) from sessions where id in (seeded ids) and sso_handle_hash is not null` → 0 (seeded sessions are the ones with `login_client_id` `portal` or `bms-mobile` created in the last 5 hours for the 8 people above); `POST /auth/token` with `grant_type=refresh_token` and any made up token → 400 `invalid_grant` → AC-21
+- [ ] `select min(created_at), max(created_at) from account_events` → oldest at most 364 days back, newest before now; every `users.last_signed_in_at` equals that person's newest `SIGNED_IN` → AC-20
+
+### Value sourcing
+- [ ] Set `WEB_SESSION_IDLE_MINUTES=60` on the auth container and reseed: each seeded web session's `idle_expires_at` is `last_activity_at` plus 60 minutes, and its `absolute_expires_at` is `created_at` plus `WEB_SESSION_MAX_HOURS` → value: session expiry values
+- [ ] Reseed with `SEED=7`: the event count and the people in the Inactive group's helpers change; reseed with no `SEED` and they come back → value: sign in pattern and the story
+- [ ] Move `geo/` aside and reseed: events still write, `country` is null; put it back and most events show PH → value: device, network and place
+- [ ] Office events use Chrome or Edge on Windows from one of three fixed office lines; mechanics Chrome on Android on mobile data; drivers and helpers the `bms-mobile` client with a phone name → value: device and user agent per session and sign in
+
+### Acceptance-criteria coverage (milestone 4)
+- AC-19: deletion, grants and custom roles steps · AC-20: Inactive group, locked account, window and last sign in steps · AC-21: sessions and token steps · AC-22: two runs and real event steps · AC-23: VRMS sync and missing key steps
+- Not yet: AC-3, AC-3a, AC-4 (milestone 5)
