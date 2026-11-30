@@ -42,9 +42,9 @@
             "COMPLETION_API_URL": "https://bms-completion-staging.internal.mangocliff-6bf65d8d.southeastasia.azurecontainerapps.io",
             "SMTP_HOST": "smtp-relay.brevo.com",
             "SMTP_PORT": "587",
-            "SMTP_USER": "c36f7f001@smtp-brevo.com",
-            "SMTP_FROM": "WeLinc Logistics <noreply@welinc.app>",
-            "CUSTOMER_SUPPORT_EMAIL": "welinc.demo+bms.support@gmail.com"
+            "SMTP_USER": "c5c53b001@smtp-brevo.com",
+            "SMTP_FROM": "WeLinc BMS <bookings@bms.welinc.app>",
+            "CUSTOMER_SUPPORT_EMAIL": "welincbms@gmail.com"
           }
         },
         "bms-dispatch": {
@@ -82,7 +82,11 @@
         "vmms-backend": {
           "settings": {
             "AUTH_CLIENT_ID": "vmms",
-            "CORS_ORIGINS": "https://staging-vmms.welinc.app,https://staging-portal.welinc.app"
+            "CORS_ORIGINS": "https://staging-vmms.welinc.app,https://staging-portal.welinc.app",
+            "SMTP_HOST": "smtp-relay.brevo.com",
+            "SMTP_PORT": "587",
+            "SMTP_USER": "c5c24f001@smtp-brevo.com",
+            "SMTP_FROM": "WeLinc VMMS <maintenance@vmms.welinc.app>"
           }
         },
         "vmms-analytics": {

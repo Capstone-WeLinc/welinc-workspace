@@ -46,7 +46,7 @@ _These are recommendations to keep the build orderly, not requirements. Skip any
 | S21 | Custom roles per system | Configuration | done |
 | S22 | Portal redesign from the design rounds | Design | in-progress |
 | S23 | Profile page for the suite | Account | planned |
-| S24 | Each group's own mail account | Config | planned |
+| S24 | Each group's own mail account | Config | in-progress |
 
 ## Contract
 
@@ -495,11 +495,18 @@ One profile page in the portal that every system links to, replacing the three s
 - Note (2026-11-24, replan): enrolled from the handoff's item 3. Your notes on `Profile19` are still owed and feed the spec. Uploads and sessions sit in the shared services' GA default. The VMMS and BMS password change bug (no `confirmPassword`) and the mobile app's `email` in `PATCH /auth/profile` are theirs to fix (handoff item 4); this row doesn't change their code.
 - [ ] Design it (spec): `/architect profile page`
 
-### S24. Each group's own mail account · planned · Beta · needs a decision
+### S24. Each group's own mail account · in-progress · Beta
 BMS and VMMS send email from their own Brevo accounts on their own subdomains, so their mail stops riding on the VRMS and auth account and no record clashes at the top of `welinc.app`.
 **Done when:** on staging, BMS sends as `WeLinc BMS <bookings@bms.welinc.app>` and VMMS as `WeLinc VMMS <maintenance@vmms.welinc.app>`, each from its own Brevo account with SPF, DKIM and DMARC passing on its subdomain; `SMTP_*` for `bms-booking` and `vmms-backend` live in `infra/env/staging.parameters.json` and the private file (keys also in 1Password); welinc-auth and VRMS mail is unchanged.
 - Note (2026-11-30, replan): enrolled from the handoff's item 4. Agreed Nov 30: a subdomain each (BMS's Brevo code clashed at the top of `welinc.app`), not their Gmail addresses (those fail DMARC through Brevo). Waiting on each group's DNS records (you add them at Name.com) and their keys sent privately; both pasted a key in chat on Nov 30, nothing stored. Small: likely a spec 0008 amendment rather than a new spec. Rated Beta, not the epic's GA default: config only, no auth code.
-- [ ] Design it (spec): `/architect each group's own mail account`
+- Spec: [0020](../../specs/_root/0020-group-mail-accounts.md)
+- [x] Design it (spec): `/architect each group's own mail account` (2026-11-30)
+- [ ] Build it: `/develop each group's own mail account`
+  - [ ] DNS at Name.com for both subdomains, checked at `ns1bqx.name.com`; groups verify and add their sender (AC-1, AC-2) (VMMS values in, BMS owed)
+  - [x] Keys in `infra/private/staging.json` and 1Password (AC-8) (2026-11-30)
+  - [ ] `groupApps` settings, `private.example.json`, RUNBOOK line, what if, `apply.sh staging --domains` (AC-3, AC-4, AC-7)
+- [ ] Verify it: `/check verify each group's own mail account` (test sends once each subdomain is Authenticated, AC-5, AC-6)
+- [ ] Test it: `/test each group's own mail account`
 
 ## Why this order
 
