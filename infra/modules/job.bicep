@@ -1,6 +1,7 @@
-// A manually started Container Apps job (spec 0008, Seed and bootstrap jobs). The command and the
-// image are given at start (`az containerapp job start --image --command --args`); the template
-// here carries the settings and secrets the job needs.
+// A manually started Container Apps job (spec 0008, Seed and bootstrap jobs). The image and the
+// command are set on the job before a start (`az containerapp job update --image --command --args`,
+// as deploy.yml and scripts/seed-demo.sh do); the template here carries the settings and secrets
+// the job needs, and a stored command only for a job that does one thing (the group seed jobs).
 
 param name string
 param location string
@@ -15,6 +16,15 @@ param registryServer string
 param pullIdentityId string
 param cpu string = '0.5'
 param memory string = '1Gi'
+
+@description('Seconds one run may take before it is stopped.')
+param replicaTimeout int = 600
+
+@description('The stored command, like [\'npm\', \'run\', \'seed\']. Empty keeps the image\'s own CMD and leaves out the field, so a migrate job takes its command from its deploy.')
+param command array = []
+
+@description('Also give the job a system assigned identity (the VRMS seed job uses it for Blob Storage).')
+param systemIdentity bool = false
 
 // An empty value is skipped: Container Apps refuses an empty secret, and the app treats a
 // missing optional setting (GEMINI_API_KEY, a client key not sent yet) as off
@@ -36,7 +46,7 @@ resource job 'Microsoft.App/jobs@2024-03-01' = {
   name: name
   location: location
   identity: {
-    type: 'UserAssigned'
+    type: systemIdentity ? 'SystemAssigned,UserAssigned' : 'UserAssigned'
     userAssignedIdentities: {
       '${pullIdentityId}': {}
     }
@@ -45,7 +55,7 @@ resource job 'Microsoft.App/jobs@2024-03-01' = {
     environmentId: environmentId
     configuration: {
       triggerType: 'Manual'
-      replicaTimeout: 600
+      replicaTimeout: replicaTimeout
       replicaRetryLimit: 0
       manualTriggerConfig: {
         parallelism: 1
@@ -61,15 +71,18 @@ resource job 'Microsoft.App/jobs@2024-03-01' = {
     }
     template: {
       containers: [
-        {
-          name: name
-          image: image
-          resources: {
-            cpu: json(cpu)
-            memory: memory
-          }
-          env: concat(envPlain, envSecret)
-        }
+        union(
+          {
+            name: name
+            image: image
+            resources: {
+              cpu: json(cpu)
+              memory: memory
+            }
+            env: concat(envPlain, envSecret)
+          },
+          empty(command) ? {} : { command: command }
+        )
       ]
     }
   }
@@ -77,3 +90,4 @@ resource job 'Microsoft.App/jobs@2024-03-01' = {
 
 output name string = job.name
 output id string = job.id
+output principalId string = systemIdentity ? job.identity.principalId : ''

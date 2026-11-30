@@ -179,6 +179,11 @@ var authSettings = {
   SMTP_FROM: 'WeLinc <noreply@${domain}>'
   SENTRY_DSN: sentryDsn.?auth ?? ''
   SENTRY_ENVIRONMENT: sentryEnvironment
+  // welinc-auth's defaults, written out because the seed job works its seeded sessions' expiry out
+  // from its own environment (VRMS spec 0032 AC-21): app and seed job read them from here alike
+  WEB_SESSION_IDLE_MINUTES: '30'
+  WEB_SESSION_MAX_HOURS: '12'
+  MOBILE_SESSION_IDLE_DAYS: '7'
 }
 var authSecrets = {
   AUTH_SIGNING_KEYS: secrets.auth.signingKeys
@@ -374,6 +379,8 @@ module gateway 'modules/container-app.bicep' = {
 
 // Jobs run from the seed image of a commit, started by deploy.yml or by hand
 var seedAllow = prod ? {} : { SEED_ALLOW: 'staging' }
+// VRMS spec 0032: a demo reseed (scripts/seed-demo.sh) runs a seed job for up to 30 minutes
+var seedTimeout = 1800
 
 module authMigrate 'modules/job.bicep' = {
   name: 'job-auth-migrate'
@@ -392,6 +399,8 @@ module authMigrate 'modules/job.bicep' = {
   }
 }
 
+// Owner role, like vrms-seed: the seed's history reset switches three append only triggers off
+// for its own rows (VRMS spec 0032 AC-22), which only the table owner may do
 module authSeed 'modules/job.bicep' = {
   name: 'job-auth-seed'
   dependsOn: [pullRole]
@@ -402,6 +411,7 @@ module authSeed 'modules/job.bicep' = {
     pullIdentityId: platform.outputs.pullIdentityId
     name: 'auth-seed${nameSuffix}'
     image: images[?'auth-seed${nameSuffix}'] ?? placeholderImage
+    replicaTimeout: seedTimeout
     settings: union(authSettings, seedAllow, {
       API_PUBLIC_URL: url.api
       CLIENT_VRMS_WEB_ADDRESS: url.vrms
@@ -409,7 +419,7 @@ module authSeed 'modules/job.bicep' = {
       CLIENT_BMS_WEB_ADDRESS: url.bms
     })
     secretSettings: union(authSecrets, {
-      DATABASE_URL: dbUrl(dbHost, 'auth', 'app', secrets.roles.auth.app)
+      DATABASE_URL: dbUrl(dbHost, 'auth', 'owner', secrets.roles.auth.owner)
       CLIENT_VRMS_JWKS: secrets.clients.?vrms ?? ''
       CLIENT_VMMS_JWKS: secrets.clients.?vmms ?? ''
       CLIENT_BMS_JWKS: secrets.clients.?bms ?? ''
@@ -437,7 +447,9 @@ module vrmsMigrate 'modules/job.bicep' = {
 }
 
 // Owner role: the full staging seed switches the audit_logs triggers off for its reset, which
-// only the table owner may do. --reference on production writes no audit rows.
+// only the table owner may do. --reference on production writes no audit rows. Its own identity
+// writes the seed photos to vrms-attachments (VRMS spec 0032 AC-4, the blob roles below), and
+// vrmsSettings already carry the gateway and client key fleet:link calls VMMS with.
 module vrmsSeed 'modules/job.bicep' = {
   name: 'job-vrms-seed'
   dependsOn: [pullRole]
@@ -448,6 +460,8 @@ module vrmsSeed 'modules/job.bicep' = {
     pullIdentityId: platform.outputs.pullIdentityId
     name: 'vrms-seed${nameSuffix}'
     image: images[?'vrms-seed${nameSuffix}'] ?? placeholderImage
+    replicaTimeout: seedTimeout
+    systemIdentity: true
     settings: union(vrmsSettings, seedAllow)
     secretSettings: union(vrmsSecrets, {
       DATABASE_URL: dbUrl(dbHost, 'vrms', 'owner', secrets.roles.vrms.owner)
@@ -473,6 +487,10 @@ var groupDefs = {
       // Analytics' own migration (the vector extension and the notify triggers): npm run migrate -- --skip-embeddings
       { group: 'vmms', name: 'vmms-analytics-migrate', app: 'vmms-analytics', database: 'vmms' }
     ]
+    // VRMS spec 0032 AC-4: started only by scripts/seed-demo.sh, from the migrate job's seed image
+    seedJobs: [
+      { group: 'vmms', name: 'vmms-seed', app: 'vmms-backend', database: 'vmms' }
+    ]
   }
   bms: {
     web: 'bms'
@@ -491,11 +509,21 @@ var groupDefs = {
       { group: 'bms', name: 'bms-completion-migrate', app: 'bms-completion', database: 'bms_completion' }
       { group: 'bms', name: 'bms-analytics-migrate', app: 'bms-analytics', database: 'bms_analytics' }
     ]
+    // AC-3a: one npm run seed per service, in this order
+    seedJobs: [
+      { group: 'bms', name: 'bms-booking-seed', app: 'bms-booking', database: 'bms_booking' }
+      { group: 'bms', name: 'bms-dispatch-seed', app: 'bms-dispatch', database: 'bms_dispatch' }
+      { group: 'bms', name: 'bms-completion-seed', app: 'bms-completion', database: 'bms_completion' }
+      { group: 'bms', name: 'bms-analytics-seed', app: 'bms-analytics', database: 'bms_analytics' }
+    ]
   }
 }
 
 var groupAppList = flatten(map(enabledGroups, g => groupDefs[g].apps))
 var groupJobList = flatten(map(enabledGroups, g => groupDefs[g].jobs))
+// Never on production (AC-26), and not in groupAccess: only the lead reseeds (spec 0032, Security model)
+var groupSeedJobList = prod ? [] : flatten(map(enabledGroups, g => groupDefs[g].seedJobs))
+var allGroupJobs = concat(groupJobList, map(groupSeedJobList, j => union(j, { seed: true })))
 
 // What every group service gets without asking (contract 0001 section 15)
 func groupCommon(a object, url object, issuer string, authInternal string) object => union(
@@ -550,7 +578,7 @@ module groupApp 'modules/container-app.bicep' = [for a in groupAppList: {
   }
 }]
 
-module groupJob 'modules/job.bicep' = [for j in groupJobList: {
+module groupJob 'modules/job.bicep' = [for j in allGroupJobs: {
   name: 'job-${j.name}'
   dependsOn: [pullRole]
   params: {
@@ -560,6 +588,8 @@ module groupJob 'modules/job.bicep' = [for j in groupJobList: {
     pullIdentityId: platform.outputs.pullIdentityId
     name: '${j.name}${nameSuffix}'
     image: images[?'${j.name}${nameSuffix}'] ?? placeholderImage
+    replicaTimeout: (j.?seed ?? false) ? seedTimeout : 600
+    command: (j.?seed ?? false) ? ['npm', 'run', 'seed'] : []
     // The same settings as the app it migrates, plus the staging seed switch: the lead starts this
     // job once with the group's seed command to seed staging (spec 0008, Seed and bootstrap jobs)
     settings: union(
@@ -624,6 +654,27 @@ resource vrmsDelegator 'Microsoft.Authorization/roleAssignments@2022-04-01' = {
   properties: {
     roleDefinitionId: blobDelegator
     principalId: vrms.outputs.principalId
+    principalType: 'ServicePrincipal'
+  }
+}
+
+// The same two for the VRMS seed job, which writes the seed photos (VRMS spec 0032 AC-4, AC-18)
+resource vrmsSeedBlob 'Microsoft.Authorization/roleAssignments@2022-04-01' = {
+  scope: vrmsContainer
+  name: guid(vrmsContainer.id, 'vrms-seed${nameSuffix}', blobContributor)
+  properties: {
+    roleDefinitionId: blobContributor
+    principalId: vrmsSeed.outputs.principalId
+    principalType: 'ServicePrincipal'
+  }
+}
+
+resource vrmsSeedDelegator 'Microsoft.Authorization/roleAssignments@2022-04-01' = {
+  scope: blobAccount
+  name: guid(blobAccount.id, 'vrms-seed${nameSuffix}', blobDelegator)
+  properties: {
+    roleDefinitionId: blobDelegator
+    principalId: vrmsSeed.outputs.principalId
     principalType: 'ServicePrincipal'
   }
 }
@@ -748,5 +799,5 @@ output webDefaultHostnames array = [for (w, i) in webs: {
 output webNames object = toObject(webs, w => w, w => 'swa-welinc-${envName}-${w}')
 output nameSuffix string = nameSuffix
 output appNames array = map(concat(coreApps, map(groupAppList, a => a.name)), n => '${n}${nameSuffix}')
-output jobNames array = map(concat(coreJobs, map(groupJobList, j => j.name)), n => '${n}${nameSuffix}')
+output jobNames array = map(concat(coreJobs, map(allGroupJobs, j => j.name)), n => '${n}${nameSuffix}')
 output resourceGroup string = resourceGroup().name

@@ -42,7 +42,7 @@ image_repo() {
   case "$b" in
     auth-migrate | auth-seed) echo auth-service-seed ;;
     vrms-migrate | vrms-seed) echo vrms-backend-seed ;;
-    vmms-migrate) echo vmms-backend-seed ;;
+    vmms-migrate | vmms-seed) echo vmms-backend-seed ;;
     *-migrate) echo "${b%-migrate}-seed" ;;
     *) echo "$b" ;;
   esac
