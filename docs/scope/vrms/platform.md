@@ -115,7 +115,7 @@ A complete, industry realistic reseed of every system (VRMS, VMMS, BMS, auth), s
 - [ ] Build it: `/develop realistic demo data`
   - [x] Thin thread: `seed-demo.sh local` (order, dry run, confirm), VRMS on VMMS's trucks, the 12 month window and fixed story, drivers from people.json, the directory sync, the proposal doc (AC-1, AC-2, AC-5 to AC-8a, AC-10 to AC-12, AC-24 to AC-26)
   - [x] VRMS states, crew and trails: the fleet aware in shop rule and fixed open status order, garage crews, the people.json roster (crew, 15 mechanics, 3 chiefs) with the proposal updated, settings, lookup and truck note trails, AI history, referrals and expedites (AC-5a, AC-7 to AC-9, AC-8b, AC-11, AC-13 to AC-16, AC-19a, AC-24)
-  - [x] Photos: the free licence library with credits, blobs and attachment rows at fixed keys (AC-17, AC-18)
+  - [x] Photos: the free licence library with its sources list, blobs and attachment rows at fixed keys (AC-17, AC-18)
   - [ ] welinc-auth history: the seed id space reset, deletion requests, grants, custom roles, sign ins, events, unusable sessions (AC-19 to AC-23)
   - [ ] Staging: the seed jobs in `infra/env.bicep`, `seed-demo.sh staging`, the runbook, one real staging reseed (AC-3, AC-3a, AC-4)
 - [ ] Verify it: `/check verify realistic demo data`

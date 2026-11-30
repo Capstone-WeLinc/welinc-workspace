@@ -66,7 +66,7 @@ This spec makes the demo data on local and staging look like one real trucking c
 
 *Photos*
 
-- **AC-17**: The seed ships with a library of about 30 to 40 photos in `welinc-backend-vrms/prisma/seeds/photos/`, each a free licence photo (CC0 or the Pexels licence) that looks like a phone shot in a working repair shop: no studio or product shots, no watermarks, no faces, no other company's logos, no readable plates. Each one is stored already processed: the file as `processImage` (`src/modules/attachments/image-pipeline.ts`) would store it, plus its WebP thumbnail, with metadata stripped. `photos/CREDITS.md` lists each file's source page, author and licence. A small script in the repo rebuilds the processed pairs from the originals.
+- **AC-17**: The seed ships with a library of about 30 to 40 photos in `welinc-backend-vrms/prisma/seeds/photos/`, each a free licence photo (CC0 or the Pexels licence) that looks like a phone shot in a working repair shop: no studio or product shots, no watermarks, no faces, no other company's logos, no readable plates. Each one is stored already processed: the file as `processImage` (`src/modules/attachments/image-pipeline.ts`) would store it, plus its WebP thumbnail, with metadata stripped. `photos/sources.json` names each file's source page, author and licence, and the original it came from (no separate `CREDITS.md`: every photo is CC0, so credit is optional, and the list already holds the proof). A small script in the repo rebuilds the processed pairs from the originals in that list.
 - **AC-18**: Most closed tickets have one or two proof photos picked by the ticket's repair type, and some tickets also have a vehicle photo (Before). Each photo's `takenAt` falls after the work started, except one or two on purpose, so the "taken before work" check has something to show. The seed writes each pair with `BlobFileStore` at the keys `attachmentKeys(ticketId, attachmentId, ext, true)` builds (`src/modules/attachments/file-store.ts`), then writes the `attachments` row itself, with `sha256`, size, width and height of the stored bytes. It never calls `AttachmentsService.upload` (that needs a signed in user and an open ticket). The same story writes the same keys; blobs a changed story no longer uses are removed by the nightly sweep.
 
 *welinc-auth*
@@ -225,7 +225,7 @@ Tracer Bullet: the first milestone proves the whole order end to end on the truc
    5. AI diagnosis history and feedback, `ai-embed-all.ts` only with a key, satisfies **AC-15**
    6. Referrals and expedite requests with the proposal's fixed ids, their deliveries, satisfies **AC-16**
 3. Photos
-   1. Pick the 30 to 40 photos, process them into stored pairs with the rebuild script, write `CREDITS.md`, include the folder in the seed image, satisfies **AC-17**
+   1. Pick the 30 to 40 photos, process them into stored pairs with the rebuild script, record each source in `sources.json`, include the folder in the seed image, satisfies **AC-17**
    2. Blobs and `attachments` rows at fixed keys, `takenAt` rules, satisfies **AC-18**
 4. welinc-auth history
    1. The seed id space and the replace only seed rows reset first, so every later step can run again, satisfies **AC-22**
