@@ -36,7 +36,7 @@ Your referral sender already works with VRMS (checked on local stacks on 2026-11
 
 Nothing for repairs is built in BMS yet. All of it is new. VRMS's side is built and was checked against a stand in for your routes, so your shapes below are the ones VRMS already sends and reads.
 
-- [ ] **Route your gateway:** add `/bms/integrations/vrms/*` and `/bms/integrations/vmms/*` to `bms-gateway/src/routes.ts`.
+- [x] **Route your gateway:** add `/bms/integrations/vrms/*` and `/bms/integrations/vmms/*` to `bms-gateway/src/routes.ts`. Both go to dispatch, which checks the service token (VMMS in spec bms/0025, VRMS in [spec bms/0028](../specs/bms/0028-gateway-vrms-route/index.md)).
 - [ ] **Serve the truck's upcoming trips** ([route 9](#route-9-upcoming-trips-bms-serves)) behind `schedule.read` for client `vrms`.
 - [ ] **Receive repair updates** ([route 10](#route-10-repair-update-vrms-sends-bms-receives)): write `VehicleDispatchProfile.statusReason`, `expectedBackAt` and `statusRemarks`, and flag bookings before `expectedReturnAt` as "Affected by repair REP-…" for Operations and Customer Support.
 - [ ] **Send expedite requests** ([route 11](#route-11-expedite-request-bms-sends-vrms-serves)), one per affected Job Order, with the [retry rule](#the-retry-rule) and a BMS Admin retry button.
