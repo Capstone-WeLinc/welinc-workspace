@@ -234,6 +234,8 @@ var vrmsSettings = {
 var vrmsSecrets = {
   AUTH_CLIENT_PRIVATE_KEY: secrets.vrms.clientPrivateKey
   GEMINI_API_KEY: secrets.vrms.?geminiApiKey ?? ''
+  // VRMS spec 0035: the Expo robot token that sends phone push; blank turns phone push off
+  EXPO_ACCESS_TOKEN: secrets.vrms.?expoAccessToken ?? ''
 }
 
 var gatewaySettings = {

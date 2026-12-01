@@ -24,7 +24,8 @@
   },
   "vrms": {
     "clientPrivateKey": "private JWK from the same npm run keys:client vrms run",
-    "geminiApiKey": ""
+    "geminiApiKey": "",
+    "expoAccessToken": "Expo robot token for phone push (VRMS spec 0035); blank turns phone push off"
   },
   "sentry": {
     "_readme": "VRMS spec 0025: each project's DSN from Sentry (Project settings, Client Keys). Public values; blank turns Sentry off for that app. vrmsWeb and portal both or neither (the gateway tunnels). The same two browser DSNs go in the web repos' SENTRY_DSN_VRMS_WEB and SENTRY_DSN_PORTAL variables.",
