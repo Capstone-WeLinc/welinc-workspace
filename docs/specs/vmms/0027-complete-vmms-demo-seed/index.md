@@ -82,6 +82,12 @@ rows from this seed.
 - Seed user/person snapshots only from the repository's existing synthetic
   source. Do not query another system's database or create shared-auth
   accounts.
+- Assign maintenance fixtures across all active in-house VMMS mechanics in
+  that roster, including named and bulk mechanics; exclude inactive and
+  deleted roster fixtures.
+- Seed the proposed 36-truck fleet with stable plate-derived IDs, capacities,
+  and garage assignments: 16 Marikina, 12 Sta. Rosa, and 8 Pulilan. Seed
+  preventive-maintenance history across the year for every truck.
 - Seed completed maintenance history as verified so it appears in the
   approved maintenance-costing dataset.
 - Use the persisted fuel anomaly threshold when deciding whether the synthetic
@@ -130,6 +136,9 @@ rows from this seed.
 9. The demo threshold values appear in Settings; the fuel anomaly and verified
    routine maintenance cost fixtures demonstrate the thresholds' effects, and
    threshold changes are audited only when values change.
+10. The fleet seed contains the 36 proposed plates with the defined garage
+    distribution and capacities, and annual preventive-maintenance fixtures
+    cover every truck.
 
 ## Verification plan and status
 

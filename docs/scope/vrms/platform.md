@@ -222,17 +222,18 @@ WL-802. The mechanic side as a native app on the same API. Epic sized: split int
 - Note (2026-11-20, your call): can start any time, in parallel with features 26 and 56; it no longer waits for 56. The shared app is `welinc-mobile-vrms_vmms` (Expo, VMMS's repo, which our rules say never to edit). Agree with VMMS tonight how VRMS works in it (PRs from your group into their `development`, or a VRMS module they merge), then change that rule in `agents/vrms/AGENTS.md` to match.
 - Note (2026-11-28, from spec 0031): notifications for the VRMS tab. Point the app's inbox at `/vrms/notifications/inbox` (VMMS's envelope; VRMS's read path has no `source`, so the app needs a read URL per system), and add push as a third channel (a Push switch per type, Expo push tokens). Desktop and web already have the bell, email and opt in desktop pop ups.
 - Note (2026-12-01): spec 0035 decided it. VRMS is a Repairs tab in the shared app, shown by `audiences` from welinc-auth's mobile login (tries VMMS then VRMS, additive). My tickets and the ticket read through a local SQLite cache; writes online only; buttons from the server's `moves[]`. Push: `push_devices`, a `push` preference column, a PUSH outbox target with ids only payloads, on by default for floor work, lock screen shows repair number and plate only. Android builds through EAS; push waits on the Expo account, Firebase project and VMMS's app id.
+- Note (2026-12-01): push defaults also cover transfer requests (spec 0034): requested, approved and rejected all on, 17 push settings in all. Push calls Expo's API with fetch (expo-server-sdk is ESM only; the backend is CommonJS).
 spec [0035](../../specs/vrms/0035-mechanic-mobile-app/index.md) · code in welinc-mobile-vrms_vmms/vrms/, welinc-backend-vrms/src/modules/notifications/ (push), welinc-auth mobile login
 - [x] Design it (spec): `/architect mechanic mobile app` (2026-12-01)
 - [ ] Build it: `/develop mechanic mobile app`
-  - [ ] Thread: VRMS client, per system tokens and one refresh queue, Repairs tab, My tickets through the cache, ticket screen, Start work (AC-4 to AC-8, AC-11, AC-25)
-  - [ ] Login across systems in welinc-auth, audiences (AC-1)
-  - [ ] Tabs by audiences, VMMS gated, lost role path (AC-1 to AC-4)
-  - [ ] Rest of the ticket: checklist ticks, Send for verification, History, read only ticket (AC-9, AC-10, AC-14)
+  - [x] Thread: VRMS client, per system tokens and one refresh queue, Repairs tab, My tickets through the cache, ticket screen, Start work (AC-4 to AC-8, AC-11, AC-25) (2026-12-01, phone 90472c2, local)
+  - [x] Login across systems in welinc-auth, audiences (AC-1) (2026-12-01, auth 44778c4, local)
+  - [x] Tabs by audiences, VMMS gated, lost role path (AC-1 to AC-4) (2026-12-01, phone 36f1d5e, local)
+  - [x] Rest of the ticket: checklist ticks, Send for verification, History, read only ticket (AC-9, AC-10, AC-14) (2026-12-01, phone 47c5de1, local)
   - [ ] Photos: camera and gallery, group and takenAt, resize, progress, Not sent, viewer (AC-12, AC-13, AC-13a)
   - [ ] Merged inbox (AC-15, AC-16)
-  - [ ] Backend push: migration, settings, preference, outbox PUSH, receipts job, device routes (AC-19, AC-20, AC-22, AC-23)
-  - [ ] Web Push column (AC-23a)
+  - [x] Backend push: migration, settings, preference, outbox PUSH, receipts job, device routes (AC-19, AC-20, AC-22, AC-23) (2026-12-01, backend 7f3379b and 3351831 on feat/mobile-push, local)
+  - [x] Web Push column (AC-23a) (2026-12-01, web d0f2fcb on feat/mobile-push, local; merge after the backend branch)
   - [ ] App push and Profile notifications (AC-17, AC-18, AC-21) (needs the Expo account and Firebase)
   - [ ] Installable build, EAS preview APK on staging (AC-24) (needs VMMS's app id)
 - [ ] Verify it: `/check verify mechanic mobile app` (waits for lock-in)

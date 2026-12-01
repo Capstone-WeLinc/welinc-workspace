@@ -8,7 +8,7 @@ Use the acceptance criteria in [index.md](index.md). Implementation evidence is 
 - [x] Web focused tests: 4 files, 34 tests passed, covering referral UI/permissions, retirement review, and repeated-repair alert display.
 - [x] VMMS backend build passed; Prisma schema validation passed.
 - [x] VMMS web TypeScript and production build passed.
-- [x] Prisma migration generated and schema validated; migration was not applied.
+- [x] Prisma migration generated, schema validated, and applied to the local VMMS database.
 
 These automated tests do not establish production database behavior, service grants, partner contract acceptance, or live cross-system delivery.
 
