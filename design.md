@@ -153,6 +153,7 @@ Components use semantic tokens only (`bg-primary`, `text-muted-foreground`). Nev
 | `--duration-bar` | 200ms | The save bar fades and rises 16px, 120ms after a switch that caused it (no delay after a text edit) |
 | `--duration-sheet` | 220ms | Side sheet slides in from the right |
 | `--duration-land` | 1200ms | Landing flash fades out |
+| `--duration-land-hold` | 2000ms | Landing flash holds before it fades (VRMS live updates, spec vrms/0037) |
 
 - Exits without a token of their own take two thirds of the enter time with `--ease-exit` (menu 90ms, toast 130ms, bar 130ms, sheet 150ms).
 - The landing flash is a `highlight` background at 20% on a row that just moved or was just created, fading to none.
