@@ -21,7 +21,7 @@ _These are recommendations to keep your build orderly, not requirements. Skip an
 | UI refresh | [ui-refresh.md](ui-refresh.md) | 5 done, 6 in-progress, 2 planned, 1 dropped |
 | Repair workflow | [repair-workflow.md](repair-workflow.md) | 13 done, 5 in-progress, 6 planned, 1 dropped |
 | Platform | [platform.md](platform.md) | 2 done, 5 in-progress, 3 planned, 3 dropped |
-| Outsourcing | [outsourcing.md](outsourcing.md) | 4 planned |
+| Outsourcing | [outsourcing.md](outsourcing.md) | 4 in-progress |
 | Operations | [operations.md](operations.md) | 1 done, 5 planned, 1 dropped |
 | Reports & AI | [reports-ai.md](reports-ai.md) | 4 planned |
 
@@ -95,10 +95,10 @@ _These are recommendations to keep your build orderly, not requirements. Skip an
 | 75 | Workflow rule switches | Slice 2 | planned |
 | 34 | Admin OTP | Slice 3 | dropped (suite S10) |
 | 35 | reCAPTCHA on login | Slice 3 | planned |
-| 36 | Outsourced shop directory | Slice 4 | planned |
-| 37 | Transfer to outsourced shop | Slice 4 | planned |
-| 38 | Close outsourced repair | Slice 4 | planned |
-| 39 | Management approval for outsourced repairs | Slice 4 | planned |
+| 36 | Outsourced shop directory | Slice 4 | in-progress |
+| 37 | Transfer to outsourced shop | Slice 4 | in-progress |
+| 38 | Close outsourced repair | Slice 4 | in-progress |
+| 39 | Management approval for outsourced repairs | Slice 4 | in-progress |
 | 40 | Lookup lists & fewer typed fields | Slice 5 | planned |
 | 41 | Common issues picker | Slice 5 | dropped |
 | 42 | Deadlines & fix time estimates | Slice 5 | done |
