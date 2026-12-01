@@ -306,12 +306,19 @@ WL-301. Unread count on the bell and counts on queue menus.
 - [x] Build it: built with feature 28 (`/develop in-app notifications`)
 - [ ] Polish it (optional, ask first): `emil-design-eng` (badge changes) · `web-design-guidelines` · `break-ui` (0, 99 and 1000+ counts)
 
-### 30. Transfer requests · planned
+### 30. Transfer requests · in-progress
 WL-204. A mechanic asks to hand off a ticket; Admin approves or rejects.
 **Done when:** a mechanic can request with a reason, only one request is pending per ticket, Admin approves with a new mechanic or rejects with a reason, and everyone involved is notified.
 - Note (2026-10-29): the `TransferRequest` table is designed in spec 0010, including a partial unique index (raw SQL) for one pending request per mechanic per ticket. Prisma may not model it, so check the `prisma-cli` skill first and make sure later generated migrations do not drop it.
 - Note (2026-11-04, replan): from spec 0021. Write the `TRANSFER_*` audit types per its contract (builders and categories are reserved), and decide whether a requester may withdraw (`TRANSFER_CANCELLED`).
+- Note (2026-12-01, /architect): designed in spec [0034](../../specs/vrms/0034-transfer-requests/index.md). Samuel took all 11 picks: ask with `ticket.work`, decide with `ticket.assign` (no welinc-auth change), one waiting request per ticket (Jira over spec 0010), status kept while waiting, withdraw plus automatic close, reasons as the `transfer_reason` lookup list, three notification types in a new "Requests" group, a dashboard section.
+- [x] Design it (spec): `/architect transfer requests`
 - [ ] Build it: `/develop transfer requests`
+  - [ ] Table, reasons and request plus approve end to end (AC-1 to AC-5, AC-12, AC-14)
+  - [ ] Reject, withdraw and the automatic close (AC-6 to AC-10)
+  - [ ] Notifications, dashboard list, markers and Settings list (AC-11, AC-13)
+- [ ] Verify it: `/check verify transfer requests` (waits for lock-in)
+- [ ] Test it: `/test transfer requests` (waits for lock-in)
 - [ ] Polish it (optional, ask first): `web-design-guidelines` · `break-ui` (long reasons, many pending requests)
 
 ### 31. On hold for parts · planned · needs a decision

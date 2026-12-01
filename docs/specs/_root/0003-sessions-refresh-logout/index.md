@@ -2,7 +2,7 @@
 
 **Date**: 2026-11-08
 **Status**: Accepted
-**Amended**: 2026-11-23, AC-23's warning is suite spec [0016](../0016-design-direction-refresh/index.md)'s signing out soon banner (its AC-12, AC-12b); value sourcing follows
+**Amended**: 2026-11-23, AC-23's warning is suite spec [0016](../0016-design-direction-refresh/index.md)'s signing out soon banner (its AC-12, AC-12b); value sourcing follows · 2026-12-01, from VRMS spec [0035](../../vrms/0035-mechanic-mobile-app/index.md) (the VRMS tab in the shared phone app): mobile login signs its first token for the first of the app's systems the person may use (AC-28), and the mobile answers list those systems in `user.audiences` (new AC-44, task 5); contract 0001 version 8.3
 **Scope row**: [S3. Sessions: refresh and logout, web and mobile](../../../scope/_root/shared-services.md#s3-sessions-refresh-and-logout-web-and-mobile--done)
 **Builds contract sections**: [0001](../0001-shared-services-contract/index.md) sections 5 (refresh grant, opaque values), 6 (sessions, session check), 7 (web login flow, cookies, CSRF guard), 8 (mobile login), 10 (session routes), 12 (limits)
 
@@ -64,9 +64,10 @@ Reasoning, options and the current state: see [rationale.md](rationale.md).
 - **AC-27**: An expired access token gets 401 with `code: TOKEN_EXPIRED`. Any other bad token gets 401 with `code: SESSION_ENDED` or the existing codes.
 
 *Mobile (`vmms-mobile`, built and tested by API)*
-- **AC-28**: `POST /auth/mobile/login` with `{ email, password, clientId: "vmms-mobile", deviceName }` creates a mobile session and answers contract section 8's body in camel case, with no cookie. It shares the per account lockout, and it is limited to 5 a minute per address. A user with no VMMS role gets 403 `NO_SYSTEM_ACCESS`.
+- **AC-28**: `POST /auth/mobile/login` with `{ email, password, clientId: "vmms-mobile", deviceName }` creates a mobile session and answers contract section 8's body in camel case, with no cookie. It shares the per account lockout, and it is limited to 5 a minute per address. A user with no VMMS role gets 403 `NO_SYSTEM_ACCESS`. _Amended 2026-12-01 (VRMS spec 0035): the login (and its email code step) tries the client's own system first, then each other system in the client's `user_audiences` in that list's order, and signs the first access token for the first system where the person holds a role the client allows (for `vmms-mobile`: VMMS, then VRMS). The session's `audiences` starts with that system. 403 `NO_SYSTEM_ACCESS` only when the person holds no role in any of those systems; 403 `APP_NOT_ALLOWED` when they hold roles there but none the client allows in any of them (its message names the allowed roles of the client's own system). A client with one audience (`bms-mobile`) behaves exactly as before._
 - **AC-29**: The mobile refresh (`grant_type=refresh_token`, `client_id=vmms-mobile`, optional `audience`) rotates under AC-7 to AC-10 and extends the session 7 days. An `audience` the client's row doesn't list gets `invalid_target`; one the user holds no role in gets 403 `NO_SYSTEM_ACCESS`. It is limited to 30 a minute per address.
 - **AC-30**: `POST /auth/logout` with `{ refreshToken }` from `vmms-mobile` ends that session and answers 204, also for an unknown or already ended token.
+- **AC-44** (2026-12-01, VRMS spec 0035): Every user grant answer to a public native client (mobile login, its email code step, and the mobile refresh) carries `user.audiences`: the systems in the client's `user_audiences`, in that order, where the person holds at least one role the client allows, read fresh at each grant. The app uses it to decide which systems' screens to show and which `audience` it may refresh for; it is never put in a token and no backend decides access from it. Confidential clients' answers don't carry it.
 
 *Rules shared by refresh, activity and logout*
 - **AC-41**: Every refresh recomputes the user's roles for the audience. With no role left there (the user stays active but lost the system), it answers 403 `NO_SYSTEM_ACCESS`, rotates nothing and ends nothing; backend-vrms clears `vrms_rt` and sends the app to `<portal>/?error=NO_SYSTEM_ACCESS&system=VRMS`.
@@ -295,6 +296,7 @@ web-vrms and portal: no new variables (`VITE_API_BASE_URL`, `VITE_PORTAL_URL` on
 - welinc-auth stopped for 20 s: VRMS keeps working on its current token, shows "Reconnecting", then recovers. Verifies AC-25.
 - A mechanic calling `DELETE /auth/users/:id/sessions` gets 403; an admin of another system who can't see the user gets 404. Verifies AC-32.
 - Mobile login, refresh with `audience=VRMS` for a user without a VRMS role gets 403; a 7 day idle mobile session refuses refresh. Verifies AC-28, AC-29.
+- Mobile login on `vmms-mobile` (amended 2026-12-01): `mech.juan` gets a VMMS token and `audiences` `[VMMS, VRMS]`; `vrms.chief` (VRMS only) gets a VRMS token and `[VRMS]`; `multi.mixed` (VRMS Chief Mechanic, VMMS Operations) gets a VRMS token and `[VRMS]`; `vmms.admin` gets 403 `APP_NOT_ALLOWED`; a BMS only person gets 403 `NO_SYSTEM_ACCESS`; a refresh with `audience=VRMS` answers the same `audiences`; `bms-mobile` answers are unchanged apart from `audiences` `[BMS]`. Verifies AC-28, AC-44.
 
 ## Build plan
 
@@ -314,6 +316,7 @@ Tracer Bullet, with the hard switch at the end: the four repo branches (welinc-a
 4. **Seeing and ending sessions**
    - welinc-auth: `/auth/me/sessions` (list, end one), `/auth/users/:id/sessions` (list, end all, `UserChange`), the device label parser. Satisfies **AC-31** to **AC-33**.
    - web-vrms: the **Signed in devices** card on the profile page; the **Sessions** row action and dialog on the Users page. Satisfies **AC-34**, **AC-35**.
+5. **The mobile login across systems** (2026-12-01, VRMS spec 0035; welinc-auth only, branch `feat/mobile-login-audiences`): `checkMobileGrant` walks the client's own system then its other `user_audiences`; `user.audiences` on the mobile login, email code and mobile refresh answers (`MobileTokenResponse` and the token answer for public native clients); the OpenAPI doc; contract 0001 version 8.3 in the same change; e2e tests for the five people in the test scenario. Satisfies **AC-28**, **AC-44**.
 
 ## Migration plan
 

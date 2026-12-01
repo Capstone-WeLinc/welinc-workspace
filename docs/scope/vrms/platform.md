@@ -214,20 +214,40 @@ WL-103. Block bots from guessing passwords.
 
 After the web core loop. The responsive web stays the mechanic app until this ships.
 
-### 48. Mechanic mobile app (shared with VMMS) · planned · needs a decision
+### 48. Mechanic mobile app (shared with VMMS) · in-progress · from spec 0035
 WL-802. The mechanic side as a native app on the same API. Epic sized: split into smaller features once its spec exists.
-**Done when:** a mechanic can log in with OTP, see their tickets, update status, upload photos and proof with the camera, get notifications and see history, from an installable build.
+**Done when:** a mechanic can log in with the suite login (decided 2026-12-01), see their tickets, update status, upload photos and proof with the camera, get notifications and see history, from an installable build.
 - Note (2026-10-29): VMMS already has a mobile app for the same garage mechanics. Before the spec, ask the VMMS group whether VRMS repairs can live as a module in their app (one app for mechanics) or whether VRMS ships its own app that matches theirs (same welinc-auth login, same look). Their app's platform should inform this decision, so the "(React Native)" in the title is not settled yet. Either path crosses repos, so it needs a spec first.
 - Note (2026-10-29): decided, one mobile app shared with VMMS, not a separate VRMS app. VRMS adds its mechanic repair screens to it. Which app shell, repo and platform it uses is settled in feature 56 after the meeting.
 - Note (2026-11-20, your call): can start any time, in parallel with features 26 and 56; it no longer waits for 56. The shared app is `welinc-mobile-vrms_vmms` (Expo, VMMS's repo, which our rules say never to edit). Agree with VMMS tonight how VRMS works in it (PRs from your group into their `development`, or a VRMS module they merge), then change that rule in `agents/vrms/AGENTS.md` to match.
 - Note (2026-11-28, from spec 0031): notifications for the VRMS tab. Point the app's inbox at `/vrms/notifications/inbox` (VMMS's envelope; VRMS's read path has no `source`, so the app needs a read URL per system), and add push as a third channel (a Push switch per type, Expo push tokens). Desktop and web already have the bell, email and opt in desktop pop ups.
-- [ ] Design it (spec): `/architect mechanic mobile app`
+- Note (2026-12-01): spec 0035 decided it. VRMS is a Repairs tab in the shared app, shown by `audiences` from welinc-auth's mobile login (tries VMMS then VRMS, additive). My tickets and the ticket read through a local SQLite cache; writes online only; buttons from the server's `moves[]`. Push: `push_devices`, a `push` preference column, a PUSH outbox target with ids only payloads, on by default for floor work, lock screen shows repair number and plate only. Android builds through EAS; push waits on the Expo account, Firebase project and VMMS's app id.
+spec [0035](../../specs/vrms/0035-mechanic-mobile-app/index.md) · code in welinc-mobile-vrms_vmms/vrms/, welinc-backend-vrms/src/modules/notifications/ (push), welinc-auth mobile login
+- [x] Design it (spec): `/architect mechanic mobile app` (2026-12-01)
+- [ ] Build it: `/develop mechanic mobile app`
+  - [ ] Thread: VRMS client, per system tokens and one refresh queue, Repairs tab, My tickets through the cache, ticket screen, Start work (AC-4 to AC-8, AC-11, AC-25)
+  - [ ] Login across systems in welinc-auth, audiences (AC-1)
+  - [ ] Tabs by audiences, VMMS gated, lost role path (AC-1 to AC-4)
+  - [ ] Rest of the ticket: checklist ticks, Send for verification, History, read only ticket (AC-9, AC-10, AC-14)
+  - [ ] Photos: camera and gallery, group and takenAt, resize, progress, Not sent, viewer (AC-12, AC-13, AC-13a)
+  - [ ] Merged inbox (AC-15, AC-16)
+  - [ ] Backend push: migration, settings, preference, outbox PUSH, receipts job, device routes (AC-19, AC-20, AC-22, AC-23)
+  - [ ] Web Push column (AC-23a)
+  - [ ] App push and Profile notifications (AC-17, AC-18, AC-21) (needs the Expo account and Firebase)
+  - [ ] Installable build, EAS preview APK on staging (AC-24) (needs VMMS's app id)
+- [ ] Verify it: `/check verify mechanic mobile app` (waits for lock-in)
+- [ ] Test it: `/test mechanic mobile app` (waits for lock-in)
 - [ ] Polish it (optional, ask first): `impeccable` or `emil-design-eng` (one taste skill per change; motion: screen transitions and sheets) · `web-design-guidelines`
 
-### 49. Offline save & sync · planned · needs a decision
+### 49. Offline save & sync · in-progress · from spec 0035
 WL-804. Mechanics keep working with no signal; changes sync when back online.
 **Done when:** assigned tickets open offline, status changes, notes and photos queue locally with a pending count, sync is automatic, the conflict rule is recorded, and closing the app loses nothing.
 - Note (2026-10-29): safe to build before the integration meeting, but feature 56 (integration contract) may change it: offline behavior lives in the shared mobile app, so its rules must work for VMMS too.
 - Note (2026-11-03, replan): from spec 0018. Queued photo uploads must keep `takenAt`, read from the original file before it is queued.
-- [ ] Design it (spec): `/architect offline save & sync`
+- Note (2026-12-01): spec 0035 child 0001 decided it; built after row 48's thread (the cache tables are shared). One conflict rule for the whole app, VMMS included.
+spec [0035/0001](../../specs/vrms/0035-mechanic-mobile-app/0001-offline-sync.md)
+- [x] Design it (spec): `/architect offline save & sync` (2026-12-01)
+- [ ] Build it: `/develop offline save & sync` (milestones per child 0001's build plan)
+- [ ] Verify it: `/check verify offline save & sync` (waits for lock-in)
+- [ ] Test it: `/test offline save & sync` (waits for lock-in)
 - [ ] Polish it (optional, ask first): `web-design-guidelines`
