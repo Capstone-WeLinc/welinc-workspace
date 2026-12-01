@@ -150,7 +150,7 @@ Tracer Bullet across the four children: one shop job end to end (send, job order
 - Shop facts keep one owner (VMMS).
 
 **Negative / tradeoffs**:
-- By default Chief Mechanics see outside shop money (AC-3, `ticket.outsource.costs`) though they don't see in house costs. That is a deliberate split: whoever hands the shop its paperwork must see what it says. A fleet that wants Admin only closing turns the key off for Chiefs.
+- Outside shop money has its own key (AC-3, `ticket.outsource.costs`), apart from in house costs (`ticket.costs.view`). Chief Mechanics hold both by default, so the split matters for custom roles and for a fleet that hides in house costs from Chiefs: whoever hands the shop its paperwork must still see what it says. A fleet that wants Admin only closing turns `ticket.outsource.costs` off for Chiefs.
 - A second cost source (`outsourced_cost`) means every reader of `totalCost` relies on the AC-6 rule being applied on both write paths.
 - A welinc-auth catalog change is needed before the routes can be used.
 - The job order shows blank contact lines until VMMS adds the fields.
