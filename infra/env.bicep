@@ -506,9 +506,12 @@ var groupDefs = {
     apps: [
       { group: 'bms', name: 'bms-gateway', port: 3020, healthPath: '/bms/health', database: '', timed: false, maxReplicas: 1, edge: true, ingress: true }
       // timed: booking flushes its approvals outbox every 5 s; dispatch syncs erased trucks from VMMS daily
-      { group: 'bms', name: 'bms-booking', port: 3021, healthPath: '/health/ready', database: 'bms_booking', timed: true, maxReplicas: 1, edge: false, ingress: true }
-      { group: 'bms', name: 'bms-dispatch', port: 3022, healthPath: '/health/ready', database: 'bms_dispatch', timed: true, maxReplicas: 1, edge: false, ingress: true }
-      { group: 'bms', name: 'bms-completion', port: 3023, healthPath: '/health/ready', database: 'bms_completion', timed: false, maxReplicas: 1, edge: false, ingress: true }
+      // A year of demo data (VRMS spec 0032) left these three at their 0.25 CPU limit and 2
+      // connections; requests queued past BMS's 1.9 s pool timeout (2026-12-01). 5 each keeps the
+      // server at about 35 of its 50 connections.
+      { group: 'bms', name: 'bms-booking', port: 3021, healthPath: '/health/ready', database: 'bms_booking', timed: true, maxReplicas: 1, edge: false, ingress: true, cpu: '0.5', memory: '1Gi', poolMax: '5' }
+      { group: 'bms', name: 'bms-dispatch', port: 3022, healthPath: '/health/ready', database: 'bms_dispatch', timed: true, maxReplicas: 1, edge: false, ingress: true, cpu: '0.5', memory: '1Gi', poolMax: '5' }
+      { group: 'bms', name: 'bms-completion', port: 3023, healthPath: '/health/ready', database: 'bms_completion', timed: false, maxReplicas: 1, edge: false, ingress: true, cpu: '0.5', memory: '1Gi', poolMax: '5' }
       { group: 'bms', name: 'bms-analytics-projection', port: 3024, healthPath: '', database: 'bms_analytics', timed: true, maxReplicas: 1, edge: false, ingress: false }
       { group: 'bms', name: 'bms-analytics', port: 3025, healthPath: '/health/ready', database: 'bms_analytics', timed: false, maxReplicas: 1, edge: false, ingress: true }
     ]
@@ -538,7 +541,7 @@ var allGroupJobs = concat(groupJobList, map(groupSeedJobList, j => union(j, { se
 func groupCommon(a object, url object, issuer string, authInternal string) object => union(
   {
     NODE_ENV: 'production'
-    DB_POOL_MAX: '2'
+    DB_POOL_MAX: a.?poolMax ?? '2'
     AUTH_ISSUER: issuer
     AUTH_INTERNAL_URL: authInternal
     AUTH_JWKS_URL: '${authInternal}/auth/.well-known/jwks.json'
@@ -565,6 +568,8 @@ module groupApp 'modules/container-app.bicep' = [for a in groupAppList: {
     ingress: a.ingress
     minReplicas: minReplicas(prod || warmAll, a.timed)
     maxReplicas: a.maxReplicas
+    cpu: a.?cpu ?? '0.25'
+    memory: a.?memory ?? '0.5Gi'
     // Its own identity, for Blob Storage and Document Intelligence (no keys in settings)
     systemIdentity: (a.?blob ?? false) || (a.?docIntel ?? false)
     settings: union(
