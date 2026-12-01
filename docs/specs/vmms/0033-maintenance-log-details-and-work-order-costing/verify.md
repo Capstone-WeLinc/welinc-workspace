@@ -1,0 +1,39 @@
+# Verify: maintenance log details and work order costing
+
+Steps derived from [index.md](index.md). Build/type checks are recorded below; behavioral checks remain pending because automated tests and interactive verification were not run.
+
+## Checks run
+
+- [x] `welinc-backend-vmms`: `npm run build`.
+- [x] `welinc-web-vmms`: `npm run build` (`tsc -b && vite build`).
+- [x] `welinc-mobile-vrms_vmms`: `npx tsc --noEmit`.
+- [ ] Automated tests were not run.
+- [ ] Interactive browser/device behavior was not verified.
+
+## Backend
+
+- [ ] Validate quantity, unit price, and labor boundaries, including invalid, blank, zero, and negative values.
+- [ ] Submit changed items with different quantities and prices; verify each extended line, parts subtotal, and total with labor are rounded to two decimals and persisted consistently.
+- [ ] Verify server totals ignore/reject conflicting client aggregate totals.
+- [ ] Verify work-order update, submit, approval/rejection, and authorized maintenance-log edit preserve role, assignment, lock, and audit rules.
+- [ ] Inspect the seeded completed quantity-four example; verify the line and materials subtotal are ₱12,800, labor is ₱1,200, total is ₱14,000, and checklist execution/inspection results are populated.
+
+## Web
+
+- [ ] Open a Maintenance Log from the list and verify it navigates to a direct-linkable full page rather than a modal.
+- [ ] Use Back and browser history; verify search, filter, sort, and pagination state is restored.
+- [ ] Verify all available log sections, optional/empty values, role-based actions, attachments, and decision/audit context.
+- [ ] Verify Work Orders web displays quantity and unit price, the calculated line total, and labor/material/overall summary while preserving current web role permissions.
+- [ ] Verify completed records are read-only unless the existing unlock flow authorizes an edit.
+- [ ] Compare list, details, Maintenance Logs, reports, PDF, and spreadsheet totals for the same completed work order.
+
+## Mobile
+
+- [ ] Verify VMMS mechanic work order entry labels the amount as unit price and shows quantity, unit price, extended line total, material subtotal, labor, and total.
+- [ ] Verify submit validation and backend reconciliation on a work order with quantity greater than one.
+- [ ] Verify completed VMMS work order details and exported PDF use the same line totals and aggregate totals.
+- [ ] Confirm VRMS mobile screens and behavior are unchanged.
+
+## Runtime and data
+
+- [ ] Verify Operations/Admin and mechanic role behavior in the browser and on a device; unit/build checks alone do not establish interactive acceptance.
