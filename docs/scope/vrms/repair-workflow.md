@@ -313,10 +313,10 @@ WL-204. A mechanic asks to hand off a ticket; Admin approves or rejects.
 - Note (2026-11-04, replan): from spec 0021. Write the `TRANSFER_*` audit types per its contract (builders and categories are reserved), and decide whether a requester may withdraw (`TRANSFER_CANCELLED`).
 - Note (2026-12-01, /architect): designed in spec [0034](../../specs/vrms/0034-transfer-requests/index.md). Samuel took all 11 picks: ask with `ticket.work`, decide with `ticket.assign` (no welinc-auth change), one waiting request per ticket (Jira over spec 0010), status kept while waiting, withdraw plus automatic close, reasons as the `transfer_reason` lookup list, three notification types in a new "Requests" group, a dashboard section.
 - [x] Design it (spec): `/architect transfer requests`
-- [ ] Build it: `/develop transfer requests`
-  - [ ] Table, reasons and request plus approve end to end (AC-1 to AC-5, AC-12, AC-14)
-  - [ ] Reject, withdraw and the automatic close (AC-6 to AC-10)
-  - [ ] Notifications, dashboard list, markers and Settings list (AC-11, AC-13)
+- [x] Build it: `/develop transfer requests` (merged 2026-12-01: welinc-backend-vrms #111, welinc-web-vrms #108)
+  - [x] Table, reasons and request plus approve end to end (AC-1 to AC-5, AC-12, AC-14)
+  - [x] Reject, withdraw and the automatic close (AC-6 to AC-10)
+  - [x] Notifications, dashboard list, markers and Settings list (AC-11, AC-13)
 - [ ] Verify it: `/check verify transfer requests` (waits for lock-in)
 - [ ] Test it: `/test transfer requests` (waits for lock-in)
 - [ ] Polish it (optional, ask first): `web-design-guidelines` · `break-ui` (long reasons, many pending requests)
@@ -342,9 +342,9 @@ WL-205. A clickable timeline inside the ticket view, linked from My Repairs.
 - Note (2026-12-01, `/architect`): spec [0036](../../specs/vrms/0036-repair-history-timeline/index.md). The ticket timeline opens to everyone who can open the ticket (the Admin only `audit.view` gate goes), with entries that expand to show changes, notes and files, seven category chips, and a "New since you last looked" divider from spec 0037's store. A truck history (all tickets newest first, plus availability changes for Chiefs and Admins) opens from the plate and replaces the Settings, Vehicles history dialog. Mechanics get summaries only of a truck they're assigned to (your call; WL-205 changes). It reuses integration slice 2's recurring issue mark and rule, including a hint on the new ticket form. No migration. Waits for integration slice 2 to merge and spec 0037 to be built.
 - [x] Design it (spec): `/architect repair history timeline`
 - [ ] Build it: `/develop repair history timeline`
-  - [ ] Backend reads: the timeline and its catalog, the truck history, the recurring hint on the vehicle summary (AC-1, AC-2, AC-4 to AC-6, AC-8 to AC-12, AC-14)
-  - [ ] Ticket timeline UI: collapsible entries with files, chips, the new since divider, live entries (AC-1 to AC-7, AC-15)
-  - [ ] Truck history UI and the new ticket hint: the dialog from the plate, Settings, Vehicles and History rows, inline timelines (AC-8 to AC-14, AC-15)
+  - [x] Backend reads: the timeline and its catalog, the truck history, the recurring hint on the vehicle summary (AC-1, AC-2, AC-4 to AC-6, AC-8 to AC-12, AC-14) (2026-12-01, local on feat/repair-history-timeline; the catalog answers the Audit logs shape `[{category, types}]`)
+  - [x] Ticket timeline UI: collapsible entries with files, chips, the new since divider, live entries (AC-1 to AC-7, AC-15) (2026-12-02, local on feat/repair-history-timeline; the count reads "N new" with no dot)
+  - [x] Truck history UI and the new ticket hint: the dialog from the plate, Settings, Vehicles and History rows, inline timelines (AC-8 to AC-14, AC-15) (2026-12-01, local on feat/repair-history-timeline; the seed step is covered by the slice 2 seed, not checked live)
 - [ ] Verify it: `/check verify repair history timeline` (waits for lock-in)
 - [ ] Test it: `/test repair history timeline` (waits for lock-in)
 - [ ] Polish it (optional, ask first): `impeccable` · `web-design-guidelines` · `break-ui` (long timelines, events with long notes)
@@ -382,7 +382,7 @@ Swap the shared 3 second ticket poll (`useVisiblePoll`, spec 0019) on the detail
 - Note (2026-11-29, replan): enrolled from spec 0031's follow up. Optional, a performance and polish win, not a defense need. Small enough to build without a spec unless the message shape needs a decision.
 - Note (2026-12-01, `/architect`): spec [0037](../../specs/vrms/0037-live-ticket-updates/index.md). A trigger on `audit_logs` sends the changed ticket ids on the existing channel after commit (over 100 ids becomes `all`), and the referral, expedite and delivery services send `queue` signals. Every stream gets them; all 8 `useVisiblePoll` hooks move to `useLiveRefresh` (refetch on signal, no timers while live, the 3 s poll as the fallback), and the sidebar counts refresh on signals too. Added by your call: a fading highlight on whatever changed, and a per person `ticket_views` store with `PUT seen` and a dot on list rows changed since you last opened them (the divider is in spec 0036). One migration, `20261204000000_live_ticket_updates`. The phone app is unchanged.
 - [x] Design it (spec): `/architect live ticket updates on the notification stream`
-- [ ] Build it: `/develop live ticket updates on the notification stream`
+- [x] Build it: `/develop live ticket updates on the notification stream` (merged 2026-12-01: welinc-backend-vrms #115, welinc-web-vrms #111, deployed to staging)
   - [x] Signal end to end: the migration (trigger and `ticket_views`), the bus and SSE events, `useLiveRefresh` on the ticket page (AC-1, AC-2, AC-4 to AC-8, AC-10) (2026-12-01, backend 5181ae9 and web on feat/live-ticket-updates, local)
   - [x] Every page live: queue signals, the other seven hooks, the sidebar counts (AC-3, AC-5, AC-6, AC-9) (2026-12-01, on feat/live-ticket-updates)
   - [x] Change highlight: `LiveFlash`, `flashRows`, own writes, the hold token (AC-11 to AC-13) (2026-12-01, on feat/live-ticket-updates; the visual check waits for lock-in)

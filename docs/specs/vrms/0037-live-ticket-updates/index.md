@@ -1,7 +1,7 @@
 # 0037. Live ticket updates on the notification stream
 
 **Date**: 2026-12-01
-**Status**: Proposed
+**Status**: In Progress
 
 ## Summary
 
