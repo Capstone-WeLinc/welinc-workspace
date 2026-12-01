@@ -383,7 +383,7 @@ Swap the shared 3 second ticket poll (`useVisiblePoll`, spec 0019) on the detail
 - Note (2026-12-01, `/architect`): spec [0037](../../specs/vrms/0037-live-ticket-updates/index.md). A trigger on `audit_logs` sends the changed ticket ids on the existing channel after commit (over 100 ids becomes `all`), and the referral, expedite and delivery services send `queue` signals. Every stream gets them; all 8 `useVisiblePoll` hooks move to `useLiveRefresh` (refetch on signal, no timers while live, the 3 s poll as the fallback), and the sidebar counts refresh on signals too. Added by your call: a fading highlight on whatever changed, and a per person `ticket_views` store with `PUT seen` and a dot on list rows changed since you last opened them (the divider is in spec 0036). One migration, `20261204000000_live_ticket_updates`. The phone app is unchanged.
 - [x] Design it (spec): `/architect live ticket updates on the notification stream`
 - [ ] Build it: `/develop live ticket updates on the notification stream`
-  - [ ] Signal end to end: the migration (trigger and `ticket_views`), the bus and SSE events, `useLiveRefresh` on the ticket page (AC-1, AC-2, AC-4 to AC-8, AC-10)
+  - [x] Signal end to end: the migration (trigger and `ticket_views`), the bus and SSE events, `useLiveRefresh` on the ticket page (AC-1, AC-2, AC-4 to AC-8, AC-10) (2026-12-01, backend 5181ae9 and web on feat/live-ticket-updates, local)
   - [ ] Every page live: queue signals, the other seven hooks, the sidebar counts (AC-3, AC-5, AC-6, AC-9)
   - [ ] Change highlight: `LiveFlash`, `flashRows`, own writes, the hold token (AC-11 to AC-13)
   - [ ] Coming back: `PUT seen`, `changedSinceSeen`, the list dot, retention, the seed (AC-14 to AC-18)
