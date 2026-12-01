@@ -14,6 +14,7 @@ These automated tests do not establish production database behavior, service gra
 
 ## Backend
 
+- [ ] Receive a retirement request with an estimated repair cost; verify the peso amount persists and appears in the Operations response. Verify omission stores no estimate, identical replay succeeds, and changed-cost replay conflicts.
 - [ ] Post a valid retirement request with a VRMS service token; verify durable request persistence and Operations-only pending reads.
 - [ ] Replay an identical retirement event; verify duplicate success. Reuse an event or request ID with changed content; verify conflict and no mutation.
 - [ ] Approve the sole open repair; verify transactionally that the request is decided, repair state is closed, vehicle is deactivated, status is recomputed, fleet invalidation exists, and one decision outbox row exists.
@@ -28,6 +29,7 @@ These automated tests do not establish production database behavior, service gra
 
 ## Web
 
+- [ ] Verify Operations sees a provided estimate formatted in PHP and sees "Not provided" when no estimate was sent.
 - [ ] Operations sees pending retirement requests and can approve/decline with a required reason; verify conflict and network errors are visible and the list refreshes after a successful decision.
 - [ ] Non-Operations users cannot view or decide retirement requests, including by direct API call.
 - [ ] Admin and Chief Mechanic see the fuel anomaly referral action. Chief Mechanic sees no fuel log, efficiency/cost controls, or fuel cost values; other unauthorized roles are denied.
