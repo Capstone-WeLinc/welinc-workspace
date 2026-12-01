@@ -81,6 +81,7 @@ VRMS seeds these rows on its side with the ids below, whether or not your seed h
 | `5eed0032-0000-4000-8000-000000000103` | `5eed0032-0000-4000-8000-000000000203` | `WO-<date>-9003` | TGD 908 | about 95 days before | accepted, opened a ticket |
 | `5eed0032-0000-4000-8000-000000000104` | `5eed0032-0000-4000-8000-000000000204` | `WO-<date>-9004` | NDG 5821 | about 40 days before | rejected: "Refrigerant was topped up during the PMS; no repair needed" |
 | `5eed0032-0000-4000-8000-000000000105` | `5eed0032-0000-4000-8000-000000000205` | `WO-<date>-9005` | WOB 2947 | the day before | waiting for a decision |
+| `5eed0032-0000-4000-8000-000000000106` | none (`source: 'FUEL_ANOMALY'`, `fuelTransactionId` `5eed0032-0000-4000-8000-000000000306`) | none | PXW 382 | the day of the run | waiting for a decision (VRMS spec 0029 child 0005, AC-30) |
 
 `<date>` is the Manila date the referral was received, as `YYYYMMDD`. The findings, one or two each (in each `checklistItemId` the last group is `00000004`, then the referral's last two digits, then the finding's number as two digits, so `5eed0032-0000-4000-8000-000000040101` is referral 101's first finding):
 
@@ -91,6 +92,7 @@ VRMS seeds these rows on its side with the ids below, whether or not your seed h
 | 103 | Front leaf spring: "Second leaf cracked near the center bolt" | null |
 | 104 | Aircon: "Blowing warm at idle" | "Check if it needs more than a refill." |
 | 105 | Headlights: "Left low beam out"; Wiper blades: "Torn, streaking the windshield" | null |
+| 106 | Fuel use 38% above its 90 day average: "212 L at Petron Calamba for a 410 km run; check for a leak at the injector lines or the return hose" | null |
 
 `odometerReading` is whatever reading your seed has for that truck on that date (VRMS uses the one from its own history, below today's). One body, as VRMS receives it:
 
