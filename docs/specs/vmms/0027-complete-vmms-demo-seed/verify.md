@@ -4,6 +4,18 @@ Steps derived from the acceptance criteria in [index.md](index.md).
 
 ## Repeatability and fixture refresh
 
+- [x] Source audit confirms the proposed 36 unique plates and garage counts
+      (Marikina 16, Sta. Rosa 12, Pulilan 8), and that `seedVehicles` writes
+      plate-stable IDs, capacity, and garage assignments from `demoFleet`.
+- [x] Source audit confirms `seedVmms` creates four annual preventive
+      maintenance fixtures for each truck in `demoFleet`.
+- [x] Query a seeded development database to verify all 36 vehicles,
+      capacities, garage counts, and annual preventive fixtures persisted.
+      Evidence: the local VMMS database contains all 36 plates, every capacity
+      and garage matches `demoFleet`, and all 144 annual preventive fixtures
+      are present with mechanic assignments. Garage counts are Marikina 16,
+      Sta. Rosa 12, and Pulilan 8. The seed run also processed 167 schedules.
+
 - [ ] Run the seed twice against an empty disposable development
       database; verify stable fixture IDs and no duplicates → AC-1, AC-2
       Evidence: both runs exited successfully inside `welinc_vmms_backend`.
@@ -69,6 +81,10 @@ Steps derived from the acceptance criteria in [index.md](index.md).
 
 ## Model and relationship coverage
 
+- [ ] Verify generated maintenance schedules assign work across every active
+      in-house VMMS mechanic from `people.json`, excluding inactive/deleted
+      mechanics.
+
 - [x] Static inventory confirms seed delegates for all 30 in-scope models.
       Six VRMS/BMS integration models are excluded for manual testing, and two
       attachment models require upload. This does not verify persisted rows or
@@ -127,8 +143,9 @@ Steps derived from the acceptance criteria in [index.md](index.md).
       these tables.
 - [x] Verify this seed creates no VRMS/BMS integration or outbox rows → AC-7
       Evidence: all six integration models had identical counts, IDs, and
-      full-row hashes before and after the seed rerun; the seed source does not
-      reference their Prisma delegates.
+      full-row hashes before and after the seed rerun; `prisma/seed.ts` does
+      not call `cleanDatabase`, and seed source does not reference the
+      integration Prisma delegates or delete integration rows.
 - [ ] Run the seed with external services unavailable and verify it performs
       no network calls or blob writes → AC-7, AC-8
       Evidence: seed source inspection found no network or blob-storage calls;
