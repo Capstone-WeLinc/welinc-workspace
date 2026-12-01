@@ -86,7 +86,7 @@ _These are recommendations to keep your build orderly, not requirements. Skip an
 | 67 | Describe first issue picker | Slice 2 | planned |
 | 28 | In-app notifications | Slice 2 | in-progress |
 | 29 | Notification badge & queue counts | Slice 2 | done |
-| 30 | Transfer requests | Slice 2 | planned |
+| 30 | Transfer requests | Slice 2 | in-progress |
 | 31 | On hold for parts | Slice 2 | planned |
 | 32 | Repair history timeline | Slice 2 | planned |
 | 33 | Admin status override | Slice 2 | done |
@@ -110,8 +110,8 @@ _These are recommendations to keep your build orderly, not requirements. Skip an
 | 46 | Ready made reports | Slice 6 | planned |
 | 47 | AI repair suggestions | Slice 6 | planned |
 | 54 | Account changes view | Slice 6 | planned |
-| 48 | Mechanic mobile app (shared with VMMS) | Slice 7 | planned |
-| 49 | Offline save & sync | Slice 7 | planned |
+| 48 | Mechanic mobile app (shared with VMMS) | Slice 7 | in-progress |
+| 49 | Offline save & sync | Slice 7 | in-progress |
 
 ## Why this order
 
