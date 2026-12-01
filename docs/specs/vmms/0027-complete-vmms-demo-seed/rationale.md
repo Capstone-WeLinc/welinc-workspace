@@ -79,6 +79,9 @@ attachment records through the application upload flows.
 - Resolve VMMS people from the current repository fixture source. Do not
   create accounts in shared auth or use identities from another system's
   database.
+- Derive the schedule mechanic pool from every active VMMS `MECHANIC` entry in
+  `people.json`, rather than a hard-coded subset, so fixture assignments stay
+  aligned when the shared roster changes.
 - Do not create VRMS/BMS integration state, receipts, referrals, or outbox
   fixtures from this seed. The existing manual integration tests own them.
 - Do not call VRMS, BMS, Azure Blob Storage, OCR, or any other external
