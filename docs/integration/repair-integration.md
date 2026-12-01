@@ -31,7 +31,7 @@ Your referral sender already works with VRMS (checked on local stacks on 2026-11
   - declining needs a reason
   - send the decision on route 16
 
-**Later, not yet:** a register request, for VRMS to ask you to add a truck you don't have.
+**Later, when you can:** receive the register request ([route 17](#register-request-route-17)), for VRMS to ask you to add a truck you don't have, and show waiting requests in your truck list for Operations. VRMS already sends it; until you serve the route, each one shows as a failed delivery on VRMS's Deliveries page, and VRMS's Retry resends it once you do.
 
 ## BMS checklist
 
@@ -52,7 +52,7 @@ Nothing for repairs is built in BMS yet. All of it is new. VRMS's side is built 
 - [x] **Referral intake, the Referrals tab, and repair events back to VMMS** (routes 1, 2, 3). VMMS can test flow 1 from here.
 - [x] **Status and history reads, the outside shop picker, the fleet copy** (routes 4 to 8). Until route 8 exists, VRMS shows four stand in shops.
 - [x] **Flow 3:** trips card, repair updates, expedite requests and answers, the active repair read (routes 9 to 13), against a stand in for BMS. Checked against BMS once your routes land.
-- [ ] **Flows 7, 6, 5, 4**, in that order: the opening and closing odometer, fuel anomaly referrals, the "Repeat repair" mark, "Close as beyond repair" (routes 14 to 16).
+- [x] **Flows 7, 6, 5, 4**, in that order: the opening and closing odometer, fuel anomaly referrals, the "Repeat repair" mark, "Close as beyond repair" (routes 14 to 16), and the register request (route 17). Checked with unit tests; checked with VMMS once your receivers land.
 - [ ] **On staging**: grants applied, fleet linked, all flows checked.
 
 ## When you can test
@@ -106,7 +106,7 @@ A failed message gets a Retry button for an Admin, and Retry restarts the 24 hou
 | `vmms` | `BMS` | `fleet.availability.write`, `fleet.change.write` |
 | `bms` | `VRMS` | `repair.status.read`, `repair.expedite.write` |
 
-Flows 4 and 5 add `vrms` on `VMMS`: `vehicle.retire.write` and `repair.repeat.write`; and `vmms` on `VRMS`: `retirement.decision.write`.
+Flows 4 and 5 and the register request add `vrms` on `VMMS`: `vehicle.retire.write`, `repair.repeat.write` and `vehicle.register.write`; and `vmms` on `VRMS`: `retirement.decision.write` (VRMS spec 0029 child 0005, AC-33).
 
 ## Routes
 
@@ -125,9 +125,10 @@ Flows 4 and 5 add `vrms` on `VMMS`: `vehicle.retire.write` and `repair.repeat.wr
 | 11 | BMS → VRMS | `POST /vrms/integrations/bms/expedite-requests` | `repair.expedite.write` | VRMS yes, BMS sender no |
 | 12 | VRMS → BMS | `POST /bms/integrations/vrms/expedite-answers` | `repair.update.write` | VRMS sender yes, BMS no |
 | 13 | BMS → VRMS | `GET /vrms/integrations/bms/vehicles/:vmmsVehicleId/active-repair` | `repair.status.read` | VRMS yes, BMS client no |
-| 14 | VRMS → VMMS | `POST /vmms/integrations/vrms/retirement-requests` | `vehicle.retire.write` | no |
-| 15 | VRMS → VMMS | `POST /vmms/integrations/vrms/repeat-repairs` | `repair.repeat.write` | no |
-| 16 | VMMS → VRMS | `POST /vrms/integrations/vmms/retirement-decisions` | `retirement.decision.write` | no |
+| 14 | VRMS → VMMS | `POST /vmms/integrations/vrms/retirement-requests` | `vehicle.retire.write` | VRMS sender yes, VMMS no |
+| 15 | VRMS → VMMS | `POST /vmms/integrations/vrms/repeat-repairs` | `repair.repeat.write` | VRMS sender yes, VMMS no |
+| 16 | VMMS → VRMS | `POST /vrms/integrations/vmms/retirement-decisions` | `retirement.decision.write` | VRMS yes, VMMS sender no |
+| 17 | VRMS → VMMS | `POST /vmms/integrations/vrms/vehicle-register-requests` | `vehicle.register.write` | VRMS sender yes, VMMS later |
 
 ## Flows 1 and 2: VMMS and VRMS
 
@@ -260,7 +261,19 @@ The anomaly goes in `findings` (one item, the anomaly as `label`, the details as
 
 - **Approved:** you deactivate the truck and close your record of that repair. VRMS sends nothing more for it.
 - **Declined:** VRMS opens a new ticket on the truck, linked to the old one, and sends its `OPENED` first, then `COMPLETED` for the old one. That way the truck never shows without an open repair.
-- **Route 16 answers:** 202, with the usual duplicate rule on `eventId`.
+- **Route 16 answers:** 202 `{ requestId, status, newRepairTicketNumber, duplicate }`, with the usual duplicate rule on `eventId` (a resend answers the stored answer; the same `eventId` with a changed body is 409 `EVENT_ID_REUSED`). An unknown `requestId` is 404 `RETIREMENT_REQUEST_NOT_FOUND` (don't retry); a second decision on one request is 409 `RETIREMENT_ALREADY_DECIDED`.
+- **While VMMS decides,** VRMS refuses a new ticket and a reopen on that truck (409 `RETIREMENT_PENDING`), so the truck never gets a second repair you haven't heard of.
+
+### Register request (route 17)
+
+When a VRMS user can't find a truck in the new ticket form, they ask you to add it. VRMS sends one request per plate while it waits (a second is refused in VRMS with 409 `REGISTER_REQUEST_PENDING`):
+
+```ts
+// route 17, VRMS → VMMS
+{ eventId: string; requestId: string; plateNumber: string; model: string; vmmsGarageId?: string; note?: string; requestedByName: string; occurredAt: string }
+```
+
+Nothing comes back on a route: once you add the truck, your fleet change (route 6) or VRMS's hourly sync brings it in, and VRMS marks the request Ready when the plate matches.
 
 ## Flow 3: BMS and VRMS (BMS Flow C)
 
