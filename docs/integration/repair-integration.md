@@ -26,7 +26,7 @@ Your referral sender already works with VRMS (checked on local stacks on 2026-11
 - [ ] **Flow 6, fuel anomaly:** add "Refer for repair" on the fuel anomaly screen for the Admin and Chief Mechanic. It sends a referral (route 1) with `source: 'FUEL_ANOMALY'`, `fuelTransactionId`, the anomaly as the finding, and no `maintenanceScheduleId`.
 - [ ] **Flow 5, repeat repair:** receive route 15 and add each alert to your repeated failures list beside the maintenance ones.
 - [ ] **Flow 4, retire a truck:**
-  - receive route 14 and show Operations the request with its ticket and reason
+  - receive route 14 and show Operations the request with its ticket, reason and estimated repair cost (when given)
   - approving deactivates the truck (`isActive` false) and closes your record of that repair, since VRMS sends no `COMPLETED` for it
   - declining needs a reason
   - send the decision on route 16
@@ -249,12 +249,12 @@ The anomaly goes in `findings` (one item, the anomaly as `label`, the details as
 { eventId: string; vmmsVehicleId: string; category: string; repairTicketNumbers: string[]; windowDays: number; count: number; occurredAt: string }
 ```
 
-**Flow 4, retire a truck (routes 14 and 16).** A VRMS Admin closes a ticket "Beyond repair" with a reason.
+**Flow 4, retire a truck (routes 14 and 16).** A VRMS Chief Mechanic or Admin (whoever verifies the repair) closes a ticket "Beyond repair" with a reason and, optionally, what fixing the truck would cost (`estimatedRepairCost`, in pesos, so you can weigh it against retiring the truck).
 - **The request:** VRMS sends route 14 instead of `COMPLETED`, so the truck stays Under Repair.
 
 ```ts
 // route 14, VRMS → VMMS
-{ eventId: string; requestId: string; vmmsVehicleId: string; repairTicketId: string; repairTicketNumber: string; reason: string; occurredAt: string }
+{ eventId: string; requestId: string; vmmsVehicleId: string; repairTicketId: string; repairTicketNumber: string; reason: string; estimatedRepairCost?: number /* pesos, when given */; occurredAt: string }
 // route 16, VMMS → VRMS
 { eventId: string; requestId: string; decision: 'APPROVED' | 'DECLINED'; reason?: string /* required when declined */; occurredAt: string }
 ```
