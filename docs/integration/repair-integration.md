@@ -15,7 +15,7 @@ Your referral sender already works with VRMS (checked on local stacks on 2026-11
 - [ ] **Retry 401 and 403 within the 24 hours**, like 5xx (your referral sender fails them for good today).
 - [ ] **Accept any `eventVersion` above the last one**, not only +1, and ignore lower ones. A safety net: VRMS never skips.
 - [ ] **Let `LINKS_UPDATED` add only referrals**, without a new schedule. Until then VRMS sends `STATUS_UPDATED` for that case.
-- [ ] **Accept a reopen** ([route 2](#route-2-repair-events-vrms-sends-vmms-receives-as-built)): a `STATUS_UPDATED` with an open status after `COMPLETED` or `CANCELLED` means a VRMS Admin reopened the same ticket (VRMS spec [0033](../specs/vrms/0033-admin-status-override/index.md)). Mark your record of that repair open again and the truck Under Repair, instead of refusing the event. A later close sends `COMPLETED` again. Until you accept it, each reopen shows as a failed delivery on VRMS's Deliveries page, and VRMS's Retry resends it, in order, once you do.
+- [x] **Accept a reopen** ([route 2](#route-2-repair-events-vrms-sends-vmms-receives-as-built)): a `STATUS_UPDATED` with an open status after `COMPLETED` or `CANCELLED` means a VRMS Admin reopened the same ticket (VRMS spec [0033](../specs/vrms/0033-admin-status-override/index.md)). Mark your record of that repair open again and the truck Under Repair, instead of refusing the event. A later close sends `COMPLETED` again. Until you accept it, each reopen shows as a failed delivery on VRMS's Deliveries page, and VRMS's Retry resends it, in order, once you do.
 - [ ] **Mobile:** allow "For Repair" when any checklist item fails (today it needs more failed than passed).
 - [ ] **Your own fixes toward BMS:** stop retrying a 400 forever in the availability sender (it blocks that truck's later events), and check `client_id === 'bms'` on the fleet routes.
 - [ ] **Test flows 1 and 2 with us.** VRMS's side is built (see [When you can test](#when-you-can-test)); your receiver fix above comes first.
@@ -31,7 +31,8 @@ Your referral sender already works with VRMS (checked on local stacks on 2026-11
   - declining needs a reason
   - send the decision on route 16
 
-**Later, when you can:** receive the register request ([route 17](#register-request-route-17)), for VRMS to ask you to add a truck you don't have, and show waiting requests in your truck list for Operations. VRMS already sends it; until you serve the route, each one shows as a failed delivery on VRMS's Deliveries page, and VRMS's Retry resends it once you do.
+- [x] **Register request:** receive [route 17](#register-request-route-17), for VRMS to ask you to add a truck you don't have, and show waiting requests in your truck list for Operations (built on your `development`, PR #56). VRMS's Retry resends any request that failed before you served it.
+- [ ] **Route 14: accept `estimatedRepairCost`** (optional, pesos) in your retirement request DTO, store it and show it to Operations. Your `forbidNonWhitelisted` validation answers 400 to any request that carries it today.
 
 ## BMS checklist
 
@@ -128,7 +129,7 @@ Flows 4 and 5 and the register request add `vrms` on `VMMS`: `vehicle.retire.wri
 | 14 | VRMS → VMMS | `POST /vmms/integrations/vrms/retirement-requests` | `vehicle.retire.write` | VRMS sender yes, VMMS no |
 | 15 | VRMS → VMMS | `POST /vmms/integrations/vrms/repeat-repairs` | `repair.repeat.write` | VRMS sender yes, VMMS no |
 | 16 | VMMS → VRMS | `POST /vrms/integrations/vmms/retirement-decisions` | `retirement.decision.write` | VRMS yes, VMMS sender no |
-| 17 | VRMS → VMMS | `POST /vmms/integrations/vrms/vehicle-register-requests` | `vehicle.register.write` | VRMS sender yes, VMMS later |
+| 17 | VRMS → VMMS | `POST /vmms/integrations/vrms/vehicle-register-requests` | `vehicle.register.write` | both |
 
 ## Flows 1 and 2: VMMS and VRMS
 
