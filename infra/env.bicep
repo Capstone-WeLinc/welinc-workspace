@@ -206,13 +206,15 @@ var vrmsNotifySettings = union(
   prod || empty(seedMailRedirect) ? {} : { NOTIFY_MAIL_REDIRECT: seedMailRedirect }
 )
 
+// VRMS spec 0029: calls between systems go through the gateway. Its ingress is external, so
+// inside the environment it answers at its own name without the .internal part
+var gatewayInternal = 'https://api-gateway${nameSuffix}.${platform.outputs.defaultDomain}'
+
 var vrmsSettings = {
   NODE_ENV: 'production'
   AUTH_CLIENT_ID: 'vrms'
   AUTH_INTERNAL_URL: authInternal
-  // VRMS spec 0029: calls to VMMS and BMS go through the gateway. Its ingress is external, so
-  // inside the environment it answers at its own name without the .internal part
-  SUITE_GATEWAY_INTERNAL_URL: 'https://api-gateway${nameSuffix}.${platform.outputs.defaultDomain}'
+  SUITE_GATEWAY_INTERNAL_URL: gatewayInternal
   AUTH_JWKS_URL: '${authInternal}/auth/.well-known/jwks.json'
   AUTH_ISSUER: issuer
   AUTH_PUBLIC_URL: issuer
@@ -576,6 +578,10 @@ module groupApp 'modules/container-app.bicep' = [for a in groupAppList: {
     systemIdentity: (a.?blob ?? false) || (a.?docIntel ?? false)
     settings: union(
       groupCommon(a, url, issuer, authInternal),
+      // Every group backend reaches the other systems through the gateway too (VMMS sends
+      // referrals, reads and retirement requests to VRMS this way; without it they fail as
+      // network_error)
+      { SUITE_GATEWAY_INTERNAL_URL: gatewayInternal },
       (a.?blob ?? false) ? {
         STORAGE_ACCOUNT_URL: platform.outputs.blobEndpoint
         STORAGE_PUBLIC_URL: platform.outputs.blobEndpoint
