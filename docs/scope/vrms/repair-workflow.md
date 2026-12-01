@@ -384,9 +384,9 @@ Swap the shared 3 second ticket poll (`useVisiblePoll`, spec 0019) on the detail
 - [x] Design it (spec): `/architect live ticket updates on the notification stream`
 - [ ] Build it: `/develop live ticket updates on the notification stream`
   - [x] Signal end to end: the migration (trigger and `ticket_views`), the bus and SSE events, `useLiveRefresh` on the ticket page (AC-1, AC-2, AC-4 to AC-8, AC-10) (2026-12-01, backend 5181ae9 and web on feat/live-ticket-updates, local)
-  - [ ] Every page live: queue signals, the other seven hooks, the sidebar counts (AC-3, AC-5, AC-6, AC-9)
-  - [ ] Change highlight: `LiveFlash`, `flashRows`, own writes, the hold token (AC-11 to AC-13)
-  - [ ] Coming back: `PUT seen`, `changedSinceSeen`, the list dot, retention, the seed (AC-14 to AC-18)
+  - [x] Every page live: queue signals, the other seven hooks, the sidebar counts (AC-3, AC-5, AC-6, AC-9) (2026-12-01, on feat/live-ticket-updates)
+  - [x] Change highlight: `LiveFlash`, `flashRows`, own writes, the hold token (AC-11 to AC-13) (2026-12-01, on feat/live-ticket-updates; the visual check waits for lock-in)
+  - [x] Coming back: `PUT seen`, `changedSinceSeen`, the list dot, retention, the seed (AC-14 to AC-18) (2026-12-01, on feat/live-ticket-updates; PRs into `development` next)
 - [ ] Verify it: `/check verify live ticket updates on the notification stream` (UI part waits for lock-in)
 - [ ] Test it: `/test live ticket updates on the notification stream` (UI part waits for lock-in)
 

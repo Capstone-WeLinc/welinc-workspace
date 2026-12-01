@@ -24,7 +24,7 @@ Complete VMMS-owned implementation for VRMS beyond-repair retirement requests, r
 
 - Receive `POST /vmms/integrations/vrms/retirement-requests` with a VRMS service token (`aud=VMMS`, `client_id=vrms`, `vehicle.retire.write`).
 - Persist the request and its event receipt. An identical replay is acknowledged without a second request; reuse of an event or request ID with different data conflicts.
-- Validate the request against the existing open VMMS repair state for the same vehicle and ticket. Expose pending requests, ticket number, reason, vehicle, and occurrence time to Operations.
+- Validate the request against the existing open VMMS repair state for the same vehicle and ticket. Persist optional `estimatedRepairCost` in pesos and expose it with the ticket number, reason, vehicle, and occurrence time to Operations.
 - Operations may approve or decline once. A decline requires a non-empty reason. Decisions are persisted with an outbox event and sent to `POST /vrms/integrations/vmms/retirement-decisions` using `aud=VRMS`, `client_id=vmms`, and `retirement.decision.write`; retries reuse the same event ID.
 - Approval is one transaction: lock and validate the vehicle/request/ticket, reject approval if any other VRMS repair is open for the vehicle, close the requested VMMS repair state, recompute mechanical status, deactivate the vehicle, record the fleet invalidation, and queue the decision. Any failure leaves the request pending and makes no partial change.
 - Decline leaves VMMS vehicle and repair state unchanged. VRMS opens a replacement ticket before completing the declined ticket; VMMS permits this temporary overlap only when the existing open ticket has a declined retirement request. Completing the old ticket leaves the replacement repair active.
@@ -46,7 +46,7 @@ Complete VMMS-owned implementation for VRMS beyond-repair retirement requests, r
 
 ## Acceptance criteria
 
-1. A valid VRMS retirement request is durably stored and appears in the Operations queue with its ticket, vehicle, reason, and time.
+1. A valid VRMS retirement request is durably stored and appears in the Operations queue with its ticket, vehicle, reason, time, and optional estimated repair cost in pesos. Missing cost remains valid and is shown as not provided.
 2. Exact request replays are idempotent; conflicting event/request ID reuse is rejected without changing stored state.
 3. Operations approval deactivates the vehicle, closes only the requested VMMS repair state, recomputes vehicle status, records fleet invalidation, and queues one stable route-16 decision atomically.
 4. Approval is blocked without deciding the request if another VRMS repair is open for that vehicle. Operations can decline with a required reason; decline does not change vehicle/repair status and queues a stable route-16 decision. During VRMS replacement-ticket handoff, VMMS permits only the overlap with the declined ticket and retains the replacement repair after the old ticket completes.
@@ -60,7 +60,7 @@ Complete VMMS-owned implementation for VRMS beyond-repair retirement requests, r
 
 ## API, data, and migration impact
 
-- Add migration-backed VRMS retirement request/event state, repeat-repair alert state, and retirement-decision outbox state.
+- Add migration-backed VRMS retirement request/event state (including optional estimated repair cost), repeat-repair alert state, and retirement-decision outbox state.
 - Make referral schedule and work-order references optional and add a unique nullable fuel-transaction reference plus source discriminator. Preserve inspection-referral constraints and existing records.
 - Add service-authenticated VRMS request/event receivers, Operations decision and read endpoints, an Admin/Operations repeat-alert read endpoint, and the route-16 sender.
 - Add an Admin/Chief Mechanic fuel-anomaly referral action, using the existing referral delivery outbox. Keep Chief Mechanic anomaly responses free of fuel costs.
