@@ -10,6 +10,8 @@ Steps from [index.md](index.md). Ticked only where it was actually checked.
 - [x] Locally: the paged rows are identical to the full list's rows, and one truck's details match its row
 - [x] Locally: every truck's current job and upcoming jobs match the old logic recomputed from the database (all 691 confirmed assignments, sorted as the old code did): 5 of 5 trucks identical, including one with nothing ahead that shows its latest finished job
 
+- [x] After the cross-spawn update: `npm run audit:ci` finds 0 vulnerabilities in all five services, and typecheck, lint, build and test pass again
+
 ## Database
 
 - [x] The migration applies (`prisma migrate deploy`) and `dispatch_assignments_state_service_date_idx` exists

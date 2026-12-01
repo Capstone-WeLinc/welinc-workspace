@@ -4,7 +4,7 @@ Status: pushed, not yet in a pull request. Backend branch: `BMS/availability-db-
 
 Decision history: [rationale.md](rationale.md). Review checklist: [verify.md](verify.md).
 
-Touches `welinc-backend-bms`: `bms-booking-service/src/booking/booking.service.ts` and `internal-booking.controller.ts` (a new internal lookup by id), `bms-dispatch-service/src/booking-client.service.ts`, `src/fleet/fleet.service.ts`, `src/fleet/fleet.controller.ts`, `prisma/schema.prisma` and one migration (an index), and their tests. Touches `welinc-web-bms`: `src/pages/admin/VehicleAvailability.tsx`, `src/lib/fleet-source.ts` and `tests-unit/fleetSource.logic.test.ts`. No mobile change. No other page or endpoint changes.
+Touches `welinc-backend-bms`: `bms-booking-service/src/booking/booking.service.ts` and `internal-booking.controller.ts` (a new internal lookup by id), `bms-dispatch-service/src/booking-client.service.ts`, `src/fleet/fleet.service.ts`, `src/fleet/fleet.controller.ts`, `prisma/schema.prisma` and one migration (an index), and their tests; plus the `package-lock.json` of booking, dispatch and completion for the cross-spawn advisory (below). Touches `welinc-web-bms`: `src/pages/admin/VehicleAvailability.tsx`, `src/lib/fleet-source.ts` and `tests-unit/fleetSource.logic.test.ts`. No mobile change. No other page or endpoint changes.
 
 This is the first of two parts of the lead's request ("dashboard and vehicle availability endpoints load all the bookings and count them in code; do it in the database and add pagination", 2026-12-01), ahead of staging's reseed with a year of bookings. The dashboards follow in their own spec.
 
@@ -47,6 +47,10 @@ The search and filters use the same fields and rules the page used in the browse
 **One truck's details** read only that truck's assignments and bookings. An id that isn't a UUID answers "Vehicle not found" without a query.
 
 **The page.** Vehicle & Team Availability asks for one page of 12 trucks with its current search and filters, and the server's count drives the pager. The search waits 300 ms after typing stops. Only the latest request fills the list, so a slow answer for an older page is dropped. The minute refresh reloads the page on screen. The cards, pager, filters, empty message and Retry look and work as before. The Drivers and Helpers tabs don't change: they are the crew list from Auth, not booking data.
+
+## CI: the cross-spawn advisory
+
+On 2026-12-01 a new critical advisory ([GHSA-ghv9-86vm-4v8m](https://github.com/advisories/GHSA-ghv9-86vm-4v8m), cross-spawn 7.0.0 to 7.0.6) made `npm run audit:ci` fail in booking, dispatch and completion, so this pull request's CI failed before typecheck or tests ran; `development` fails the same way until this merges. cross-spawn comes in through `prisma` → `@prisma/dev` → `foreground-child`, and the fixed 7.1.2 is inside the range those packages allow, so only `package-lock.json` changes in those three services (`npm update cross-spawn`). No other dependency moves.
 
 ## Not in this change
 
