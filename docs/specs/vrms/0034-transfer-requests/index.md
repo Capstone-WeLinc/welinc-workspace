@@ -1,7 +1,7 @@
 # 0034. Transfer requests
 
 **Date**: 2026-12-01
-**Status**: Proposed
+**Status**: In Progress
 
 ## Summary
 
