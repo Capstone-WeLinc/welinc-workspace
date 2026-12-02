@@ -10,7 +10,7 @@ Your referral sender already works with VRMS (checked on local stacks on 2026-11
 - [ ] **Send referrals from your every minute job only**, not inside the Chief Mechanic's request (`maintenance-schedules.service.ts` awaits `deliverOne`, so the tap waits up to 5 s on VRMS).
 - [ ] **Check a maintenance schedule's state only when it is first linked**, not on every event. Today, if a work order changes after its referral, every later event for that ticket answers 409.
 - [ ] **Refuse to deactivate a truck that has an open VRMS repair**, and name the ticket. Otherwise every later event for it answers 404.
-- [ ] **Serve the outside shop list to services**: `GET /vmms/fleet/outsourced-providers` behind `fleet.read`, answering `{ providers: { id, name }[] }`, active only, ordered by name. VRMS needs it to outsource a ticket ([route 8](#routes)).
+- [x] **Serve the outside shop list to services**: `GET /vmms/fleet/outsourced-providers` behind `fleet.read`, answering `{ providers: { id, name }[] }`, active only, ordered by name. VRMS needs it to outsource a ticket ([route 8](#routes)).
 - [ ] **Send `fleet-changes` to VRMS too** ([route 6](#routes)): the same body you send BMS, with audience `VRMS`.
 - [ ] **Retry 401 and 403 within the 24 hours**, like 5xx (your referral sender fails them for good today).
 - [ ] **Accept any `eventVersion` above the last one**, not only +1, and ignore lower ones. A safety net: VRMS never skips.
