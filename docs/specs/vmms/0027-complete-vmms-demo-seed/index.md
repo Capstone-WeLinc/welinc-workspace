@@ -1,14 +1,14 @@
 # 0027. Complete VMMS development seed
 
-**Status**: Implemented; full runtime verification pending  
+**Status**: Implemented; fuel seed runtime check passed; other full runtime checks pending
 **Scope**: [Analytics, mobile synchronization, and release readiness](../../../scope/vmms/index.md#8-analytics-mobile-synchronization-and-release-readiness)
 
 Decision history: [rationale.md](rationale.md). Verification: [verify.md](verify.md).
 
 ## Summary
 
-Provide a synthetic development dataset for VMMS models that are not already
-covered by manual integration testing or private file uploads. Refresh
+Provide a synthetic development dataset for all seed-owned VMMS models that are
+not covered by manual integration testing or private file uploads. Refresh
 seed-owned mutable fixtures by deterministic ID while leaving unrelated
 operational data, protected audit history, and manual-upload metadata intact.
 
@@ -25,6 +25,9 @@ operational data, protected audit history, and manual-upload metadata intact.
   costing in [spec 0018](../0018-maintenance-costing-exports-and-analysis/index.md),
   and the proposed cross-system boundary in
   [spec 0026](../0026-vmms-vrms-repair-referrals-and-bms-availability/index.md).
+- Suite demonstration baseline in
+  [demo-data.md](../../../integration/demo-data.md): the 36-truck roster,
+  garage split, odometers, and moving twelve-month maintenance history.
 - User decisions on 2026-11-27:
   - Cover the current VMMS model landscape with synthetic records and complete
     relationships where seeding is appropriate.
@@ -36,23 +39,27 @@ operational data, protected audit history, and manual-upload metadata intact.
   - Do not write attachment objects from the seed. Provide the
     [synthetic PNG receipt](synthetic-demo-fuel-receipt.png) for the user to
     upload manually through the application.
-  - Exclude all six VRMS/BMS integration model fixtures from the comprehensive
-    seed; those are exercised manually. Do not delete existing integration
-    test rows.
+  - Exclude VRMS/BMS integration fixtures from the comprehensive seed; those
+    are exercised manually. Do not delete existing integration test rows.
+- User decision on 2026-12-02: follow `docs/integration/demo-data.md` for the
+  VMMS demonstration baseline and keep integration fixtures and uploaded
+  attachment metadata outside the automated seed.
 
 ## Coverage
 
-The seed covers these schema models:
+The schema currently has 43 models. The seed provides linked synthetic records
+for all 30 models in its scope:
 
 | Area                         | Models                                                                                                                                                                                                                                                                                                                                   |
 | ---------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Identity and fleet           | `DirectorySyncState`, `VmmsPerson`, `Garage`, `Vehicle`, `Mechanic`, `OutsourcedProvider`, `VehicleAuditLog`                                                                                                                                                                                                                             |
 | Maintenance                  | `ChecklistTemplate`, `ChecklistItem`, `VehicleMaintenanceDefault`, `MaintenanceSchedule`, `MaintenanceScheduleCancellation`, `MaintenanceScheduleExtension`, `MaintenanceScheduleExtensionAudit`, `MaintenanceScheduleRescheduleAudit`, `MaintenanceLogEditUnlock`, `MaintenanceLogEditAudit`, `MaintenanceNotification`, `Notification` |
-| Fuel                         | `FuelStation`, `FuelAnomalySetting`, `FuelAnomalyThresholdAudit`, `FuelImportDraft`, `FuelFillUp`, `FuelAnomaly`, `FuelAnomalyAttachment`, `FuelReceiptAttachment`, `FuelAuditLog`                                                                                                                                                       |
+| Fuel                         | `FuelStation`, `FuelAnomalySetting`, `FuelAnomalyThresholdAudit`, `FuelImportDraft`, `FuelFillUp`, `FuelAnomaly`, `FuelAuditLog`                                                                                                                                                                                                                 |
 | Costing and reports          | `MaintenanceCostingSetting`, `MaintenanceCostingThresholdAudit`, `MaintenanceCostingExportAudit`, `ScheduledFleetReport`                                                                                                                                                                                                                 |
-| Manually tested integrations | `VrmsRepairIntegrationState`, `VrmsRepairEventReceipt`, `VmmsRepairReferral`, `VrmsRepairReferralEventReceipt`, `BmsVehicleAvailabilityEvent`, `BmsFleetChangeEvent`                                                                                                                                                                     |
+| Excluded partner integrations (11) | `VrmsRepairIntegrationState`, `VrmsRepairEventReceipt`, `VrmsRepairOdometerReview`, `VmmsRepairReferral`, `VrmsRetirementRequest`, `VrmsRetirementDecisionOutbox`, `VrmsVehicleRegisterRequest`, `VrmsRepeatRepairAlert`, `VrmsRepairReferralEventReceipt`, `BmsVehicleAvailabilityEvent`, `BmsFleetChangeEvent` |
+| Upload-owned metadata (2) | `FuelAnomalyAttachment`, `FuelReceiptAttachment` |
 
-The six integration models are covered through the existing manual test
+The eleven partner-integration models are covered through the existing manual test
 workflow, not this seed. Attachment metadata is created only when the user
 manually uploads the provided synthetic file through the fuel receipt and
 anomaly attachment flows. Neither workflow should be replaced by synthetic
@@ -90,10 +97,15 @@ rows from this seed.
   preventive-maintenance history across the year for every truck.
 - Seed completed maintenance history as verified so it appears in the
   approved maintenance-costing dataset.
-- Use the persisted fuel anomaly threshold when deciding whether the synthetic
-  fuel fixture is an anomaly.
-- Do not seed VRMS/BMS integration state, receipts, referrals, or outbox rows.
-  The existing manual integration tests own those records.
+- Seed a year of full-tank fuel history for every truck in the 36-vehicle demo
+  fleet, with garage-local station snapshots, current cost and odometer values,
+  and deterministic IDs. Include threshold-valid open and resolved anomaly
+  history so fuel reports and triage screens have useful data.
+- Use the persisted fuel anomaly threshold and the same efficiency helper as
+  the fuel service when deciding whether a seeded fill-up is anomalous.
+- Do not seed VRMS/BMS integration state, receipts, referrals, odometer
+  reviews, registration/retirement requests, repeat-repair alerts, or outbox
+  rows. The existing manual integration tests own those records.
 - Keep fuel readings, totals, anomalies, and maintenance costs consistent with
   their source records and existing business rules. Do not lower a vehicle's
   master odometer.
@@ -111,7 +123,7 @@ rows from this seed.
 
 ## Acceptance criteria
 
-1. The seed inserts fixtures for its 30 in-scope models. The six VRMS/BMS
+1. The seed inserts fixtures for all 30 seed-owned models. The eleven VRMS/BMS
    integration models remain covered by manual integration testing, and the
    two attachment models are populated only by authorized manual uploads.
 2. Running the seed twice creates no duplicate fixture rows or relationship
@@ -125,9 +137,10 @@ rows from this seed.
    and fuel source) is consistent.
 5. Maintenance schedules retain valid status, trigger, odometer, checklist,
    provider, recurrence, and pending-uniqueness semantics.
-6. Fuel fill-ups have valid vehicle/station links, chronological odometer
-   readings, calculated totals, and anomaly relationships consistent with the
-   persisted fuel threshold.
+6. Every demo truck has a year of linked full-tank fuel history with
+   chronological odometer readings and calculated totals. Seeded open and
+   resolved anomalies link to the correct fill-up and cross the persisted fuel
+   threshold.
 7. Seeded audit records are inserted idempotently and are never updated or
    deleted. VRMS/BMS integration records are not created by this seed.
 8. The supplied synthetic PNG can be manually uploaded as both a receipt and
@@ -142,6 +155,7 @@ rows from this seed.
 
 ## Verification plan and status
 
-See [verify.md](verify.md). The backend build passes. Full-schema database
-fixture-refresh/protected-data checks and manual attachment-upload evidence remain
-pending.
+See [verify.md](verify.md). The backend build passes, and the local database
+contains 864 fuel fill-ups across all 36 demo vehicles plus six linked anomalies.
+Full-schema fixture-refresh/protected-data checks and manual attachment-upload
+evidence remain pending.
