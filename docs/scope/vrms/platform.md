@@ -230,8 +230,8 @@ spec [0035](../../specs/vrms/0035-mechanic-mobile-app/index.md) · code in welin
   - [x] Login across systems in welinc-auth, audiences (AC-1) (2026-12-01, merged: welinc-auth #92)
   - [x] Tabs by audiences, VMMS gated, lost role path (AC-1 to AC-4) (2026-12-01, phone 36f1d5e, local)
   - [x] Rest of the ticket: checklist ticks, Send for verification, History, read only ticket (AC-9, AC-10, AC-14) (2026-12-01, phone 47c5de1, local)
-  - [ ] Photos: camera and gallery, group and takenAt, resize, progress, Not sent, viewer (AC-12, AC-13, AC-13a)
-  - [ ] Merged inbox (AC-15, AC-16)
+  - [x] Photos: camera and gallery, group and takenAt, resize, progress, Not sent, viewer (AC-12, AC-13, AC-13a) (2026-12-02, phone branch, pushed backup; phone test pending)
+  - [x] Merged inbox (AC-15, AC-16) (2026-12-02, phone branch, pushed backup; phone test pending)
   - [x] Backend push: migration, settings, preference, outbox PUSH, receipts job, device routes (AC-19, AC-20, AC-22, AC-23) (2026-12-01, merged: welinc-backend-vrms #113)
   - [x] Web Push column (AC-23a) (2026-12-01, merged: welinc-web-vrms #110)
   - [ ] App push and Profile notifications (AC-17, AC-18, AC-21) (the WeLinc Expo project and Firebase exist; waits on the EAS credential uploads and the robot tokens)
@@ -248,7 +248,7 @@ WL-804. Mechanics keep working with no signal; changes sync when back online.
 - Note (2026-12-01): spec 0035 child 0001 decided it; built after row 48's thread (the cache tables are shared). One conflict rule for the whole app, VMMS included.
 spec [0035/0001](../../specs/vrms/0035-mechanic-mobile-app/0001-offline-sync.md)
 - [x] Design it (spec): `/architect offline save & sync` (2026-12-01)
-- [ ] Build it: `/develop offline save & sync` (milestones per child 0001's build plan)
+- [x] Build it: `/develop offline save & sync` (milestones per child 0001's build plan) (2026-12-02, phone b6c993c, pushed backup; phone test pending)
 - [ ] Verify it: `/check verify offline save & sync` (waits for lock-in)
 - [ ] Test it: `/test offline save & sync` (waits for lock-in)
 - [ ] Polish it (optional, ask first): `web-design-guidelines`
