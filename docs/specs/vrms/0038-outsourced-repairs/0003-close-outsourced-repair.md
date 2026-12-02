@@ -41,7 +41,7 @@ When the truck comes back, an Admin or Chief Mechanic closes the shop job with t
 **Critical test scenarios**:
 - Close at PHP 8,000 with no authorized amount: `CLOSED`, `outsourced_cost` 8,000, total equals parts + labour + 8,000. Verifies **AC-35**, 0038 **AC-6**.
 - Close at PHP 25,000: `PENDING_APPROVAL`, no cost added yet. Verifies **AC-35**.
-- A Chief (no `ticket.costs.view`, default `ticket.outsource.costs`) uploads the receipt and closes, and sees the job's cost but not the parts list; with `ticket.outsource.costs` turned off the Chief sees no Close shop job and the route answers 403. Verifies **AC-32**, **AC-33**, 0038 **AC-3**.
+- A role with `ticket.outsource.costs` but no `ticket.costs.view` (a custom role, or a Chief with `ticket.costs.view` turned off) uploads the receipt and closes, and sees the job's cost but not the parts list; with `ticket.outsource.costs` turned off a Chief sees no Close shop job and the route answers 403. Verifies **AC-32**, **AC-33**, 0038 **AC-3**.
 - The recurring issue check runs on the close. Verifies **AC-37**.
 
 ## Rationale (short)

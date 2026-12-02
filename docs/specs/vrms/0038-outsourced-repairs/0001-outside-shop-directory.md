@@ -13,7 +13,7 @@ VMMS owns the list of outside shops (names, active or not, and later contact det
 - **AC-13**: The dashboard shows an **At outside shops** card to holders of `ticket.outsource` and `ticket.view_all`: the number of tickets in `OUTSOURCED` or `PENDING_APPROVAL`, and how many of them are past their due date (the shop's expected return). It links to the repair list filtered to those statuses. It is worked out from the tickets the dashboard already loads, so it is live through spec 0037.
 - **AC-14**: Analytics gains an **In house vs outsourced** section (`analytics.view`) for this month and last month: tickets closed in house against tickets closed with a closed shop job, and, with `ticket.costs.view`, in house spend (`parts_cost + labor_cost`) against outsourced spend (`outsourced_cost`).
 
-Also in this child: `STUB_SHOPS` and its 404 fallback in `outside-shops.service.ts` are removed once route 8 answers on staging; the 24 hour kept list stays.
+Also in this child: `STUB_SHOPS` and its 404 fallback in `outside-shops.service.ts` are removed (done: route 8 answers on staging). A 404 now counts as VMMS being unavailable: the kept list answers for 24 hours, then 503, and the directory shows only shops with VRMS jobs.
 
 ## Feature design
 

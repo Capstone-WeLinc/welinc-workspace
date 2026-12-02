@@ -1,7 +1,7 @@
 # 0038. Outsourced repairs
 
 **Date**: 2026-12-02
-**Status**: Proposed
+**Status**: In Progress
 
 ## Summary
 
@@ -38,7 +38,7 @@ Acceptance criteria are numbered once across the umbrella: AC-1 to AC-8 here (sh
 - **AC-6b**: The cost save (`PATCH /vrms/repairs/:id/costs`) is also allowed while the ticket is `OUTSOURCED` or `PENDING_APPROVAL`, so in house parts and labour spent before the send can be recorded without an unlock.
 - **AC-6c**: The knowledge stats medians (`knowledge/knowledge-stats.ts`: cost and days, which feed due dates) leave out tickets with a `CLOSED` shop job, so shop jobs don't skew in house estimates.
 - **AC-7**: A cancel (M14, `repairs.service.ts` cancel path) while a job is open ends the job as `CANCELLED`. A status override (spec 0033, the override path) out of `OUTSOURCED` or `PENDING_APPROVAL` ends it as `PULLED_BACK` with the end reason "Status override: <reason>". The override can't enter `OUTSOURCED` (`OVERRIDE_TARGETS` excludes it), so a ticket only reaches it through a send. A ticket already in `OUTSOURCED` with no open job (none should exist; old data only) offers just **Bring back in house** (0002 AC-29), which then works without a job.
-- **AC-8**: The seed creates realistic outsourced history: about 6 to 8% of the seeded tickets went to a shop (a common share for a fleet with its own garages), with jobs in every state (at a shop on time, at a shop overdue, awaiting approval, returned once then approved, closed without approval, pulled back, cancelled). Shop ids and names come from VMMS's route 8 when it answers at seed time (the way the seed links the fleet today), else from the four stand in shops (moved from `STUB_SHOPS` into the seed), so seeded jobs match VMMS's real shops. Each job gets a real job order PDF and receipt files in blob storage, the release audit rows, AC-6 totals and matching `statusChangedAt`. The `outsource_reason` values are inserted by the migration SQL, like `transfer_reason` in `20261203000000_transfer_requests`.
+- **AC-8**: The seed creates realistic outsourced history: about 12% of the seeded tickets went to a shop, the big jobs a Philippine fleet with its own garages sends out (dealer warranty work on trucks under 100,000 km, engine overhaul at a machine shop, injection pump calibration, body and paint, aircon and radiator), so outside shops come to roughly a quarter to a third of repair spend; a small fleet goes higher, since every state needs a job, with jobs in every state (at a shop on time, at a shop overdue, awaiting approval, returned once then approved, closed without approval, pulled back, cancelled). Shop ids and names come from VMMS's route 8 when it answers at seed time (the way the seed links the fleet today), else from the seed's own five shops (one per kind of work), so seeded jobs match VMMS's real shops. Each job gets a real job order PDF and receipt files in blob storage, the release audit rows, AC-6 totals and matching `statusChangedAt`. The `outsource_reason` values are inserted by the migration SQL, like `transfer_reason` in `20261203000000_transfer_requests`.
 
 ## Decision
 
@@ -150,7 +150,7 @@ Tracer Bullet across the four children: one shop job end to end (send, job order
 - Shop facts keep one owner (VMMS).
 
 **Negative / tradeoffs**:
-- By default Chief Mechanics see outside shop money (AC-3, `ticket.outsource.costs`) though they don't see in house costs. That is a deliberate split: whoever hands the shop its paperwork must see what it says. A fleet that wants Admin only closing turns the key off for Chiefs.
+- Outside shop money has its own key (AC-3, `ticket.outsource.costs`), apart from in house costs (`ticket.costs.view`). Chief Mechanics hold both by default, so the split matters for custom roles and for a fleet that hides in house costs from Chiefs: whoever hands the shop its paperwork must still see what it says. A fleet that wants Admin only closing turns `ticket.outsource.costs` off for Chiefs.
 - A second cost source (`outsourced_cost`) means every reader of `totalCost` relies on the AC-6 rule being applied on both write paths.
 - A welinc-auth catalog change is needed before the routes can be used.
 - The job order shows blank contact lines until VMMS adds the fields.
