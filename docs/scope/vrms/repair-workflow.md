@@ -358,11 +358,11 @@ WL-108, built on Jira's proposed rules. Admin fixes a wrong status with a reason
 - Note (2026-10-25): this is how you move a ticket back. Follow feature 16's rule for the spec 0007 checklist and "What fixed it" notes on any backward move.
 spec [0033](../../specs/vrms/0033-admin-status-override/index.md) · code in `welinc-backend-vrms/src/modules/vrms/` and `welinc-web-vrms/src/features/repair/`
 - [x] Design it (spec): `/architect admin status override`
-- [ ] Build it: `/develop admin status override`
+- [x] Build it: `/develop admin status override`
   - [x] One override end to end: the `ticket.status.override` key in both catalogs, the `override` option in `applyStatusMove`, the route with its checks and errors, the ⋮ menu dialog (AC-1 to AC-4, AC-10, AC-11)
   - [x] Notices: `ticket.status_overridden` to mechanics and `ticket.override_verification` to verifiers (AC-7)
   - [x] Read side: the override line, "Closed by override", the send back readers, the audit label (AC-4, AC-5, AC-8, AC-9)
-  - [ ] Reopen and VMMS: the route 2 contract amendment and a local reopen run (AC-6)
+  - [x] Reopen and VMMS: the route 2 contract amendment and a local reopen run (AC-6) (2026-12-02: run live on staging instead, on REP-20261201-9KP9: override to Closed, then reopen to In progress; VMMS showed the ticket In progress and truck TGD 908 Under Repair again)
   - [x] Reopen guard: a reopen refuses 409 `OPEN_TICKET_EXISTS` or `TRUCK_INACTIVE` under the truck's row lock, and the dialog warns first (AC-12)
 - [ ] Verify it: `/check verify admin status override`
 - [ ] Test it: `/test admin status override`
