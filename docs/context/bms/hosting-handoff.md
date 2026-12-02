@@ -117,10 +117,11 @@ The demo sends no customer notifications (emails are `@example.com`), creates no
 auth accounts or trucks, and performs no reset.
 
 Reruns add only what is missing. A demo row someone edited or deleted is never
-written again. Booking plans again (from that day) when the bookable fleet
-changes, or with `BMS_SEED_REPLAN=1`; each service then removes the old demo
-rows nobody edited (`updated_at` still equal to `created_at`).
-`BMS_SEED_ANCHOR_DATE` optionally sets the plan's "today". Do not put these job
+written again. Booking plans again (from that day) when the day or the
+bookable fleet changes (spec 0045), or with `BMS_SEED_REPLAN=1`; each service
+then removes the old demo rows of bookings nobody worked on in booking, dispatch
+or completion. Dispatch and completion must be running for that check.
+`BMS_SEED_ANCHOR_DATE` optionally sets "today" in all three seeds. Do not put these job
 settings on normal production services.
 
 The helper cleanup migration removes only the exact three untouched, unlinked,
