@@ -237,7 +237,7 @@ spec [0035 child 0002](../../specs/vrms/0035-mechanic-mobile-app/0002-repairs-ta
 - [x] Pick the boards, one screen at a time: My tickets, ticket, the chief's sign off queue, sheets, inbox and Profile parts
 - [x] Design it (spec): `/architect phone repairs tab redesign`
 - [ ] Build it: `/develop phone repairs tab redesign`
-  - [ ] Shell: the package gate, then two PRs after the mock (navigator and providers, then the bottom tab bar, titles and no system alerts), version 1.1.0 (AC-1 to AC-6, AC-41)
+  - [ ] Shell: the package gate, then PRs before the Dec 4 merge freeze (navigator and providers, the Repairs screens, then the bottom tab bar, titles and no system alerts), version 1.1.0 (AC-1 to AC-6, AC-41)
   - [ ] Mechanic screens: My tickets, the ticket, the known fix and AI sheets on today's data, then every write through the outbox (send, transfer, edit steps, suggest, photos) (AC-7 to AC-24, AC-38, AC-39)
   - [ ] Server facts and the chief: `sendBackCount`, the After photo thumb, `knowledgeHint`, the push `example`; To check, review, Return, Verify and close, transfer decisions (AC-25 to AC-30, AC-36, AC-37)
   - [ ] Inbox, Profile and Dashboard: I1c with U2, N2b, D3's Today list (AC-31 to AC-35)
