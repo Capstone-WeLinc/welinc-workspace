@@ -18,8 +18,8 @@ _These are recommendations to keep your build orderly, not requirements. Skip an
 | Epic | File | Status |
 |---|---|---|
 | Foundations | [foundations.md](foundations.md) | 8 existing, 7 done, 1 planned |
-| UI refresh | [ui-refresh.md](ui-refresh.md) | 5 done, 6 in-progress, 2 planned, 1 dropped |
-| Repair workflow | [repair-workflow.md](repair-workflow.md) | 13 done, 5 in-progress, 6 planned, 1 dropped |
+| UI refresh | [ui-refresh.md](ui-refresh.md) | 5 done, 7 in-progress, 2 planned, 1 dropped |
+| Repair workflow | [repair-workflow.md](repair-workflow.md) | 13 done, 7 in-progress, 5 planned, 1 dropped |
 | Platform | [platform.md](platform.md) | 2 done, 5 in-progress, 3 planned, 3 dropped |
 | Outsourcing | [outsourcing.md](outsourcing.md) | 4 in-progress |
 | Operations | [operations.md](operations.md) | 1 done, 5 planned, 1 dropped |
@@ -63,6 +63,7 @@ _These are recommendations to keep your build orderly, not requirements. Skip an
 | 65 | Ticket detail redesign | UI refresh | in-progress |
 | 70 | Navigation redesign | UI refresh | done |
 | 73 | Error scenes | UI refresh | done |
+| 76 | Phone Repairs tab redesign and polish | UI refresh | in-progress |
 | 16 | Ticket status lifecycle | Slice 1 | done |
 | 17 | Chief Mechanic role | Slice 1 | done |
 | 18 | New repair ticket & assignment | Slice 1 | done |
@@ -93,6 +94,7 @@ _These are recommendations to keep your build orderly, not requirements. Skip an
 | 62 | Costs after close | Slice 2 | planned |
 | 74 | Live ticket updates on the notification stream | Slice 2 | in-progress |
 | 75 | Workflow rule switches | Slice 2 | planned |
+| 77 | Mechanic time log | Slice 2 | in-progress |
 | 34 | Admin OTP | Slice 3 | dropped (suite S10) |
 | 35 | reCAPTCHA on login | Slice 3 | planned |
 | 36 | Outsourced shop directory | Slice 4 | in-progress |

@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Confirm, photo viewer and Not applied</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;650;700;800&amp;family=IBM+Plex+Mono:wght@500;600&amp;display=swap" rel="stylesheet">
+<style>
+
+body{margin:0;background:#dfe3ea}
+*{box-sizing:border-box}
+a{color:inherit;text-decoration:none}
+button{font:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible{outline:2px solid #1a1f6e;outline-offset:2px}
+.app{width:390px;height:844px;background:#f2f4f8;display:flex;flex-direction:column;overflow:hidden;font-family:Inter,system-ui,sans-serif;color:#0f172a;font-size:15px;line-height:1.4;position:relative}
+.scroll{flex:1;overflow-y:auto;overflow-x:hidden}
+.scroll::-webkit-scrollbar{display:none}
+.mono{font-family:'IBM Plex Mono',ui-monospace,monospace}
+.big{font-size:32px;font-weight:700;letter-spacing:-.025em;line-height:1.1;margin:0}
+.h2{font-size:17px;font-weight:650;letter-spacing:-.01em;margin:0}
+.sub{color:#64748b;font-size:14px}
+.cap{font-size:13px;color:#64748b}
+.plate{font-family:'IBM Plex Mono',ui-monospace,monospace;font-weight:600;font-size:13px;letter-spacing:.02em;height:26px;padding:0 8px;border:1.5px solid #0f172a;border-radius:6px;background:#fff;color:#0f172a;display:inline-flex;align-items:center;white-space:nowrap;flex-shrink:0}
+.plate.inv{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.55);color:#fff}
+.card{background:#fff;border-radius:20px;box-shadow:0 1px 2px rgba(15,20,69,.05),0 0 0 1px rgba(15,20,69,.045)}
+.clamp1{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.clamp2{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.tap{transition:transform .12s ease,background .15s}
+.tap:active{transform:scale(.97)}
+.btn{height:52px;border-radius:16px;border:0;font-weight:650;font-size:16px;display:flex;align-items:center;justify-content:center;gap:8px;width:100%}
+.gold{background:#e8b800;color:#0f1445}
+.navy{background:#1a1f6e;color:#fff}
+.soft{background:#eef0f6;color:#1a1f6e}
+.tag{display:inline-flex;align-items:center;gap:5px;height:24px;padding:0 9px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap}
+.t-late{background:#fde8e6;color:#b42318}
+.t-soon{background:#fdf2d0;color:#7a4a00}
+.t-back{background:#fdf2d0;color:#7a4a00}
+.t-calm{background:#eef0f6;color:#475569}
+.truckbox .t-calm{background:#fff}
+.pillseg{display:flex;background:#e6e9f1;border-radius:999px;padding:4px;height:44px}
+.pillseg button{flex:1;border:0;background:transparent;border-radius:999px;font-size:14px;font-weight:600;color:#5b6779;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.pillseg button.on{background:#fff;color:#0f172a;box-shadow:0 1px 3px rgba(15,20,69,.12)}
+.pillseg i{font-style:normal;font-size:12px;color:#94a3b8}
+.searchpill{height:44px;border-radius:14px;background:#e6e9f1;display:flex;align-items:center;gap:8px;padding:0 14px;color:#64748b;font-size:15px}
+.searchpill input{border:0;outline:0;background:transparent;font:inherit;color:#0f172a;flex:1;min-width:0}
+.offpill{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 12px;border-radius:999px;background:#0f1445;color:#fff;font-size:13px;font-weight:600}
+/* new shell */
+.btabs{display:flex;background:#fff;border-top:1px solid #e6e9f1;height:72px;padding:6px 4px 10px;flex-shrink:0}
+.btabs button{flex:1;min-width:0;border:0;background:transparent;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;white-space:nowrap;letter-spacing:-.01em;font-weight:500;color:#64748b;position:relative}
+.btabs .ic{width:56px;height:30px;border-radius:999px;display:flex;align-items:center;justify-content:center}
+.btabs button.on{color:#1a1f6e;font-weight:650}
+.btabs button.on .ic{background:#e3e6f3}
+.btabs .bdg{position:absolute;top:0;left:50%;margin-left:6px;min-width:18px;height:18px;border-radius:999px;background:#b42318;color:#fff;font-size:10px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;padding:0 5px;border:2px solid #fff}
+/* current shell (VMMS's) */
+.hd{display:flex;align-items:center;gap:4px;padding:10px 16px 8px;background:#fff;border-bottom:1px solid #e2e8f0;flex-shrink:0}
+.hd img{width:45px;height:45px;border-radius:6px}
+.hd-t{font-size:16px;font-weight:800;color:#1a1f6e;line-height:1.2}
+.hd-n{font-size:12px;font-weight:700;color:#64748b;margin-top:2px;line-height:1.2}
+.hd-r{font-size:11px;color:#64748b;margin-top:1px;line-height:1.2}
+.hd-s{width:36px;height:36px;border-radius:10px;border:1px solid #dbeafe;background:#fff;display:inline-flex;align-items:center;justify-content:center;margin-left:auto}
+.tb{display:flex;gap:6px;background:#fff;border-bottom:1px solid #e2e8f0;padding:4px 9px;flex-shrink:0}
+.tb button{flex:1;min-height:48px;border-radius:9px;border:0;background:transparent;display:inline-flex;align-items:center;justify-content:center;position:relative}
+.tb button.on{background:#1a1f6e}
+.tb .bdg{position:absolute;top:6px;left:50%;margin-left:4px;min-width:17px;height:17px;border-radius:999px;background:#b42318;color:#fff;font-size:10px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;padding:0 4px}
+@media (prefers-reduced-motion: reduce){*{transition-duration:1ms!important}}
+
+.topbar{display:flex;align-items:center;gap:4px;height:56px;padding:0 8px;background:#f2f4f8;flex-shrink:0}
+.iconbtn{width:44px;height:44px;border-radius:999px;border:0;background:transparent;display:inline-flex;align-items:center;justify-content:center;color:#0f172a}
+.iconbtn:active{background:#e6e9f1}
+.bar{flex-shrink:0;background:#fff;border-top:1px solid #e6e9f1;padding:10px 16px 14px;display:flex;flex-direction:column;gap:8px}
+.bar .row{display:flex;gap:10px}
+.bbtn{height:52px;border-radius:16px;border:0;font-weight:650;font-size:16px;display:flex;align-items:center;justify-content:center;gap:8px;flex:1}
+.bbtn.navy{background:#1a1f6e;color:#fff}
+.bbtn.soft{background:#eef0f6;color:#1a1f6e}
+.bbtn.line{background:#fff;color:#0f172a;box-shadow:inset 0 0 0 1.5px #d5dae4}
+.barnote{font-size:13px;color:#7a4a00;display:flex;align-items:center;gap:6px;justify-content:center}
+.step{display:flex;align-items:flex-start;gap:12px;padding:11px 16px;min-height:48px}
+.box{width:26px;height:26px;border-radius:8px;border:2px solid #c3c9d6;flex-shrink:0;display:flex;align-items:center;justify-content:center;background:#fff;margin-top:-1px}
+.box.on{background:#1a1f6e;border-color:#1a1f6e}
+.box.off{background:#f2f4f8;border-color:#dde2ea}
+.step .t{font-size:15px;line-height:1.35;padding-top:2px}
+.step.done .t{color:#64748b}
+.step.next .t{font-weight:600}
+.nextdot{font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#1a1f6e;background:#e3e6f3;border-radius:999px;padding:2px 8px;margin-left:6px;vertical-align:2px}
+.ph{border-radius:14px;background:linear-gradient(135deg,#cfd5df,#aab3c2);position:relative;overflow:hidden;flex-shrink:0;display:flex;align-items:flex-end;padding:6px}
+.ph span{font-size:11px;font-weight:600;color:#fff;background:rgba(15,20,69,.45);border-radius:999px;padding:1px 7px}
+.ph.add{background:#fff;box-shadow:inset 0 0 0 1.5px #d5dae4;align-items:center;justify-content:center;flex-direction:column;gap:4px;color:#1a1f6e;font-size:12px;font-weight:600}
+.ph.need{box-shadow:inset 0 0 0 1.5px #e8b800;background:#fffbeb;color:#7a4a00}
+.sec{font-size:13px;font-weight:650;color:#475569;letter-spacing:.01em;padding:20px 20px 8px;display:flex;align-items:center;gap:8px}
+.kv{display:flex;align-items:center;gap:12px;padding:13px 16px;font-size:15px}
+.kv .k{color:#64748b;width:84px;flex-shrink:0;font-size:14px}
+.chipbtn{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 12px;border-radius:999px;background:#eef0f6;color:#1a1f6e;font-size:13px;font-weight:600;border:0}
+.st{display:inline-flex;align-items:center;height:26px;padding:0 10px;border-radius:999px;font-size:13px;font-weight:600;white-space:nowrap}
+.st-work{background:#e3e6f3;color:#1a1f6e}.st-wait{background:#eef0f6;color:#475569}.st-ver{background:#ede9fe;color:#5b21b6}
+.likely{height:6px;border-radius:999px;background:#e6e9f1;overflow:hidden;width:64px;flex-shrink:0}
+.likely i{display:block;height:100%;background:#1a1f6e;border-radius:999px}
+.sheetbg{position:absolute;inset:0;background:rgba(15,20,69,.38);display:flex;align-items:flex-end;z-index:5}
+.sheet{background:#fff;width:100%;border-radius:24px 24px 0 0;padding:8px 8px 18px}
+.grab{width:36px;height:4px;border-radius:999px;background:#d5dae4;margin:4px auto 10px}
+.mi{display:flex;align-items:center;gap:14px;height:56px;padding:0 14px;border-radius:14px;font-size:16px;font-weight:550}
+.mi:active{background:#f2f4f8}
+.mi .ic{width:40px;height:40px;border-radius:12px;background:#eef0f6;display:flex;align-items:center;justify-content:center}
+.utabs{display:flex;padding:0 20px;border-bottom:1px solid #e3e7ee;background:#f2f4f8;position:sticky;top:0;z-index:2}
+.utabs button{border:0;background:transparent;height:46px;padding:0;margin-right:24px;font-size:15px;font-weight:500;color:#64748b;box-shadow:inset 0 -3px 0 transparent;display:inline-flex;align-items:center;gap:6px}
+.utabs button.on{color:#0f172a;font-weight:650;box-shadow:inset 0 -3px 0 #1a1f6e}
+.utabs i{font-style:normal;font-size:12px;color:#94a3b8}
+.offline{display:flex;align-items:center;gap:8px;margin:0 16px 4px;padding:10px 14px;border-radius:14px;background:#0f1445;color:#fff;font-size:14px;font-weight:550}
+
+.lrow{display:flex;align-items:center;gap:14px;padding:12px 16px;min-height:72px;width:100%;border:0;background:#fff;text-align:left;color:inherit}
+.lrow:active{background:#f5f6fa}
+.pl{font-family:'IBM Plex Mono',ui-monospace,monospace;font-weight:650;font-size:15px;letter-spacing:.01em}
+.due{display:inline-flex;align-items:center;height:26px;padding:0 9px;border-radius:999px;font-size:13px;font-weight:650;white-space:nowrap}
+.due.late{background:#fde8e6;color:#b42318}.due.soon{background:#fdf2d0;color:#7a4a00}
+.duet{font-size:13px;color:#64748b;font-weight:500;white-space:nowrap}
+.pri{font-size:11px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;border-radius:6px;padding:2px 6px}
+.pri.crit{background:#b42318;color:#fff}.pri.high{background:#fdf2d0;color:#7a4a00}
+.sk{background:linear-gradient(90deg,#e8ebf1 0%,#f3f5f9 50%,#e8ebf1 100%);background-size:200% 100%;animation:sh 1.4s linear infinite;border-radius:8px}
+@keyframes sh{from{background-position:200% 0}to{background-position:-200% 0}}
+.toast{position:absolute;left:16px;right:16px;bottom:118px;background:#0f1445;color:#fff;border-radius:14px;padding:12px 14px;font-size:14px;font-weight:550;display:flex;align-items:center;gap:10px;box-shadow:0 8px 24px rgba(15,20,69,.25);z-index:4;animation:rise .18s cubic-bezier(.2,.8,.2,1)}
+@keyframes rise{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.stepb{display:flex;align-items:flex-start;gap:12px;padding:11px 16px;min-height:48px;width:100%;border:0;background:transparent;text-align:left;font:inherit;color:inherit}
+.stepb:active{background:#f5f6fa}
+.tl{position:relative;padding-left:44px}
+.tl:before{content:'';position:absolute;left:27px;top:24px;bottom:30px;width:2px;background:#e6e9f1}
+.tli{position:relative;display:flex;gap:12px;padding:10px 16px 10px 6px;align-items:flex-start}
+.tli .dot{position:absolute;left:-28px;top:12px;width:24px;height:24px;border-radius:999px;background:#fff;box-shadow:0 0 0 2px #e6e9f1;display:flex;align-items:center;justify-content:center}
+@media (prefers-reduced-motion: reduce){.sk{animation:none}.toast{animation:none}}
+
+.aicard{background:#fff;border-radius:20px;box-shadow:0 0 0 1px rgba(26,31,110,.14),0 1px 2px rgba(15,20,69,.05);overflow:hidden}
+.conf{display:inline-flex;align-items:center;height:22px;padding:0 8px;border-radius:999px;font-size:12px;font-weight:650;background:#eef0f6;color:#334155}
+.safety{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:12px;background:#fff4e5;color:#7a2e0e;font-size:14px;line-height:1.4}
+.ailab{font-size:12px;font-weight:650;color:#64748b;letter-spacing:.02em;margin:14px 0 6px}
+.li{display:flex;gap:10px;align-items:flex-start;font-size:15px;padding:4px 0}
+.li .n{width:22px;height:22px;border-radius:999px;background:#eef0f6;color:#1a1f6e;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px}
+.partchip{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px;border-radius:999px;background:#f2f4f8;font-size:14px;font-weight:550}
+.hrow{display:flex;gap:12px;padding:12px 16px;align-items:flex-start}
+
+.utabs i{color:#5b6779}
+.cap{color:#5b6779}
+.duet{color:#5b6779}
+.srow{display:flex;align-items:center;gap:12px;padding:12px 16px;min-height:64px;background:#fff}
+.srow:active{background:#f5f6fa}
+mark{background:#fdf2d0;color:inherit;border-radius:3px;padding:0 1px}
+
+.trk{display:flex;align-items:flex-start;margin:14px 0 4px}
+.trk .st{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;position:relative;font-size:12px;font-weight:600;color:#5b6779;text-align:center;height:auto;padding:0;background:none;border-radius:0}
+.trk .st:before{content:'';position:absolute;top:9px;left:-50%;right:50%;height:2px;background:#e6e9f1}
+.trk .st:first-child:before{display:none}
+.trk .st.ok:before,.trk .st.now:before{background:#1a1f6e}
+.trk .d{width:20px;height:20px;border-radius:999px;background:#fff;box-shadow:inset 0 0 0 2px #d5dae4;position:relative;z-index:1;display:flex;align-items:center;justify-content:center}
+.trk .ok .d{background:#1a1f6e;box-shadow:none}
+.trk .now .d{box-shadow:inset 0 0 0 2px #1a1f6e}
+.trk .now .d:after{content:'';width:8px;height:8px;border-radius:999px;background:#1a1f6e}
+.trk .now{color:#1a1f6e}
+.ini2{width:28px;height:28px;border-radius:999px;background:#e3e6f3;color:#1a1f6e;font-size:12px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0}
+.seg2{display:flex;background:#e6e9f1;border-radius:999px;padding:3px;height:40px}
+.seg2 button{flex:1;border:0;background:transparent;border-radius:999px;font-size:14px;font-weight:600;color:#5b6779}
+.seg2 button.on{background:#fff;color:#0f172a;box-shadow:0 1px 3px rgba(15,20,69,.12)}
+.rail{position:relative;padding-left:28px}
+.rail:before{content:'';position:absolute;left:9px;top:8px;bottom:8px;width:2px;background:#e6e9f1}
+.rdot{position:absolute;left:-28px;top:4px;width:20px;height:20px;border-radius:999px;background:#fff;box-shadow:inset 0 0 0 2px #c3c9d6}
+.rdot.hot{box-shadow:none;background:#e8b800}
+.same{display:inline-flex;align-items:center;height:22px;padding:0 8px;border-radius:999px;background:#fdf2d0;color:#7a4a00;font-size:12px;font-weight:650}
+.cat{display:inline-flex;align-items:center;height:22px;padding:0 8px;border-radius:999px;background:#eef0f6;color:#475569;font-size:12px;font-weight:600}
+
+.thumb{width:52px;height:52px;border-radius:12px;background:linear-gradient(135deg,#cfd5df,#aab3c2);flex-shrink:0;position:relative;display:flex;align-items:flex-end;justify-content:flex-end;padding:4px}
+.thumb b{font-size:10px;font-weight:700;color:#fff;background:rgba(15,20,69,.5);border-radius:999px;padding:0 5px;line-height:16px}
+.kind{display:inline-flex;align-items:center;height:22px;padding:0 8px;border-radius:999px;font-size:12px;font-weight:650}
+.kind.v{background:#e3e6f3;color:#1a1f6e}.kind.t{background:#fdf2d0;color:#7a4a00}
+.opt{display:flex;align-items:center;gap:12px;width:100%;min-height:64px;padding:10px 14px;border:0;background:#fff;border-radius:14px;text-align:left;font:inherit;color:inherit;box-shadow:inset 0 0 0 1.5px #e3e7ee}
+.opt.on{box-shadow:inset 0 0 0 2px #1a1f6e;background:#f7f8fc}
+.radio{width:22px;height:22px;border-radius:999px;box-shadow:inset 0 0 0 2px #c3c9d6;flex-shrink:0;display:flex;align-items:center;justify-content:center}
+.opt.on .radio{box-shadow:inset 0 0 0 2px #1a1f6e}
+.opt.on .radio:after{content:'';width:12px;height:12px;border-radius:999px;background:#1a1f6e}
+.free{color:#166534;font-weight:600}.busy{color:#7a4a00;font-weight:600}
+.ta{width:100%;min-height:104px;border-radius:14px;border:0;box-shadow:inset 0 0 0 1.5px #d5dae4;padding:12px 14px;font:inherit;font-size:15px;line-height:1.45;color:#0f172a;resize:none;background:#fff}
+.ta:focus{outline:0;box-shadow:inset 0 0 0 2px #1a1f6e}
+.fld{width:100%;height:52px;border-radius:14px;border:0;box-shadow:inset 0 0 0 1.5px #d5dae4;padding:0 14px;font:inherit;font-size:16px;color:#0f172a;background:#fff}
+.sheet h3{font-size:19px;font-weight:700;letter-spacing:-.01em;margin:0}
+.prog{display:flex;gap:4px;flex:1}
+.prog span{flex:1;height:4px;border-radius:999px;background:#e3e6f3}
+.prog span.on{background:#1a1f6e}
+.hero{margin:4px 16px 0;border-radius:22px;background:#0f1445;color:#fff;padding:18px 18px 16px;position:relative;overflow:hidden}
+.reason{padding:12px 14px;border-radius:14px;background:#f5f6fa}
+.utabs i.nbadge{min-width:20px;height:20px;border-radius:999px;background:#1a1f6e;color:#fff;font-size:11px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;padding:0 6px}
+
+.fset{padding:14px;border-radius:16px;background:#f5f6fa}
+.lab{font-size:13px;font-weight:600;color:#475569;display:block;margin:12px 0 6px}
+.ta2{width:100%;min-height:88px;border-radius:12px;border:0;box-shadow:inset 0 0 0 1.5px #d5dae4;padding:10px 12px;font:inherit;font-size:15px;line-height:1.45;color:#0f172a;resize:none;background:#fff}
+.ta2:focus{outline:0;box-shadow:inset 0 0 0 2px #1a1f6e}
+.ta2.bad{box-shadow:inset 0 0 0 2px #b42318}
+.err{font-size:13px;color:#b42318;font-weight:550;display:flex;gap:6px;align-items:center;margin-top:6px}
+.cnt{font-size:12px;color:#5b6779;text-align:right;margin-top:6px;white-space:nowrap}
+.step3{display:flex;align-items:center;gap:0;height:44px;border-radius:12px;background:#fff;box-shadow:inset 0 0 0 1.5px #d5dae4;overflow:hidden;width:156px}
+.step3 button{width:44px;height:44px;border:0;background:transparent;display:flex;align-items:center;justify-content:center}
+.step3 button:active{background:#eef0f6}
+.step3 input{flex:1;min-width:0;border:0;text-align:center;font:inherit;font-size:16px;font-weight:600;color:#0f172a;background:transparent;outline:0}
+.sw{width:48px;height:28px;border-radius:999px;border:0;background:#c3c9d6;position:relative;flex-shrink:0;transition:background .15s}
+.sw:after{content:'';position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:999px;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.2);transition:transform .15s}
+.sw.on{background:#1a1f6e}.sw.on:after{transform:translateX(20px)}
+.okrow{display:flex;align-items:flex-start;gap:12px;padding:12px 0;border-top:1px solid #eef0f5}
+.okrow:first-child{border-top:0}
+.oki{width:26px;height:26px;border-radius:999px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.oki.ok{background:#dcfce7}.oki.no{background:#fde8e6}
+.viewer{position:absolute;inset:0;background:#05070f;color:#fff;display:flex;flex-direction:column;z-index:6}
+.vph{flex:1;margin:0;display:flex;align-items:center;justify-content:center;position:relative}
+.vph .img{width:100%;height:420px;background:linear-gradient(160deg,#4b5563,#1f2937 60%,#111827);display:flex;align-items:center;justify-content:center}
+.viewer .sheet{color:#0f172a}
+.vbtn{width:44px;height:44px;border-radius:999px;border:0;background:rgba(255,255,255,.12);display:inline-flex;align-items:center;justify-content:center}
+.vstrip{display:flex;gap:6px;padding:10px 16px 0;overflow-x:auto}
+.vstrip button{width:56px;height:56px;border-radius:10px;border:0;background:linear-gradient(135deg,#6b7280,#374151);flex-shrink:0;position:relative;padding:0}
+.vstrip button.on{box-shadow:0 0 0 2px #e8b800}
+.vstrip i{position:absolute;left:4px;bottom:4px;font-style:normal;font-size:10px;font-weight:700;color:#fff;background:rgba(0,0,0,.45);border-radius:999px;padding:0 5px;line-height:15px}
+.nap{border-radius:16px;background:#fff;box-shadow:0 0 0 1px #f1c4bf;overflow:hidden}
+.nap .hd2{display:flex;align-items:center;gap:10px;padding:12px 14px;background:#fef3f2}
+.nrow{display:flex;align-items:flex-start;gap:12px;padding:12px 14px;border-top:1px solid #f6dcd9}
+
+</style>
+</helmet>
+<sc-if value="{{vConfirm}}" hint-placeholder-val="{{ true }}"><div class="app"><div class="topbar"><button type="button" class="iconbtn" style="width:auto;padding:0 12px 0 4px;gap:2px;font-weight:600;color:#1a1f6e" aria-label="Back"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#1a1f6e" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="m15 18-6-6 6-6"/></svg>Repairs</button><span style="flex:1"></span><button type="button" class="iconbtn" aria-label="More"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#0f172a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg></button></div><div class="scroll"><div style="padding:4px 20px 14px"><span class="pl" style="font-size:26px">NDG 5821</span><div style="font-size:15px;color:#334155;margin-top:4px">{{startLine}}</div></div><div class="utabs" role="tablist"><button type="button" class="on">Work <i>0/8</i></button><button type="button" class="">Photos <i>2</i></button><button type="button">Info</button><button type="button">History</button></div><div style="padding:14px 16px 24px;display:flex;flex-direction:column;gap:12px"><div style="display:flex;gap:10px;align-items:center;padding:10px 12px;border-radius:12px;background:#eef0f6;font-size:14px;color:#334155"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#475569" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>Start work to tick steps</div><div class="card" style="padding:14px 16px"><div style="display:flex;gap:10px"><div style="flex:1;font-size:16px;font-weight:650;line-height:1.3">Brake pedal goes almost to the floor</div><span class="mono" style="font-size:13px;font-weight:600;color:#64748b">0/6</span></div><div style="display:flex;gap:12px;padding:8px 0;color:#64748b;font-size:15px"><span class="box off" style="width:22px;height:22px;border-radius:7px;box-shadow:inset 0 0 0 2px #d5dae4;flex-shrink:0"></span>Check the brake fluid level and look for leaks</div><div style="display:flex;gap:12px;padding:8px 0;color:#64748b;font-size:15px"><span class="box off" style="width:22px;height:22px;border-radius:7px;box-shadow:inset 0 0 0 2px #d5dae4;flex-shrink:0"></span>Inspect the rear wheel cylinders</div><div style="display:flex;gap:12px;padding:8px 0;color:#64748b;font-size:15px"><span class="box off" style="width:22px;height:22px;border-radius:7px;box-shadow:inset 0 0 0 2px #d5dae4;flex-shrink:0"></span>Replace the left rear wheel cylinder</div></div><div class="card" style="padding:14px 16px"><div style="display:flex;gap:10px"><div style="flex:1;font-size:16px;font-weight:650;line-height:1.3">Handbrake doesn't hold on a slope</div><span class="mono" style="font-size:13px;font-weight:600;color:#64748b">0/2</span></div><div style="display:flex;gap:12px;padding:8px 0;color:#64748b;font-size:15px"><span class="box off" style="width:22px;height:22px;border-radius:7px;box-shadow:inset 0 0 0 2px #d5dae4;flex-shrink:0"></span>Adjust the handbrake cable at the equaliser</div><div style="display:flex;gap:12px;padding:8px 0;color:#64748b;font-size:15px"><span class="box off" style="width:22px;height:22px;border-radius:7px;box-shadow:inset 0 0 0 2px #d5dae4;flex-shrink:0"></span>Test on the ramp, loaded</div></div></div></div><div style="padding:10px 16px 18px;background:#fff;border-top:1px solid #e6e9f1;flex-shrink:0"><sc-if value="{{notStarted}}" hint-placeholder-val="{{ true }}"><button type="button" class="bbtn navy" style="width:100%" onClick="{{openStart}}"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><polygon points="7 4 20 12 7 20 7 4"/></svg>Start work</button></sc-if><sc-if value="{{started}}" hint-placeholder-val="{{ false }}"><div style="display:flex;gap:10px"><button type="button" class="bbtn" style="flex:0 0 56px;background:#eef0f6" aria-label="Add a photo"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1a1f6e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg></button><button type="button" class="bbtn navy" style="opacity:.4" aria-disabled="true">Send for verification</button></div></sc-if></div><sc-if value="{{toast}}" hint-placeholder-val="{{ false }}"><div class="toast" role="status" style="bottom:104px"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#e8b800" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg><span style="flex:1">{{toastTxt}}</span></div></sc-if><sc-if value="{{sheetStart}}" hint-placeholder-val="{{ false }}"><div class="sheetbg" onClick="{{closeSheet}}"><div class="sheet" onClick="{{stop}}" style="padding:8px 16px 18px"><div class="grab"></div><div style="display:flex;align-items:flex-start;gap:12px;padding:6px 0 4px"><span style="width:44px;height:44px;border-radius:14px;background:#e3e6f3;display:flex;align-items:center;justify-content:center;flex-shrink:0"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1a1f6e" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><polygon points="7 4 20 12 7 20 7 4"/></svg></span><div style="flex:1"><h3>Start work on NDG 5821?</h3><div class="sub" style="margin-top:4px">Steps unlock, and photos from now on count as After. The chief sees it In progress.</div></div></div><div style="display:flex;gap:10px;margin-top:16px"><button type="button" class="bbtn line" style="flex:0 0 112px" onClick="{{closeSheet}}">Cancel</button><button type="button" class="bbtn navy" onClick="{{doStart}}">Start work</button></div></div></div></sc-if></div></sc-if><sc-if value="{{vViewer}}" hint-placeholder-val="{{ false }}"><div class="app"><div class="topbar"><button type="button" class="iconbtn" style="width:auto;padding:0 12px 0 4px;gap:2px;font-weight:600;color:#1a1f6e" aria-label="Back"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#1a1f6e" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="m15 18-6-6 6-6"/></svg>Repairs</button><span style="flex:1"></span><button type="button" class="iconbtn" aria-label="More"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#0f172a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg></button></div><div class="scroll"><div style="padding:4px 20px 14px"><span class="pl" style="font-size:26px">NDG 5821</span><div style="font-size:15px;color:#334155;margin-top:4px">In progress · 2 days late</div></div><div class="utabs" role="tablist"><button type="button" class="">Work <i>8/8</i></button><button type="button" class="on">Photos <i>4</i></button><button type="button">Info</button><button type="button">History</button></div><div style="padding:14px 16px 0"><button type="button" class="bbtn soft" style="width:100%"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1a1f6e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>Add a photo</button></div><div style="display:flex;align-items:baseline;gap:8px;padding:16px 20px 8px"><span style="font-size:15px;font-weight:650">Before</span><span class="cap">2</span></div><div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:0 16px"><button type="button" class="ph tap" onClick="{{op0}}" style="aspect-ratio:1/1;width:100%;border:0;padding:6px"><span>08:14</span></button><button type="button" class="ph tap" onClick="{{op1}}" style="aspect-ratio:1/1;width:100%;border:0;padding:6px"><span>08:15</span></button></div><div style="display:flex;align-items:baseline;gap:8px;padding:16px 20px 8px"><span style="font-size:15px;font-weight:650">After</span><span class="cap">2</span></div><div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:0 16px"><button type="button" class="ph tap" onClick="{{op2}}" style="aspect-ratio:1/1;width:100%;border:0;padding:6px"><span>14:02</span></button><button type="button" class="ph tap" onClick="{{op3}}" style="aspect-ratio:1/1;width:100%;border:0;padding:6px"><span>14:03</span></button></div><div style="height:24px"></div></div><sc-if value="{{toast}}" hint-placeholder-val="{{ false }}"><div class="toast" role="status" style="bottom:104px"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#e8b800" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg><span style="flex:1">{{toastTxt}}</span></div></sc-if><sc-if value="{{vOpen}}" hint-placeholder-val="{{ false }}"><div class="viewer" role="dialog" aria-label="Photo">
+<div style="display:flex;align-items:center;gap:10px;padding:10px 12px"><button type="button" class="vbtn" onClick="{{vClose}}" aria-label="Close"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
+<div style="flex:1;text-align:center"><div style="font-weight:650">{{vGroup}}</div><div style="font-size:12px;color:rgba(255,255,255,.6)">{{vPos}}</div></div>
+<button type="button" class="vbtn" onClick="{{vMenu}}" aria-label="Photo options"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg></button></div>
+<div class="vph"><div class="img"><svg aria-hidden="true" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg></div>
+<button type="button" class="vbtn" onClick="{{vPrev}}" aria-label="Previous photo" style="position:absolute;left:10px"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="m15 18-6-6 6-6"/></svg></button>
+<button type="button" class="vbtn" onClick="{{vNext}}" aria-label="Next photo" style="position:absolute;right:10px"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="m9 18 6-6-6-6"/></svg></button></div>
+<div style="padding:0 20px"><div style="font-size:15px;font-weight:600">{{vWho}}</div><div style="font-size:13px;color:rgba(255,255,255,.65)">{{vWhen}}</div></div>
+<div class="vstrip"><button type="button" class="{{sc0}}" onClick="{{op0}}" aria-label="Photo 1"><i>B</i></button><button type="button" class="{{sc1}}" onClick="{{op1}}" aria-label="Photo 2"><i>B</i></button><button type="button" class="{{sc2}}" onClick="{{op2}}" aria-label="Photo 3"><i>A</i></button><button type="button" class="{{sc3}}" onClick="{{op3}}" aria-label="Photo 4"><i>A</i></button></div><div style="height:22px"></div>
+<sc-if value="{{vMenuOpen}}" hint-placeholder-val="{{ false }}"><div class="sheetbg" onClick="{{vMenuClose}}"><div class="sheet" onClick="{{stop}}" style="padding:8px 8px 18px"><div class="grab"></div><button type="button" class="mi tap" style="width:100%;border:0;background:transparent;color:#0f172a" onClick="{{vMove}}"><span class="ic"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1a1f6e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="m16 3 4 4-4 4"/><path d="M20 7H4"/><path d="m8 21-4-4 4-4"/><path d="M4 17h16"/></svg></span><span style="flex:1;text-align:left">{{vMoveLab}}</span></button><button type="button" class="mi tap" style="width:100%;border:0;background:transparent;color:#b42318" onClick="{{vAskRemove}}"><span class="ic" style="background:#fde8e6"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#b42318" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></span><span style="flex:1;text-align:left">Remove photo</span></button><sc-if value="{{vNotMine}}" hint-placeholder-val="{{ false }}"><div class=cap style=padding:6px 14px>Only the person who took a photo can move or remove it.</div></sc-if></div></div></sc-if>
+<sc-if value="{{vRemoveOpen}}" hint-placeholder-val="{{ false }}"><div class="sheetbg" onClick="{{vMenuClose}}"><div class="sheet" onClick="{{stop}}" style="padding:8px 16px 18px"><div class="grab"></div><h3>Remove this photo?</h3><div class="sub" style="margin-top:4px">The chief won&#39;t see it. You can&#39;t undo this.</div><div style="display:flex;gap:10px;margin-top:16px"><button type="button" class="bbtn line" style="flex:0 0 112px" onClick="{{vMenuClose}}">Keep</button><button type="button" class="bbtn" style="background:#b42318;color:#fff" onClick="{{vRemove}}">Remove</button></div></div></div></sc-if>
+</div></sc-if></div></sc-if><sc-if value="{{vNa}}" hint-placeholder-val="{{ false }}"><div class="app"><div class="topbar"><button type="button" class="iconbtn" style="width:auto;padding:0 12px 0 4px;gap:2px;font-weight:600;color:#1a1f6e" aria-label="Back"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#1a1f6e" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="m15 18-6-6 6-6"/></svg>Repairs</button><span style="flex:1"></span><button type="button" class="iconbtn" aria-label="More"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#0f172a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg></button></div><div class="scroll"><div style="padding:4px 20px 14px"><span class="pl" style="font-size:26px">NDG 5821</span><div style="font-size:15px;color:#334155;margin-top:4px">For verification · Paolo sent it</div></div><div class="utabs" role="tablist"><button type="button" class="on">Work <i>7/8</i></button><button type="button" class="">Photos <i>4</i></button><button type="button">Info</button><button type="button">History</button></div><div style="padding:14px 16px 24px;display:flex;flex-direction:column;gap:12px"><sc-if value="{{anyNa}}" hint-placeholder-val="{{ true }}"><div class="nap"><div class="hd2"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#b42318" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg><div style="flex:1;font-weight:650;color:#7a1a12">{{naTitle}}</div></div><sc-if value="{{na0}}" hint-placeholder-val="{{ true }}"><div class="nrow"><span style="width:36px;height:36px;border-radius:10px;background:#f5f6fa;display:flex;align-items:center;justify-content:center;flex-shrink:0"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#475569" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="M20 6 9 17l-5-5"/></svg></span><div style="flex:1;min-width:0"><div style="font-size:15px;font-weight:600">Step ticked: Bleed the rear brake lines</div><div class="cap">Not applied: Paolo sent the ticket for verification while you were offline.</div></div><button type="button" onClick="{{dis0}}" style="border:0;background:transparent;color:#1a1f6e;font-weight:650;font-size:14px;height:36px">Dismiss</button></div></sc-if><sc-if value="{{na1}}" hint-placeholder-val="{{ true }}"><div class="nrow"><span class="ph" style="width:36px;height:36px;border-radius:10px;padding:0"></span><div style="flex:1;min-width:0"><div style="font-size:15px;font-weight:600">After photo, 14:05</div><div class="cap">Not applied: this ticket already has the most After photos allowed.</div><div style="display:flex;gap:16px;margin-top:6px"><button type="button" onClick="{{retry1}}" style="border:0;background:transparent;padding:0;color:#1a1f6e;font-weight:650;font-size:14px;height:32px">Retry</button><button type="button" onClick="{{dis1}}" style="border:0;background:transparent;padding:0;color:#475569;font-weight:600;font-size:14px;height:32px">Remove</button></div></div></div></sc-if></div></sc-if><sc-if value="{{offW}}" hint-placeholder-val="{{ false }}"><div style="display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:14px;background:#eef0f6;font-size:14px;color:#334155"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#475569" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg><span style="flex:1"><b style="font-weight:650">2 changes waiting to send.</b> You can keep working.</span></div></sc-if><div class="card" style="padding:14px 16px"><div style="display:flex;align-items:flex-start;gap:10px"><div style="flex:1;font-size:16px;font-weight:650;line-height:1.3">Brake pedal goes almost to the floor</div><span class="mono" style="font-size:13px;font-weight:600;color:#166534">6/6</span></div><div style="display:flex;align-items:center;gap:8px;height:40px;margin-top:4px;color:#475569;font-size:14px;font-weight:600"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#166534" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="M20 6 9 17l-5-5"/></svg>All 6 steps done<span style="margin-left:auto;display:inline-flex"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="m6 9 6 6 6-6"/></svg></span></div><a href="#" class="tap" style="display:flex;align-items:center;gap:10px;margin-top:10px;padding:10px 12px;border-radius:12px;background:#f5f6fa"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#1a1f6e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg><span class="clamp1" style="flex:1;font-size:14px"><b style="font-weight:650">Known fix</b> · Soft brake pedal: air or a leaking wheel cylinder</span><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="m9 18 6-6-6-6"/></svg></a></div><div class="card" style="padding:14px 16px"><div style="display:flex;align-items:flex-start;gap:10px"><div style="flex:1;font-size:16px;font-weight:650;line-height:1.3">Handbrake doesn't hold on a slope</div><span class="mono" style="font-size:13px;font-weight:600;color:#166534">2/2</span></div><div style="display:flex;align-items:center;gap:8px;height:40px;margin-top:4px;color:#475569;font-size:14px;font-weight:600"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#166534" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="M20 6 9 17l-5-5"/></svg>All 2 steps done<span style="margin-left:auto;display:inline-flex"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="m6 9 6 6 6-6"/></svg></span></div></div></div></div><sc-if value="{{toast}}" hint-placeholder-val="{{ false }}"><div class="toast" role="status" style="bottom:104px"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#e8b800" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg><span style="flex:1">{{toastTxt}}</span></div></sc-if></div></sc-if><sc-if value="{{vList}}" hint-placeholder-val="{{ false }}"><div class="app"><div class="scroll"><div style="padding:20px 20px 8px"><h1 class="big">Repairs</h1></div><a href="#" class="tap" style="margin:0 16px;display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:14px;background:#fef3f2;box-shadow:0 0 0 1px #f1c4bf"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#b42318" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg><span style="flex:1;font-size:14px;color:#7a1a12"><b style="font-weight:650">2 changes not applied.</b> Open NDG 5821 to see why.</span><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#b42318" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="m9 18 6-6-6-6"/></svg></a><div style="padding:16px 20px 8px"><h2 class="h2" style="font-size:15px">In progress</h2></div><div style="padding:0 16px"><div class="card" style="overflow:hidden"><a href="#" class="lrow tap"><div style="flex:1"><span class="pl">NFH 2208</span><div class="cap">Headlight wiring melted at the connector</div></div><span class="duet">Tomorrow</span></a></div></div></div></div></sc-if>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"show": {"editor": "enum", "options": ["confirm", "viewer", "notApplied", "listLine"], "default": "confirm"}, "offline": {"editor": "boolean", "default": false}, "$preview": {"width": 390, "height": 844}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { sheet: null, started: false, toast: null, vi: null, vm: null, moved: {}, gone: {}, na: [true, true] }; }
+  renderVals() {
+    const P = this.props, S = this.state;
+    const show = P.show ?? 'confirm', PH = [['Before', '08:14', 'Juan dela Cruz', false], ['Before', '08:15', 'Juan dela Cruz', false], ['After', '14:02', 'Juan dela Cruz', true], ['After', '14:03', 'Paolo Reyes', false]];
+    const say = (msg, patch) => {
+      this.setState(Object.assign({ toast: msg, sheet: null }, patch || {}));
+      clearTimeout(this._tt); this._tt = setTimeout(() => this.setState({ toast: null }), 2400);
+    };
+    const live = PH.map((p, i) => i).filter((i) => !S.gone[i]);
+    const i = S.vi, p = i != null ? PH[i] : PH[0], grp = (k) => S.moved[k] ? (PH[k][0] === 'After' ? 'Before' : 'After') : PH[k][0];
+    const pos = live.indexOf(i);
+    const v = {
+      vConfirm: show === 'confirm', vViewer: show === 'viewer', vNa: show === 'notApplied', vList: show === 'listLine',
+      closeSheet: () => this.setState({ sheet: null }), stop: (e) => e && e.stopPropagation && e.stopPropagation(),
+      sheetStart: S.sheet === 'start', openStart: () => this.setState({ sheet: 'start' }),
+      doStart: () => say('Work started. Steps are open.', { started: true }), started: S.started, notStarted: !S.started,
+      startLine: S.started ? 'In progress · 2 days late' : 'Assigned to you · 2 days late',
+      toast: !!S.toast, toastTxt: S.toast || '',
+      vOpen: i != null, vClose: () => this.setState({ vi: null, vm: null }),
+      vGroup: i != null ? grp(i) : '', vPos: (pos + 1) + ' of ' + live.length, vWho: p[2], vWhen: 'Today, ' + p[1],
+      vPrev: () => this.setState({ vi: live[(pos - 1 + live.length) % live.length] }), vNext: () => this.setState({ vi: live[(pos + 1) % live.length] }),
+      vMenu: () => this.setState({ vm: 'menu' }), vMenuClose: () => this.setState({ vm: null }),
+      vMenuOpen: S.vm === 'menu', vRemoveOpen: S.vm === 'remove', vNotMine: i != null && !p[3],
+      vMoveLab: 'Move to ' + (i != null && grp(i) === 'After' ? 'Before' : 'After'),
+      vMove: () => { if (!p[3]) return; const m = Object.assign({}, S.moved); m[i] = !m[i]; say('Moved to ' + (grp(i) === 'After' ? 'Before' : 'After'), { moved: m, vm: null }); },
+      vAskRemove: () => p[3] && this.setState({ vm: 'remove' }),
+      vRemove: () => { const g = Object.assign({}, S.gone); g[i] = 1; say('Photo removed', { gone: g, vm: null, vi: null }); },
+      na0: S.na[0], na1: S.na[1], anyNa: S.na[0] || S.na[1], offW: P.offline ?? false,
+      naTitle: (S.na[0] && S.na[1]) ? '2 changes not applied' : '1 change not applied',
+      dis0: () => say('Dismissed', { na: [false, S.na[1]] }), dis1: () => say('Photo removed from this phone', { na: [S.na[0], false] }),
+      retry1: () => say('Trying again…'),
+    };
+    for (let k = 0; k < PH.length; k++) { v['op' + k] = () => this.setState({ vi: k, vm: null }); v['sc' + k] = S.vi === k ? 'on' : ''; }
+    return v;
+  }
+}
+</script>
+</body>
+</html>

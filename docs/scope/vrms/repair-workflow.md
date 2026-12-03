@@ -395,3 +395,18 @@ A few more yes or no switches in Settings that add or remove one condition on on
 **Done when:** each chosen switch is in Settings, Tickets, guards its one move on the server with a clear refusal and a disabled button with the reason, and its changes are logged; the override (feature 33) skips them.
 - Note (2026-12-01): agreed while designing feature 33 instead of an editable workflow. Candidates: proof photos before For verification, skip verification for small jobs, time on hold extends the due date (open on features 31 and 42). The spec picks two or three.
 - [ ] Design it (spec): `/architect workflow rule switches`
+
+### 77. Mechanic time log · in-progress · from spec 0035 child 0002
+Track real labour time per job instead of a typed guess: Start and Pause on the phone's working on bar, one running job per mechanic (starting another truck pauses the first), a timer left running stops itself at the end of the shift, and it works offline. At send time each issue's hours come filled in from the log, and the web shows the logged hours on the ticket for reports later.
+**Done when:** a mechanic's starts and pauses are stored on the server per ticket and person (offline ones replay with the phone's time), the send flow fills in hours from them, the web ticket shows "Logged 3 h 15 m", and nothing runs two jobs at once for one person.
+- Note (2026-12-03): decided in row 76's recheck. Today hours are an optional number typed per issue at send; status times count nights and other jobs, so they aren't labour. The industry way (Tekmetric, Shopmonkey, Fleetio) is a time log. Build right after row 76; its working on bar already leaves room for the control.
+- Note (2026-12-03, `/architect`): spec [0039](../../specs/vrms/0039-mechanic-time-log/index.md), accepted. One `time_entries` table per ticket and person; the server holds one running clock per person (database index plus a per person lock). Start work and Resume start your own clock, leaving In progress stops everyone's, the shift end (settings, default 07:00 to 17:00) stops a forgotten one with a push, and a tick with the clock off offers a backdated start. Clocking on the phone (offline with the phone's time, clamped, the server wins overlaps) and on the web ticket, with source marks on every entry. Send fills hours by tick times (still editable); verify flags hours against the known fix's usual time and against the log. Only a chief or admin fixes someone else's entry, with a reason. The Analytics page gets a Labour section (logged hours and efficiency, no direct labour %). Two new welinc-auth keys (`ticket.time.manage`, `reports.labour.view`), six settings, one migration `20261208000000_mechanic_time_log`. Merges after the Dec 5 mock freeze.
+- [x] Design it (spec): `/architect mechanic time log`
+- [ ] Build it: `/develop mechanic time log`
+  - [ ] Clock thread: the welinc-auth keys, the migration and time log service, the status, assignment and roster wiring (AC-1 to AC-8, AC-11, AC-12, AC-15, AC-16)
+  - [ ] Clocking on phone and web: outbox kinds and replay, the working on bar and ticket header control, the Today header, the web Time block and labour cost hint (AC-9, AC-10, AC-12 to AC-16, AC-30, AC-31)
+  - [ ] Safety nets, send and verify: the `time` settings and auto stop job, the nudge and backdate check, the send split and `loggedHours`, the verify flags and usual time filter (AC-17 to AC-26)
+  - [ ] Corrections, report and seed: the chief endpoints and audit, the Labour section and PDF, the demo seed (AC-27 to AC-30, AC-32, AC-33)
+- [ ] Verify it: `/check verify mechanic time log` (waits for lock in)
+- [ ] Test it: `/test mechanic time log` (waits for lock in)
+
