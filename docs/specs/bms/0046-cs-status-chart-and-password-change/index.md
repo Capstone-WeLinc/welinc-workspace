@@ -29,7 +29,7 @@ Both parts come from the head developer, 2026-12-03.
 
 **Original change.** The "Today's Bookings" list was replaced by the Monthly report's **Booking status** chart over the last 12 whole months, by service date, cancelled included. That status chart and the Admin report calculations remain unchanged by this follow-up.
 
-**Weekly graph update.** The CS dashboard now replaces that status chart with a line graph titled **BOOKINGS THIS WEEK**:
+**Weekly graph update.** The CS dashboard now replaces that status chart with a line graph titled **Booking this week**:
 - one point for each day from Monday through Sunday of the current Asia/Manila calendar week;
 - counts are grouped by service date and exclude cancelled bookings, matching the existing active booking trend;
 - missing days are shown as zero, and future days in the current week are included;
