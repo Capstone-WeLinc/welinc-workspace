@@ -160,7 +160,7 @@ Tracer Bullet: the thinnest working thread end to end first, then thicken. Backe
 4. **Automatic close**: one helper `closeWaitingTransfer(tx, ticketId, cause, at)` called from `applyStatusMove` (when `move.to` leaves the transferable statuses), `saveMechanics` and `releaseInTx` (when the requester leaves). Satisfies AC-8.
 5. **Notifications**: the three catalog types and the "Requests" group (backend catalog, web settings group, notification display). Satisfies AC-11.
 6. **Queues and markers**: `GET /vrms/transfer-requests`, `transferPending` on list and dashboard rows; web `TransferRequestsList` on the Chief and Admin dashboards, the list marker, the Settings lookup panel, the audit text. Satisfies AC-4, AC-13, AC-2, AC-12.
-7. **Docs and checks**: `npm run openapi`, seed a waiting, an approved and a rejected request in `prisma/seed.ts` (realistic, on seeded tickets), lint and build in both repos, typecheck in web-vrms. Satisfies all.
+7. **Docs and checks**: `npm run openapi`, seed waiting, approved and rejected requests in `prisma/seed.ts` on seeded tickets (several of each since the demo showcase, spec 0032 AC-8c), lint and build in both repos, typecheck in web-vrms. Satisfies all.
 
 ## Consequences
 
