@@ -1,4 +1,4 @@
-# Verify: CS dashboard and password change · spec 0046
+# Verify: CS dashboard and a password change that works · spec 0046
 
 ## Password change
 
