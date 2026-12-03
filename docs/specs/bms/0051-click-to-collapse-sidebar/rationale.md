@@ -18,11 +18,11 @@ Show labels and group controls in the expanded state; show icon-only controls wi
 
 **Rejected:** Keep hidden labels and reveal them with `group-hover`. That would leave the old hover-driven interaction in place.
 
-## Decision 3: follow the VRMS responsive breakpoint
+## Decision 3: keep one sidebar navigation model across viewport sizes
 
-Use the `md` breakpoint for the desktop rail and content offset. Below it, show a menu button in the BMS top bar and open the same role-filtered routes in a mobile sheet. Close the sheet on route selection, Escape, or backdrop click.
+Keep the fixed sidebar rail and matching content offset visible at all viewport widths. At narrow widths, start with a 64px rail and allow in-place expansion through the same toggle or section icons. Keep that narrow-screen expansion local so the existing saved desktop preference remains unchanged.
 
-**Rejected:** Expand a 240px rail over a narrow viewport on hover or click. An overlay would obscure the page and would not match the mobile navigation pattern used by VRMS.
+**Rejected:** Add a separate mobile menu button and navigation sheet. This duplicates the existing navigation and introduces extra open/close interactions that are not needed.
 
 ## Decision 4: keep this frontend-only
 

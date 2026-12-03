@@ -7,7 +7,7 @@ Steps derived from [spec 0051 acceptance criteria](index.md). Mark only checks a
 - [x] `welinc-web-bms` typecheck and production build pass.
 - [x] `welinc-web-bms` lint passes (0 errors; 26 existing warnings).
 - [x] Existing session and unit tests pass.
-- [x] Focused sidebar UI tests pass for desktop toggle, persistence, hover, groups, and mobile dismissal.
+- [x] Focused sidebar UI tests pass for desktop toggle, persistence, hover, groups, and narrow-screen navigation.
 - [x] Source inspection confirms there are no hover-to-expand width or label-reveal selectors in the BMS sidebar.
 
 ## Desktop workflow
@@ -19,11 +19,11 @@ Steps derived from [spec 0051 acceptance criteria](index.md). Mark only checks a
 - [x] In the collapsed state, click a category icon and confirm the rail expands with that category open.
 - [ ] Navigate to a page in every role-appropriate menu and confirm route and active-state behavior remain unchanged.
 
-## Mobile workflow
+## Narrow viewport workflow
 
-- [x] At a viewport below 768px, no fixed desktop rail or desktop spacer obscures the page.
-- [x] Open the menu from the top bar; confirm the BMS branding and admin navigation appear.
-- [x] Confirm route selection, Escape, close button, and backdrop click close the sheet.
+- [x] At a 375px viewport, the sidebar rail starts at 64px with a matching page offset.
+- [x] Use the same toggle and section icons to expand the rail and reach role-filtered routes without changing the saved desktop preference.
+- [x] Confirm there is no separate menu trigger or navigation sheet.
 - [ ] Confirm the selected route and role restrictions remain unchanged.
 
 ## Regression
