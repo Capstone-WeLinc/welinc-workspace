@@ -20,9 +20,9 @@ Show labels and group controls in the expanded state; show icon-only controls wi
 
 ## Decision 3: match the VRMS title header treatment
 
-Use the same 36px W tile, 10px gap, title/subtitle type sizes, top spacing, and separator as the VRMS `SidebarTitle`, while preserving the BMS-specific brand and product wording.
+Use the same 36px W tile, 10px gap, title/subtitle type sizes, top spacing, and separator as the VRMS `SidebarTitle`. Show `BMS` as the system title and the signed-in user's role as the subtitle; use `Admin` for the BMS `Administrator` role.
 
-**Rejected:** Keep the old shorter, vertically centered header row. It does not match the title layout shown in VRMS.
+**Rejected:** Keep the old `WeLinc Logistics / Booking Management (BMS)` copy and shorter, vertically centered row. The reference uses the system name and current role instead.
 
 ## Decision 4: keep one sidebar navigation model across viewport sizes
 
