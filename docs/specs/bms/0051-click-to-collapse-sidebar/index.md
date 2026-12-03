@@ -20,7 +20,7 @@ Use the existing saved sidebar preference and role-filtered navigation entries. 
 - **AC-4 — Navigation groups:** Section accordions remain click-operated. Selecting a section icon while the rail is collapsed expands the rail and opens that section; selecting a page preserves its existing destination.
 - **AC-5 — Responsive rail:** The sidebar rail and matching page offset remain visible at every viewport width. At narrow widths the rail starts collapsed; the same toggle and navigation groups expand it in place. Narrow-screen expansion does not change the saved desktop preference. There is no separate mobile menu or sheet.
 - **AC-6 — Existing access:** `getNavItems` remains the source for role-based menu entries; protected routes, links, and permissions are unchanged.
-- **AC-7 — Branding:** Keep the BMS WeLinc brand header and footer mark while matching the VRMS sidebar's spacing, icon scale, toggle treatment, and navy styling.
+- **AC-7 — Branding:** Match the VRMS title header's 36px W tile, 10px icon-to-copy gap, 16px title, 12px subtitle, top spacing, and separator. Preserve the BMS-specific brand and product copy and footer mark.
 - **AC-8 — Scope:** This change is limited to the BMS web client. It adds no backend endpoint, schema, migration, or authorization behavior.
 
 ## Implementation

@@ -18,13 +18,19 @@ Show labels and group controls in the expanded state; show icon-only controls wi
 
 **Rejected:** Keep hidden labels and reveal them with `group-hover`. That would leave the old hover-driven interaction in place.
 
-## Decision 3: keep one sidebar navigation model across viewport sizes
+## Decision 3: match the VRMS title header treatment
+
+Use the same 36px W tile, 10px gap, title/subtitle type sizes, top spacing, and separator as the VRMS `SidebarTitle`, while preserving the BMS-specific brand and product wording.
+
+**Rejected:** Keep the old shorter, vertically centered header row. It does not match the title layout shown in VRMS.
+
+## Decision 4: keep one sidebar navigation model across viewport sizes
 
 Keep the fixed sidebar rail and matching content offset visible at all viewport widths. At narrow widths, start with a 64px rail and allow in-place expansion through the same toggle or section icons. Keep that narrow-screen expansion local so the existing saved desktop preference remains unchanged.
 
 **Rejected:** Add a separate mobile menu button and navigation sheet. This duplicates the existing navigation and introduces extra open/close interactions that are not needed.
 
-## Decision 4: keep this frontend-only
+## Decision 5: keep this frontend-only
 
 Navigation entries continue to come from `getNavItems(user.role)`, and existing route guards remain unchanged. Collapse state and navigation rendering do not require new server data or authorization logic.
 

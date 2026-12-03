@@ -18,6 +18,7 @@ Steps derived from [spec 0051 acceptance criteria](index.md). Mark only checks a
 - [x] Hover over the sidebar and its category icons; neither action changes the collapsed state.
 - [x] In the collapsed state, click a category icon and confirm the rail expands with that category open.
 - [ ] Navigate to a page in every role-appropriate menu and confirm route and active-state behavior remain unchanged.
+- [x] Confirm the expanded BMS branding header matches the VRMS tile, spacing, text sizes, and separator while retaining BMS copy.
 
 ## Narrow viewport workflow
 
