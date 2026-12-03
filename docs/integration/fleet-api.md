@@ -54,10 +54,11 @@ Each field is the VMMS `vehicles` column of the same name. `engineType` is not s
 | Rule | Why |
 |---|---|
 | The vehicle list is cached 30 s and shows every active vehicle with its VMMS status | Dispatchers see what VMMS sees, a few seconds late at most |
-| At assignment, read the one vehicle fresh (`GET /vmms/fleet/vehicles/:id`, never the cache) and refuse anything but `AVAILABLE` with 409 `VEHICLE_UNAVAILABLE` | A truck VMMS just sent for maintenance is never dispatched |
+| At assignment, read the one vehicle fresh (`GET /vmms/fleet/vehicles/:id`, never the cache) and refuse anything but `AVAILABLE` with 409 `VEHICLE_UNAVAILABLE`; use the recorded A3 lifecycle reason for a known deactivation/deletion, or a generic safe reason if the VMMS 404 is ambiguous | A truck VMMS just sent for maintenance is never dispatched |
 | VMMS doesn't answer in 3 s, or answers 5xx: the list shows the last copy with "VMMS offline, last updated …", and the assignment answers 503 `FLEET_UNAVAILABLE` | Showing an old copy is fine, acting on one isn't: nothing is assigned on a stale status |
 | A 401 `TOKEN_EXPIRED`: one new token, one retry | Clock drift between containers |
-| A vehicle VMMS answers 404 for shows as "Unavailable vehicle" and takes no new assignment | Old assignments keep their history |
+| A vehicle VMMS answers 404 shows as "Unavailable vehicle" and takes no new assignment | Old assignments keep their history; VMMS's 404 does not distinguish deactivated, deleted, and unknown IDs |
+| BMS reconciles the uncached A1 active fleet on startup, every 30 seconds, and daily at 02:00 Asia/Manila; it records changed statuses and missing assigned vehicles | Missed A2 events are corrected without a VMMS code change |
 | Two assignments racing for one truck keep dispatch's existing guard | Unchanged |
 
 Dispatch only fields (required helpers, truck type, status remarks, the usual driver) live in BMS's own `vehicle_dispatch_profiles`, keyed by the VMMS `vehicle_id` with no foreign key. A vehicle with no profile row has `required_helpers` 0 and the rest null.
