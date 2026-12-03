@@ -11,7 +11,7 @@
 
 ## CS weekly bookings graph
 
-- [x] The CS dashboard shows **Booking this week** left aligned in Inter.
+- [x] The CS dashboard shows **Booking this week** left aligned in regular 16 px Inter text.
 - [x] The line graph displays all Monday-to-Sunday labels for the current Asia/Manila week, grouped by service date.
 - [x] `Cancelled` bookings are excluded from every weekday count; missing dates show zero. The backend query filters by status and service date, independent of creation or cancellation time.
 - [x] Existing dashboard KPIs and the Admin Monthly report are unchanged.
