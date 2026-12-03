@@ -1,6 +1,6 @@
 # BMS reconciles VMMS fleet changes with assigned work
 
-Status: implementation in progress. This BMS-only change covers the four Flow A items selected in [bms-vmms-integration.md](../../../integration/bms-vmms-integration.md).
+Status: implemented and verified as recorded in [verify.md](verify.md). This BMS-only change covers the four Flow A items selected in [bms-vmms-integration.md](../../../integration/bms-vmms-integration.md).
 
 ## Scope
 
