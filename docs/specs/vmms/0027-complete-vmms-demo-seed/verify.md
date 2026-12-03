@@ -2,6 +2,11 @@
 
 Steps derived from the acceptance criteria in [index.md](index.md).
 
+The historical database evidence below was collected when the schema had 38
+models. The current schema has 43 models: five partner-integration models were
+added after that run. The seed still excludes all eleven partner-integration
+models and both upload-owned attachment models.
+
 ## Repeatability and fixture refresh
 
 - [x] Source audit confirms the proposed 36 unique plates and garage counts
@@ -28,6 +33,19 @@ Steps derived from the acceptance criteria in [index.md](index.md).
       verifies those protected records. Counts across all 38 Prisma models also
       matched before and after the latest rerun. The clean-database condition
       and full initial-population check remain outstanding.
+- [x] Run the expanded fuel seed in the local development database and query
+      fill-up, distinct-vehicle, anomaly-status, and station counts â†’ AC-1, AC-2, AC-6
+      Evidence: `npm run seed` completed successfully in
+      `welinc_vmms_backend`. The database returned 864 fill-ups across 36
+      vehicles, six anomalies (two open and four resolved), and four stations.
+      This verifies persisted coverage; repeatability of the expanded version
+      remains pending.
+- [x] Validate fuel amounts, dates, odometer sequence, and anomaly threshold
+      across the expanded fixtures â†’ AC-4, AC-6, AC-9
+      Evidence: a read-only database check found 24 records on each of 36
+      vehicles; every total matched liters multiplied by price, all dates and
+      odometers increased in order, and all six linked anomalies were below
+      their stored rolling averages by more than the persisted threshold.
 - [x] Change a mutable fixture row with a deterministic seed ID, rerun the
       seed, and verify that row returns to the defined fixture values → AC-2, AC-3
       Evidence: the TGD 908 Engine Tune-up title, cost, dates, and progress JSON
@@ -86,10 +104,10 @@ Steps derived from the acceptance criteria in [index.md](index.md).
       mechanics.
 
 - [x] Static inventory confirms seed delegates for all 30 in-scope models.
-      Six VRMS/BMS integration models are excluded for manual testing, and two
+      Eleven VRMS/BMS integration models are excluded for manual testing, and two
       attachment models require upload. This does not verify persisted rows or
       foreign-key consistency → AC-1
-- [x] Query the 30 seed-owned models and six manually tested integration models
+- [x] Query the 30 seed-owned models and six then-existing manually tested integration models
       for persisted rows → AC-1
       Evidence: all 30 seed-owned models had rows; the six integration models
       had their existing manual-test rows. Both attachment models were empty,
@@ -121,10 +139,11 @@ Steps derived from the acceptance criteria in [index.md](index.md).
       matched liters × PHP 60.50. The 2.5 km/L anomaly linked to the 400 L
       fill-up and was below the 10 km/L rolling average at the persisted 20%
       threshold. A separate master-odometer ownership action was not exercised.
-- [x] Verify the current-month TGD 908 Engine Tune-up is completed, verified,
-      costs PHP 4,400, and exceeds the PHP 4,000 threshold → AC-5, AC-9
-      Evidence: the persisted schedule meets those eligibility and value
-      conditions for the current month.
+- [ ] Verify the current-month TGD 908 Engine Tune-up is completed, verified,
+      costs PHP 14,000, and exceeds the PHP 4,000 threshold → AC-5, AC-9
+      Evidence: the current seed definition sets PHP 12,800 in parts and PHP
+      1,200 in labor; database and dashboard verification after the latest cost
+      changes remains pending.
 - [ ] Verify the costing dashboard displays and flags that fixture → AC-5, AC-9
       Evidence: authenticated dashboard access was unavailable.
 - [x] Verify scheduled report snapshots match current fixture source data
@@ -135,6 +154,12 @@ Steps derived from the acceptance criteria in [index.md](index.md).
       its source-derived values.
 
 ## Audits, integrations, and attachments
+
+- [x] Build the VMMS web admin after adding completed-cost rows, monthly fuel
+      spend context, and efficiency-versus-baseline anomaly details â†’ AC-6
+      Evidence: `npm run build` passed. The Impeccable detector reported no
+      findings for `MaintenanceReports.tsx`. Interactive browser verification
+      remains pending.
 
 - [x] Verify synthetic append-only audit rows insert once and are never
       updated or deleted → AC-7

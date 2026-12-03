@@ -15,6 +15,15 @@ tables would erase operational work, append-only history, and manually
 uploaded attachment metadata. Stable deterministic IDs let the seed refresh
 its own mutable fixtures without treating unrelated records as seed-owned.
 
+The earlier fuel fixture had only four fill-ups for TGD 908 and one anomaly.
+That was enough to exercise a single anomaly relationship, but it left
+fleet-wide, per-vehicle, date-filtered, and trend reports almost empty. Fuel
+reports need history distributed across the same 36 demo trucks and twelve
+month window as maintenance, while the anomaly queue should show both active
+triage and resolved examples. The expanded fixture therefore records 24
+full-tank cycles per truck and six threshold-valid anomalies with deterministic
+station, audit, and resolution relationships.
+
 ## Options considered
 
 ### Populate only maintenance schedules
@@ -33,7 +42,7 @@ Create or update mutable fixture rows only when their deterministic IDs match
 the seed's identities. Reset the two global thresholds to representative demo
 values on each development seed run, auditing only real value changes. Leave
 other singleton configuration and append-only audit history intact, and avoid
-deleting parent rows that may have manual-upload metadata. Leave the six
+deleting parent rows that may have manual-upload metadata. Leave the eleven
 VRMS/BMS integration models to the existing manual tests, and create
 attachment records through the application upload flows.
 
@@ -66,8 +75,13 @@ attachment records through the application upload flows.
 
 - Use deterministic `seedId` values to identify mutable synthetic fixtures.
 - Reset demo thresholds to a 20% fuel anomaly deviation and PHP 4,000
-  maintenance cost limit. Use the persisted fuel setting when deciding
-  whether to create the synthetic anomaly.
+  maintenance cost limit. Use the persisted fuel setting and the application's
+  efficiency helper when deciding whether a generated fill-up is anomalous.
+- Spread one year of full-tank fuel records across all 36 demo trucks, assign
+  station snapshots by garage, vary diesel pricing over time, and include both
+  open and resolved anomaly workflows. Keep generated volume and mileage
+  plausible for each truck class, with current readings no higher than the
+  vehicle master odometer.
 - Use the two global thresholds from spec 0009; fuel anomaly comparisons
   already use each vehicle's rolling efficiency baseline. Do not add
   per-vehicle threshold overrides in this seed.
@@ -82,7 +96,8 @@ attachment records through the application upload flows.
 - Derive the schedule mechanic pool from every active VMMS `MECHANIC` entry in
   `people.json`, rather than a hard-coded subset, so fixture assignments stay
   aligned when the shared roster changes.
-- Do not create VRMS/BMS integration state, receipts, referrals, or outbox
+- Do not create VRMS/BMS integration state, receipts, referrals, odometer
+  reviews, registration/retirement requests, repeat-repair alerts, or outbox
   fixtures from this seed. The existing manual integration tests own them.
 - Do not call VRMS, BMS, Azure Blob Storage, OCR, or any other external
   service from the seed.
