@@ -15,10 +15,10 @@ Flow A's reads already work (see [fleet-api.md](fleet-api.md)). Everything else 
 - [x] **Route your gateway:** add `/bms/integrations/vmms/*` to `bms-gateway/src/routes.ts`. Built ([BMS spec 0025](../specs/bms/0025-vmms-fleet-receivers/index.md)): dispatch checks the service token, the scope and client `vmms`.
 - [x] **Receive truck status changes** ([route A2](#route-a2-truck-status-vmms-sends-bms-receives)). Built (spec 0025): BMS keeps the latest status per truck, highest version only. Checked live with a real VMMS token; VMMS's own sender still needs the fix in the [VMMS checklist](#vmms-checklist).
 - [x] **Receive fleet changes** ([route A3](#route-a3-fleet-change-vmms-sends-bms-receives)) and read the record fresh (route A1), like VRMS does. Built (spec 0025): BMS drops its cached lists, so the next read goes to VMMS. Checked live end to end. Treating `VEHICLE_DEACTIVATED` like `VEHICLE_DELETED` (flagging the truck's work) comes with the next item.
-- [ ] **Flag only the affected work:** when a truck turns unavailable or is deactivated, flag the bookings and Job Orders it can't serve "Needs update" and notify Operations and Customer Support. Use the smallest window known ([which trips get flagged](#which-trips-get-flagged)): the maintenance dates, the repair's expected return, or the next 7 days. A deactivated truck flags every upcoming trip.
-- [ ] **Refuse every unassignable truck** with its own reason ([when assignment is refused](#when-assignment-is-refused)), including a deactivated or deleted truck.
-- [ ] **Run the daily catch-up** ([daily catch-up](#daily-catch-up)): once a day and on start, read the full list (route A1), fix any status that's different, and flag trips again.
-- [ ] **Update the availability page right away**, with no refresh.
+- [x] **Flag only the affected work:** unavailable trucks flag assigned bookings and Job Orders as "Needs update", and notify Operations and Customer Support. Use a future `expectedBackAt` in BMS's vehicle dispatch profile when present; otherwise use the next 7 Manila calendar days. Deactivated or deleted trucks flag every upcoming trip. BMS Flow A does not receive VMMS maintenance dates.
+- [x] **Refuse every unassignable truck** with a reason ([when assignment is refused](#when-assignment-is-refused)), including deactivated and deleted trucks. The specific lifecycle reason is available only when BMS received the corresponding A3 event; otherwise BMS uses a safe generic message.
+- [x] **Run the daily catch-up** ([daily catch-up](#daily-catch-up)): reconcile the uncached full list (route A1) on startup, every 30 seconds, and daily at 02:00 Asia/Manila; correct status and re-evaluate affected trips.
+- [x] **Update the availability page without a manual refresh:** the visible vehicle list refreshes every five seconds while the page is visible and the vehicle tab is selected.
 - [x] **Filter by garage and truck type**, next to the status filter. For example: "Available trucks in the Valenzuela garage". Built ([BMS spec 0026](../specs/bms/0026-fleet-page-filters-and-offline-list/index.md)).
 - [x] **Show "Managed in VMMS"** on the truck page instead of edit buttons. Built (spec 0026): a note in the truck details window.
 - [x] **Keep the last fleet list** and show it with "VMMS offline, last updated Nov 21, 9:40 AM" when VMMS can't be reached. Assigning still reads fresh and refuses with 503 ([fleet-api.md](fleet-api.md#bms-rules)): showing an old copy is fine, acting on one isn't. Built (spec 0026): the copy is kept in memory, so a dispatch restart while VMMS is down loses it.
@@ -53,12 +53,12 @@ Flow A's senders and fleet reads are already built. Flow B is new.
 
 **Flow A** (once BMS has routes A2 and A3; the `vmms` grants are already applied; local stacks with shared, VMMS and BMS up and migrated):
 1. In VMMS, set a truck that has a confirmed Job Order tomorrow to Under Maintenance.
-2. Within a minute, BMS's availability page shows it Under Maintenance without a refresh, the Job Order shows "Needs update", and Operations gets a notification.
+2. Within five seconds, BMS's visible availability page shows it Under Maintenance without a manual refresh, the Job Order shows "Needs update", and Operations gets a notification.
 3. Add a truck in VMMS. It appears in BMS's list.
-4. Stop BMS, change a truck's status, and start BMS again. The event arrives within a minute (VMMS retries).
-5. **Only affected trips:** give a truck one trip in 3 days and one in 20 days, then set it Under Repair. Only the trip in 3 days is flagged. Once VRMS sends an expected return 25 days out, the trip in 20 days is flagged "Affected by repair" too.
+4. Stop BMS, change a truck's status, and start BMS again. Startup catch-up reads the current state from A1.
+5. **Only affected trips:** give a truck one trip in 3 days and one in 20 days, then set it Under Repair. With no future `expectedBackAt` in the BMS vehicle profile, only the trip in 3 days is flagged. Set a future expected return 25 days out in that BMS profile and reconcile again; the trip in 20 days is flagged too.
 6. **Deactivated truck:** retire a truck in VMMS. Every upcoming trip is flagged, and assigning it is refused with 409 `VEHICLE_UNAVAILABLE` and "This truck was retired in VMMS."
-7. **Catch-up:** stop BMS, change a truck's status in VMMS, and mark that event failed so it isn't resent. Start BMS: the catch-up fixes the status and flags the trips.
+7. **Catch-up:** change a truck's status in VMMS without delivering A2. BMS's next A1 catch-up within 30 seconds fixes the status and flags the trips.
 
 **Flow B:**
 1. In VMMS, plan maintenance on a day the truck has a Job Order. The check names the JO and suggests free days, and a hold request without an override is refused with the same conflicts.
@@ -147,7 +147,7 @@ BMS shows VMMS's garages and trucks with their live status, so Admin and Operati
 1. **BMS loads the fleet** (route A1): garages, and each truck's plate, type, capacity, garage and status. Read only; the truck page shows "Managed in VMMS".
 2. **BMS adds its own side:** a truck VMMS marks Available that has a Job Order today shows "Assigned" with the JO number. Filters: garage, status, truck type.
 3. **VMMS tells BMS when the fleet changes** (routes A2 and A3): status changes, and trucks or garages added, edited, moved or deactivated.
-4. **BMS updates and flags:** the page updates right away. The bookings and Job Orders the truck can't serve are flagged "Needs update", with Operations and Customer Support notified. Only the trips inside the [window](#which-trips-get-flagged) are flagged, not every upcoming trip.
+4. **BMS updates and flags:** the visible availability list refreshes within five seconds. The bookings and Job Orders the truck can't serve are flagged "Needs update", with Operations and Customer Support notified. Only the trips inside the [window](#which-trips-get-flagged) are flagged, not every upcoming trip.
 5. **BMS checks again before assigning:** it reads the one truck fresh from VMMS (the list is cached 30 s, this read never is) and refuses it with its [reason](#when-assignment-is-refused), even when the list on screen is a few minutes old. The Available check is built. The other reasons are new.
 6. **BMS catches up once a day** ([daily catch-up](#daily-catch-up)), so a lost message can't leave a wrong status for long.
 
@@ -157,12 +157,11 @@ A status change doesn't say how long the truck will be out, so BMS flags only th
 
 | The truck is… | BMS flags trips… |
 |---|---|
-| Under Maintenance, inside a confirmed Flow B block | on the block's dates only. Trips flagged "Clashes with maintenance WO-…" at confirm aren't flagged a second time |
-| Under Repair, after VRMS sent an expected return (route C2) | before the expected return, as "Affected by repair REP-…" ([Flow C](bms-vrms-integration.md#flow-c-repairs-and-job-orders-bms--vrms)) |
-| Under Repair or Under Maintenance, with no date known | in the next **7 days** (proposed; see [open questions](#open-questions)). The [daily catch-up](#daily-catch-up) flags new trips as they come inside the 7 days |
+| Under Repair or Under Maintenance, with a future `expectedBackAt` in BMS's vehicle dispatch profile | before the expected return date |
+| Under Repair or Under Maintenance, with no future `expectedBackAt` in BMS's vehicle dispatch profile | in the next **7 Manila calendar days**. The [daily catch-up](#daily-catch-up) flags new trips as they come inside the window |
 | Deactivated or deleted | every upcoming trip: the truck isn't coming back |
 
-When a date arrives later (C2 or a Flow B block), BMS swaps the 7-day window for that date: it flags trips that are now affected and clears flags on trips that are now safe. When the truck turns Available, every "Needs update" flag on it clears.
+The current Flow A contract does not provide maintenance dates, and Flow B/C date sources are outside this BMS-only change. When an expected return becomes available in the BMS profile, reconciliation uses it instead of the seven-day fallback. When the truck turns Available, its VMMS impact clears.
 
 ### When assignment is refused
 
@@ -171,14 +170,13 @@ BMS reads the one truck fresh at every assignment and refuses for the first reas
 | Reason | Answer | The dispatcher sees |
 |---|---|---|
 | VMMS doesn't answer in 3 s, or answers 5xx | 503 `FLEET_UNAVAILABLE` | "VMMS is offline. Try again in a moment." |
-| Deleted or unknown truck (VMMS answers 404) | 409 `VEHICLE_UNAVAILABLE`, as built ([`vmms-fleet.provider.ts`](../../welinc-backend-bms/bms-dispatch-service/src/fleet/vmms-fleet.provider.ts)) | "This truck is no longer in VMMS." |
-| Deactivated truck (`isActive` false) | 409 `VEHICLE_UNAVAILABLE` | "This truck was retired in VMMS." |
+| Deleted, deactivated or unknown truck (VMMS answers 404) | 409 `VEHICLE_UNAVAILABLE`, as built ([`vmms-fleet.provider.ts`](../../welinc-backend-bms/bms-dispatch-service/src/fleet/vmms-fleet.provider.ts)) | Specific deactivated/deleted reason when the A3 event was recorded; otherwise "Vehicle is no longer available in VMMS." |
 | Status isn't Available | 409 `VEHICLE_UNAVAILABLE` | "This truck is Under Repair" (or Under Maintenance) |
 | Date held for maintenance (B3) | 409 `VEHICLE_ON_MAINTENANCE_HOLD` | "Maintenance is being scheduled in VMMS for this date." |
 | Date blocked for maintenance (B4) | 409 `VEHICLE_MAINTENANCE_BLOCKED` | "Maintenance scheduled on this date (VMMS WO-…)." |
 | Truck already taken on that date | dispatch's existing answer | unchanged |
 
-A deleted, deactivated or not-Available truck all answer `VEHICLE_UNAVAILABLE`, and only the message differs. Refusing a deactivated truck needs VMMS to add `isActive` to the single-truck read ([VMMS checklist](#vmms-checklist)). Until it does, a deactivated truck passes this check.
+Deleted, deactivated or not-Available trucks all answer `VEHICLE_UNAVAILABLE`. The A1 active-fleet snapshot detects missing assigned trucks during catch-up; the A3 event store gives a specific lifecycle reason when such an event was received. Because VMMS's single-truck 404 does not distinguish deactivated, deleted and unknown IDs, a missing lifecycle event yields a generic safe reason.
 
 ### Daily catch-up
 
@@ -190,7 +188,7 @@ Messages can be lost: a VMMS sender gives up after 24 hours, or an event fails f
 4. **Roll the 7-day window forward:** flag trips that just came inside it ([which trips get flagged](#which-trips-get-flagged)).
 5. Record how many trucks it fixed, for the BMS Admin.
 
-If VMMS is offline, the catch-up tries again in an hour and changes nothing in the meantime.
+If VMMS is offline, the catch-up records the failure, changes no fleet or impact state, and retries on the next 30-second poll.
 
 ### Route A1: fleet reads (BMS reads, as built)
 
