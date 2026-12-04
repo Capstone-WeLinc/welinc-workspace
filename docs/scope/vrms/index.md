@@ -106,7 +106,7 @@ _These are recommendations to keep your build orderly, not requirements. Skip an
 | 42 | Deadlines & fix time estimates | Slice 5 | done |
 | 43 | Stuck and stale ticket alerts | Slice 5 | planned |
 | 44 | Driver role | Slice 5 | planned |
-| 59 | Mechanic home garage | Slice 5 | planned |
+| 59 | Mechanic home garage | Slice 5 | in-progress |
 | 71 | Company profile settings | Slice 5 | planned |
 | 45 | Reports module with filters & export | Slice 6 | planned |
 | 46 | Ready made reports | Slice 6 | planned |

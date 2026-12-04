@@ -1,7 +1,7 @@
 # 0021. Profile photo in VRMS, and an open jobs check before an account is closed
 
 **Date**: 2026-12-04
-**Status**: In Progress (part A; part B gets a check on another model before its build)
+**Status**: In Progress (part A; part B cross checked, not built yet)
 **Scope row**: S25
 **Repos**: `welinc-auth`, `welinc-web-vrms` (part A) · `welinc-auth`, `welinc-backend-vrms`, `welinc-web-portal` (part B)
 
@@ -32,15 +32,16 @@ Limits that shape the design: no system reads another system's database, the exi
 - **AC-6**: Erasing a deleted person removes every photo file of theirs, leftovers from before this change included.
 
 **Acceptance criteria, part B (open jobs check)**:
-- **AC-7**: Choosing Deactivate or Delete account in the portal first asks for the person's open jobs. The dialog says "Checking their open jobs…" and its confirm button waits, for at most 3 seconds.
-- **AC-8**: If they hold jobs, the dialog says how many and lists each one (ticket number, plate, status) with a link that opens it in VRMS to reassign. The confirm button reads "Deactivate anyway" or "Delete anyway".
-- **AC-9**: If VRMS doesn't answer, the dialog says "We couldn't check their open jobs." and offers the same "anyway" button.
+- **AC-7**: Choosing Deactivate or Delete account in the portal first asks for the person's open jobs. The dialog says "Checking their open jobs…" and its confirm button waits. welinc-auth gives VRMS at most 3 seconds, the portal gives the whole read at most 5. The dialog asks afresh each time it opens, and ignores an answer that arrives after it closed or for someone else.
+- **AC-8**: If they hold jobs, the dialog adds, under today's text, "They have 1 open repair job." or "They have 3 open repair jobs." and lists every one, oldest first, in a list that scrolls: ticket number, plate and status (Open, Assigned, In progress, On hold). A link opens the job in VRMS in a new tab, to reassign it. The confirm button reads "Deactivate anyway" or "Delete anyway".
+- **AC-9**: If VRMS doesn't answer in time, answers an error, or the portal's own read fails, the dialog says "We couldn't check their open jobs." and offers the same "anyway" button. For someone with no VRMS role, a failed read shows today's dialog.
 - **AC-10**: With no open jobs the dialog is today's dialog.
-- **AC-11**: Every admin who can close the account sees the list, also one who doesn't administer VRMS. The link to a job shows only to someone who can open VRMS.
+- **AC-11**: Every admin who can close the account sees the list, also one who doesn't administer VRMS. The link to a job shows only to someone who may see repair tickets in VRMS.
 - **AC-12**: VMMS and BMS jobs are not checked. When the person has a role there, the dialog says so ("VMMS and BMS jobs aren't checked.", naming only the systems they have).
 - **AC-13**: After an "anyway", VRMS releases the jobs exactly as it does today.
 - **AC-14**: The existing deactivate and delete routes do not change.
-- **AC-15**: Approving a person's own deletion request runs the same check. With open jobs, or when VRMS doesn't answer, a dialog shows the same text and the button reads "Approve anyway". With no open jobs it approves at once, as today.
+- **AC-15**: Approving a person's own deletion request runs the same check. With open jobs, or when VRMS doesn't answer, a dialog shows the same text and the button reads "Approve anyway". The dialog's title is "Approve deleting <name>'s account?". With no open jobs it approves at once, as today. While it checks, that row's Approve button spins and the others wait.
+- **AC-16**: "Remove from VRMS" on a person's Access tab runs the same check, because leaving VRMS releases their jobs too. With open jobs, or when VRMS doesn't answer, the button reads "Remove anyway". Changing to another VRMS role asks nothing: they keep their jobs.
 
 ## Options considered
 
@@ -90,7 +91,7 @@ The admin may always go ahead, and VRMS already has a safety net, so the check i
 |---|---|---|---|---|---|
 | `/auth/profile/picture` | POST | `file` (unchanged) | the profile (unchanged) | user token | 400, 413 |
 | `/auth/profile/picture` (new) | DELETE | none | the profile, `profilePicture: null`; calling it with no photo changes nothing | user token | 401, 404 |
-| `/auth/admin/users/:id/open-work` (new) | GET | `system?`, as on the other People reads | `{ systems: [{ system, status: 'CHECKED' \| 'UNAVAILABLE' \| 'NOT_CHECKED', total, jobs }] }`, one entry per system the person has a role in; `total` and `jobs` are null unless `CHECKED` | portal cookie, admin | 403, 404 |
+| `/auth/admin/users/:id/open-work` (new) | GET | `system?`, as on the other People reads | `{ systems: [{ system, status: 'CHECKED' \| 'UNAVAILABLE' \| 'NOT_CHECKED', total, jobs, canOpen }] }`, one entry per system the person has any live role in (temporary included), whatever `system` says; `total` and `jobs` are null unless `CHECKED` | portal cookie, admin | 403, 404 |
 | `/vrms/integrations/auth/people/:authUserId/open-work` (new) | GET | none | `{ total, jobs: [{ id, number, plate, status }] }`; someone VRMS doesn't know answers `total: 0` | service token, client `auth`, scope `work.open.read` | 401, 403 |
 
 **Value sourcing**:
@@ -99,20 +100,24 @@ The admin may always go ahead, and VRMS already has a safety net, so the check i
 | Show your photo | the photo's address | `profilePicture` from `GET /auth/me`, added to the gateway address |
 | Account menu photo | the same address | one `GET /auth/me` when the VRMS shell loads, kept in memory; a failed read shows initials |
 | Open jobs | number, plate, status, total | VRMS `repair_tickets`, `vehicles` and `ticket_assignments`, for the mechanic with that `authUserId` |
-| Job link | the VRMS address | the system's `webAddress` (`GET /auth/systems`) plus `/repairs/<id>` |
+| Job link | the VRMS address | the system's `webAddress` (`GET /auth/systems`) plus `/repairs/<id>`; no `webAddress` means no link |
 | Systems not checked | VMMS, BMS | the person's roles |
-| May open a job in VRMS | yes or no | the caller's own VRMS role |
+| `canOpen`: may the admin open a job | yes or no | welinc-auth, from the caller's live VRMS permissions: `ticket.view` or `ticket.view_all` through a role that can use the web app; a suite admin with no VRMS role gets no |
+| Job status words | Open, Assigned, In progress, On hold | the portal maps the status codes the route returns |
+| Job number, plate, link id | `repairNumber`, the vehicle's `plateNumber`, the ticket's UUID | VRMS `repair_tickets` and `vehicles` |
+| Whose jobs, on a deletion request | the person's id | `request.user.id`, never `request.id`; with no `user` it approves as today |
 | welinc-auth's token for VRMS | audience `VRMS`, client `auth` | `TokenService.signServiceToken` |
 
 **Key invariants**:
 - A photo file is deleted only after the row that named it has changed.
-- The open jobs read never writes, and no answer from it stops a deactivation.
+- The open jobs read never writes, and no answer from it stops a deactivation, deletion or removal.
+- A slow, failed or malformed VRMS answer is logged and becomes 200 with `UNAVAILABLE`, never an error.
 - Open jobs answers are sent with `Cache-Control: no-store`.
 
 **Security model**: you change only your own photo. The open jobs read uses the People read scope (404 for a person outside it). The VRMS route accepts only welinc-auth's own service token. Photos stay readable by anyone with the address, as today.
 
 **Configuration required**:
-- `VRMS_API_URL` (welinc-auth, optional): where welinc-auth calls VRMS. Blank means the gateway address in `AUTH_ISSUER`. Set in `docker-compose.shared.yml` for local Docker.
+- `VRMS_API_URL` (welinc-auth, optional): where welinc-auth calls VRMS. An origin with no `/vrms`. Blank means `AUTH_ISSUER` without its trailing `/auth`, through the gateway's `/vrms/`. Local Docker sets it to `http://vrms-backend:3002` in `docker-compose.shared.yml`, because the localhost issuer can't be reached from inside a container. Add it to `env.ts` and `.env.example`.
 
 **Critical test scenarios**:
 - Upload, replace and remove a photo, and only the current file is left on disk, verifies **AC-1**, **AC-3**, **AC-5**
@@ -122,6 +127,8 @@ The admin may always go ahead, and VRMS already has a safety net, so the check i
 - VRMS stopped: the dialog says so within 3 seconds and still lets the admin go on, verifies **AC-7**, **AC-9**
 - A VMMS admin with no VRMS role sees the list without links, verifies **AC-11**
 - Approving a deletion request for a mechanic with open jobs asks first, verifies **AC-15**
+- Removing a mechanic with open jobs from VRMS asks first; switching their VRMS role doesn't, verifies **AC-16**
+- A VMMS admin passing `system=VMMS` still gets the VRMS entry, verifies **AC-11**
 
 ## Build plan
 
@@ -132,8 +139,8 @@ The admin may always go ahead, and VRMS already has a safety net, so the check i
 
 **Part B**
 4. backend-vrms: the open work service route, satisfies **AC-8**, **AC-13**
-5. welinc-auth: the VRMS call with its 3 second limit, `GET /auth/admin/users/:id/open-work`, `VRMS_API_URL`, and the contract rows, satisfies **AC-7**, **AC-9**, **AC-11**, **AC-12**, **AC-14**
-6. portal: the Deactivate and Delete dialogs and the deletion request approval, satisfies **AC-7** to **AC-12**, **AC-15**
+5. welinc-auth: the VRMS call with its 3 second limit, `GET /auth/admin/users/:id/open-work`, `VRMS_API_URL`, and the contract rows (the `work.open.read` scope in section 4, the routes in section 16), satisfies **AC-7**, **AC-9**, **AC-11**, **AC-12**, **AC-14**
+6. portal: the Deactivate and Delete dialogs, the deletion request approval and Remove from VRMS, satisfies **AC-7** to **AC-12**, **AC-15**, **AC-16**. The job list sits outside `AlertDialogDescription`, which is a paragraph. The portal leaves `system` out of the read
 
 ## Consequences
 
@@ -152,5 +159,5 @@ The admin may always go ahead, and VRMS already has a safety net, so the check i
 ## Follow-up
 
 - [x] Decided 2026-12-04: every admin who can close the account sees the job list (AC-11), and approving a person's own deletion request runs the same check (AC-15).
-- [ ] Cross check part B on another model before its build.
+- [x] Cross checked part B on another model (2026-12-04): the design held, and its fixes are in the criteria above. AC-16 came from it.
 - [ ] VMMS and BMS: offer them the open work route's shape for their own jobs.

@@ -511,13 +511,13 @@ BMS and VMMS send email from their own Brevo accounts on their own subdomains, s
 
 ### S25. Profile photo and open jobs check · in-progress · Beta
 Two fixes from the user acceptance forms: your own photo in VRMS My profile, and the open repair jobs shown before an admin closes someone's account.
-**Done when:** a person sets, changes and removes their photo in VRMS; deactivating, deleting or approving a deletion lists the person's open VRMS jobs first, and the admin can still go ahead.
+**Done when:** a person sets, changes and removes their photo in VRMS; deactivating, deleting, approving a deletion or removing someone from VRMS lists the person's open VRMS jobs first, and the admin can still go ahead.
 - Note (2026-12-04): the photo ships first, on its own. Every admin who can close the account sees the job list, not only the number.
 - Spec: [0021](../../specs/_root/0021-profile-photo-open-jobs.md)
 - [x] Design it (spec): `/architect profile photo and open jobs check` (2026-12-04)
 - [ ] Build it: `/develop profile photo and open jobs check`
   - [ ] Photo: welinc-auth, then VRMS My profile and account menu (AC-1 to AC-6)
-  - [ ] Open jobs check: cross check on another model, then backend-vrms, welinc-auth and portal (AC-7 to AC-15)
+  - [ ] Open jobs check: backend-vrms, welinc-auth, then portal (AC-7 to AC-16; cross checked 2026-12-04)
 - [ ] Verify it: `/check verify profile photo and open jobs check`
 - [ ] Test it: `/test profile photo and open jobs check`
 

@@ -57,11 +57,18 @@ WL-105. Jira has no proposed rules yet: decide whether drivers log in or are jus
 - [ ] Design it (spec): `/architect driver role`
 - [ ] Polish it (optional, ask first): `web-design-guidelines`
 
-### 59. Mechanic home garage · planned · needs a decision · from spec 0011
+### 59. Mechanic home garage · in-progress · from spec 0011
 Mechanics belong to no garage today (only tickets do). Give each in house mechanic a home garage (branch), so Admin can move a mechanic between garages and the assignment picker can filter by the ticket's garage.
 **Done when:** each mechanic has a home garage that Admin can change (audit logged), the assignment picker can filter by garage, and moving a mechanic has its own permission key in the matrix (feature 5).
 - Note (2026-10-29): later, CASL rules can use it, for example a Chief Mechanic verifying only tickets in their garage.
-- [ ] Design it (spec): `/architect mechanic home garage`
+- Note (2026-12-05): built from user testing (automatic dropdown filters): an optional home garage set on the Users page (audit logged); the assign pickers list the ticket's garage first and hide nobody. Still open: its own permission key (uses `team.manage` for now) and the phone pickers.
+- Spec: [0040](../../specs/vrms/0040-mechanic-garage/index.md)
+- [x] Design it (spec): `/architect mechanic home garage` (2026-12-04)
+- [ ] Build it: `/develop mechanic home garage`
+  - [x] Web and backend (AC-1 to AC-8) (2026-12-05, on `feat/filtered-pickers` in both repos, not pushed)
+  - [ ] Its own permission key and the phone pickers
+- [ ] Verify it: `/check verify mechanic home garage` (waits for lock-in)
+- [ ] Test it: `/test mechanic home garage` (waits for lock-in)
 - [ ] Polish it (optional, ask first): `web-design-guidelines` · `break-ui` (long garage names, mechanics with no garage)
 
 ### 71. Company profile settings · planned · needs a decision

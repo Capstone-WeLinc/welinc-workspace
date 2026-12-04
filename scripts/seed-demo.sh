@@ -53,12 +53,14 @@ WIPES_BMS="whatever that BMS service's own seed resets"
 # ── Staging: one Container Apps job per step (AC-3, AC-3a, AC-4) ─────────────
 # name | job | the migrate job whose image it runs | the command, as a JSON list | what it wipes
 STAGING_RG=rg-welinc-staging
+# VRMS's AI search data runs after the seed, not inside it: both at once ran the 2 GiB job out of
+# memory (2026-12-04). It may fail without failing the reseed; the backend's catch up job fills it in.
 STAGING_STEPS=(
   "Auth|auth-seed-staging|auth-migrate-staging|[\"sh\",\"-c\",\"npm run db:deploy && npm run seed && npm run seed:clients\"]|$WIPES_AUTH"
   "VMMS|vmms-seed-staging|vmms-migrate-staging|[\"npm\",\"run\",\"seed\"]|$WIPES_VMMS"
   "Link (dry run)|vrms-seed-staging|vrms-migrate-staging|[\"npm\",\"run\",\"fleet:link\"]|$WIPES_LINK_DRY"
   "Link|vrms-seed-staging|vrms-migrate-staging|[\"npm\",\"run\",\"fleet:link\",\"--\",\"--confirm\"]|$WIPES_LINK"
-  "VRMS|vrms-seed-staging|vrms-migrate-staging|[\"npm\",\"run\",\"seed\"]|$WIPES_VRMS"
+  "VRMS|vrms-seed-staging|vrms-migrate-staging|[\"sh\",\"-c\",\"GEMINI_API_KEY= npm run seed && (npm run ai:embed-all; true)\"]|$WIPES_VRMS"
   "BMS booking|bms-booking-seed-staging|bms-booking-migrate-staging|[\"npm\",\"run\",\"seed\"]|$WIPES_BMS"
   "BMS dispatch|bms-dispatch-seed-staging|bms-dispatch-migrate-staging|[\"npm\",\"run\",\"seed\"]|$WIPES_BMS"
   "BMS completion|bms-completion-seed-staging|bms-completion-migrate-staging|[\"npm\",\"run\",\"seed\"]|$WIPES_BMS"
