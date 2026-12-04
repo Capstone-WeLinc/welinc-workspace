@@ -36,15 +36,15 @@ Your referral sender already works with VRMS (checked on local stacks on 2026-11
 
 ## BMS checklist
 
-Nothing for repairs is built in BMS yet. All of it is new. VRMS's side is built and was checked against a stand in for your routes, so your shapes below are the ones VRMS already sends and reads.
+BMS's server side is built ([spec bms/0057](../specs/bms/0057-vrms-repair-integration-backend/index.md), checked on a local stack on 2026-12-05); its screens are built too. Flow 3 was rehearsed on one local stack with a real VRMS ticket on 2026-12-05; testing it together is still to do. VRMS's side is built, and your shapes below are the ones VRMS already sends and reads.
 
 - [x] **Route your gateway:** add `/bms/integrations/vrms/*` and `/bms/integrations/vmms/*` to `bms-gateway/src/routes.ts`. Both go to dispatch, which checks the service token (VMMS in spec bms/0025, VRMS in [spec bms/0028](../specs/bms/0028-gateway-vrms-route/index.md)).
-- [ ] **Serve the truck's upcoming trips** ([route 9](#route-9-upcoming-trips-bms-serves)) behind `schedule.read` for client `vrms`.
-- [ ] **Receive repair updates** ([route 10](#route-10-repair-update-vrms-sends-bms-receives)): write `VehicleDispatchProfile.statusReason`, `expectedBackAt` and `statusRemarks`, and flag bookings before `expectedReturnAt` as "Affected by repair REP-…" for Operations and Customer Support.
-- [ ] **Send expedite requests** ([route 11](#route-11-expedite-request-bms-sends-vrms-serves)), one per affected Job Order, with the [retry rule](#the-retry-rule) and a BMS Admin retry button.
-- [ ] **Receive expedite answers** ([route 12](#route-12-expedite-answer-vrms-sends-bms-receives)) and show them to Operations.
-- [ ] **Show the active repair** ([route 13](#route-13-active-repair-vrms-serves)) on your booking and truck pages: status, issues done of total, expected back.
-- [ ] **Receive VMMS's availability and fleet change events** (spec vmms/0026). Your grants come with this change.
+- [x] **Serve the truck's upcoming trips** ([route 9](#route-9-upcoming-trips-bms-serves)) behind `schedule.read` for client `vrms`.
+- [x] **Receive repair updates** ([route 10](#route-10-repair-update-vrms-sends-bms-receives)): write `VehicleDispatchProfile.statusReason`, `expectedBackAt` and `statusRemarks`, and flag bookings before `expectedReturnAt` as "Affected by repair REP-…" for Operations and Customer Support.
+- [x] **Send expedite requests** ([route 11](#route-11-expedite-request-bms-sends-vrms-serves)), one per affected Job Order, with the [retry rule](#the-retry-rule) and a BMS Admin retry button.
+- [x] **Receive expedite answers** ([route 12](#route-12-expedite-answer-vrms-sends-bms-receives)) and show them to Operations.
+- [x] **Show the active repair** ([route 13](#route-13-active-repair-vrms-serves)) on your booking and truck pages: status, issues done of total, expected back.
+- [x] **Receive VMMS's availability and fleet change events** (spec vmms/0026). Your grants come with this change. Built in [spec bms/0025](../specs/bms/0025-vmms-fleet-receivers/index.md).
 - [ ] **Test flow 3 with us** once both sides are in.
 
 ## VRMS checklist (ours, so you know when to test)
@@ -121,11 +121,11 @@ Flows 4 and 5 and the register request add `vrms` on `VMMS`: `vehicle.retire.wri
 | 6 | VMMS → VRMS | `POST /vrms/integrations/vmms/fleet-changes` | `fleet.change.write` | VRMS yes, VMMS sender no |
 | 7 | VRMS → VMMS | `GET /vmms/fleet/vehicles`, `/vehicles/:id`, `/garages` | `fleet.read` | both |
 | 8 | VRMS → VMMS | `GET /vmms/fleet/outsourced-providers` | `fleet.read` | VRMS reader yes, VMMS no |
-| 9 | VRMS → BMS | `GET /bms/integrations/vrms/vehicles/:vmmsVehicleId/schedule` | `schedule.read` | VRMS reader yes, BMS no |
-| 10 | VRMS → BMS | `POST /bms/integrations/vrms/repair-updates` | `repair.update.write` | VRMS sender yes, BMS no |
-| 11 | BMS → VRMS | `POST /vrms/integrations/bms/expedite-requests` | `repair.expedite.write` | VRMS yes, BMS sender no |
-| 12 | VRMS → BMS | `POST /bms/integrations/vrms/expedite-answers` | `repair.update.write` | VRMS sender yes, BMS no |
-| 13 | BMS → VRMS | `GET /vrms/integrations/bms/vehicles/:vmmsVehicleId/active-repair` | `repair.status.read` | VRMS yes, BMS client no |
+| 9 | VRMS → BMS | `GET /bms/integrations/vrms/vehicles/:vmmsVehicleId/schedule` | `schedule.read` | both |
+| 10 | VRMS → BMS | `POST /bms/integrations/vrms/repair-updates` | `repair.update.write` | both |
+| 11 | BMS → VRMS | `POST /vrms/integrations/bms/expedite-requests` | `repair.expedite.write` | both |
+| 12 | VRMS → BMS | `POST /bms/integrations/vrms/expedite-answers` | `repair.update.write` | both |
+| 13 | BMS → VRMS | `GET /vrms/integrations/bms/vehicles/:vmmsVehicleId/active-repair` | `repair.status.read` | both |
 | 14 | VRMS → VMMS | `POST /vmms/integrations/vrms/retirement-requests` | `vehicle.retire.write` | VRMS sender yes, VMMS no |
 | 15 | VRMS → VMMS | `POST /vmms/integrations/vrms/repeat-repairs` | `repair.repeat.write` | VRMS sender yes, VMMS no |
 | 16 | VMMS → VRMS | `POST /vrms/integrations/vmms/retirement-decisions` | `retirement.decision.write` | VRMS yes, VMMS sender no |
