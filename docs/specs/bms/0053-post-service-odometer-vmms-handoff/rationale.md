@@ -1,0 +1,82 @@
+# 0053. Rationale: Post-service odometer verification and VMMS handoff
+
+Decision record for [index.md](index.md). The index is the proposed build contract.
+
+## Context
+
+The BMS–VMMS operational handoff proposal defines Flow D for completed-trip odometer evidence. BMS owns trips and driver activity; VMMS owns the vehicle master odometer and its maintenance effects. The discussed BMS workflow adds a closing odometer field to the Driver's post-service record and includes that value in the submission CS verifies.
+
+The existing Flow D proposal already requires pending VMMS evidence and an explicit VMMS Operations decision before the master reading changes. It does not explicitly state that CS verification of the BMS post-service record is a prerequisite to sending the evidence. This spec adds that proposed gate while preserving the original system ownership boundary.
+
+## BMS scope and integration boundary
+
+This is a BMS spec. It defines changes to BMS Mobile, backend, and CS surfaces plus the BMS outbound API client. The receiver is an external API boundary; BMS must use only the approved contract and must not access or modify another system's database or internal implementation.
+
+## Decision 1: capture the reading in the existing post-service workflow
+
+The Driver enters the closing odometer as part of the existing post-service record instead of using a separate VMMS form or an unrelated BMS screen.
+
+This keeps the reading associated with the trip and the Driver's post-service submission that CS already reviews. It avoids introducing a second capture workflow or allowing an unlinked reading to be mistaken for completed-trip evidence.
+
+**Proposed:** store the value with the existing BMS post-service record, preserve its actor/time audit, and display it to CS. Do not copy the VMMS master reading into the form as though it were the Driver's submitted value.
+
+## Decision 2: CS verification gates outbound delivery
+
+The proposed sequence is:
+
+1. Driver submits the post-service record and closing odometer.
+2. CS verifies the submitted record or returns it for Driver correction.
+3. Only a CS-verified record with a final completed-trip reading produces a Flow D event.
+
+This prevents unverified or subsequently corrected BMS values from entering VMMS review. CS's decision validates the BMS submission; it does not authorize a VMMS master update.
+
+**Proposed:** CS verifies or returns the Driver's value; CS does not silently overwrite it. A returned record is corrected by the Driver and resubmitted through the established workflow.
+
+## Decision 3: preserve separate ownership and review
+
+BMS remains the source of the Driver-submitted post-service value and CS verification. BMS sends evidence through the approved API but never writes to the VMMS master odometer or other VMMS data. Delivery acceptance is not evidence that a downstream review occurred or a master reading was applied.
+
+## Decision 4: send immutable, minimal evidence
+
+The event includes only the agreed stable delivery ID, opaque BMS trip ID, mapped VMMS vehicle ID, verified closing odometer in km, and completed-at time. Customer, booking, route, address, driver identity, and attachment contents are unnecessary for this evidence and are excluded.
+
+The proposed endpoint and scope in the integration handoff are not implementation-ready until the BMS-facing API and service-auth contract are approved. The integration uses the approved service token and gateway, never a user's token or direct database access.
+
+## Decision 5: use an outbox and explicit correction behavior
+
+BMS persists an event in a durable outbox before delivery. Identical retries reuse the event ID and body. A changed body under the same ID is a conflict, not an implicit correction.
+
+Before delivery, a returned post-service record can be corrected through the BMS workflow. After VMMS has accepted an event, a correction needs a jointly agreed version/correction contract; the initial implementation must not silently overwrite the pending evidence.
+
+## Accepted BMS decisions
+
+The user accepted these recommendations for the BMS feature. The exact BMS-facing endpoint and response contract remain prerequisites for outbound delivery. BMS-local capture, persistence, and CS return/review can proceed without that contract.
+
+| Topic | Accepted BMS decision |
+|---|---|---|
+| Unit | Capture and transmit kilometres (`km`) as `odometerKm` |
+| CS action | CS verifies or returns the Driver's value for correction; CS does not silently edit it in place |
+| Event timing | Emit only after CS verification and final trip completion |
+| Historical records | Do not backfill or send existing post-service records automatically |
+| Vehicle identifier | Reuse the VMMS-sourced vehicle ID already used by BMS availability and dispatch; do not add a separate mapping |
+| Reading correction after delivery | Do not mutate an accepted event or reuse its event ID with a changed body; handle later corrections only through a separately agreed contract |
+| Downstream decision visibility | Track delivery acceptance/failure in BMS only; do not infer or mirror a downstream review outcome in this spec |
+| Field requiredness | Require the value for new post-service submissions with a VMMS-sourced vehicle; if no VMMS vehicle is assigned, preserve the existing BMS flow and do not enqueue Flow D |
+
+## Alternatives not chosen
+
+### Send the reading as soon as the Driver submits it
+
+Rejected as the default. CS could return or correct the BMS record after VMMS has already created pending evidence, producing conflicting versions and unnecessary reconciliation.
+
+### Let CS verification update the VMMS master
+
+Rejected. CS verification belongs to the BMS post-service workflow. VMMS Operations retains authority over its master odometer and maintenance consequences.
+
+### Write directly to VMMS storage
+
+Rejected. The integration proposal defines service-to-service APIs as the boundary. Direct database access bypasses VMMS validation, idempotency, audit, and Operations review.
+
+### Treat a VMMS `202 Accepted` as final approval
+
+Rejected. `202` means delivery acceptance only. BMS must not represent it as a downstream review decision or master-data update.
