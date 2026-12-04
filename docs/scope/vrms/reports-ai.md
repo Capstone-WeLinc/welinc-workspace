@@ -8,17 +8,25 @@ Jira WL-E6 and WL-E7. Back to [index](index.md).
 WL-601 and WL-602. One place for every export, with filters and a preview.
 **Done when:** old export buttons are gone, filters cover date range, status, vehicle, mechanic, issue type, priority and in house vs outsourced, CSV and Excel export match the preview, large exports don't time out, and every export is logged.
 - Note (2026-11-03): from feature 23. Ticket exports should carry the verifier's name and time (`verifiedByName`, `verifiedAt`), and a verifier filter like the one on History (`verifiedBy` on `GET /vrms/repairs/history`).
-- Note (2026-11-03, replan): from spec 0020. Availability reports can join `vehicle_changes` on `repair_ticket_id`.
+- Note (2026-11-03, replan): from spec 0020. Availability reports can join `vehicle_changes` on `repair_ticket_id`. Superseded by spec 0041: since spec 0029 the truck status is VMMS's, so days in the shop come from ticket intervals.
 - Note (2026-11-27, from spec 0030): add due date, Overdue, and on time versus late to the reports and their export (WL-207's "shown in reports").
-- Spec: [0041](../../specs/vrms/0041-reports/index.md) (rows 45 and 46 together; being written)
-- [ ] Design it (spec): `/architect reports module` (in progress 2026-12-05): its own Reports page under Insights, all 8 ready made reports, custom saved reports, CSV, Excel and PDF built on the server, email subscriptions
+- Note (2026-12-05, `/architect`): spec [0041](../../specs/vrms/0041-reports/index.md), with row 46 built together. Its own Reports page (Insights, under Analytics) with 8 ready made reports, server side definitions feeding the paged preview, streamed CSV, Excel (About and Issues sheets) and PDF (2,000 rows), a column picker, saved reports shared with everyone who has Reports, and subscriptions (daily, weekly, monthly or yearly: in app plus email with counts and a link). Three welinc-auth keys (`reports.view`, `reports.export`, `reports.manage`), a Reports audit category, two tables (migrations `20261209000000_report_indexes`, `20261209010000_saved_reports`). The Analytics Reports tab and jsPDF go. Spec 0039's Labour section becomes Mechanic workload columns.
+- [x] Design it (spec): `/architect reports module`
+- [ ] Build it: `/develop reports`
+  - [ ] Thread: the welinc-auth keys, the report engine with Overdue tickets, the Reports page, preview, filters and phone cards (AC-1, AC-2, AC-4, AC-8, AC-14, AC-15, AC-17, AC-31 to AC-34, AC-41, AC-42)
+  - [ ] Export and audit: CSV, Excel and PDF writers streamed, caps, throttle, file names, REPORT_EXPORTED and the Reports audit category (AC-18 to AC-26)
+  - [ ] The other seven reports and the column picker (AC-6, AC-7, AC-9 to AC-13, AC-16, AC-20)
+  - [ ] Saved reports and subscriptions: the migration, routes, Save, Share and Copy flows, the job, notifications, email and setting (AC-3, AC-27 to AC-30, AC-35 to AC-40)
+  - [ ] Retire the Analytics exports, seed and OpenAPI (AC-5, AC-43)
+- [ ] Verify it: `/check verify reports` (waits for lock in)
+- [ ] Test it: `/test reports` (waits for lock in)
 - [ ] Polish it (optional, ask first): `impeccable` · `web-design-guidelines` · `break-ui` (huge result sets, empty filters, long names)
 
 ### 46. Ready made reports · in-progress
 WL-603. The specific reports management asks for (outsourced cost, mechanic workload, overdue tickets, repairs per vehicle as a start).
 **Done when:** each confirmed report type has its own view and export.
-- [ ] Build it: `/develop ready made reports`
-- [ ] Polish it (optional, ask first): `web-design-guidelines` · `break-ui` (empty and huge reports)
+- Note (2026-12-05, `/architect`): designed and built with row 45 in spec [0041](../../specs/vrms/0041-reports/index.md). Eight reports: Repair tickets, Active repairs (FR-001), Overdue tickets (FR-002), Completed repairs (monthly), Repair costs (by month or year, FR-004), Repairs per vehicle, Mechanic workload, Outsourced repairs. Their boxes live on row 45.
+- [ ] Build it: tracked on row 45 (`/develop reports`, milestone 3)
 
 ### 47. AI repair suggestions · planned · needs a decision
 Jira WL-E7 says optional local AI (Ollama); the code uses Gemini. Decide the provider and what the suggestion feature must do, building on feature G.
