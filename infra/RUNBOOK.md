@@ -171,7 +171,7 @@ Set up by hand once, on 2026-11-17. Everything below lives in Sentry, not in thi
 - **GitHub:** the Sentry GitHub app is installed on `Capstone-WeLinc` with access to only `welinc-backend-vrms`, `welinc-web-vrms`, `welinc-auth` and `welinc-web-portal` (Settings → Integrations → GitHub). It gives suspect commits and links from stack frames to code.
 - Save the login in 1Password.
 
-### The four projects
+### The five projects
 
 | Project | App | Platform |
 |---|---|---|
@@ -179,6 +179,7 @@ Set up by hand once, on 2026-11-17. Everything below lives in Sentry, not in thi
 | `vrms-web` | welinc-web-vrms | React |
 | `welinc-auth` | welinc-auth | NestJS |
 | `welinc-portal` | welinc-web-portal | React |
+| `welinc-mobile` | welinc-mobile-vrms_vmms | React Native (added 2026-12-04; its DSN reaches the phone through the EAS preview variable `EXPO_PUBLIC_SENTRY_DSN`, blank turns it off) |
 
 Each project tells environments apart by `environment` (only staging is hosted). To add one: Projects → Create Project, pick the platform, name it as above, and skip Sentry's install steps and its agent prompt (the SDKs are already set up in the code; the wizard would overwrite the privacy settings). A renamed project keeps its DSN.
 
@@ -214,7 +215,7 @@ Check after any change: send a test error (below) and open it. The user should s
 
 ### Alert rules
 
-One alert covers all four projects: **New or regressed issue (spec 0025)** (https://welinc.sentry.io/monitors/alerts/6357875/). It fires on a new issue and on a regression (a resolved issue comes back), in every environment, and emails the issue owners, falling back to the active members (you). The email names the environment.
+One alert covers all five projects: **New or regressed issue (spec 0025)** (https://welinc.sentry.io/monitors/alerts/6357875/). It fires on a new issue and on a regression (a resolved issue comes back), in every environment, and emails the issue owners, falling back to the active members (you). The email names the environment.
 
 Sentry also makes a "Send a notification for high priority issues" rule for each new project. Those are disabled so one problem sends one email. A project added later gets one too: disable it, and add the project to the alert above (Alerts → the alert → Edit → Connected projects).
 
