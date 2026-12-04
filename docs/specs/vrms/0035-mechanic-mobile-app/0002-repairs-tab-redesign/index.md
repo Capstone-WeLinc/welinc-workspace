@@ -1,7 +1,7 @@
 # 0035 child 0002. Phone Repairs tab redesign
 
 **Date**: 2026-12-03
-**Status**: Proposed
+**Status**: In Progress
 **Scope row**: [76. Phone Repairs tab redesign and polish](../../../../scope/vrms/ui-refresh.md#76-phone-repairs-tab-redesign-and-polish--in-progress--facade--from-spec-0035-child-0002) (UI refresh epic). This child has its own Status line because it has its own scope row; the umbrella [index.md](../index.md) keeps rows 48 and 49.
 **Changes**: the shared phone app's shell (`App.tsx`, the tab bar, navigation, VMMS's Dashboard, Inbox and Profile rows; no VMMS OK or message needed), and two read only additions in welinc-backend-vrms (no migration).
 
