@@ -516,8 +516,9 @@ Two fixes from the user acceptance forms: your own photo in VRMS My profile, and
 - Spec: [0021](../../specs/_root/0021-profile-photo-open-jobs.md)
 - [x] Design it (spec): `/architect profile photo and open jobs check` (2026-12-04)
 - [ ] Build it: `/develop profile photo and open jobs check`
-  - [ ] Photo: welinc-auth, then VRMS My profile and account menu (AC-1 to AC-6)
-  - [ ] Open jobs check: backend-vrms, welinc-auth, then portal (AC-7 to AC-16; cross checked 2026-12-04)
+  - [x] Photo: welinc-auth, then VRMS My profile and account menu (AC-1 to AC-6) (2026-12-05, merged: auth #100, web-vrms #121)
+  - [x] Open jobs check: backend-vrms, welinc-auth, then portal (AC-7 to AC-16; cross checked 2026-12-04) (2026-12-05, merged: backend-vrms #134, auth #101, portal #64)
+  - [ ] Confirm step before Approve on a deletion request (portal, from the open jobs check browser pass)
 - [ ] Verify it: `/check verify profile photo and open jobs check`
 - [ ] Test it: `/test profile photo and open jobs check`
 

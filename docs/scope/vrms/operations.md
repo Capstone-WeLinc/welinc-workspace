@@ -65,7 +65,7 @@ Mechanics belong to no garage today (only tickets do). Give each in house mechan
 - Spec: [0040](../../specs/vrms/0040-mechanic-garage/index.md)
 - [x] Design it (spec): `/architect mechanic home garage` (2026-12-04)
 - [ ] Build it: `/develop mechanic home garage`
-  - [x] Web and backend (AC-1 to AC-8) (2026-12-05, on `feat/filtered-pickers` in both repos, not pushed)
+  - [x] Web and backend (AC-1 to AC-8) (2026-12-05, merged: backend #133, web #122; staging needs the reseed for garages)
   - [ ] Its own permission key and the phone pickers
 - [ ] Verify it: `/check verify mechanic home garage` (waits for lock-in)
 - [ ] Test it: `/test mechanic home garage` (waits for lock-in)

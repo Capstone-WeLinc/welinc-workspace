@@ -108,8 +108,8 @@ _These are recommendations to keep your build orderly, not requirements. Skip an
 | 44 | Driver role | Slice 5 | planned |
 | 59 | Mechanic home garage | Slice 5 | in-progress |
 | 71 | Company profile settings | Slice 5 | planned |
-| 45 | Reports module with filters & export | Slice 6 | planned |
-| 46 | Ready made reports | Slice 6 | planned |
+| 45 | Reports module with filters & export | Slice 6 | in-progress |
+| 46 | Ready made reports | Slice 6 | in-progress |
 | 47 | AI repair suggestions | Slice 6 | planned |
 | 54 | Account changes view | Slice 6 | planned |
 | 48 | Mechanic mobile app (shared with VMMS) | Slice 7 | in-progress |

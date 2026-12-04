@@ -4,16 +4,17 @@ Jira WL-E6 and WL-E7. Back to [index](index.md).
 
 ## Slice 6: Reports & AI
 
-### 45. Reports module with filters & export · planned · needs a decision
+### 45. Reports module with filters & export · in-progress
 WL-601 and WL-602. One place for every export, with filters and a preview.
 **Done when:** old export buttons are gone, filters cover date range, status, vehicle, mechanic, issue type, priority and in house vs outsourced, CSV and Excel export match the preview, large exports don't time out, and every export is logged.
 - Note (2026-11-03): from feature 23. Ticket exports should carry the verifier's name and time (`verifiedByName`, `verifiedAt`), and a verifier filter like the one on History (`verifiedBy` on `GET /vrms/repairs/history`).
 - Note (2026-11-03, replan): from spec 0020. Availability reports can join `vehicle_changes` on `repair_ticket_id`.
 - Note (2026-11-27, from spec 0030): add due date, Overdue, and on time versus late to the reports and their export (WL-207's "shown in reports").
-- [ ] Design it (spec): `/architect reports module`
+- Spec: [0041](../../specs/vrms/0041-reports/index.md) (rows 45 and 46 together; being written)
+- [ ] Design it (spec): `/architect reports module` (in progress 2026-12-05): its own Reports page under Insights, all 8 ready made reports, custom saved reports, CSV, Excel and PDF built on the server, email subscriptions
 - [ ] Polish it (optional, ask first): `impeccable` · `web-design-guidelines` · `break-ui` (huge result sets, empty filters, long names)
 
-### 46. Ready made reports · planned
+### 46. Ready made reports · in-progress
 WL-603. The specific reports management asks for (outsourced cost, mechanic workload, overdue tickets, repairs per vehicle as a start).
 **Done when:** each confirmed report type has its own view and export.
 - [ ] Build it: `/develop ready made reports`
