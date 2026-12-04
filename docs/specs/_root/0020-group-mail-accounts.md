@@ -141,5 +141,6 @@ The order follows your Nov 30 call: switch as soon as the keys arrive, without w
 
 ## Follow-up
 
-- [ ] Tell BMS and VMMS to click Verify and add the sender once you confirm the records (**AC-2**).
+- [x] Tell BMS and VMMS to click Verify and add the sender once you confirm the records (**AC-2**). Both show Authenticated (2026-12-04).
+- [x] **AC-5** checked 2026-12-04 on staging: a new booking (BN-20261204-00001, made as the BMS customer service user) sent its confirmation to a team Gmail inbox instead of `welincbms@gmail.com`. It landed in Primary, and Show original read SPF, DKIM and DMARC PASS. `bms-booking-staging` logged the send as accepted by SMTP. The Brevo log and the support address inside the email were not checked.
 - [ ] When VMMS adds its first email, they check it on staging with AC-6's steps; nothing in infra changes.
