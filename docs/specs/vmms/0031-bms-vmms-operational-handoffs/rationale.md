@@ -6,7 +6,7 @@ Decision record for [index.md](index.md).
 
 BMS owns completed trips, trip dispatch, and driver activity. VMMS owns vehicle master odometers, maintenance decisions, schedules, and maintenance work orders. Suite rules require inter-system API calls and prohibit cross-system database reads.
 
-VMMS checklist templates are attached to maintenance work orders. A pre-trip inspection is a different workflow: it happens before a BMS trip, is performed by the assigned driver, and contributes to BMS's dispatch-readiness decision. Reusing the maintenance checklist or placing the inspection in VMMS Scheduling would couple trip execution to the wrong system.
+VMMS checklist templates are attached to maintenance work orders. A pre-trip inspection is a different workflow: it happens before a BMS trip, is performed by the assigned driver, and contributes to BMS's dispatch-readiness decision. Its template is owned, versioned, and presented by BMS within the trip workflow; BMS must decide the checklist content and its source. Reusing a VMMS maintenance checklist or placing the inspection in VMMS Scheduling would couple trip execution to the wrong system.
 
 The user requested replacing the proposed BMS fuel-purchase handoff with a pre-trip checklist flow. Checklist ownership, the failed-item payload, and dispatch-blocking policy remain proposed pending BMS/VMMS review.
 
