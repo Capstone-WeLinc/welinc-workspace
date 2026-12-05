@@ -99,24 +99,28 @@ spec [0006](../../specs/vrms/0006-user-management-refresh/index.md) · code in `
 - [ ] Test it: `/test user management refresh` (deferred 2026-11-02: the UI may be redone, so tests wait until it settles)
 - [ ] Polish it (optional, ask first): `impeccable` or `emil-design-eng` (one taste skill per change; motion: create, edit and account action dialogs) · `web-design-guidelines` · `break-ui` (long names, unbreakable emails, many users). Feature 52's milestone 3 has landed (the permissions section now lives in Settings), so this is no longer blocked
 
-### 15. Knowledge base page · in-progress · Facade
-Knowledge articles on the new tokens.
-**Done when:** the page uses the design system, and it reads well on a phone and in its empty, loading and error states.
-spec [0007](../../specs/vrms/0007-knowledge-base-fix-library/index.md) · code in `welinc-web-vrms/src/features/knowledge-base/`, `welinc-web-vrms/src/features/repair/`, `welinc-web-vrms/src/features/user-management/`, `welinc-backend-vrms/src/modules/knowledge/`, `welinc-backend-vrms/src/modules/vrms/`, `welinc-auth/prisma/`
+### 15. Known fixes · in-progress · Facade
+The knowledge base becomes Known fixes: a checked fix library with symptom search, truck models and pinned trucks, versions, one "fixed first time" number, usage signals and one To review list.
+**Done when:** the library, fix page, editor and To review match the locked boards; fixes have versions, part lines and Applies to (truck models, plus specific trucks when needed); each fix shows one "fixed first time" number; the ticket shows one known fix surface per issue; the phone reads Active fixes offline; and every page reads well on a phone and in its empty, loading and error states.
+spec [0007](../../specs/vrms/0007-knowledge-base-fix-library/index.md) · spec [0044](../../specs/vrms/0044-knowledge-base-redesign/index.md) · code in `welinc-web-vrms/src/features/knowledge-base/`, `welinc-web-vrms/src/features/repair/`, `welinc-web-vrms/src/features/settings/`, `welinc-backend-vrms/src/modules/knowledge/`, `welinc-backend-vrms/src/modules/vrms/`, `welinc-auth/prisma/catalog/`, `welinc-mobile-vrms_vmms/vrms/`
 - Note (2026-10-25): redesigned as a common issues library (Jira WL-704) that fills itself from repairs, instead of a restyle of the fake localStorage SOPs. It also covers feature 41's picker (WL-702) and adds the `CHIEF_MECHANIC` role (the role part of feature 17). Breaks Facade on purpose: a migration in welinc-backend-vrms and an enum change in welinc-auth. No AI; the AI rework (feature 3) builds on it.
-- [x] Design it (spec): `/architect knowledge base refresh`
-- [x] Build it: `/develop knowledge base refresh`
-  - [x] Role and data: `CHIEF_MECHANIC` in auth, backend and web, one migration with category seed and backfill (AC-1 to AC-5)
-  - [x] Library and entry pages: read API, history stats, search and filters, every state, old page removed (AC-6 to AC-15, AC-37)
-  - [x] Editing: entry editor, status actions, change log, categories page, 409 handling (AC-16 to AC-23, AC-38)
-  - [x] Picker and ticket: repair form picker, Known fix checklist, link and relink, "What fixed it" on send for verification (AC-24 to AC-31)
-  - [x] Suggestions and sweep: grouping, create from group with backfill, mechanic suggestions, tests, axe at 375px and 1280px (AC-32 to AC-36, AC-39)
 - Note (2026-10-25): built on `feat/knowledge-base-refresh` in welinc-auth, welinc-backend-vrms and welinc-web-vrms (not pushed). 73 backend tests pass (29 new); lint, typecheck and build are green in the touched files and repos; axe finds nothing at 375px and 1280px for admin, chief mechanic and mechanic. The local auth database has no migration history (built with `db push`), so its `CHIEF_MECHANIC` migration was applied with `prisma db execute`. One call made during the build: issues linked from a suggestion group are linked even when the new entry is saved as a draft (history), while the picker and the ticket link stay Active only. Verify steps in the spec's `verify.md`.
 - Note (2026-10-25): follow up, not part of spec 0007. The ticket's Known fix checklist can only be ticked today. You want it to stay a helper, so each ticket should let you add, remove and reword its own copied steps without changing the knowledge base entry. Needs a small spec (`/architect per ticket checklist edits`) once feature 15 is verified.
 - Note (2026-11-10, replan): follow ups from specs 0023 and 0024, none urgent. Check that typical parts and hours are easy to find on the entry page, since the ticket no longer shows them. Move the entry editor's Move up and Move down (`EntryFormSections.tsx`) to the same drag rows the ticket uses, so the two step editors match. Once real data exists, show how often an entry's steps were added to or reworded on tickets, and let a knowledge editor adopt them.
-- [x] Verify it: `/check verify knowledge base refresh`
-- [ ] Test it: `/test knowledge base refresh` (deferred 2026-11-02: the UI may be redone, so tests wait until it settles)
-- [ ] Polish it (optional, ask first): `impeccable` · `web-design-guidelines` · `break-ui` (long entry names and steps, empty library, many suggestions)
+- Note (2026-12-05): spec 0007's boxes are done (designed, built, verified 2026-10-25). Its test box moves into this redesign's Test it.
+- Note (2026-12-05, `/architect`): spec 0044 accepted, cross checked together with spec 0042. Builds before feature 47. The repeat repair link and its window setting are built here and work with AI off. The library follows the locked KB-R3-Library board. On the ticket the known fix is a small button on each issue that opens a popup (no panel); its final look waits for the ticket page board.
+- [x] Design it (spec): `/architect known fixes redesign`
+- [ ] Build it: `/develop known fixes redesign`
+  - [ ] Rename and routes, library and fix page shells on today's data (AC-1, AC-5 to AC-9, AC-7a, AC-14 to AC-16, AC-19)
+  - [ ] Migration, backfill and seed; components, Applies to truck models and pinned trucks, synonyms; search (AC-2 to AC-4, AC-8, AC-10 to AC-13, AC-21, AC-42, AC-43)
+  - [ ] Editor, drafts and versions; the publish permission (AC-18, AC-22, AC-25, AC-26, AC-39 to AC-41, AC-44)
+  - [ ] Repeat link, usage signals and the headline; To review and Needs review (AC-17, AC-20, AC-27 to AC-33, AC-38, AC-49)
+  - [ ] The known fix on the ticket and parts, after the ticket page board is locked (AC-23, AC-24, AC-34 to AC-37)
+  - [ ] Phone Known fixes screens (AC-45 to AC-47)
+  - [ ] Sweep: tests, lint, typecheck, build (AC-48)
+- [ ] Verify it: `/check verify known fixes redesign` (waits for lock in)
+- [ ] Test it: `/test known fixes redesign` (waits for lock in)
+- [ ] Polish it (optional, ask first): `impeccable` · `web-design-guidelines` · `break-ui` (long fix names and steps, empty library, many To review rows)
 
 ### 50. Portal on the design system · dropped · replaced by suite S4 · from spec 0001
 Copy the spec 0001 tokens and shared components into `welinc-web-portal` (already React 19, still Tailwind 3), so the SSO portal matches web-vrms. The portal is a shared repo, so agree on it with the other groups first.

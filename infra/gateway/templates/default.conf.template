@@ -51,8 +51,9 @@ map $cors_origin $cors_request_headers {
     default "Authorization, Content-Type, X-Request-Id, sentry-trace, baggage";
     "" "";
 }
+# Content-Disposition lets the web read an export's file name (VRMS spec 0041, AC-23)
 map $cors_origin $cors_expose_headers {
-    default "X-Request-Id, Retry-After";
+    default "X-Request-Id, Retry-After, Content-Disposition";
     "" "";
 }
 map $cors_origin $cors_max_age {

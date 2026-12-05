@@ -28,6 +28,14 @@ People can save a report under a name (filters, columns and sort), keep it priva
 - **AC-4**: Each report lives at `/reports/<report-key>`. Its filters, columns and sort live in the address, so reloading or sharing the link opens the same view. A saved report opens at `/reports/<report-key>?saved=<id>`.
 - **AC-5**: The Analytics page loses its Reports tab, the Export Master CSV and Export Master PDF buttons, and the month selection. Its header shows a quiet link "Lists and exports moved to Reports", shown with `reports.view`. `features/analytics/export.ts`, `src/lib/export.ts`, `jspdf` and `jspdf-autotable` are removed.
 
+*Landing extras (amendment, 2026-12-05)*
+- **AC-44**: **Favorites.** Each report in the `/reports` list and its preview panel has a star toggle (a button with `aria-pressed`). Starred reports appear under "Favorites" in the left rail view, with its count. Favorites are per person and stored on the server, so they follow the person to another device. Only ready made reports can be starred. A starred report the caller can no longer run (AC-31) is left out, and its row stays. Starring writes no audit row. A failed toggle puts the star back and shows a toast.
+- **AC-45**: **Recent exports.** The rail's "Recent exports" view lists the caller's own last 10 export attempts, newest first, read from the `REPORT_EXPORTED` audit rows (AC-25): report name, format, when, row count, and for a failed one the reason. Nobody sees another person's exports here, whatever their keys. **Export again** reruns the same report with the same filters, columns, sort and format through the export route, so today's rights, caps, throttle and audit row apply and the data is current (a preset period stays relative). No file is stored. For this, the audit row also records the request as a `query` entry (the export's query string without paging); the Audit logs page does not show that entry. A row without it, a report the caller can't run, or a caller without `reports.export` shows no Export again. A row that failed with `PDF_TOO_MANY_ROWS` offers **Use Excel** (the same query as xlsx). An empty list reads "Nothing exported yet".
+- **AC-46**: **What it looks like.** The preview panel of the selected report shows its first 3 rows from the preview route (`limit=3`, the report's default period and sort) in at most 4 columns fixed per report, cut to what the caller may see. The same response gives the panel's one headline number (the first summary tile). Loading shows skeleton rows, no rows shows the AC-17 text, and a failure shows a one line message with Retry. It writes no audit row (AC-25).
+- **AC-47**: **Search** on `/reports` filters the ready made reports and the saved reports by name and description, in the browser, ignoring case. No match reads "No reports match" with a way to clear the search.
+
+Amendment 2026-12-05 (landing layout): `/reports` follows the picked mockup board (a left rail, one list, a preview panel). Saved reports are a rail view that marks each report Shared or Only you, so AC-3's Mine and Shared SegmentedControl and the landing layout under UI are replaced by it. The saved report and subscription parts of the landing arrive with build tasks 7 and 8.
+
 *The eight reports* (default columns in order. Money columns need `ticket.costs.view`, AC-30. Each report also offers the optional columns listed in its definition, off by default)
 - **AC-6**: **Repair tickets** (`repair-tickets`). Every ticket matching the filters. "Date by" picks Created (default), Closed or Due. Default columns: ticket ID, plate, make and model, garage, status, priority, main issue, issue types, mechanics, in house or outsourced (shop name), created, due date, closed, days open, due result, verified by, verified at, parts, labour, outside shop, total. Optional: driver, corporation, account type, odometer, reported by, repeat repair, due source, last activity, cancellation reason. Summary: tickets, open, closed, total cost. `closed` and `days open` end at `closedAt` for both CLOSED and CANCELLED tickets (the status column tells them apart); `due result` is blank for CANCELLED. With `dateBy=closed`, CANCELLED tickets are included unless the `status` filter leaves them out.
 - **AC-7**: **Active repairs** (`active-repairs`, FR-001). A snapshot of every ticket in an open status right now, with no period filter. Columns: plate, ticket ID, garage, status, priority, mechanics, days in the shop, due date, due state (Overdue, Due soon, On track, No due date), last activity. Summary: trucks in the shop, overdue, due soon, outsourced now.
@@ -185,6 +193,8 @@ Indexes: raw SQL unique `saved_reports_owner_name` on `(owner_user_id, lower(nam
 
 Indexes: `(next_run_at)` where `paused_at is null` (raw SQL partial), `(user_id)`, `(saved_report_id)`. Check: `(saved_report_id is null) <> (filters is null)`.
 
+**`report_favorites`** (new, `ReportFavorite`; amendment 2026-12-05, AC-44): `user_id` uuid (welinc-auth user id, no FK), `report_key` varchar(40) (a registry key, checked by the route), `created_at` timestamptz. Primary key `(user_id, report_key)`. Migration `20261209020000_report_favorites`. Erasure deletes the person's rows.
+
 **Changes to existing tables**: none. **New indexes for report speed**: `repair_tickets (closed_at)`, `repair_tickets (garage_id, created_at)`, `outsourced_jobs (sent_at)`.
 
 **Audit**: add `REPORT_EXPORTED`, `REPORT_SENT`, `SAVED_REPORT_CREATED`, `SAVED_REPORT_UPDATED`, `SAVED_REPORT_SHARED`, `SAVED_REPORT_UNSHARED`, `SAVED_REPORT_DELETED` to the `AUDIT_ACTIONS` constant and `REPORTS` to `AUDIT_CATEGORIES` (`audit-events.ts`, appended after the current seven). They are TS constants and `audit_logs.action` is varchar(50), so no migration. Update `audit-events.spec.ts` and `audit-coverage.spec.ts` (it fails for an action that is never written). The audit timeline UI renders rows with no ticket. Rows have `repairTicketId` null. The audit list shows null ticket `REPORTS` rows to every `audit.view` holder (they carry no ticket to scope by).
@@ -218,6 +228,15 @@ All routes are under `/vrms/reports`, declared before any `:param` route, and do
 | `/reports/subscriptions` | POST | `reportKey` or `savedReportId`, `filters?`, `frequency`, `skipWhenEmpty?` | the subscription | `reports.view` + extra keys | 400 `FREQUENCY_NOT_ALLOWED`, 409 duplicate, 422 `SUBSCRIPTION_LIMIT` |
 | `/reports/subscriptions/:id` | PATCH | `frequency?`, `skipWhenEmpty?` | the subscription | own only | 404 |
 | `/reports/subscriptions/:id` | DELETE | none | 204 | own only | 404 |
+
+Amendment 2026-12-05 (declared before `:key`, like the other fixed paths):
+
+| Endpoint | Method | Key inputs | Key outputs | Auth | Key errors |
+|---|---|---|---|---|---|
+| `/reports/favorites` | GET | none | the caller's starred report keys they can run | `reports.view` | |
+| `/reports/favorites/:key` | PUT | none | 204 (also when already starred) | `reports.view` + extra keys | 403, 404 unknown key |
+| `/reports/favorites/:key` | DELETE | none | 204 (also when not starred) | `reports.view` | 404 unknown key |
+| `/reports/exports` | GET | none | the caller's last 10: id, reportKey, title, format, rows, outcome, createdAt, `query` (null when it can't be rerun) | `reports.view` | |
 
 **Web** (`welinc-web-vrms`): `src/features/reports/` with `pages/ReportsPage.tsx` (`/reports`) and `pages/ReportPage.tsx` (`/reports/:key`); `lib/reportQuery.ts` (address ⇄ filters, columns and sort, pure and tested); `lib/period.ts` (presets to `from` and `to` in Manila, pure and tested); `hooks/useReport.ts`, `useSavedReports.ts`, `useSubscriptions.ts`; `src/lib/api/reportsApi.ts` (downloads through the axios instance with `responseType: 'blob'`, the file name from `Content-Disposition`). Add the nav item to `navItems.ts`, the crumbs to `breadcrumbTrail.ts`, and the keys to `src/lib/permissions/keys.ts`.
 
@@ -343,6 +362,12 @@ Tracer Bullet: one report end to end through every layer first (keys, engine, pr
 8. Subscriptions: routes, the `report-subscriptions.job.ts` (`@Interval` every 5 min like `due-alerts.job.ts`, claim with `SKIP LOCKED`, catch up once, `reportJobFailure`, a new `JobName`), the two notification types and their email template, the `reports.subscription_hour` setting, the pause and resume rules, erasure handling, the Subscribe dialog, and My subscriptions plus the link from notification settings. Satisfies **AC-35** to **AC-40**.
 9. Retire the old exports: the Analytics Reports tab, the Master buttons, `export.ts`, `src/lib/export.ts`, `jspdf` and `jspdf-autotable`, and the pointer link on Analytics. Satisfies **AC-5**.
 10. Seed (realistic, per AC-43), `npm run openapi`, and the `docs/openapi.json` commit. Satisfies **AC-43**.
+
+Amendment 2026-12-05 (landing extras):
+
+11. Favorites: migration `20261209020000_report_favorites`, the three routes, erasure, unit tests. Satisfies **AC-44**.
+12. Recent exports: the `query` entry on `reportExportedEvent`, `GET /reports/exports`, unit tests, and the Audit logs page leaving that entry out. Satisfies **AC-45**.
+13. Web landing extras: the star and Favorites view, the Recent exports view, "What it looks like" and the search. Satisfies **AC-44** to **AC-47**.
 
 ## Consequences
 

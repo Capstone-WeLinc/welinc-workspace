@@ -56,7 +56,7 @@ _These are recommendations to keep your build orderly, not requirements. Skip an
 | 12 | Repair form | UI refresh | in-progress |
 | 13 | History & audit log pages | UI refresh | done |
 | 14 | User management page | UI refresh | in-progress |
-| 15 | Knowledge base page | UI refresh | in-progress |
+| 15 | Known fixes | UI refresh | in-progress |
 | 50 | Portal on the design system | UI refresh | dropped |
 | 51 | Analytics page | UI refresh | planned |
 | 64 | Audit log page redesign | UI refresh | planned |
@@ -110,7 +110,7 @@ _These are recommendations to keep your build orderly, not requirements. Skip an
 | 71 | Company profile settings | Slice 5 | planned |
 | 45 | Reports module with filters & export | Slice 6 | in-progress |
 | 46 | Ready made reports | Slice 6 | in-progress |
-| 47 | AI repair suggestions | Slice 6 | planned |
+| 47 | AI repair suggestions | Slice 6 | in-progress |
 | 54 | Account changes view | Slice 6 | planned |
 | 48 | Mechanic mobile app (shared with VMMS) | Slice 7 | in-progress |
 | 49 | Offline save & sync | Slice 7 | in-progress |

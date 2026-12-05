@@ -176,7 +176,7 @@ try {
         headerValues(res, 'vary').join(',') === 'Origin', JSON.stringify(res.headers));
     check('AC-10', "the upstream's own CORS, Vary, X-Request-Id and HSTS never reach the browser",
       !headerValues(res, 'access-control-allow-methods').length && !headerValues(res, 'access-control-max-age').length &&
-        headerValues(res, 'access-control-expose-headers').join() === 'X-Request-Id, Retry-After' &&
+        headerValues(res, 'access-control-expose-headers').join() === 'X-Request-Id, Retry-After, Content-Disposition' &&
         headerValues(res, 'x-request-id').length === 1 && res.headers['x-request-id'] !== 'from-upstream' &&
         !headerValues(res, 'strict-transport-security').length, JSON.stringify(res.raw));
     const bad = await request(GW, { url: '/vrms/x?cors=1', headers: { Origin: UNLISTED } });
