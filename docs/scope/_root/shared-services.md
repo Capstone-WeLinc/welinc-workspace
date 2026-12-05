@@ -48,6 +48,7 @@ _These are recommendations to keep the build orderly, not requirements. Skip any
 | S23 | Profile page for the suite | Account | planned |
 | S24 | Each group's own mail account | Config | in-progress |
 | S25 | Profile photo and open jobs check | Account | in-progress |
+| S26 | Style refresh: Plex Sans, Soft square pills, plain text plates | Design | in-progress |
 
 ## Contract
 
@@ -521,6 +522,19 @@ Two fixes from the user acceptance forms: your own photo in VRMS My profile, and
   - [ ] Confirm step before Approve on a deletion request (portal, from the open jobs check browser pass)
 - [ ] Verify it: `/check verify profile photo and open jobs check`
 - [ ] Test it: `/test profile photo and open jobs check`
+
+### S26. Style refresh: Plex Sans, Soft square pills, plain text plates · in-progress · Beta
+The 2026-12-06 style picks (IBM Plex Sans, Soft square pills, no plate chip, sentence case labels, edge only cards, ISO dates in Manila time, money with centavos) applied to design.md, the portal and VRMS in one sweep.
+**Done when:** both apps run on Plex Sans with the new type scale, every pill is Soft square with no ring, VRMS shows plates as plain text, dates read `2026-10-14 10:25` in Manila time and money shows centavos, the token checker and lint pass, and the portal's brand screens keep their look.
+- Spec: [0022](../../specs/_root/0022-style-refresh-plex.md) (a cross cutting standard; amends 0016)
+- [x] Design it (spec): `/architect style refresh` (2026-12-06, cross checked)
+- [ ] Build it: `/develop style refresh` (one branch per repo, portal and VRMS merge together)
+  - [ ] Workspace docs: design.md and VRMS design.md
+  - [ ] Tokens, fonts, type scale, lint (both apps)
+  - [ ] Pills, chips and plates
+  - [ ] Dates, time zone, money and the pinned tests (VRMS)
+- [ ] Verify it: `/check verify style refresh`
+- [ ] Test it: `/test style refresh`
 
 ## Why this order
 
