@@ -71,9 +71,13 @@ rows from this seed.
   deterministic IDs. It does not delete fixture rows, unrelated operational
   rows, or manual-upload metadata.
 - Generated work-order and log numbers remain stable when their seed-owned
-  maintenance fixtures are refreshed.
+  maintenance fixtures are refreshed. Work-order IDs are sequence-only
+  (`WO-000001`); dates belong in maintenance-log numbers, not WO IDs.
 - Insert append-only audit records once; never update or delete existing audit
   history.
+- Write maintenance remarks and checklist notes in normal workshop language
+  that matches the service performed. Keep seed provenance in deterministic
+  fixture IDs and documentation, not as a prefix on user-facing service notes.
 - Reset the global fuel anomaly threshold to 20% and maintenance costing
   threshold to PHP 4,000 on each development seed run. Append an audit record
   only when either value actually changes.
@@ -95,8 +99,22 @@ rows from this seed.
 - Seed the proposed 36-truck fleet with stable plate-derived IDs, capacities,
   and garage assignments: 16 Marikina, 12 Sta. Rosa, and 8 Pulilan. Seed
   preventive-maintenance history across the year for every truck.
+- Seed three monthly odometer audit readings within the preceding 90 days for
+  demo-baseline vehicles that have no recent odometer audit history. Derive
+  increments from each vehicle's expected working-day mileage, and preserve
+  vehicles whose live odometer is above the demo baseline without inventing
+  audit history for them.
 - Seed completed maintenance history as verified so it appears in the
   approved maintenance-costing dataset.
+- Add 34 staggered odometer-based engine tune-up records on the current
+  36-truck roster for vehicles without an existing completed tune-up fixture.
+  Seed each job with linked checklist completion, parts, labor, and
+  service-odometer details; use the normal recurrence flow to provide the next
+  service threshold when no unrelated pending schedule conflicts.
+- Seed 12 additional active work orders across distinct vehicles, balancing
+  in-progress, due, and overdue work with partial checklist progress where a
+  mechanic or workshop has started the job. This raises the clean demo baseline
+  from 8 to 20 dashboard-active work orders.
 - Seed a year of full-tank fuel history for every truck in the 36-vehicle demo
   fleet, with garage-local station snapshots, current cost and odometer values,
   and deterministic IDs. Include threshold-valid open and resolved anomaly

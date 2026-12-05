@@ -74,6 +74,10 @@ attachment records through the application upload flows.
 ## Smaller decisions
 
 - Use deterministic `seedId` values to identify mutable synthetic fixtures.
+- Keep work-order notes and provider names plausible for a fleet workshop, and
+  avoid user-facing labels such as `Synthetic service`. Keep the records
+  identifiable as demo fixtures through their deterministic IDs and seed
+  documentation rather than misrepresenting them as live maintenance history.
 - Reset demo thresholds to a 20% fuel anomaly deviation and PHP 4,000
   maintenance cost limit. Use the persisted fuel setting and the application's
   efficiency helper when deciding whether a generated fill-up is anomalous.
@@ -82,6 +86,22 @@ attachment records through the application upload flows.
   open and resolved anomaly workflows. Keep generated volume and mileage
   plausible for each truck class, with current readings no higher than the
   vehicle master odometer.
+- Add three recent synthetic odometer readings at roughly monthly intervals
+  for baseline demo vehicles only when no odometer audit history already
+  exists in the last 90 days. Use each truck's configured working-day mileage
+  and leave higher live odometers and their audit history untouched. This
+  gives schedule-date estimates enough representative history on a clean demo
+  database without creating duplicate or fictional readings on an active
+  database.
+- Add a staggered engine tune-up history across vehicles without an existing
+  completed tune-up fixture. Use odometer intervals, varied dates, parts, and
+  labor costs so the seed demonstrates completed-cost records and realistic
+  upcoming recurrence thresholds without duplicating each vehicle's existing
+  tune-up history.
+- Add more active work orders across the demo fleet because the existing
+  dashboard-active fixture count is only eight. Distribute new records across
+  in-progress, due, and overdue states, avoid duplicate active vehicle/title
+  combinations, and include realistic partial checklist progress.
 - Use the two global thresholds from spec 0009; fuel anomaly comparisons
   already use each vehicle's rolling efficiency baseline. Do not add
   per-vehicle threshold overrides in this seed.
@@ -111,7 +131,8 @@ attachment records through the application upload flows.
   do not add migrations just to simplify fixture generation.
 - Refresh deterministic maintenance schedule and recurrence fixtures in
   `vmms.seed.ts` and relational demo fixtures in `relational-demo.seed.ts`.
-  Preserve generated work-order and log numbers as stable identifiers.
+  Preserve generated work-order and log numbers as stable identifiers. Keep
+  work-order IDs sequence-only (`WO-000001`); dates belong in log numbers.
 - Base fleet, directory, and configuration data retain their existing seeder
   behavior.
 - Mark seeded completed maintenance records as verified so their costs are

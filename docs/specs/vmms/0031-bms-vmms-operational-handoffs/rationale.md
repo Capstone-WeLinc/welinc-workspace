@@ -30,6 +30,8 @@ BMS stores the complete, versioned checklist and dispatch result. When any item 
 
 ## Decisions and tradeoffs
 
+- The user authorized VMMS-side implementation of Flow D, E, and F on 2026-12-05. This does not represent BMS or shared-auth owner acceptance; external implementation and integration gates remain open.
+
 - **Trip odometer:** the reading is evidence, not a master update. Operations confirmation preserves VMMS ownership and reuses the existing audit/schedule-refresh path, at the cost of a review queue and delayed schedule recalculation.
 - **Utilization:** BMS summaries can inform review-only suggestions under a VMMS-approved policy. Thresholds are set during implementation; no summary may write the master odometer or automatically change maintenance.
 - **Pre-trip inspection:** the assigned BMS driver completes the checklist before departure. BMS remains the source of the full inspection, actor identity, and attachments; VMMS receives only failed-item evidence.

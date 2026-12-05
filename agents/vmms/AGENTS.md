@@ -49,7 +49,10 @@ Read the target repository's README, package scripts, and local instructions bef
 ## Changes and verification
 
 - Prefer focused changes that fit the repository's existing patterns.
-- Do not add or run tests unless the user asks for tests or verification. When asked, use the target repository's documented scripts and report what ran.
+- Do not add tests unless the user asks for them.
+- **CI checkpoint:** After a coherent, reviewable batch of VMMS changes is ready, ask the user whether to run the full CI workflow, unless they have already requested or declined it for that batch. In longer tasks, check again after each substantial milestone that changes the code. Avoid prompting after every file or small edit, and keep implementation moving while waiting when possible.
+- When CI is approved, run the full `pull_request` CI for the target repository, including every job and step; do not substitute only the affected test or build. If a pull request already exists and its CI can be accessed, use that run. Otherwise, execute every CI step locally with the workflow's versions and environment values where possible, and clearly report this as a local equivalent rather than a GitHub `pull_request` result.
+- Do not push or create a pull request merely to trigger CI. A CI request does not authorize a push or deployment; ask separately before any push, deploy, publish, merge, or PR action. Report commands and results, including failures. If the user declines CI, do not run it for that batch.
 - Do not deploy, publish, merge, push, or contact people unless the user explicitly asks.
 - For audits, report actionable findings with severity, file and line, impact, and a concrete remediation. Separate confirmed defects from questions that need runtime or product confirmation.
 

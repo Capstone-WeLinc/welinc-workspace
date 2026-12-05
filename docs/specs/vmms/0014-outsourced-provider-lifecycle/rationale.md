@@ -1,4 +1,4 @@
-# 0013. Outsourced provider lifecycle: rationale
+# 0014. Outsourced provider lifecycle: rationale
 
 Decision record for [index.md](index.md). The index is the build contract.
 
@@ -37,3 +37,15 @@ approved data migration and history-preservation plan.
 - Matching is case-insensitive to align with provider duplicate validation.
 - An existing schedule can keep its unchanged inactive provider when edited;
   the inactive provider cannot be chosen for a new schedule or replacement.
+
+## Decision update (2026-12-04): soft-delete provider records
+
+The provider DELETE action now archives an unused provider by setting
+`deleted_at` and `is_active=false`. This follows the VMMS soft-delete convention
+and preserves the catalog row for recovery. A provider referenced by any
+schedule remains protected from deletion.
+
+When Operations creates a provider whose name matches an archived provider,
+the API restores the archived row and applies the submitted contact details.
+This keeps the existing unique name constraint and avoids blocking future
+re-registration while preserving the provider ID.
