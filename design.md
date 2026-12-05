@@ -1,6 +1,6 @@
 # WeLinc design direction
 
-Art direction for the WeLinc suite's web apps and the shared portal: direction B, "Control room" (suite spec 0016). Token values live in each app's `src/index.css` and must match the color token table below; `node scripts/check-design-tokens.mjs` checks that.
+Art direction for the WeLinc suite's web apps and the shared portal: direction B, "Control room" (suite spec 0016, amended by suite spec 0022: IBM Plex Sans, Soft square pills, plain text plates). Token values live in each app's `src/index.css` and must match the color token table below; `node scripts/check-design-tokens.mjs` checks that.
 
 Each system adds rules for its own screens in `docs/context/<system>/design.md` (VRMS: [docs/context/vrms/design.md](docs/context/vrms/design.md)). Today `welinc-web-vrms` and `welinc-web-portal` follow this file; VMMS and BMS adopt it only if their groups choose to.
 
@@ -18,9 +18,9 @@ Calm and dense, a working tool with a point of view. Operations tools used in ga
 What makes a screen read as WeLinc:
 
 1. **Navy save bar with a gold commit.** Changes to something that exists are batched, reviewed and saved from one floating navy bar (*Saving and drafts*).
-2. **Mono for numbers and codes.** Standalone counts, costs, IDs, plates, dates, times and durations are in Plex Mono. Numbers inside a sentence stay in the sans.
+2. **Mono for money and codes only.** Money and ticket or job codes are in Plex Mono. Plates, dates, times, counts and every other number are in the sans with `tabular-nums`.
 3. **Gold means "needs you".** Gold appears only on: hot counts (sidebar bubbles and the StatCard "Needs you" tag), the draft bubble, the logo, the `commit` button, a moved item's landing flash, and the portal's navy band (*Brand surfaces*). Never as decoration, never as text on a light surface.
-4. **Plate chip and initials tiles.** Trucks are named by their plate chip, roles by a square initials tile, people by a round one.
+4. **Plain text plates and initials tiles.** Trucks are named by their plate as plain text, roles by a square initials tile, people by a round one.
 
 **Hot**: a count of items that wait on the viewer's own role to act. Each system lists its hot counts in its own design file. A count of 0 is never hot. The **draft bubble** is a gold count of unsaved changes on a list row.
 
@@ -30,7 +30,7 @@ Components use semantic tokens only (`bg-primary`, `text-muted-foreground`). Nev
 
 | Token | Value | Use |
 |---|---|---|
-| `background` | `#f3f5f9` | Page canvas |
+| `background` | `#f6f7f9` | Page canvas |
 | `foreground` | `#0f172a` | Body text (text) |
 | `card` | `#ffffff` | Cards, tables, dialogs |
 | `card-foreground` | `#0f172a` | Text on cards (text) |
@@ -50,6 +50,9 @@ Components use semantic tokens only (`bg-primary`, `text-muted-foreground`). Nev
 | `track` | `#e6e9f2` | Segmented control tracks, meters, skeletons on the canvas |
 | `table-head` | `#f6f7fb` | Table header row |
 | `divider` | `#eef1f6` | Lines between rows inside a card |
+| `card-edge` | `#e7eaf0` | The 1px edge of cards and tables (`rgba(255,255,255,0.12)` on the portal's `signin-dark`) |
+| `pill-neutral-bg` | `#f1f3f6` | Neutral pill tint: `secondary` badge, Stopped, Medium and Low priority |
+| `priority-high-bg` | `#faefc8` | High priority pill tint |
 | `muted-foreground` | `#5b6779` | Secondary text on white, canvas, `table-head`, `info-bg` (text) |
 | `muted-strong` | `#475569` | Labels, table headers, unselected options (text) |
 | `border` | `#e2e8f0` | Outlines of outline buttons and chips |
@@ -82,31 +85,35 @@ Components use semantic tokens only (`bg-primary`, `text-muted-foreground`). Nev
 
 **Kept in each system's own file:** `chart-1` to `chart-5`, `status-*` and priority tokens. Apps that switch off Tailwind's default palette make these tokens the only color classes, and lint fails on hex, `rgb()`, palette classes and bracketed values.
 
-**Status pills:** each system owns its status colors. Keep the same shape everywhere: `rounded-full`, `text-caption` 500, sentence case, a soft tint with darker text and a `ring-inset` of the text color at 20%, always with the label (never color alone), and the same color for a status in pills and charts.
+**Status pills (Soft square):** each system owns its status colors. Keep the same shape everywhere: `rounded-pill` (6px), 24px tall (`h-6 px-2`), `text-caption` at 600, sentence case, a flat tint with darker text. No ring, no border, no dot, no icon. Always with the label (never color alone), and the same color for a status in pills and charts. Priority: Critical solid `destructive` with white text, High `priority-high-bg` with `highlight-foreground`, Medium and Low `pill-neutral-bg` with `muted-strong`. "Came back" style flags use `error-bg` and `error`. Filters never use the pill shape.
+
+**Color use:** navy for primary buttons, links, the active tab underline and the current item. Gold only means "needs you", never a chart line or decoration. Status tints only on pills and status charts; other charts use navy shades. Safety notes are one `warning-bg` line with a red shield icon and "More". The orange and blue livery colors appear only on drawn vehicles. One headline stat per page, breakdowns behind a tab or "details".
 
 ## Typography
 
-- **Fonts:** Inter for everything (variable, 400 to 700) and IBM Plex Mono 500 and 600 for numbers and codes, self hosted through fontsource (`@fontsource-variable/inter`, `@fontsource/ibm-plex-mono`) with the latin and latin-ext subsets (the peso sign is in latin-ext), `font-display: swap`. No Google Fonts call, no font features, no preload. `--font-sans: 'Inter Variable', system-ui, sans-serif`; `--font-mono: 'IBM Plex Mono', ui-monospace, monospace`.
+- **Fonts:** IBM Plex Sans for the UI (400, 500, 600, 700) and IBM Plex Mono 500 and 600 for money and ticket or job codes only, self hosted through fontsource (`@fontsource/ibm-plex-sans`, `@fontsource/ibm-plex-mono`) with the latin and latin-ext subsets (the peso sign is in latin-ext), `font-display: swap`. No Google Fonts call, no font features, no preload. `--font-sans: 'IBM Plex Sans', system-ui, sans-serif`; `--font-mono: 'IBM Plex Mono', ui-monospace, monospace`. Plex Sans has no 800.
 - **Scale:**
 
 | Utility | Size / line height | Weight | Use |
 |---|---|---|---|
-| `text-display` | 32 / 1.1 | 700 | Portal greeting, a dashboard hello. Nowhere else. |
-| `text-title` | 28 / 1.15, 24 below 768px | 700 | Page titles |
-| `text-heading` | 20 / 1.3 | 600 | Section titles |
-| `text-subheading` | 18 / 1.35 | 600 | Card titles |
+| `text-display` | 32 / 1.15 | 700 | Portal brand surfaces only (`SceneBand`, `NotFound`). No work page. |
+| `text-headline` | 36 / 1, tracking -0.025em | 600 | The one headline number on a page (sans, `tabular-nums`) |
+| `text-title` | 24 / 1.2, tracking -0.02em | 600 | Page or object titles. No subtitle on work pages; settings pages may keep one. |
+| `text-stat` | 30 / 1 | 600 | StatCard numbers (sans, `tabular-nums`) |
+| `text-heading` | 16 / 1.3 | 600 | Section and card headings |
+| `text-subheading` | 16 / 1.3 | 600 | Alias of `text-heading` for now |
 | `text-group` | 16 / 1.4 | 600 | Group headers inside a card |
 | `text-body` | 14 / 1.5 | 400 (500 for row names) | Body, the default |
-| `text-small` | 13 / 1.45 | 400 | Context lines, helper text |
-| `text-caption` | 12 / 1.4 | 500 | Metadata, pills |
-| `text-label` | 11 / 1.3, uppercase, tracking 0.07em | 600 | Table headers, form labels, KPI captions, sidebar section labels, save bar group headers |
+| `text-small` | 13 / 1.4 | 400 (500 for the main cell) | Dense table text, helper text |
+| `text-caption` | 12 / 1.4 | 500 | Metadata, pills (600 in pills) |
+| `text-label` | 12 / 1.4, sentence case, no tracking | 500, `muted-foreground` | Table heads, form labels, stat captions, sidebar section labels (muted white there) |
 | `text-base-input` | 16 / 1.5 | 400 | Inputs on phones (16px so iOS doesn't zoom) |
 
-- `text-title` and `text-label` are `@utility` blocks (they carry more than a size); the rest are `--text-*` theme values. Titles carry weight and tracking `-0.01em` from the utility.
+- `text-title` and `text-label` are `@utility` blocks (they carry more than a size); the rest are `--text-*` theme values.
 - **Old sizes** (banned in lint): `text-xs` → `text-caption`, `text-sm` → `text-body`, `text-base` → `text-group` (or `text-base-input` on phone inputs), `text-lg` → `text-subheading`, `text-xl` → `text-heading`, `text-2xl` → `text-title`.
-- Weights: 700 titles, 600 headings, labels and buttons, 500 row names and pills, 400 body. Mono uses 500 by default, 600 for StatCard numbers and plate chips.
-- Nothing is smaller than 12px except `text-label` (caps read as large as 12px lowercase). Sentence case everywhere except `text-label`.
-- **Numbers:** mono already has fixed width digits; numbers in sans in a table column use `tabular-nums`. Currency `₱2,033,059.00`, dates `YYYY-MM-DD`, times 24 hour. Relative words ("today", "2 days late") may sit beside a date, never replace it in a table.
+- Weights: 600 titles, headings and buttons, 500 labels, captions and row names, 400 body.
+- Nothing is smaller than 12px. Sentence case everywhere, headings and buttons included; no uppercase and no wide letter spacing on work pages (portal brand surfaces are exempt, see *Brand surfaces*; keyboard shortcut hints keep their tracking).
+- **Numbers:** sans numbers use `tabular-nums`. Money always shows 2 decimals (`₱7,670.00`) in Plex Mono 500; only chart axes and the one headline number may round. Dates `2026-10-14`, times 24 hour `10:25`, in Asia/Manila time; only day and month headings keep words ("Today", "Mon, Oct 18"). Relative words ("today", "2 days late") may sit beside a date, never replace it in a table.
 
 ## Shape and surfaces
 
@@ -114,25 +121,27 @@ Components use semantic tokens only (`bg-primary`, `text-muted-foreground`). Nev
 
 | Class | Size | Use |
 |---|---|---|
-| `rounded-sm` | 4px | Plate chip only |
-| `rounded-md` | 8px | Chips, role chips, menu items, tooltips, buttons inside the save bar |
+| `rounded-sm` | 4px | Free (unused) |
+| `rounded-pill` | 6px | Status and priority pills, other pill shaped chips |
+| `rounded-md` | 8px | Role chips, menu items, tooltips, buttons inside the save bar |
 | `rounded-lg` | 10px | Buttons, inputs, selects, comboboxes |
-| `rounded-xl` | 12px | Save bar, toasts, banners, popovers, dropdown menus |
-| `rounded-2xl` | 14px | Cards, tables |
+| `rounded-xl` | 12px | Cards, tables, save bar, toasts, banners, popovers, dropdown menus |
+| `rounded-2xl` | 14px | Free (unused) |
 | `rounded-3xl` | 16px | Dialogs, sheets |
-| `rounded-full` | | Pills, avatars, round initials tiles |
+| `rounded-full` | | Avatars, round initials tiles, count bubbles |
 
 - **Shadows:**
 
 | Class | Use |
 |---|---|
-| `shadow-card` | Cards and tables. The 1px ring is the edge; a `border border-transparent` sits under it so the edge survives Windows high contrast. |
+| `shadow-card` | Cards and tables. No drop shadow: it is the 1px `card-edge` line only (`0 0 0 1px`); a `border border-transparent` sits under it so the edge survives Windows high contrast. |
 | `shadow-pop` | Menus, popovers, toasts, banners |
 | `shadow-bar` | Save bar |
 | `shadow-dialog` | Dialogs, sheets |
 
   The Tailwind `shadow-xs` to `shadow-lg` utilities are banned. A card never carries a visible border class.
 - 4px grid only, no arbitrary values. Card padding 20px desktop, 16px phone; grid gap 16px; section spacing 24px.
+- Fewer boxes: one card per real object; related side lists share one card with 1px `divider` lines; filters sit on the page background, not in a card. Pages fit one laptop screen (1440x900) with no page scroll where the page allows; panels side by side have equal heights.
 - Repeated items inside a card are split by `divider` lines, never a box each. A card never holds a card; a table is a card of its own, not inside one.
 - Skeletons are `muted` on white and `track` on the canvas.
 - Touch targets at least 44px on field role screens.
@@ -167,7 +176,7 @@ Components use semantic tokens only (`bg-primary`, `text-muted-foreground`). Nev
 
 ## Layout and navigation
 
-- **Sidebar:** `sidebar` navy, 240px, the area or system title with your role under it at the top ("VRMS", "Suite management"), and the darker footer strip with the mark, "WeLinc Logistics" and the collapse button at the bottom. Every page has a lucide icon. Section labels (`text-label`, `sidebar-label`) don't fold; a 1px `sidebar-line` separates sections. Idle pages use `sidebar-idle`, hover `sidebar-hover`, the current page `sidebar-current` with `sidebar-foreground` semibold text; no gold edge, no dot. Only a page with pages under it opens and closes. Counts are small mono bubbles in `sidebar-count`, gold with navy text only when hot.
+- **Sidebar:** `sidebar` navy, 240px, the area or system title with your role under it at the top ("VRMS", "Suite management"), and the darker footer strip with the mark, "WeLinc Logistics" and the collapse button at the bottom. Every page has a lucide icon. Section labels (`text-label`, `sidebar-label`) don't fold; a 1px `sidebar-line` separates sections. Idle pages use `sidebar-idle`, hover `sidebar-hover`, the current page `sidebar-current` with `sidebar-foreground` semibold text; no gold edge, no dot. Only a page with pages under it opens and closes. Counts are small bubbles with `tabular-nums` in `sidebar-count`, gold with navy text only when hot.
 - **Collapse:** the toggle in the footer strip collapses the sidebar to a 64px icon strip with a tooltip on each icon; the state is saved per user in `localStorage` (`welinc:sidebar:<user id>`). Collapsed: section labels hide, lines stay, the title shows only its tile and the footer strip only the expand button, count bubbles become 8px dots (gold when hot), and clicking a page that has pages under it expands the sidebar and opens it. No flyouts.
 - **Phones:** a bottom tab bar for roles with at most 5 items, a sheet otherwise.
 - **Top bar:** white, 64px, sticky, a `border` line under it, at every size; the breadcrumb on the left (the area or system, the page, then the sub page or record; links in `muted-foreground`, the last in `font-medium` `foreground`; only the last below 640px), and on the right the notifications bell (when it exists), the grid system switcher and the avatar account menu.
@@ -209,18 +218,18 @@ Use shadcn/ui components, restyled with the tokens above. Every look decision li
 | Disabled | `muted` fill, `muted-foreground` text, no pointer |
 | Read only | No border, `muted` fill, normal text, still selectable |
 
-  Labels sit above in `text-label` `muted-strong`. A required field has a red `*` right after its label, and a form with required fields says once, above the first field, "Fields with * are required". Checkboxes and radios are 18px with an `input` border and a navy fill when checked. The OTP field uses the input rules per cell. Comboboxes and selects use the input rules plus a `shadow-pop` menu.
+  Labels sit above in `text-label`. A required field has a red `*` right after its label, and a form with required fields says once, above the first field, "Fields with * are required". Checkboxes and radios are 18px with an `input` border and a navy fill when checked. The OTP field uses the input rules per cell. Comboboxes and selects use the input rules plus a `shadow-pop` menu.
 - **Keyboard ring:** buttons, links, switches, tabs and checkboxes show a 2px ring with a 2px offset on keyboard focus only (`focus-visible`): `ring` on light surfaces, `ring-on-dark` on navy surfaces. Fields use their border instead (above).
 - **SegmentedControl** (replaces `toggle-group`): 40px tall, 34px pills inside a 4px `track` padding, a `role="group"` of buttons with `aria-pressed`. The selected option is a white pill with a 1px `rgba(15,20,69,.12)` ring and a soft shadow, `primary` text at 600; unselected options are `muted-strong` at 500. It scrolls sideways on phones if it overflows.
 - **ChoiceChip** (a choice inside a form, such as a priority picker): selected is solid `primary` with white text, unselected white with an `input` border.
 - **Tabs:** the selected tab has `foreground` text and a 2px navy underline, unselected tabs `muted-strong`.
 - **Switch:** 44 by 26px with a white 20px knob. On is a navy track, off a `muted` track whose 1px `input` border gives the 3:1 edge. On field role screens its hit area is 44px tall. It never uses gold.
-- **Tables:** `table-head` header row with `text-label` in `muted-strong`, `divider` rows, `accent` hover only on clickable rows, actions in a `⋮` menu (View, Edit, Delete in red). Text wraps, no horizontal scroll on desktop. On phones, rows become stacked cards. An empty column hides; an empty cell shows "—" in `muted-foreground`.
-- **StatCard (KPI):** on `shadow-card`, 20px padding: an uppercase `text-label` caption, a large mono number (32px 600), a gold "Needs you" tag beside the number when it is hot, and one context line. The whole card is one link to the list behind the number, already filtered. No icon. The period comes from the page's filter, never written on the card.
+- **Tables:** `table-head` header row with `text-label`, `divider` rows, `accent` hover only on clickable rows, actions in a `⋮` menu (View, Edit, Delete in red). Text wraps, no horizontal scroll on desktop. On phones, rows become stacked cards. An empty column hides; an empty cell shows "—" in `muted-foreground`.
+- **StatCard (KPI):** on `shadow-card`, 20px padding: a `text-label` caption, a `text-stat` number (30px 600, sans, `tabular-nums`), a gold "Needs you" tag beside the number when it is hot, and one context line. The whole card is one link to the list behind the number, already filtered. No icon. The period comes from the page's filter, never written on the card.
 - **RoleChip:** one neutral chip whatever the role. `info-bg` fill (built in) or white with a 1px `border` (custom), `primary` text, `text-caption` 600, `rounded-md`, 24px tall. Color never encodes a role.
 - **InitialsTile:** 28px in lists, 40px in headers, `info-bg` fill, `primary` text, two letters at 600; square `rounded-md` for roles, round for people.
-- **PlateChip:** mono 600 uppercase, `foreground` on `card`, 1px `input` border, `rounded-sm`, 24px tall (details in VRMS's file). The portal uses the same component when it shows trucks.
-- **Meter:** a 6px `track` bar with a `primary` fill (gold when hot), with the count beside it in mono (`11/16`).
+- **Plates:** plain text, never a chip: no border, box or background. The sans at 13px, 600, tracking 0.01em, `tabular-nums`, `foreground`, with make and model beside it in `muted-foreground` (details in VRMS's file).
+- **Meter:** a 6px `track` bar with a `primary` fill (gold when hot), with the count beside it in `tabular-nums` (`11/16`).
 - **Dialogs** for create and edit, **alert dialogs** for destructive confirmations (centered at every size), **sheets** on phones. An action that would orphan data is blocked with the reason and the way out, instead of being confirmed.
 
 ## Saving and drafts
@@ -228,7 +237,7 @@ Use shadcn/ui components, restyled with the tokens above. Every look decision li
 - Two ways to save, never mixed on one screen: the `SaveBar` for changing what exists (roles, settings, modules, thresholds), then a review dialog; a Save button that reads "Saving…" for making something new. Nothing saves itself field by field.
 - **SaveBar:** `sidebar` navy, `rounded-xl`, `shadow-bar`, 640px wide, centered on the scroll container that holds the edited content, 24px above its bottom. On phones: full width minus 16px each side, 16px above the tab bar and `env(safe-area-inset-bottom)`. A page that can show the bar gets 96px of bottom padding. It appears on the first change and leaves when the changes are saved or discarded.
 - **Contents:** a summary button ("N unsaved changes", a sub line from the caller, cut with an ellipsis), a line, Discard (`outline` on navy, 40% white border, no confirm), Review and save (`commit`).
-- **Change list:** opens above the bar at the same width, `rounded-xl`, `shadow-pop`, at most 320px tall then scrolls. A header "Changes to [name]" with a quiet mono "+2 −1", changes grouped like the page under `text-label` group names, each row a 26px `+` or `−` tile, the item name, "~~From~~ → To" in `text-caption`, and a labelled Undo. At the bottom, the people it touches. No Undo all: Discard does that.
+- **Change list:** opens above the bar at the same width, `rounded-xl`, `shadow-pop`, at most 320px tall then scrolls. A header "Changes to [name]" with a quiet "+2 −1" in `tabular-nums`, changes grouped like the page under `text-label` group names, each row a 26px `+` or `−` tile, the item name, "~~From~~ → To" in `text-caption`, and a labelled Undo. At the bottom, the people it touches. No Undo all: Discard does that.
 - **Drafts:** leaving the page with changes stores them in `localStorage` under `welinc:draft:<user id>:<screen id>` with the time and the "from" values, and shows the toast "Your N changes to [name] are kept for when you come back". Coming back restores them with the sub line "Kept from [time]". Restoring drops the whole draft, with a toast, when any stored "from" no longer matches the server. Drafts expire after 7 days. Signing out clears all of that user's drafts. Discard and a successful save clear the draft. Closing or reloading the tab gets the browser's own prompt.
 - **Draft marks:** a row with an unsaved change uses `draft-row` and a "Not saved" tag (`draft-tag`); a list row that holds a draft shows the gold draft bubble.
 - The review dialog, the saving state, a save failure and a conflict belong to the spec of the screen that uses the bar.
@@ -264,10 +273,10 @@ Gradients, glassmorphism, glows, purple "AI" styling, cards inside cards, emoji 
 
 ## Brand surfaces (portal only)
 
-The portal is the front door, so it carries the brand; working pages stay calm.
+The portal is the front door, so it carries the brand; working pages stay calm. These surfaces (sign in, launcher, `SceneBand`, `NotFound`) are exempt from the no uppercase, no tracking and mono only for money rules (suite spec 0022); they use Plex Sans with 700 as the top weight.
 
 - **Sign in** (suite spec 0019, S27d Quiet, `R47Quiet`): the drawn map of the WeLinc area (traced from OpenStreetMap, so the foot carries its credit) under the whole page, labels for the three garages and the drop points only, and the form on a navy glass panel (`signin-dark` turns the colour tokens light on dark). The depth is `R75Shade4`: a faint glow and dark edges on the map ground (still the launcher navy, never bluer), a 16px glass with light top and left edges (solid where blur is off or reduce transparency is on, 8px below 1024px), inset fields, and the mark in a gold tile. The Sign in button is gold, like `commit` on navy. Fields focus with a light edge and a soft ring, never gold. Forgot password, Signed out and No access use the same panel. Below 1024px a logo strip, then the panel at full width over the map.
-- **Launcher** (suite spec 0019, the Round 69 boards): one 88px navy band is the whole navbar (Q1): the gold mark, "WeLinc Logistics" in white italic with "Operations Workspace", the account button as a white circle with navy initials, and the mark drawn large and faint on the right (M1). No greeting, date, drawing or vehicles. Under it "Your systems" with the count, then white tiles three to a row (L1): the drawn system icon, the code, the full name in mono, the role, and the number key at the top right. Anyone who administers something gets a white Suite management tile after them (the team tree icon, "For …" the systems it covers). At the bottom, line drawn cartons over a still hairline with "WeLinc Logistics" and "EST. 2018". It fits 1024×768 and up with no scroll; on phones the band is 64px and the tiles stack as rows. A suite admin with no system skips it and lands on People. Scene colours are the `--scene-*` and `--livery-*` tokens, used only in drawings.
+- **Launcher** (suite spec 0019, the Round 69 boards): one 88px navy band is the whole navbar (Q1): the gold mark, "WeLinc Logistics" in white italic with "Operations Workspace", the account button as a white circle with navy initials, and the mark drawn large and faint on the right (M1). No greeting, date, drawing or vehicles. Under it "Your systems" with the count, then white tiles three to a row (L1): the drawn system icon, the code, the full name in mono (brand surface), the role, and the number key at the top right. Anyone who administers something gets a white Suite management tile after them (the team tree icon, "For …" the systems it covers). At the bottom, line drawn cartons over a still hairline with "WeLinc Logistics" and "EST. 2018". It fits 1024×768 and up with no scroll; on phones the band is 64px and the tiles stack as rows. A suite admin with no system skips it and lands on People. Scene colours are the `--scene-*` and `--livery-*` tokens, used only in drawings.
 - **Logo by place:** A (gold mark with the wordmark) on navy, B (the mark in a badge) alone at small sizes (favicon, collapsed sidebar), F on white and in print. Never the square `welinc-logo.jpg` at icon size.
 - **Drawn marks:** the launcher tiles use the drawn system icons and the Suite management team tree (`SystemMarks.tsx`), the one exception to lucide only icons; they are line drawings in navy ink with one gold accent, never a filled square.
 - Working pages (Admin) use the plain app shell.
