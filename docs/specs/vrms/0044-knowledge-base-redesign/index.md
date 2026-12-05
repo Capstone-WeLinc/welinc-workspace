@@ -48,7 +48,7 @@ One spec in two files. This `index.md` is the build spec. [rationale.md](rationa
 
 *Naming and routes*
 
-- **AC-1**: The feature is called **Known fixes** on every screen: the sidebar item (no separate short label), page titles, breadcrumbs, the phone screen, the ticket's known fix surface ("Known fix"), empty states, toasts and the permission labels in welinc-auth's VRMS catalog ("Read known fixes", "Suggest a known fix", "Write known fix drafts and work the Review list", "Publish known fixes"). Routes move to `/known-fixes`, `/known-fixes/:id`, `/known-fixes/:id/edit`, `/known-fixes/new`, `/known-fixes/review`. Every old `/knowledge-base…` path redirects (`replace`) to its new path, keeping the id and query. The sidebar children for editors are **Library** and **To review** (with the gold count, design.md *Hot counts*), as on the locked `KB-R3-Library` board. The Review page's title is "To review". The module switch `module.knowledge` keeps its key, and its label becomes "Known fixes".
+- **AC-1** (amended 2026-12-06, names kept): The feature keeps today's names on every screen: **Knowledge base** in the sidebar, page titles and breadcrumbs, its entries are **guides**, and the review queue is **Suggestions** (with the gold count, design.md *Hot counts*). Routes stay under `/knowledge-base` (`/knowledge-base`, `/knowledge-base/:id`, `/knowledge-base/:id/edit`, `/knowledge-base/new`, `/knowledge-base/suggestions`, keeping today's paths where they exist). welinc-auth's permission labels keep their wording; only the new `knowledge.publish` key is added. The module switch keeps its key and label. Wherever this spec says "Known fixes", "known fix", "Library" or "To review", read Knowledge base, guide, Guides and Suggestions on screen; code names (`knowledge…`) are unchanged either way.
 
 *Data and migration*
 
@@ -510,7 +510,7 @@ Build from the boards in `/Users/sam/Documents/welinc-worktrees/design/boards/`.
 
 Row 15's approach is Facade (UI first on today's data). This feature still needs a migration, so the plan leads with the screens on spec 0007's data, then thickens each part end to end.
 
-1. **Rename and routes on today's data**: Known fixes labels, `/known-fixes` routes and redirects, sidebar Library and Review, catalog labels in welinc-auth (text only). Satisfies **AC-1**.
+1. **Names and routes**: no rename (AC-1 amended): keep Knowledge base, Guides and Suggestions and today's routes. Satisfies **AC-1**.
 2. **Library and fix page shells (Facade)** from `KB-R3-Library` and `KB-R2-EB-Tabs` on today's API: rail, rows, the search box (today's search), the quick look, the tabs with Overview filled from today's fields, the four states. Satisfies **AC-5**, **AC-6**, **AC-7**, **AC-7a**, **AC-9**, **AC-14**, **AC-15**, **AC-16**, **AC-19**.
 3. **Migration and seed**: the whole data model (the repeat link columns included), backfill, settings, `firstReturnedAt` writing in `issue-reviews.ts`, `originalText` writing in Edit steps, the seed additions. Satisfies **AC-2**, **AC-3**, **AC-4**, **AC-21**.
 4. **Components, Applies to, synonyms**: Lookups tabs, entry fields, the truck model picker. Satisfies **AC-12**, **AC-42**, **AC-43**.
