@@ -47,6 +47,7 @@ _These are recommendations to keep the build orderly, not requirements. Skip any
 | S22 | Portal redesign from the design rounds | Design | in-progress |
 | S23 | Profile page for the suite | Account | planned |
 | S24 | Each group's own mail account | Config | in-progress |
+| S25 | Profile photo and open jobs check | Account | in-progress |
 
 ## Contract
 
@@ -507,6 +508,19 @@ BMS and VMMS send email from their own Brevo accounts on their own subdomains, s
   - [ ] `groupApps` settings, `private.example.json`, RUNBOOK line, what if, `apply.sh staging --domains` (AC-3, AC-4, AC-7)
 - [ ] Verify it: `/check verify each group's own mail account` (test sends once each subdomain is Authenticated, AC-5, AC-6)
 - [ ] Test it: `/test each group's own mail account`
+
+### S25. Profile photo and open jobs check · in-progress · Beta
+Two fixes from the user acceptance forms: your own photo in VRMS My profile, and the open repair jobs shown before an admin closes someone's account.
+**Done when:** a person sets, changes and removes their photo in VRMS; deactivating, deleting, approving a deletion or removing someone from VRMS lists the person's open VRMS jobs first, and the admin can still go ahead.
+- Note (2026-12-04): the photo ships first, on its own. Every admin who can close the account sees the job list, not only the number.
+- Spec: [0021](../../specs/_root/0021-profile-photo-open-jobs.md)
+- [x] Design it (spec): `/architect profile photo and open jobs check` (2026-12-04)
+- [ ] Build it: `/develop profile photo and open jobs check`
+  - [x] Photo: welinc-auth, then VRMS My profile and account menu (AC-1 to AC-6) (2026-12-05, merged: auth #100, web-vrms #121)
+  - [x] Open jobs check: backend-vrms, welinc-auth, then portal (AC-7 to AC-16; cross checked 2026-12-04) (2026-12-05, merged: backend-vrms #134, auth #101, portal #64)
+  - [ ] Confirm step before Approve on a deletion request (portal, from the open jobs check browser pass)
+- [ ] Verify it: `/check verify profile photo and open jobs check`
+- [ ] Test it: `/test profile photo and open jobs check`
 
 ## Why this order
 

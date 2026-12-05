@@ -1,0 +1,648 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Known fix, F1 a sheet over the ticket</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;650;700;800&amp;family=IBM+Plex+Mono:wght@500;600&amp;display=swap" rel="stylesheet">
+<style>
+
+body{margin:0;background:#dfe3ea}
+*{box-sizing:border-box}
+a{color:inherit;text-decoration:none}
+button{font:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible{outline:2px solid #1a1f6e;outline-offset:2px}
+.app{width:390px;height:844px;background:#f2f4f8;display:flex;flex-direction:column;overflow:hidden;font-family:Inter,system-ui,sans-serif;color:#0f172a;font-size:15px;line-height:1.4;position:relative}
+.scroll{flex:1;overflow-y:auto;overflow-x:hidden}
+.scroll::-webkit-scrollbar{display:none}
+.mono{font-family:'IBM Plex Mono',ui-monospace,monospace}
+.big{font-size:32px;font-weight:700;letter-spacing:-.025em;line-height:1.1;margin:0}
+.h2{font-size:17px;font-weight:650;letter-spacing:-.01em;margin:0}
+.sub{color:#64748b;font-size:14px}
+.cap{font-size:13px;color:#64748b}
+.plate{font-family:'IBM Plex Mono',ui-monospace,monospace;font-weight:600;font-size:13px;letter-spacing:.02em;height:26px;padding:0 8px;border:1.5px solid #0f172a;border-radius:6px;background:#fff;color:#0f172a;display:inline-flex;align-items:center;white-space:nowrap;flex-shrink:0}
+.plate.inv{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.55);color:#fff}
+.card{background:#fff;border-radius:20px;box-shadow:0 1px 2px rgba(15,20,69,.05),0 0 0 1px rgba(15,20,69,.045)}
+.clamp1{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.clamp2{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.tap{transition:transform .12s ease,background .15s}
+.tap:active{transform:scale(.97)}
+.btn{height:52px;border-radius:16px;border:0;font-weight:650;font-size:16px;display:flex;align-items:center;justify-content:center;gap:8px;width:100%}
+.gold{background:#e8b800;color:#0f1445}
+.navy{background:#1a1f6e;color:#fff}
+.soft{background:#eef0f6;color:#1a1f6e}
+.tag{display:inline-flex;align-items:center;gap:5px;height:24px;padding:0 9px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap}
+.t-late{background:#fde8e6;color:#b42318}
+.t-soon{background:#fdf2d0;color:#7a4a00}
+.t-back{background:#fdf2d0;color:#7a4a00}
+.t-calm{background:#eef0f6;color:#475569}
+.truckbox .t-calm{background:#fff}
+.pillseg{display:flex;background:#e6e9f1;border-radius:999px;padding:4px;height:44px}
+.pillseg button{flex:1;border:0;background:transparent;border-radius:999px;font-size:14px;font-weight:600;color:#5b6779;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.pillseg button.on{background:#fff;color:#0f172a;box-shadow:0 1px 3px rgba(15,20,69,.12)}
+.pillseg i{font-style:normal;font-size:12px;color:#94a3b8}
+.searchpill{height:44px;border-radius:14px;background:#e6e9f1;display:flex;align-items:center;gap:8px;padding:0 14px;color:#64748b;font-size:15px}
+.searchpill input{border:0;outline:0;background:transparent;font:inherit;color:#0f172a;flex:1;min-width:0}
+.offpill{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 12px;border-radius:999px;background:#0f1445;color:#fff;font-size:13px;font-weight:600}
+/* new shell */
+.btabs{display:flex;background:#fff;border-top:1px solid #e6e9f1;height:72px;padding:6px 4px 10px;flex-shrink:0}
+.btabs button{flex:1;min-width:0;border:0;background:transparent;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;white-space:nowrap;letter-spacing:-.01em;font-weight:500;color:#64748b;position:relative}
+.btabs .ic{width:56px;height:30px;border-radius:999px;display:flex;align-items:center;justify-content:center}
+.btabs button.on{color:#1a1f6e;font-weight:650}
+.btabs button.on .ic{background:#e3e6f3}
+.btabs .bdg{position:absolute;top:0;left:50%;margin-left:6px;min-width:18px;height:18px;border-radius:999px;background:#b42318;color:#fff;font-size:10px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;padding:0 5px;border:2px solid #fff}
+/* current shell (VMMS's) */
+.hd{display:flex;align-items:center;gap:4px;padding:10px 16px 8px;background:#fff;border-bottom:1px solid #e2e8f0;flex-shrink:0}
+.hd img{width:45px;height:45px;border-radius:6px}
+.hd-t{font-size:16px;font-weight:800;color:#1a1f6e;line-height:1.2}
+.hd-n{font-size:12px;font-weight:700;color:#64748b;margin-top:2px;line-height:1.2}
+.hd-r{font-size:11px;color:#64748b;margin-top:1px;line-height:1.2}
+.hd-s{width:36px;height:36px;border-radius:10px;border:1px solid #dbeafe;background:#fff;display:inline-flex;align-items:center;justify-content:center;margin-left:auto}
+.tb{display:flex;gap:6px;background:#fff;border-bottom:1px solid #e2e8f0;padding:4px 9px;flex-shrink:0}
+.tb button{flex:1;min-height:48px;border-radius:9px;border:0;background:transparent;display:inline-flex;align-items:center;justify-content:center;position:relative}
+.tb button.on{background:#1a1f6e}
+.tb .bdg{position:absolute;top:6px;left:50%;margin-left:4px;min-width:17px;height:17px;border-radius:999px;background:#b42318;color:#fff;font-size:10px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;padding:0 4px}
+@media (prefers-reduced-motion: reduce){*{transition-duration:1ms!important}}
+
+.topbar{display:flex;align-items:center;gap:4px;height:56px;padding:0 8px;background:#f2f4f8;flex-shrink:0}
+.iconbtn{width:44px;height:44px;border-radius:999px;border:0;background:transparent;display:inline-flex;align-items:center;justify-content:center;color:#0f172a}
+.iconbtn:active{background:#e6e9f1}
+.bar{flex-shrink:0;background:#fff;border-top:1px solid #e6e9f1;padding:10px 16px 14px;display:flex;flex-direction:column;gap:8px}
+.bar .row{display:flex;gap:10px}
+.bbtn{height:52px;border-radius:16px;border:0;font-weight:650;font-size:16px;display:flex;align-items:center;justify-content:center;gap:8px;flex:1}
+.bbtn.navy{background:#1a1f6e;color:#fff}
+.bbtn.soft{background:#eef0f6;color:#1a1f6e}
+.bbtn.line{background:#fff;color:#0f172a;box-shadow:inset 0 0 0 1.5px #d5dae4}
+.barnote{font-size:13px;color:#7a4a00;display:flex;align-items:center;gap:6px;justify-content:center}
+.step{display:flex;align-items:flex-start;gap:12px;padding:11px 16px;min-height:48px}
+.box{width:26px;height:26px;border-radius:8px;border:2px solid #c3c9d6;flex-shrink:0;display:flex;align-items:center;justify-content:center;background:#fff;margin-top:-1px}
+.box.on{background:#1a1f6e;border-color:#1a1f6e}
+.box.off{background:#f2f4f8;border-color:#dde2ea}
+.step .t{font-size:15px;line-height:1.35;padding-top:2px}
+.step.done .t{color:#64748b}
+.step.next .t{font-weight:600}
+.nextdot{font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#1a1f6e;background:#e3e6f3;border-radius:999px;padding:2px 8px;margin-left:6px;vertical-align:2px}
+.ph{border-radius:14px;background:linear-gradient(135deg,#cfd5df,#aab3c2);position:relative;overflow:hidden;flex-shrink:0;display:flex;align-items:flex-end;padding:6px}
+.ph span{font-size:11px;font-weight:600;color:#fff;background:rgba(15,20,69,.45);border-radius:999px;padding:1px 7px}
+.ph.add{background:#fff;box-shadow:inset 0 0 0 1.5px #d5dae4;align-items:center;justify-content:center;flex-direction:column;gap:4px;color:#1a1f6e;font-size:12px;font-weight:600}
+.ph.need{box-shadow:inset 0 0 0 1.5px #e8b800;background:#fffbeb;color:#7a4a00}
+.sec{font-size:13px;font-weight:650;color:#475569;letter-spacing:.01em;padding:20px 20px 8px;display:flex;align-items:center;gap:8px}
+.kv{display:flex;align-items:center;gap:12px;padding:13px 16px;font-size:15px}
+.kv .k{color:#64748b;width:84px;flex-shrink:0;font-size:14px}
+.chipbtn{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 12px;border-radius:999px;background:#eef0f6;color:#1a1f6e;font-size:13px;font-weight:600;border:0}
+.st{display:inline-flex;align-items:center;height:26px;padding:0 10px;border-radius:999px;font-size:13px;font-weight:600;white-space:nowrap}
+.st-work{background:#e3e6f3;color:#1a1f6e}.st-wait{background:#eef0f6;color:#475569}.st-ver{background:#ede9fe;color:#5b21b6}
+.likely{height:6px;border-radius:999px;background:#e6e9f1;overflow:hidden;width:64px;flex-shrink:0}
+.likely i{display:block;height:100%;background:#1a1f6e;border-radius:999px}
+.sheetbg{position:absolute;inset:0;background:rgba(15,20,69,.38);display:flex;align-items:flex-end;z-index:5}
+.sheet{background:#fff;width:100%;border-radius:24px 24px 0 0;padding:8px 8px 18px}
+.grab{width:36px;height:4px;border-radius:999px;background:#d5dae4;margin:4px auto 10px}
+.mi{display:flex;align-items:center;gap:14px;height:56px;padding:0 14px;border-radius:14px;font-size:16px;font-weight:550}
+.mi:active{background:#f2f4f8}
+.mi .ic{width:40px;height:40px;border-radius:12px;background:#eef0f6;display:flex;align-items:center;justify-content:center}
+.utabs{display:flex;padding:0 20px;border-bottom:1px solid #e3e7ee;background:#f2f4f8;position:sticky;top:0;z-index:2}
+.utabs button{border:0;background:transparent;height:46px;padding:0;margin-right:24px;font-size:15px;font-weight:500;color:#64748b;box-shadow:inset 0 -3px 0 transparent;display:inline-flex;align-items:center;gap:6px}
+.utabs button.on{color:#0f172a;font-weight:650;box-shadow:inset 0 -3px 0 #1a1f6e}
+.utabs i{font-style:normal;font-size:12px;color:#94a3b8}
+.offline{display:flex;align-items:center;gap:8px;margin:0 16px 4px;padding:10px 14px;border-radius:14px;background:#0f1445;color:#fff;font-size:14px;font-weight:550}
+
+.lrow{display:flex;align-items:center;gap:14px;padding:12px 16px;min-height:72px;width:100%;border:0;background:#fff;text-align:left;color:inherit}
+.lrow:active{background:#f5f6fa}
+.pl{font-family:'IBM Plex Mono',ui-monospace,monospace;font-weight:650;font-size:15px;letter-spacing:.01em}
+.due{display:inline-flex;align-items:center;height:26px;padding:0 9px;border-radius:999px;font-size:13px;font-weight:650;white-space:nowrap}
+.due.late{background:#fde8e6;color:#b42318}.due.soon{background:#fdf2d0;color:#7a4a00}
+.duet{font-size:13px;color:#64748b;font-weight:500;white-space:nowrap}
+.pri{font-size:11px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;border-radius:6px;padding:2px 6px}
+.pri.crit{background:#b42318;color:#fff}.pri.high{background:#fdf2d0;color:#7a4a00}
+.sk{background:linear-gradient(90deg,#e8ebf1 0%,#f3f5f9 50%,#e8ebf1 100%);background-size:200% 100%;animation:sh 1.4s linear infinite;border-radius:8px}
+@keyframes sh{from{background-position:200% 0}to{background-position:-200% 0}}
+.toast{position:absolute;left:16px;right:16px;bottom:118px;background:#0f1445;color:#fff;border-radius:14px;padding:12px 14px;font-size:14px;font-weight:550;display:flex;align-items:center;gap:10px;box-shadow:0 8px 24px rgba(15,20,69,.25);z-index:4;animation:rise .18s cubic-bezier(.2,.8,.2,1)}
+@keyframes rise{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.stepb{display:flex;align-items:flex-start;gap:12px;padding:11px 16px;min-height:48px;width:100%;border:0;background:transparent;text-align:left;font:inherit;color:inherit}
+.stepb:active{background:#f5f6fa}
+.tl{position:relative;padding-left:44px}
+.tl:before{content:'';position:absolute;left:27px;top:24px;bottom:30px;width:2px;background:#e6e9f1}
+.tli{position:relative;display:flex;gap:12px;padding:10px 16px 10px 6px;align-items:flex-start}
+.tli .dot{position:absolute;left:-28px;top:12px;width:24px;height:24px;border-radius:999px;background:#fff;box-shadow:0 0 0 2px #e6e9f1;display:flex;align-items:center;justify-content:center}
+@media (prefers-reduced-motion: reduce){.sk{animation:none}.toast{animation:none}}
+
+.aicard{background:#fff;border-radius:20px;box-shadow:0 0 0 1px rgba(26,31,110,.14),0 1px 2px rgba(15,20,69,.05);overflow:hidden}
+.conf{display:inline-flex;align-items:center;height:22px;padding:0 8px;border-radius:999px;font-size:12px;font-weight:650;background:#eef0f6;color:#334155}
+.safety{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:12px;background:#fff4e5;color:#7a2e0e;font-size:14px;line-height:1.4}
+.ailab{font-size:12px;font-weight:650;color:#64748b;letter-spacing:.02em;margin:14px 0 6px}
+.li{display:flex;gap:10px;align-items:flex-start;font-size:15px;padding:4px 0}
+.li .n{width:22px;height:22px;border-radius:999px;background:#eef0f6;color:#1a1f6e;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px}
+.partchip{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px;border-radius:999px;background:#f2f4f8;font-size:14px;font-weight:550}
+.hrow{display:flex;gap:12px;padding:12px 16px;align-items:flex-start}
+
+.utabs i{color:#5b6779}
+.cap{color:#5b6779}
+.duet{color:#5b6779}
+.srow{display:flex;align-items:center;gap:12px;padding:12px 16px;min-height:64px;background:#fff}
+.srow:active{background:#f5f6fa}
+mark{background:#fdf2d0;color:inherit;border-radius:3px;padding:0 1px}
+
+.trk{display:flex;align-items:flex-start;margin:14px 0 4px}
+.trk .st{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;position:relative;font-size:12px;font-weight:600;color:#5b6779;text-align:center;height:auto;padding:0;background:none;border-radius:0}
+.trk .st:before{content:'';position:absolute;top:9px;left:-50%;right:50%;height:2px;background:#e6e9f1}
+.trk .st:first-child:before{display:none}
+.trk .st.ok:before,.trk .st.now:before{background:#1a1f6e}
+.trk .d{width:20px;height:20px;border-radius:999px;background:#fff;box-shadow:inset 0 0 0 2px #d5dae4;position:relative;z-index:1;display:flex;align-items:center;justify-content:center}
+.trk .ok .d{background:#1a1f6e;box-shadow:none}
+.trk .now .d{box-shadow:inset 0 0 0 2px #1a1f6e}
+.trk .now .d:after{content:'';width:8px;height:8px;border-radius:999px;background:#1a1f6e}
+.trk .now{color:#1a1f6e}
+.ini2{width:28px;height:28px;border-radius:999px;background:#e3e6f3;color:#1a1f6e;font-size:12px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0}
+.seg2{display:flex;background:#e6e9f1;border-radius:999px;padding:3px;height:40px}
+.seg2 button{flex:1;border:0;background:transparent;border-radius:999px;font-size:14px;font-weight:600;color:#5b6779}
+.seg2 button.on{background:#fff;color:#0f172a;box-shadow:0 1px 3px rgba(15,20,69,.12)}
+.rail{position:relative;padding-left:28px}
+.rail:before{content:'';position:absolute;left:9px;top:8px;bottom:8px;width:2px;background:#e6e9f1}
+.rdot{position:absolute;left:-28px;top:4px;width:20px;height:20px;border-radius:999px;background:#fff;box-shadow:inset 0 0 0 2px #c3c9d6}
+.rdot.hot{box-shadow:none;background:#e8b800}
+.same{display:inline-flex;align-items:center;height:22px;padding:0 8px;border-radius:999px;background:#fdf2d0;color:#7a4a00;font-size:12px;font-weight:650}
+.cat{display:inline-flex;align-items:center;height:22px;padding:0 8px;border-radius:999px;background:#eef0f6;color:#475569;font-size:12px;font-weight:600}
+
+.thumb{width:52px;height:52px;border-radius:12px;background:linear-gradient(135deg,#cfd5df,#aab3c2);flex-shrink:0;position:relative;display:flex;align-items:flex-end;justify-content:flex-end;padding:4px}
+.thumb b{font-size:10px;font-weight:700;color:#fff;background:rgba(15,20,69,.5);border-radius:999px;padding:0 5px;line-height:16px}
+.kind{display:inline-flex;align-items:center;height:22px;padding:0 8px;border-radius:999px;font-size:12px;font-weight:650}
+.kind.v{background:#e3e6f3;color:#1a1f6e}.kind.t{background:#fdf2d0;color:#7a4a00}
+.opt{display:flex;align-items:center;gap:12px;width:100%;min-height:64px;padding:10px 14px;border:0;background:#fff;border-radius:14px;text-align:left;font:inherit;color:inherit;box-shadow:inset 0 0 0 1.5px #e3e7ee}
+.opt.on{box-shadow:inset 0 0 0 2px #1a1f6e;background:#f7f8fc}
+.radio{width:22px;height:22px;border-radius:999px;box-shadow:inset 0 0 0 2px #c3c9d6;flex-shrink:0;display:flex;align-items:center;justify-content:center}
+.opt.on .radio{box-shadow:inset 0 0 0 2px #1a1f6e}
+.opt.on .radio:after{content:'';width:12px;height:12px;border-radius:999px;background:#1a1f6e}
+.free{color:#166534;font-weight:600}.busy{color:#7a4a00;font-weight:600}
+.ta{width:100%;min-height:104px;border-radius:14px;border:0;box-shadow:inset 0 0 0 1.5px #d5dae4;padding:12px 14px;font:inherit;font-size:15px;line-height:1.45;color:#0f172a;resize:none;background:#fff}
+.ta:focus{outline:0;box-shadow:inset 0 0 0 2px #1a1f6e}
+.fld{width:100%;height:52px;border-radius:14px;border:0;box-shadow:inset 0 0 0 1.5px #d5dae4;padding:0 14px;font:inherit;font-size:16px;color:#0f172a;background:#fff}
+.sheet h3{font-size:19px;font-weight:700;letter-spacing:-.01em;margin:0}
+.prog{display:flex;gap:4px;flex:1}
+.prog span{flex:1;height:4px;border-radius:999px;background:#e3e6f3}
+.prog span.on{background:#1a1f6e}
+.hero{margin:4px 16px 0;border-radius:22px;background:#0f1445;color:#fff;padding:18px 18px 16px;position:relative;overflow:hidden}
+.reason{padding:12px 14px;border-radius:14px;background:#f5f6fa}
+.utabs i.nbadge{min-width:20px;height:20px;border-radius:999px;background:#1a1f6e;color:#fff;font-size:11px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;padding:0 6px}
+
+.fset{padding:14px;border-radius:16px;background:#f5f6fa}
+.lab{font-size:13px;font-weight:600;color:#475569;display:block;margin:12px 0 6px}
+.ta2{width:100%;min-height:88px;border-radius:12px;border:0;box-shadow:inset 0 0 0 1.5px #d5dae4;padding:10px 12px;font:inherit;font-size:15px;line-height:1.45;color:#0f172a;resize:none;background:#fff}
+.ta2:focus{outline:0;box-shadow:inset 0 0 0 2px #1a1f6e}
+.ta2.bad{box-shadow:inset 0 0 0 2px #b42318}
+.err{font-size:13px;color:#b42318;font-weight:550;display:flex;gap:6px;align-items:center;margin-top:6px}
+.cnt{font-size:12px;color:#5b6779;text-align:right;margin-top:6px;white-space:nowrap}
+.step3{display:flex;align-items:center;gap:0;height:44px;border-radius:12px;background:#fff;box-shadow:inset 0 0 0 1.5px #d5dae4;overflow:hidden;width:156px}
+.step3 button{width:44px;height:44px;border:0;background:transparent;display:flex;align-items:center;justify-content:center}
+.step3 button:active{background:#eef0f6}
+.step3 input{flex:1;min-width:0;border:0;text-align:center;font:inherit;font-size:16px;font-weight:600;color:#0f172a;background:transparent;outline:0}
+.sw{width:48px;height:28px;border-radius:999px;border:0;background:#c3c9d6;position:relative;flex-shrink:0;transition:background .15s}
+.sw:after{content:'';position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:999px;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.2);transition:transform .15s}
+.sw.on{background:#1a1f6e}.sw.on:after{transform:translateX(20px)}
+.okrow{display:flex;align-items:flex-start;gap:12px;padding:12px 0;border-top:1px solid #eef0f5}
+.okrow:first-child{border-top:0}
+.oki{width:26px;height:26px;border-radius:999px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.oki.ok{background:#dcfce7}.oki.no{background:#fde8e6}
+.viewer{position:absolute;inset:0;background:#05070f;color:#fff;display:flex;flex-direction:column;z-index:6}
+.vph{flex:1;margin:0;display:flex;align-items:center;justify-content:center;position:relative}
+.vph .img{width:100%;height:420px;background:linear-gradient(160deg,#4b5563,#1f2937 60%,#111827);display:flex;align-items:center;justify-content:center}
+.viewer .sheet{color:#0f172a}
+.vbtn{width:44px;height:44px;border-radius:999px;border:0;background:rgba(255,255,255,.12);display:inline-flex;align-items:center;justify-content:center}
+.vstrip{display:flex;gap:6px;padding:10px 16px 0;overflow-x:auto}
+.vstrip button{width:56px;height:56px;border-radius:10px;border:0;background:linear-gradient(135deg,#6b7280,#374151);flex-shrink:0;position:relative;padding:0}
+.vstrip button.on{box-shadow:0 0 0 2px #e8b800}
+.vstrip i{position:absolute;left:4px;bottom:4px;font-style:normal;font-size:10px;font-weight:700;color:#fff;background:rgba(0,0,0,.45);border-radius:999px;padding:0 5px;line-height:15px}
+.nap{border-radius:16px;background:#fff;box-shadow:0 0 0 1px #f1c4bf;overflow:hidden}
+.nap .hd2{display:flex;align-items:center;gap:10px;padding:12px 14px;background:#fef3f2}
+.nrow{display:flex;align-items:flex-start;gap:12px;padding:12px 14px;border-top:1px solid #f6dcd9}
+
+.rchips{display:flex;flex-wrap:wrap;gap:8px}
+.rchip{height:40px;padding:0 14px;border-radius:999px;border:0;background:#fff;box-shadow:inset 0 0 0 1.5px #d5dae4;color:#334155;font:inherit;font-size:14px;font-weight:600;display:inline-flex;align-items:center;gap:6px}
+.rchip.on{background:#1a1f6e;color:#fff;box-shadow:none}
+.pend{border-radius:16px;background:#fff;box-shadow:0 0 0 1px #e3e7ee;padding:14px 16px}
+.pend .ico{width:36px;height:36px;border-radius:12px;background:#e3e6f3;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.pend.wait .ico{background:#eef0f6}
+.rowpick{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;padding:10px 14px;border:0;border-radius:14px;background:#fff;box-shadow:inset 0 0 0 1.5px #d5dae4;font:inherit;text-align:left;color:#0f172a}
+.lrad{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;padding:10px 16px;border:0;background:#fff;font:inherit;text-align:left;color:#0f172a;border-top:1px solid #eef0f5}
+.lrad:first-child{border-top:0}
+.lrad.on .radio{box-shadow:inset 0 0 0 2px #1a1f6e}
+.lrad.on .radio:after{content:'';width:12px;height:12px;border-radius:999px;background:#1a1f6e}
+.busy{color:#7a4a00;font-weight:600}
+
+.stepb .t{flex:1;min-width:0}
+.tag{display:inline-flex;align-items:center;height:20px;padding:0 7px;border-radius:999px;background:#eef0f6;color:#475569;font-size:11px;font-weight:650;margin-left:6px;vertical-align:1px;letter-spacing:.01em}
+.srow{display:flex;align-items:flex-start;border-top:1px solid #f1f3f7}
+.srow:first-child{border-top:0}
+.sdots{width:40px;height:44px;border:0;background:transparent;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-right:4px;border-radius:12px}
+.sdots:active{background:#f2f4f8}
+.addrow{display:flex;align-items:center;gap:12px;width:100%;min-height:48px;padding:0 16px;border:0;border-top:1px solid #f1f3f7;background:transparent;font:inherit;font-size:15px;font-weight:600;color:#1a1f6e;text-align:left}
+.addrow .pbox{width:26px;height:26px;border-radius:8px;border:2px dashed #b9c0d0;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.limit{display:flex;align-items:center;gap:8px;padding:12px 16px 4px;font-size:13px;color:#64748b;border-top:1px solid #f1f3f7}
+.banner{margin:2px 12px 8px;padding:10px 12px;border-radius:12px;display:flex;gap:10px;align-items:flex-start;font-size:14px;line-height:1.4}
+.banner.wait{background:#f2f4f8;color:#334155}
+.banner.warn{background:#fff8e1;color:#5c3800;box-shadow:0 0 0 1px #f5dc8a}
+.banner b{font-weight:650;display:block}
+.lnk{border:0;background:transparent;padding:0;font:inherit;font-weight:650;color:#1a1f6e;font-size:14px}
+.toast .tundo{border:0;background:transparent;color:#e8b800;font:inherit;font-weight:700;font-size:14px;padding:6px 4px;margin:-6px 0}
+.mini{width:20px;height:20px;border-radius:6px;flex-shrink:0;display:flex;align-items:center;justify-content:center;margin-top:10px}
+.mini.on{background:#1a1f6e}.mini.off{box-shadow:inset 0 0 0 2px #c3c9d6}
+/* E1 */
+.card.editing{box-shadow:0 0 0 2px #1a1f6e,0 8px 24px rgba(15,20,69,.10)}
+.dim{opacity:.45;pointer-events:none}
+.erow1{display:flex;align-items:flex-start;gap:8px;padding:6px 8px 6px 14px}
+.einput{width:100%;min-width:0;display:block;border:0;border-radius:10px;background:#f5f6fa;padding:9px 10px;font:inherit;font-size:15px;line-height:1.35;color:#0f172a;resize:none;field-sizing:content;min-height:40px}
+.einput:focus{outline:0;box-shadow:inset 0 0 0 2px #1a1f6e;background:#fff}
+.einput.bad{box-shadow:inset 0 0 0 2px #b42318;background:#fff}
+.arrs{display:flex;flex-direction:column;flex-shrink:0}
+.arr{width:34px;height:22px;border:0;background:transparent;border-radius:8px;display:flex;align-items:center;justify-content:center}
+.arr:active{background:#eef0f6}
+.xbtn{width:36px;height:44px;border:0;background:transparent;border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.ehint{font-size:12px;font-weight:600;margin:4px 0 0 2px;display:flex;gap:6px;align-items:center}
+.ehint.lose{color:#7a4a00}.ehint.bad{color:#b42318}
+.efoot{display:flex;gap:10px;padding:10px 12px 2px}
+.efoot .bbtn{height:48px;font-size:15px}
+.cntr{font-family:'IBM Plex Mono',monospace;font-size:12px;font-weight:600;color:#5b6779}
+/* E2 */
+.erow{display:flex;align-items:center;gap:6px;min-height:58px;padding:6px 8px 6px 0;background:#fff;border-top:1px solid #f1f3f7;position:relative}
+.erow:first-child{border-top:0}
+.erow.drag{box-shadow:0 10px 28px rgba(15,20,69,.20),0 0 0 1px rgba(15,20,69,.06);z-index:3;border-radius:14px;border-top-color:transparent;transform:scale(1.02)}
+.grip{width:40px;height:48px;border:0;background:transparent;display:flex;align-items:center;justify-content:center;touch-action:none;cursor:grab;flex-shrink:0}
+.erow .body{flex:1;min-width:0;border:0;background:transparent;text-align:left;font:inherit;color:inherit;padding:6px 0;display:flex;gap:10px;align-items:flex-start}
+.erow .body .mini{margin-top:1px}
+.savebar{padding:10px 16px 18px;background:#fff;border-top:1px solid #e6e9f1;flex-shrink:0}
+.ta3{width:100%;min-height:96px;border-radius:12px;border:0;box-shadow:inset 0 0 0 1.5px #d5dae4;padding:10px 12px;font:inherit;font-size:16px;line-height:1.45;color:#0f172a;resize:none;background:#fff}
+.ta3:focus{outline:0;box-shadow:inset 0 0 0 2px #1a1f6e}
+.ta3.bad{box-shadow:inset 0 0 0 2px #b42318}
+.seg3{display:flex;gap:8px;margin-top:12px}
+.seg3 button{flex:1;height:44px;border-radius:12px;border:0;background:#eef0f6;color:#1a1f6e;font:inherit;font-size:14px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:6px}
+.danger{color:#b42318 !important}
+.mi.off{opacity:.4;pointer-events:none}
+.seg3 button.off{opacity:.4;pointer-events:none}
+
+.spill{display:inline-flex;align-items:center;height:28px;padding:0 12px;border-radius:999px;font-size:14px;font-weight:650;white-space:nowrap}
+.spill.nav{background:#e3e6f3;color:#1a1f6e}.spill.amb{background:#fdf2d0;color:#7a4a00}
+.hdue{font-size:14px;font-weight:600;color:#475569;white-space:nowrap}
+.hdue.late{color:#b42318}.hdue.soon{color:#7a4a00}
+.dchip{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 10px;border-radius:999px;font-size:13px;font-weight:650;background:#eef0f6;color:#334155;white-space:nowrap}
+.dchip.late{background:#fde8e6;color:#b42318}.dchip.soon{background:#fdf2d0;color:#7a4a00}
+.tbt{position:absolute;left:0;right:0;top:0;height:56px;display:flex;align-items:center;justify-content:center;gap:8px;pointer-events:none;opacity:0;transform:translateY(4px);transition:opacity .16s ease,transform .16s ease}
+.tbt.show{opacity:1;transform:none}
+.topbar{position:relative}
+.topbar.col{background:#fff;box-shadow:0 1px 0 #e6e9f1}
+.segbar{display:flex;gap:3px;margin:14px 0 8px}
+.segbar span{flex:1;height:8px;border-radius:999px;background:#e1e5ee}
+.segbar span.on{background:#1a1f6e}
+.segbar span.gap{margin-left:7px}
+.hd3 .trk{margin:16px 0 2px}
+.hd3 .trk .st{font-size:12px}
+.hd3 .now .sub2{display:block;font-family:'IBM Plex Mono',monospace;font-size:11px;font-weight:600;color:#1a1f6e;margin-top:1px}
+.hd3 .now.amb{color:#7a4a00}.hd3 .now.amb .d{box-shadow:inset 0 0 0 2px #b7791f}.hd3 .now.amb .d:after{background:#b7791f}
+@media (prefers-reduced-motion: reduce){.tbt{transition:none}}
+
+.sgl{display:flex;align-items:center;gap:8px;margin:8px 16px 0;padding:0;border:0;background:transparent;font:inherit;font-size:14px;font-weight:600;color:#1a1f6e;min-height:36px;text-align:left}
+.sgdone{display:flex;align-items:center;gap:8px;margin:8px 16px 0;font-size:13px;font-weight:600;color:#166534}
+.sgdone.wait{color:#475569}
+.ask{margin:10px 12px 0;padding:12px 14px;border-radius:14px;background:#f5f3ff;box-shadow:0 0 0 1px #e4defc}
+.ask b{display:block;font-size:15px;font-weight:650;color:#3b1d8f}
+.ask p{margin:2px 0 0;font-size:14px;color:#4c3a8f;line-height:1.4}
+.ask .row{display:flex;gap:8px;margin-top:10px}
+.ask .row button{height:40px;border-radius:12px;border:0;font:inherit;font-size:14px;font-weight:650;padding:0 14px}
+.ask .go{background:#1a1f6e;color:#fff}.ask .no{background:transparent;color:#4c3a8f}
+.ipick{display:flex;align-items:center;gap:12px;width:100%;min-height:64px;padding:10px 14px;border:0;border-radius:14px;background:#f5f6fa;font:inherit;text-align:left;color:#0f172a}
+.fsec{font-size:13px;font-weight:650;color:#475569;margin:20px 4px 8px;display:flex;gap:8px;align-items:baseline}
+.fin{width:100%;height:48px;border-radius:12px;border:0;box-shadow:inset 0 0 0 1.5px #d5dae4;padding:0 12px;font:inherit;font-size:16px;color:#0f172a;background:#fff}
+.fin:focus{outline:0;box-shadow:inset 0 0 0 2px #1a1f6e}
+.ckrow{display:flex;align-items:flex-start;gap:12px;width:100%;min-height:48px;padding:11px 14px;border:0;border-top:1px solid #f1f3f7;background:#fff;font:inherit;text-align:left;color:#0f172a}
+.ckrow:first-child{border-top:0}
+.ckrow .cb{width:24px;height:24px;border-radius:7px;box-shadow:inset 0 0 0 2px #c3c9d6;flex-shrink:0;display:flex;align-items:center;justify-content:center}
+.ckrow.on .cb{background:#1a1f6e;box-shadow:none}
+.prev{white-space:pre-wrap;font-size:14px;line-height:1.5;color:#334155;background:#f5f6fa;border-radius:12px;padding:12px 14px;max-height:180px;overflow:auto;font-family:inherit}
+.over{position:absolute;inset:0;z-index:6;background:#f2f4f8;display:flex;flex-direction:column}
+.kindtag{display:inline-flex;align-items:center;height:22px;padding:0 8px;border-radius:999px;background:#e3e6f3;color:#1a1f6e;font-size:12px;font-weight:650}
+
+.revrow{padding:12px 16px;border-top:1px solid #f1f3f7}.revrow:first-child{border-top:0}
+.pcard{padding:14px;border-radius:16px;background:#fff;box-shadow:0 0 0 1px #e3e7ee}
+.pcard.offc{opacity:.6}
+.pcard .why{font-size:13px;font-weight:650;color:#4c3a8f;display:flex;gap:6px;align-items:center}
+.pcard .dr{white-space:pre-wrap;font-size:14px;line-height:1.45;color:#334155;margin-top:8px;display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden}
+.tgl{width:48px;height:28px;border-radius:999px;border:0;background:#cfd5e1;position:relative;flex-shrink:0;padding:0}
+.tgl:after{content:'';position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:999px;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.2);transition:transform .15s ease}
+.tgl.on{background:#1a1f6e}.tgl.on:after{transform:translateX(20px)}
+.fhrs{width:120px}
+.sheetbg{z-index:7}
+.toast{z-index:8}
+.prog{flex:1;display:flex;gap:6px}.prog span{flex:1;height:4px;border-radius:999px;background:#e1e5ee}.prog span.on{background:#1a1f6e}
+@media (prefers-reduced-motion: reduce){.tgl:after{transition:none}}
+
+.kfrow{display:flex;align-items:center;gap:10px;margin:6px 12px 0;padding:10px 12px;border-radius:12px;background:#f5f6fa;border:0;width:calc(100% - 24px);text-align:left;font:inherit;color:#0f172a}
+.kfrow:active{background:#eceff5}
+.kf-sm{display:inline-flex;align-items:center;gap:4px;height:22px;padding:0 8px;border-radius:999px;background:#fdf2d0;color:#7a4a00;font-size:12px;font-weight:650;flex-shrink:0}
+.kf-safe{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:14px;background:#fdf2d0;color:#4a3000;font-size:14px;line-height:1.45}
+.kf-safe b{display:block;font-weight:700;margin-bottom:1px}
+.kf-truck{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:14px;background:#e9ebf6;color:#1e2350;font-size:14px;line-height:1.45}
+.kf-truck b{display:block;font-weight:700;margin-bottom:1px}
+.kf-h{font-size:15px;font-weight:700;color:#0f172a;margin:22px 0 10px;letter-spacing:-.005em}
+.kf-chips{display:flex;flex-wrap:wrap;gap:8px}
+.kf-chip{display:inline-flex;align-items:center;min-height:34px;padding:0 12px;border-radius:999px;background:#fff;box-shadow:inset 0 0 0 1px #dfe3ec;font-size:14px;color:#0f172a}
+.kf-p{font-size:15px;line-height:1.5;color:#334155;margin:0}
+.kf-step{display:flex;gap:12px;align-items:flex-start;padding:7px 0}
+.kf-n{width:26px;height:26px;border-radius:999px;background:#e3e6f3;color:#1a1f6e;font:600 13px 'IBM Plex Mono',monospace;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.kf-n.add{background:#fff;box-shadow:inset 0 0 0 1.5px #c9cfdc;color:#475569}
+.kf-st{font-size:15px;line-height:1.4;padding-top:2px}
+.kf-st.old{color:#64748b}
+.kf-diff{display:flex;gap:6px;align-items:flex-start;font-size:13px;line-height:1.4;color:#475569;margin-top:3px}
+.kf-diff b{font-weight:650;color:#1a1f6e}
+.kf-stats{display:flex;background:#fff;border-radius:16px;box-shadow:0 0 0 1px rgba(15,20,69,.06)}
+.kf-stats>div{flex:1;padding:12px 14px;border-left:1px solid #eef0f5}.kf-stats>div:first-child{border-left:0}
+.kf-stats .v{font:650 20px 'IBM Plex Mono',monospace;letter-spacing:-.02em}
+.kf-stats .l{font-size:12px;color:#64748b;margin-top:2px;line-height:1.3}
+.kf-rep{display:flex;align-items:center;gap:10px;padding:11px 0;border-top:1px solid #eef0f5}.kf-rep:first-child{border-top:0}
+.kf-me{display:inline-flex;align-items:center;height:22px;padding:0 8px;border-radius:999px;background:#1a1f6e;color:#fff;font-size:12px;font-weight:650}
+.kf-sg{display:flex;flex-direction:column;gap:10px;padding:14px;border-radius:16px;background:#fff;box-shadow:0 0 0 1px rgba(15,20,69,.06)}
+.kf-sg .bbtn{height:46px;font-size:15px;flex:none;width:100%}
+.bbtn.line{background:#fff;box-shadow:inset 0 0 0 1.5px #d5dae4;color:#1a1f6e}
+.kf-scroll{flex:1;overflow:auto;padding:0 16px 22px}
+.kf-fold{display:flex;align-items:center;gap:10px;width:100%;border:0;background:#f5f6fa;border-radius:14px;padding:12px 14px;margin-top:22px;text-align:left;font:inherit;color:#0f172a}
+.kf-panel{margin:6px 12px 0;padding:12px 14px 14px;border-radius:14px;background:#f5f6fa}
+.kf-panel .kf-h{margin:16px 0 8px;font-size:14px}
+.kf-strip{display:flex;gap:8px;align-items:flex-start;margin:2px 12px 6px;padding:9px 12px;border-radius:12px;background:#fdf2d0;color:#4a3000;font-size:13.5px;line-height:1.4}
+.kf-was{display:block;font-size:13px;color:#64748b;font-weight:400;margin-top:2px}
+.kf-was s{text-decoration-color:#94a3b8}
+.kf-swrow{display:flex;align-items:center;gap:12px;margin-top:16px;padding-top:12px;border-top:1px solid #e3e7ee}
+.kf-gone{display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;padding:36px 12px}
+.kf-gone .ic{width:48px;height:48px;border-radius:16px;background:#eef0f6;display:flex;align-items:center;justify-content:center}
+
+</style>
+</helmet>
+<sc-if value="{{inTicket}}" hint-placeholder-val="{{ true }}"><div class="app"><div class="topbar {{tbCls}}"><div class="tbt {{colCls}}" aria-hidden="true"><span class="pl" style="font-size:16px">NDG 5821</span><span class="mono" style="font-size:13px;font-weight:600;color:#64748b">{{hCount}}</span></div><button type="button" class="iconbtn" onClick="{{goBack}}" style="width:auto;padding:0 12px 0 4px;gap:2px;font-weight:600;color:#1a1f6e" aria-label="Back"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#1a1f6e" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="m15 18-6-6 6-6"/></svg>Repairs</button><span style="flex:1"></span><button type="button" class="iconbtn" onClick="{{openMore}}" aria-label="More"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#0f172a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg></button></div><div class="scroll" onScroll="{{onScroll}}"><div style="padding:4px 16px 14px"><div class="card hd3" style="padding:14px 14px 12px"><div style="display:flex;align-items:center;gap:10px"><span class="pl" style="font-size:24px">NDG 5821</span><span class="pri high">High</span><span style="flex:1"></span><span class="dchip {{hDueCls}}"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>{{hDue}}</span></div><div class="trk" aria-label="Where this job is"><div class="st ok"><span class="d"><svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="M20 6 9 17l-5-5"/></svg></span>Assigned</div><div class="st {{hNowCls}}"><span class="d"></span><span>{{hSt}}<span class="sub2">{{hCount}} steps</span></span></div><div class="st"><span class="d"></span>Verification</div><div class="st"><span class="d"></span>Closed</div></div></div></div><div class="utabs" role="tablist"><button type="button" class="on">Work</button><button type="button">Photos <i>2</i></button><button type="button">Info</button><button type="button">History</button></div><div style="padding:14px 16px 24px;display:flex;flex-direction:column;gap:12px"><button type="button" class="card tap" style="border:0;width:100%;text-align:left;display:flex;align-items:center;gap:12px;padding:12px 14px"><span style="width:36px;height:36px;border-radius:12px;background:#e3e6f3;display:flex;align-items:center;justify-content:center"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1a1f6e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="M9.94 14.06 8 20l-1.94-5.94L0 12l6.06-1.94L8 4l1.94 6.06L16 12z" transform="translate(4 -1) scale(.85)"/><path d="M20 3v4"/><path d="M22 5h-4"/></svg></span><div style="flex:1;min-width:0"><div class="cap" style="font-weight:600">AI diagnosis</div><div class="clamp1" style="font-weight:600">Likely a leaking rear wheel cylinder</div></div><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="m9 18 6-6-6-6"/></svg></button><sc-for list="{{issues}}" as="it" hint-placeholder-count="2"><div class="card" style="overflow:hidden;padding-bottom:12px"><div style="display:flex;align-items:center;gap:10px;padding:12px 12px 4px 16px;min-height:52px"><div style="flex:1;min-width:0;font-size:16px;font-weight:650;line-height:1.3">{{it.title}}</div><span class="mono" style="font-size:13px;font-weight:600;color:#64748b">{{it.cnt}}</span><button type="button" class="iconbtn" style="width:40px;height:40px;background:#f2f4f8;flex-shrink:0" onClick="{{it.onEdit}}" aria-label="Edit steps"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#1a1f6e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="M21.17 6.81a1 1 0 0 0-3.98-3.98L3.84 16.17a2 2 0 0 0-.5.83l-1.32 4.35a.5.5 0 0 0 .62.62l4.35-1.32a2 2 0 0 0 .83-.5z"/></svg></button></div><sc-if value="{{it.pend}}" hint-placeholder-val="{{ false }}"><div class="banner wait"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#475569" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="m2 2 20 20"/><path d="M5.78 5.78A7 7 0 0 0 9 19h8.5a4.5 4.5 0 0 0 1.31-.2"/><path d="M21.53 16.5A4.5 4.5 0 0 0 17.5 10h-1.79A7.01 7.01 0 0 0 10 5.07"/></svg><div><b>Step changes waiting to send</b>Saved on this phone. They send when you're back.</div></div></sc-if><sc-if value="{{it.na}}" hint-placeholder-val="{{ false }}"><div class="banner warn"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#7a4a00" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg><div style="flex:1"><b>Your step changes weren't applied</b>Someone changed these steps before yours were sent. These are the latest.<div style="display:flex;gap:18px;margin-top:8px"><sc-if value="{{notE3}}" hint-placeholder-val="{{ true }}"><button type="button" class="lnk" onClick="{{it.naEdit}}">Edit steps again</button></sc-if><button type="button" class="lnk" style="color:#5c3800" onClick="{{it.naOk}}">OK</button></div></div></div></sc-if><div><sc-for list="{{it.rows}}" as="s" hint-placeholder-count="6"><button type="button" class="stepb" onClick="{{s.onTick}}" aria-pressed="{{s.pressed}}"><sc-if value="{{s.done}}" hint-placeholder-val="{{ false }}"><span class="box on"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="M20 6 9 17l-5-5"/></svg></span></sc-if><sc-if value="{{s.notDone}}" hint-placeholder-val="{{ true }}"><span class="box"></span></sc-if><span class="t" style="font-size:15px;line-height:1.35;padding-top:2px;color:{{s.col}};font-weight:{{s.fw}}">{{s.text}}<sc-if value="{{s.next}}" hint-placeholder-val="{{ false }}"><span class=nextdot>Next</span></sc-if><sc-if value="{{s.hasTag}}" hint-placeholder-val="{{ false }}"><span class=tag>{{s.tag}}</span></sc-if></span></button></sc-for></div><sc-if value="{{it.hasFix}}" hint-placeholder-val="{{ false }}"><button type="button" class="kfrow" onClick="{{it.openFix}}"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#1a1f6e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg><span style="flex:1;min-width:0"><span style="display:flex;align-items:center;gap:8px;font-size:13px;font-weight:650;color:#475569">Known fix<sc-if value="{{it.fixSafe}}" hint-placeholder-val="{{ false }}"><span class="kf-sm"><svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#7a4a00" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>Safety</span></sc-if></span><span class="clamp1" style="display:block;font-size:14px;font-weight:600;margin-top:1px">{{it.fixLab}}</span></span><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="m9 18 6-6-6-6"/></svg></button></sc-if></div></sc-for></div></div><sc-if value="{{barShown}}" hint-placeholder-val="{{ true }}"><div style="padding:10px 16px 18px;background:#fff;border-top:1px solid #e6e9f1;flex-shrink:0"><div class="barnote" style="color:#475569;margin-bottom:8px"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#475569" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>Add an After photo to send this</div><div style="display:flex;gap:10px"><button type="button" class="bbtn" style="flex:0 0 56px;background:#eef0f6" aria-label="Add an After photo"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1a1f6e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg></button><button type="button" class="bbtn navy" style="opacity:.4" aria-disabled="true">Send for verification</button></div></div></sc-if><sc-if value="{{toast}}" hint-placeholder-val="{{ false }}"><div class="toast" role="status" style="bottom:{{toastBottom}}"><sc-if value="{{toastOk}}" hint-placeholder-val="{{ true }}"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#e8b800" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg></sc-if><sc-if value="{{toastOff}}" hint-placeholder-val="{{ false }}"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#e8b800" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="m2 2 20 20"/><path d="M5.78 5.78A7 7 0 0 0 9 19h8.5a4.5 4.5 0 0 0 1.31-.2"/><path d="M21.53 16.5A4.5 4.5 0 0 0 17.5 10h-1.79A7.01 7.01 0 0 0 10 5.07"/></svg></sc-if><span style="flex:1">{{toastTxt}}</span><sc-if value="{{hasUndo}}" hint-placeholder-val="{{ false }}"><button type=button class=tundo onClick="{{doUndo}}">Undo</button></sc-if></div></sc-if><sc-if value="{{shMore}}" hint-placeholder-val="{{ false }}"><div class="sheetbg" onClick="{{closeSheet}}"><div class="sheet" onClick="{{stop}}" style="padding:8px 16px 18px"><div class="grab"></div><div style="display:flex;align-items:center;gap:10px;padding:2px 4px 8px"><div><span class="pl" style="font-size:17px">NDG 5821</span><div class="cap mono" style="font-size:12px;margin-top:2px">REP-20261201-4KQM</div></div><button type="button" class="iconbtn" style="width:36px;height:36px;background:#f2f4f8;margin-left:auto;flex-shrink:0" onClick="{{closeSheet}}" aria-label="Close"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#334155" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button></div><a href="#" class="mi"><span class="ic"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1a1f6e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="m16 3 4 4-4 4"/><path d="M20 7H4"/><path d="m8 21-4-4 4-4"/><path d="M4 17h16"/></svg></span>Ask for a transfer</a><sc-if value="{{notE3}}" hint-placeholder-val="{{ true }}"><a href="#" class="mi" onClick="{{editFirst}}"><span class="ic"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1a1f6e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="M21.17 6.81a1 1 0 0 0-3.98-3.98L3.84 16.17a2 2 0 0 0-.5.83l-1.32 4.35a.5.5 0 0 0 .62.62l4.35-1.32a2 2 0 0 0 .83-.5z"/></svg></span><div style="flex:1">Edit steps<div class="cap" style="font-weight:400">Brake pedal goes almost to the floor</div></div></a></sc-if><a href="#" class="mi"><span class="ic"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1a1f6e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></svg></span>Suggest a known fix</a><a href="#" class="mi"><span class="ic"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1a1f6e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></svg></span>Full history</a></div></div></sc-if><sc-if value="{{fxOpen}}" hint-placeholder-val="{{ false }}"><div class="sheetbg" onClick="{{closeFix}}"><div class="sheet" onClick="{{stop}}" style="padding:8px 0 0;height:80%;display:flex;flex-direction:column"><div class="grab"></div><div style="display:flex;align-items:flex-start;gap:8px;padding:2px 16px 12px"><div style="flex:1;min-width:0"><div class="cap" style="font-weight:600;display:flex;gap:6px;align-items:center"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#5b6779" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>Known fix · {{kCat}}</div><div style="font-size:19px;font-weight:700;letter-spacing:-.01em;line-height:1.3;margin-top:4px">{{kName}}</div><sc-if value="{{kReady}}" hint-placeholder-val="{{ true }}"><div class="cap" style="margin-top:4px">{{kFacts}}</div></sc-if></div><button type="button" class="iconbtn" onClick="{{closeFix}}" aria-label="Close"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0f172a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button></div><div class="scroll kf-scroll"><sc-if value="{{off}}" hint-placeholder-val="{{ false }}"><div class="cap" style="display:flex;gap:6px;align-items:center;padding:0 0 10px"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#5b6779" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="m2 2 20 20"/><path d="M5.78 5.78A7 7 0 0 0 9 19h8.5a4.5 4.5 0 0 0 1.31-.2"/><path d="M21.53 16.5A4.5 4.5 0 0 0 17.5 10h-1.79A7.01 7.01 0 0 0 10 5.07"/></svg>Saved on this phone · 07:42</div></sc-if><sc-if value="{{kLoad}}" hint-placeholder-val="{{ false }}"><div aria-busy="true" aria-label="Loading the known fix"><div class="sk" style="width:100%;height:64px;margin-top:4px"></div><div class="sk" style="width:40%;height:16px;margin-top:24px"></div><div style="display:flex;gap:8px;margin-top:12px"><div class="sk" style="width:38%;height:34px;margin-top:0px"></div><div class="sk" style="width:30%;height:34px;margin-top:0px"></div><div class="sk" style="width:24%;height:34px;margin-top:0px"></div></div><div class="sk" style="width:50%;height:16px;margin-top:24px"></div><div class="sk" style="width:100%;height:14px;margin-top:10px"></div><div class="sk" style="width:92%;height:14px;margin-top:10px"></div><div class="sk" style="width:70%;height:14px;margin-top:10px"></div></div></sc-if><sc-if value="{{kGone}}" hint-placeholder-val="{{ false }}"><div class="kf-gone"><span class="ic"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg></span><div style="font-size:17px;font-weight:650">This known fix isn't available</div><div class="sub" style="max-width:290px">An admin turned it off or removed it. Your steps stay as they are.</div></div></sc-if><sc-if value="{{kReady}}" hint-placeholder-val="{{ true }}"><sc-if value="{{kSafe}}" hint-placeholder-val="{{ true }}"><div class="kf-safe"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#7a4a00" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg><div><b>Safety</b>{{kSafety}}</div></div></sc-if><sc-if value="{{kThis}}" hint-placeholder-val="{{ false }}"><div class="kf-truck" style="margin-top:10px"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1a1f6e" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></svg><div><b>Came back on this truck</b>NDG 5821 had this 2 times in the last year, last on Sep 14. Look past the usual cause.</div></div></sc-if><div class="kf-h">Have ready</div><div class="kf-chips"><sc-for list="{{kParts}}" as="p" hint-placeholder-count="4"><span class="kf-chip">{{p.name}}</span></sc-for></div><div class="kf-h">What it looks like</div><p class="kf-p">{{kSym}}</p><button type="button" class="kf-fold" onClick="{{stpTog}}" aria-expanded="{{stpOpen}}"><div style="flex:1;min-width:0"><div style="font-size:15px;font-weight:650">{{kStepsLab}}</div><div class="cap" style="margin-top:1px">{{kSum}}</div></div><span style="display:inline-flex;transform:{{kChev}}"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#475569" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="m6 9 6 6 6-6"/></svg></span></button><sc-if value="{{stpOpen}}" hint-placeholder-val="{{ false }}"><div style="padding:8px 2px 0"><sc-for list="{{kSteps}}" as="s" hint-placeholder-count="6"><div class="kf-step"><span class="kf-n">{{s.n}}</span><div style="flex:1;min-width:0"><div class="kf-st {{s.cls}}">{{s.text}}</div><sc-if value="{{s.re}}" hint-placeholder-val="{{ false }}"><div class="kf-diff"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#1a1f6e" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="M21.17 6.81a1 1 0 0 0-3.98-3.98L3.84 16.17a2 2 0 0 0-.5.83l-1.32 4.35a.5.5 0 0 0 .62.62l4.35-1.32a2 2 0 0 0 .83-.5z"/></svg><span>On your list as <b>{{s.now}}</b></span></div></sc-if><sc-if value="{{s.gone}}" hint-placeholder-val="{{ false }}"><div class="kf-diff"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="M5 12h14"/></svg><span>Not on your list</span></div></sc-if></div></div></sc-for><sc-if value="{{kHasAdded}}" hint-placeholder-val="{{ true }}"><sc-for list="{{kAdded}}" as="a" hint-placeholder-count="1"><div class="kf-step"><span class="kf-n add"><svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#475569" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="M5 12h14"/><path d="M12 5v14"/></svg></span><div style="flex:1;min-width:0"><div class="kf-st">{{a.text}}</div><div class="kf-diff"><span>You added this. It isn't in the fix.</span></div></div></div></sc-for></sc-if></div></sc-if><div style="margin-top:18px"><sc-if value="{{kNotSg}}" hint-placeholder-val="{{ true }}"><button type="button" class="lnk" style="display:flex;gap:6px;align-items:center;min-height:40px" onClick="{{sgOpenFix}}"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1a1f6e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></svg>Suggest a change to this fix</button></sc-if><sc-if value="{{kSgSent}}" hint-placeholder-val="{{ false }}"><div class="sgdone" style="margin:4px 0 0"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#166534" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>You suggested a change · just now</div></sc-if><sc-if value="{{kSgWait}}" hint-placeholder-val="{{ false }}"><div class="sgdone wait" style="margin:4px 0 0"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#475569" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="m2 2 20 20"/><path d="M5.78 5.78A7 7 0 0 0 9 19h8.5a4.5 4.5 0 0 0 1.31-.2"/><path d="M21.53 16.5A4.5 4.5 0 0 0 17.5 10h-1.79A7.01 7.01 0 0 0 10 5.07"/></svg>Suggestion waiting to send</div></sc-if></div></sc-if></div></div></div></sc-if><sc-if value="{{shFxSg}}" hint-placeholder-val="{{ false }}"><div class="sheetbg" style="z-index:9" onClick="{{sgClose}}"><div class="sheet" onClick="{{stop}}" style="padding:8px 16px 18px"><div class="grab"></div><div style="display:flex;align-items:flex-start;gap:8px;padding:2px 0 8px"><div style="flex:1;min-width:0"><h3>Suggest a change</h3><div class="cap clamp1" style="margin-top:2px"><b style="font-weight:650">Known fix</b> · {{kName}}</div></div><button type="button" class="iconbtn" onClick="{{sgClose}}" aria-label="Close"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0f172a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button></div><textarea class="ta3 {{sgBad}}" style="min-height:150px;font-size:15px" aria-label="Your suggestion" value="{{sgT}}" onInput="{{inSgT}}" placeholder="What should change, and why? A missing step, a wrong part, a safety point."></textarea><div style="display:flex;align-items:flex-start;gap:8px;margin-top:6px"><sc-if value="{{sgErr}}" hint-placeholder-val="{{ false }}"><div class="err" style="margin-top:0"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#b42318" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>Write at least 5 characters.</div></sc-if><div class="cnt" style="margin:0 0 0 auto">{{sgLen}} / 1000</div></div><sc-if value="{{off}}" hint-placeholder-val="{{ false }}"><div class="cap" style="display:flex;gap:6px;align-items:center;padding:8px 0 0"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#5b6779" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="m2 2 20 20"/><path d="M5.78 5.78A7 7 0 0 0 9 19h8.5a4.5 4.5 0 0 0 1.31-.2"/><path d="M21.53 16.5A4.5 4.5 0 0 0 17.5 10h-1.79A7.01 7.01 0 0 0 10 5.07"/></svg>Saved on this phone · 07:42</div></sc-if><button type="button" class="btn navy" style="margin-top:14px" onClick="{{sgSend}}">Send suggestion</button></div></div></sc-if></div></sc-if><sc-if value="{{inEditor}}" hint-placeholder-val="{{ false }}"><div class="app"><div class="topbar" style="padding:0 8px"><button type="button" class="iconbtn" onClick="{{cancel}}" aria-label="Close"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#0f172a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button><div style="flex:1;text-align:center;font-size:17px;font-weight:650">Edit steps</div><span style="width:44px"></span></div><div class="scroll"><div style="padding:2px 20px 12px"><div style="font-size:20px;font-weight:700;letter-spacing:-.01em;line-height:1.3">{{edTitle}}</div><div class="cap" style="margin-top:4px;display:flex;gap:8px"><span>NDG 5821</span><span>·</span><span>{{dCount}} steps</span></div></div><div style="padding:0 16px 24px"><div class="card" style="overflow:hidden"><sc-for list="{{drows}}" as="s" hint-placeholder-count="6"><div class="erow {{s.drag}}"><button type="button" class="grip" aria-label="{{s.label}}" onPointerDown="{{s.grab}}" onPointerMove="{{s.move}}" onPointerUp="{{s.drop}}" onPointerCancel="{{s.drop}}"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><circle cx="9" cy="12" r="1"/><circle cx="9" cy="5" r="1"/><circle cx="9" cy="19" r="1"/><circle cx="15" cy="12" r="1"/><circle cx="15" cy="5" r="1"/><circle cx="15" cy="19" r="1"/></svg></button><button type="button" class="body" onClick="{{s.open}}"><sc-if value="{{s.done}}" hint-placeholder-val="{{ false }}"><span class="mini on" title="Ticked"><svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="M20 6 9 17l-5-5"/></svg></span></sc-if><sc-if value="{{s.notDone}}" hint-placeholder-val="{{ true }}"><span class="mini off"></span></sc-if><span style="flex:1;min-width:0;font-size:15px;line-height:1.35">{{s.text}}<sc-if value="{{s.hasTag}}" hint-placeholder-val="{{ false }}"><span class=tag>{{s.tag}}</span></sc-if><sc-if value="{{s.err}}" hint-placeholder-val="{{ false }}"><span class="ehint bad"><svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#b42318" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>At least 3 characters</span></sc-if></span><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#c3c9d6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="m9 18 6-6-6-6"/></svg></button></div></sc-for><sc-if value="{{dCanAdd}}" hint-placeholder-val="{{ true }}"><button type="button" class="addrow" onClick="{{addStep}}"><span class="pbox"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#1a1f6e" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="M5 12h14"/><path d="M12 5v14"/></svg></span>Add a step</button></sc-if><sc-if value="{{dFull}}" hint-placeholder-val="{{ false }}"><div class="limit" style="padding-bottom:12px"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>20 steps is the most for one issue.</div></sc-if></div><div class="cap" style="padding:12px 4px 0;display:flex;gap:8px;align-items:center"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><circle cx="9" cy="12" r="1"/><circle cx="9" cy="5" r="1"/><circle cx="9" cy="19" r="1"/><circle cx="15" cy="12" r="1"/><circle cx="15" cy="5" r="1"/><circle cx="15" cy="19" r="1"/></svg>Drag to reorder. Tap a step to reword or remove it.</div></div></div><div class="savebar"><sc-if value="{{off}}" hint-placeholder-val="{{ false }}"><div class="barnote" style="color:#475569;margin-bottom:8px"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#475569" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="m2 2 20 20"/><path d="M5.78 5.78A7 7 0 0 0 9 19h8.5a4.5 4.5 0 0 0 1.31-.2"/><path d="M21.53 16.5A4.5 4.5 0 0 0 17.5 10h-1.79A7.01 7.01 0 0 0 10 5.07"/></svg>Saved on this phone until you're back</div></sc-if><button type="button" class="btn navy" style="opacity:{{saveOp}}" onClick="{{save}}">{{saveLab}}</button></div><sc-if value="{{toast}}" hint-placeholder-val="{{ false }}"><div class="toast" role="status" style="bottom:{{toastBottom}}"><sc-if value="{{toastOk}}" hint-placeholder-val="{{ true }}"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#e8b800" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg></sc-if><sc-if value="{{toastOff}}" hint-placeholder-val="{{ false }}"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#e8b800" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="m2 2 20 20"/><path d="M5.78 5.78A7 7 0 0 0 9 19h8.5a4.5 4.5 0 0 0 1.31-.2"/><path d="M21.53 16.5A4.5 4.5 0 0 0 17.5 10h-1.79A7.01 7.01 0 0 0 10 5.07"/></svg></sc-if><span style="flex:1">{{toastTxt}}</span><sc-if value="{{hasUndo}}" hint-placeholder-val="{{ false }}"><button type=button class=tundo onClick="{{doUndo}}">Undo</button></sc-if></div></sc-if><sc-if value="{{shText}}" hint-placeholder-val="{{ false }}"><div class="sheetbg" onClick="{{closeSheet}}"><div class="sheet" onClick="{{stop}}" style="padding:8px 16px 18px"><div class="grab"></div><div style="display:flex;align-items:center;gap:8px;padding:2px 0 10px"><h3>{{txtTitle}}</h3><button type="button" class="iconbtn" style="width:36px;height:36px;background:#f2f4f8;margin-left:auto;flex-shrink:0" onClick="{{closeSheet}}" aria-label="Close"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#334155" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button></div><textarea class="ta3 {{txtBad}}" aria-label="Step" value="{{txt}}" onInput="{{inTxt}}" placeholder="What to do, in a few words"></textarea><div style="display:flex;align-items:flex-start;gap:8px;margin-top:6px"><sc-if value="{{txtErr}}" hint-placeholder-val="{{ false }}"><div class="err" style="margin-top:0"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#b42318" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>Write at least 3 characters.</div></sc-if><sc-if value="{{txtLose}}" hint-placeholder-val="{{ false }}"><div class="ehint lose" style="margin:0"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#7a4a00" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>Rewording clears this step's tick.</div></sc-if><sc-if value="{{hasTxtNote}}" hint-placeholder-val="{{ false }}"><div class="cap">{{txtNote}}</div></sc-if><div class="cnt" style="margin:0 0 0 auto">{{txtLen}} / 300</div></div><sc-if value="{{isE2step}}" hint-placeholder-val="{{ false }}"><div class="seg3"><button type="button" class="{{selUpOff}}" onClick="{{selUp}}"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#1a1f6e" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="m18 15-6-6-6 6"/></svg>Move up</button><button type="button" class="{{selDnOff}}" onClick="{{selDn}}"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#1a1f6e" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="m6 9 6 6 6-6"/></svg>Move down</button></div><button type="button" class="bbtn line danger" style="width:100%;margin-top:10px;height:48px;font-size:15px" onClick="{{selRm}}"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#b42318" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>{{selRmLab}}</button></sc-if><button type="button" class="btn navy" style="margin-top:16px" onClick="{{applyStep}}">{{txtBtn}}</button></div></div></sc-if><sc-if value="{{shLoss}}" hint-placeholder-val="{{ false }}"><div class="sheetbg" onClick="{{closeSheet}}"><div class="sheet" onClick="{{stop}}" style="padding:8px 16px 18px"><div class="grab"></div><div style="display:flex;align-items:center;gap:8px;padding:2px 0 4px"><h3>Save these changes?</h3><button type="button" class="iconbtn" style="width:36px;height:36px;background:#f2f4f8;margin-left:auto;flex-shrink:0" onClick="{{closeSheet}}" aria-label="Close"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#334155" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button></div><div class="sub" style="margin-bottom:16px">{{lossTxt}}</div><div style="display:flex;gap:10px"><button type="button" class="bbtn line" onClick="{{closeSheet}}">Go back</button><button type="button" class="bbtn navy" onClick="{{saveAnyway}}">Save</button></div></div></div></sc-if><sc-if value="{{shStale}}" hint-placeholder-val="{{ false }}"><div class="sheetbg" onClick="{{closeSheet}}"><div class="sheet" onClick="{{stop}}" style="padding:8px 16px 18px"><div class="grab"></div><div style="display:flex;align-items:center;gap:8px;padding:2px 0 4px"><h3>Someone changed these steps</h3></div><div class="sub" style="margin-bottom:16px">They were changed while you were editing, so yours weren't saved. Load the latest steps and make your change again.</div><button type="button" class="btn navy" onClick="{{staleEdit}}">Edit the latest steps</button><button type="button" class="bbtn line" style="width:100%;margin-top:10px" onClick="{{staleClose}}">Close</button></div></div></sc-if><sc-if value="{{shDiscard}}" hint-placeholder-val="{{ false }}"><div class="sheetbg" onClick="{{closeSheet}}"><div class="sheet" onClick="{{stop}}" style="padding:8px 16px 18px"><div class="grab"></div><div style="display:flex;align-items:center;gap:8px;padding:2px 0 4px"><h3>Discard your changes?</h3><button type="button" class="iconbtn" style="width:36px;height:36px;background:#f2f4f8;margin-left:auto;flex-shrink:0" onClick="{{closeSheet}}" aria-label="Close"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#334155" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button></div><div class="sub" style="margin-bottom:16px">Your step changes on this issue won't be saved.</div><div style="display:flex;gap:10px"><button type="button" class="bbtn line" onClick="{{keep}}">Keep editing</button><button type="button" class="bbtn line danger" onClick="{{discard}}">Discard</button></div></div></div></sc-if></div></sc-if>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"open": {"editor": "enum", "options": ["ticket", "fix"], "default": "ticket"}, "net": {"editor": "enum", "options": ["online", "offline"], "default": "online"}, "load": {"editor": "enum", "options": ["ready", "loading", "gone"], "default": "ready"}, "repeat": {"editor": "boolean", "default": true}, "$preview": {"width": 390, "height": 844}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { col: false, fx: p.open === "fix", stp: false, cmp: false, fxSg: false, sgT: "", sgTry: false, sgDone: false, lists: [p.net === "notApplied" ? [{"id": "a1", "text": "Check the brake fluid level and look for leaks", "done": true, "origin": "K", "edited": false}, {"id": "a2", "text": "Inspect the rear wheel cylinders", "done": true, "origin": "K", "edited": false}, {"id": "a3", "text": "Replace the left rear wheel cylinder", "done": true, "origin": "K", "edited": false}, {"id": "s1", "text": "Check the master cylinder for a slow internal leak", "done": true, "origin": "A", "edited": false}, {"id": "a4", "text": "Bleed the rear brake lines", "done": true, "origin": "K", "edited": false}, {"id": "a5", "text": "Adjust the rear brake shoes", "done": false, "origin": "K", "edited": false}, {"id": "a6", "text": "Road test: pedal firm at 40 km/h", "done": false, "origin": "K", "edited": false}] : (p.limit ? [{"id": "a1", "text": "Check the brake fluid level and look for leaks", "done": true, "origin": "K", "edited": false}, {"id": "a2", "text": "Inspect the rear wheel cylinders", "done": true, "origin": "K", "edited": false}, {"id": "a3", "text": "Replace the left rear wheel cylinder", "done": true, "origin": "K", "edited": false}, {"id": "c0", "text": "Replace the right rear wheel cylinder", "done": false, "origin": "K", "edited": false}, {"id": "c1", "text": "Inspect the master cylinder for an internal leak", "done": false, "origin": "K", "edited": false}, {"id": "c2", "text": "Check the booster vacuum hose", "done": false, "origin": "K", "edited": false}, {"id": "c3", "text": "Clean the brake dust out of the rear drums", "done": false, "origin": "K", "edited": false}, {"id": "c4", "text": "Measure the rear drums", "done": false, "origin": "K", "edited": false}, {"id": "c5", "text": "Measure the rear shoe linings", "done": false, "origin": "K", "edited": false}, {"id": "c6", "text": "Replace the rear brake shoes", "done": false, "origin": "K", "edited": false}, {"id": "c7", "text": "Check the return springs and adjusters", "done": false, "origin": "K", "edited": false}, {"id": "c8", "text": "Inspect the front pads and discs", "done": false, "origin": "K", "edited": false}, {"id": "c9", "text": "Check the flexible hoses for cracks", "done": false, "origin": "K", "edited": false}, {"id": "c10", "text": "Check the steel lines along the chassis", "done": false, "origin": "K", "edited": false}, {"id": "c11", "text": "Flush the old brake fluid", "done": false, "origin": "K", "edited": false}, {"id": "c12", "text": "Bleed all four brake lines", "done": false, "origin": "K", "edited": false}, {"id": "c13", "text": "Adjust the rear brake shoes", "done": false, "origin": "K", "edited": false}, {"id": "c14", "text": "Adjust the handbrake cable", "done": false, "origin": "K", "edited": false}, {"id": "c15", "text": "Check the brake light switch", "done": false, "origin": "K", "edited": false}, {"id": "c16", "text": "Road test: pedal firm at 40 km/h", "done": false, "origin": "K", "edited": false}] : [{"id": "a1", "text": "Check the brake fluid level and look for leaks", "done": true, "origin": "K", "edited": false}, {"id": "a2", "text": "Inspect the rear wheel cylinders", "done": true, "origin": "K", "edited": false}, {"id": "a3", "text": "Replace the left rear wheel cylinder", "done": true, "origin": "K", "edited": false}, {"id": "n9", "text": "Check the master cylinder for a slow internal leak", "done": true, "origin": "A", "edited": false}, {"id": "a4", "text": "Bleed all four brake lines", "done": false, "origin": "K", "edited": true}, {"id": "a5", "text": "Adjust the rear brake shoes", "done": false, "origin": "K", "edited": false}, {"id": "a6", "text": "Road test: pedal firm at 40 km/h", "done": false, "origin": "K", "edited": false}]), [{"id": "b1", "text": "Adjust the handbrake cable at the equaliser", "done": false, "origin": "K", "edited": false}, {"id": "b2", "text": "Test on the ramp, loaded", "done": false, "origin": "K", "edited": false}]], ed: p.open === "edit" && "E2" !== "E3" ? 0 : null, draft: p.open === "edit" && "E2" !== "E3" ? (p.limit ? [{"id": "a1", "text": "Check the brake fluid level and look for leaks", "done": true, "origin": "K", "edited": false}, {"id": "a2", "text": "Inspect the rear wheel cylinders", "done": true, "origin": "K", "edited": false}, {"id": "a3", "text": "Replace the left rear wheel cylinder", "done": true, "origin": "K", "edited": false}, {"id": "c0", "text": "Replace the right rear wheel cylinder", "done": false, "origin": "K", "edited": false}, {"id": "c1", "text": "Inspect the master cylinder for an internal leak", "done": false, "origin": "K", "edited": false}, {"id": "c2", "text": "Check the booster vacuum hose", "done": false, "origin": "K", "edited": false}, {"id": "c3", "text": "Clean the brake dust out of the rear drums", "done": false, "origin": "K", "edited": false}, {"id": "c4", "text": "Measure the rear drums", "done": false, "origin": "K", "edited": false}, {"id": "c5", "text": "Measure the rear shoe linings", "done": false, "origin": "K", "edited": false}, {"id": "c6", "text": "Replace the rear brake shoes", "done": false, "origin": "K", "edited": false}, {"id": "c7", "text": "Check the return springs and adjusters", "done": false, "origin": "K", "edited": false}, {"id": "c8", "text": "Inspect the front pads and discs", "done": false, "origin": "K", "edited": false}, {"id": "c9", "text": "Check the flexible hoses for cracks", "done": false, "origin": "K", "edited": false}, {"id": "c10", "text": "Check the steel lines along the chassis", "done": false, "origin": "K", "edited": false}, {"id": "c11", "text": "Flush the old brake fluid", "done": false, "origin": "K", "edited": false}, {"id": "c12", "text": "Bleed all four brake lines", "done": false, "origin": "K", "edited": false}, {"id": "c13", "text": "Adjust the rear brake shoes", "done": false, "origin": "K", "edited": false}, {"id": "c14", "text": "Adjust the handbrake cable", "done": false, "origin": "K", "edited": false}, {"id": "c15", "text": "Check the brake light switch", "done": false, "origin": "K", "edited": false}, {"id": "c16", "text": "Road test: pedal firm at 40 km/h", "done": false, "origin": "K", "edited": false}] : [{"id": "a1", "text": "Check the brake fluid level and look for leaks", "done": true, "origin": "K", "edited": false}, {"id": "a2", "text": "Inspect the rear wheel cylinders", "done": true, "origin": "K", "edited": false}, {"id": "a3", "text": "Replace the left rear wheel cylinder", "done": true, "origin": "K", "edited": false}, {"id": "n9", "text": "Check the master cylinder for a slow internal leak", "done": true, "origin": "A", "edited": false}, {"id": "a4", "text": "Bleed all four brake lines", "done": false, "origin": "K", "edited": true}, {"id": "a5", "text": "Adjust the rear brake shoes", "done": false, "origin": "K", "edited": false}, {"id": "a6", "text": "Road test: pedal firm at 40 km/h", "done": false, "origin": "K", "edited": false}]).map((s) => Object.assign({}, s)) : null, sheet: null, sel: null, txt: "", tried: false, toast: null, undo: null, pend: [false, false], na: p.net === "notApplied", lossTxt: "", nid: 0 }; }
+  renderVals() {
+    const P = this.props, S = this.state;
+    const MODE = 'E2', MAX = 20;
+    const off = P.net === 'offline';
+    const STALE = [[{"id": "a1", "text": "Check the brake fluid level and look for leaks", "done": true, "origin": "K", "edited": false}, {"id": "a2", "text": "Inspect the rear wheel cylinders", "done": true, "origin": "K", "edited": false}, {"id": "a3", "text": "Replace the left rear wheel cylinder", "done": true, "origin": "K", "edited": false}, {"id": "s1", "text": "Check the master cylinder for a slow internal leak", "done": true, "origin": "A", "edited": false}, {"id": "a4", "text": "Bleed the rear brake lines", "done": true, "origin": "K", "edited": false}, {"id": "a5", "text": "Adjust the rear brake shoes", "done": false, "origin": "K", "edited": false}, {"id": "a6", "text": "Road test: pedal firm at 40 km/h", "done": false, "origin": "K", "edited": false}], [{"id": "b1", "text": "Adjust the handbrake cable at the equaliser", "done": false, "origin": "K", "edited": false}, {"id": "b2", "text": "Test on the ramp, loaded", "done": false, "origin": "K", "edited": false}, {"id": "s2", "text": "Check the handbrake shoes for oil", "done": false, "origin": "A", "edited": false}]];
+    const L = S.lists, ed = S.ed, D = S.draft;
+    const vlen = (t) => t.trim().length;
+    const say = (msg, undo, patch) => {
+      this.setState(Object.assign({ toast: msg, undo: undo || null }, patch || {}));
+      clearTimeout(this._tt); this._tt = setTimeout(() => this.setState({ toast: null, undo: null }), undo ? 5000 : 2600);
+    };
+    const setList = (k, list) => L.map((x, j) => (j === k ? list : x));
+    const setPend = (k, on) => S.pend.map((x, j) => (j === k ? on : x));
+    const tag = (s) => (s.origin === 'A' ? 'Added' : s.edited ? 'Edited' : '');
+    // changes between the saved list and a draft: added, removed, reworded, moved (kept steps not in the longest kept order)
+    const diff = (a, b) => {
+      const ids = new Set(b.map((s) => s.id));
+      const byId = new Map(a.map((s) => [s.id, s]));
+      let n = 0;
+      for (const s of a) if (!ids.has(s.id)) n++;
+      for (const s of b) { const o = byId.get(s.id); if (!o) n++; else if (s.text.trim() !== o.text) n++; }
+      const pos = b.filter((s) => byId.has(s.id)).map((s) => a.indexOf(byId.get(s.id)));
+      const lis = pos.map(() => 1);
+      for (let i = 0; i < pos.length; i++) for (let j = 0; j < i; j++) if (pos[j] < pos[i]) lis[i] = Math.max(lis[i], lis[j] + 1);
+      return n + (pos.length - (pos.length ? Math.max(...lis) : 0));
+    };
+    const loss = (a, b) => {
+      let removed = 0, reworded = 0;
+      for (const s of a) { if (!s.done) continue; const n = b.find((x) => x.id === s.id); if (!n) removed++; else if (n.text.trim() !== s.text) reworded++; }
+      const w = (n) => n + ' ticked ' + (n === 1 ? 'step' : 'steps');
+      return [removed ? w(removed) + ' will be removed.' : '', reworded ? w(reworded) + ' will lose ' + (reworded === 1 ? 'its' : 'their') + ' tick.' : ''].filter(Boolean).join(' ');
+    };
+    const commit = (k, b) => {
+      const a = L[k], byId = new Map(a.map((s) => [s.id, s]));
+      return b.map((s) => {
+        const o = byId.get(s.id), t = s.text.trim();
+        if (!o) return { id: s.id, text: t, done: false, origin: 'A', edited: false };
+        if (t !== o.text) return Object.assign({}, o, { text: t, done: false, edited: o.origin === 'K' ? true : o.edited });
+        return o;
+      });
+    };
+    const v = {
+      off, toast: !!S.toast, toastTxt: S.toast || '', hasUndo: !!S.undo, toastOk: !off || !S.toast || !/phone/.test(S.toast), toastOff: off && !!S.toast && /phone/.test(S.toast),
+      doUndo: () => { const u = S.undo; if (u) u(); },
+      stop: (e) => e && e.stopPropagation && e.stopPropagation(),
+      closeSheet: () => this.setState({ sheet: null, tried: false }),
+      openMore: () => this.setState({ sheet: 'more' }), shMore: S.sheet === 'more',
+      goBack: () => {}, notE3: MODE !== 'E3',
+    };
+    // ---- the ticket's issue cards
+    let done = 0, total = 0;
+    v.issues = L.map((list, k) => {
+      const first = list.findIndex((s) => !s.done);
+      const nd = list.filter((s) => s.done).length; done += nd; total += list.length;
+      const editing = ed === k && MODE === 'E1';
+      const full = list.length >= MAX;
+      return {
+        k, title: ["Brake pedal goes almost to the floor", "Handbrake doesn't hold on a slope"][k], cnt: nd + '/' + list.length, fix: k === 0 ? "Soft brake pedal: air or a leaking wheel cylinder" : '', hasFix: k === 0,
+        editing, notEditing: !editing, cardCls: editing ? 'editing' : (ed != null && MODE === 'E1' ? 'dim' : ''),
+        pend: S.pend[k] && !editing, na: S.na && k === 0 && !editing,
+        canAdd: MODE === 'E3' && !full, full: MODE === 'E3' && full,
+        onEdit: () => startEdit(k), onAdd: () => this.setState({ sheet: 'add', sel: { k, i: list.length }, txt: '', tried: false }),
+        naOk: () => this.setState({ na: false }), naEdit: () => { this.setState({ na: false }); startEdit(k); },
+        rows: list.map((s, i) => ({
+          text: s.text, done: s.done, notDone: !s.done, next: i === first, tag: tag(s), hasTag: !!tag(s),
+          col: s.done ? '#64748b' : '#0f172a', fw: i === first ? '600' : '400', pressed: s.done ? 'true' : 'false',
+          onTick: () => this.setState({ lists: setList(k, list.map((x, j) => (j === i ? Object.assign({}, x, { done: !x.done }) : x))) }),
+          onMore: () => this.setState({ sheet: 'menu', sel: { k, i } }), label: 'More for step ' + (i + 1),
+        })),
+      };
+    });
+    v.tabCnt = done + '/' + total;
+    const startEdit = (k) => this.setState({ ed: k, draft: L[k].map((s) => Object.assign({}, s)), tried: false, sheet: null, toast: null });
+    v.editFirst = () => startEdit(0);
+    v.inTicket = !(MODE === 'E2' && ed != null);
+    v.barShown = !(MODE === 'E1' && ed != null);
+    v.toastBottom = MODE === 'E2' && ed != null ? '96px' : (v.barShown ? '128px' : '24px');
+
+    // ---- E1 and E2: the draft
+    if (ed != null && D) {
+      const a = L[ed], byId = new Map(a.map((s) => [s.id, s]));
+      const n = diff(a, D);
+      const full = D.length >= MAX;
+      const upd = (i, patch) => this.setState({ draft: D.map((x, j) => (j === i ? Object.assign({}, x, patch) : x)) });
+      const mv = (i, d) => { const j = i + d; if (j < 0 || j >= D.length) return; const b = D.slice(); [b[i], b[j]] = [b[j], b[i]]; this.setState({ draft: b, sel: S.sel && S.sel.i === i ? { k: ed, i: j } : S.sel }); };
+      const rm = (i) => this.setState({ draft: D.filter((_, j) => j !== i), sheet: null });
+      v.edTitle = ["Brake pedal goes almost to the floor", "Handbrake doesn't hold on a slope"][ed]; v.dCount = D.length + ' of ' + MAX; v.nChanges = n; v.dFull = full; v.dCanAdd = !full;
+      v.saveLab = n === 0 ? 'No changes yet' : (off ? 'Save on this phone' : 'Save ' + n + (n === 1 ? ' change' : ' changes'));
+      v.saveOp = n === 0 ? '.4' : '1';
+      if (MODE === 'E1') v.saveLab = n === 0 ? 'Save' : (off ? 'Save on phone' : 'Save ' + n + (n === 1 ? ' change' : ' changes'));
+      v.drows = D.map((s, i) => {
+        const o = byId.get(s.id), short = vlen(s.text) < 3, lose = !!(o && o.done && s.text.trim() !== o.text);
+        return {
+          i, n: i + 1, text: s.text, done: s.done, notDone: !s.done, tag: tag(s) || (o && s.text.trim() !== o.text ? 'Edited' : ''),
+          hasTag: !!(tag(s) || (o && s.text.trim() !== o.text)), bad: S.tried && short ? 'bad' : '', err: S.tried && short, lose: lose && !(S.tried && short),
+          upOp: i === 0 ? '.3' : '1', dnOp: i === D.length - 1 ? '.3' : '1', drag: this._drag && this._drag.i === i ? 'drag' : '',
+          onInput: (e) => upd(i, { text: e.target.value.slice(0, 300) }),
+          up: () => mv(i, -1), down: () => mv(i, 1), rm: () => rm(i),
+          open: () => this.setState({ sheet: 'step', sel: { k: ed, i }, txt: s.text, tried: false }),
+          grab: (e) => { this._drag = { i, y: e.clientY }; try { e.currentTarget.setPointerCapture(e.pointerId); } catch (x) {} this.setState({}); },
+          move: (e) => {
+            const dr = this._drag; if (!dr) return;
+            const rows = Array.from(document.querySelectorAll('.erow'));
+            let to = dr.i;
+            rows.forEach((r, j) => { const b = r.getBoundingClientRect(), mid = b.top + b.height / 2; if (j < dr.i && e.clientY < mid) to = Math.min(to, j); if (j > dr.i && e.clientY > mid) to = Math.max(to, j); });
+            if (to !== dr.i) { const b = this.state.draft.slice(); const [x] = b.splice(dr.i, 1); b.splice(to, 0, x); this._drag = { i: to, y: e.clientY }; this.setState({ draft: b }); }
+          },
+          drop: () => { this._drag = null; this.setState({}); },
+          label: 'Move step ' + (i + 1),
+        };
+      });
+      v.addStep = () => {
+        if (full) return;
+        const id = 'n' + S.nid;
+        if (MODE === 'E1') {
+          this.setState({ draft: D.concat([{ id, text: '', done: false, origin: 'A', edited: false }]), nid: S.nid + 1 });
+          setTimeout(() => { const f = document.querySelectorAll('.einput'); if (f.length) f[f.length - 1].focus(); }, 60);
+        } else this.setState({ sheet: 'add', sel: { k: ed, i: D.length }, txt: '', tried: false });
+      };
+      const leave = () => this.setState({ ed: null, draft: null, sheet: null, tried: false });
+      v.cancel = () => (n > 0 ? this.setState({ sheet: 'discard' }) : leave());
+      v.discard = leave; v.keep = () => this.setState({ sheet: null });
+      v.save = (force) => {
+        if (n === 0) return;
+        if (D.some((s) => vlen(s.text) < 3)) return this.setState({ tried: true, sheet: null, toast: MODE === 'E2' ? 'A step needs at least 3 characters' : null });
+        const lt = loss(a, D);
+        if (lt && force !== true) return this.setState({ sheet: 'loss', lossTxt: lt });
+        if (P.stale && !off && !this._staleUsed) { this._staleUsed = true; return this.setState({ sheet: 'stale' }); }
+        say(off ? "Saved on this phone. It sends when you're back." : 'Steps saved', null,
+          { lists: setList(ed, commit(ed, D)), ed: null, draft: null, sheet: null, tried: false, pend: setPend(ed, off) });
+      };
+      v.saveAnyway = () => v.save(true);
+      v.staleEdit = () => this.setState({ lists: setList(ed, STALE[ed]), draft: STALE[ed].map((s) => Object.assign({}, s)), sheet: null, tried: false });
+      v.staleClose = () => say('These are the latest steps', null, { lists: setList(ed, STALE[ed]), ed: null, draft: null, sheet: null });
+      // E2's step sheet
+      if (S.sel && S.sel.k === ed) {
+        const i = S.sel.i, s = D[i];
+        v.selN = 'Step ' + (i + 1) + ' of ' + D.length; v.selDone = !!(s && s.done);
+        v.selUpOff = i === 0 ? 'off' : ''; v.selDnOff = !s || i === D.length - 1 ? 'off' : '';
+        v.selUp = () => mv(i, -1); v.selDn = () => mv(i, 1);
+        v.selRm = () => rm(i);
+        const o = s && byId.get(s.id); v.selLose = !!(o && o.done && S.txt.trim() !== o.text);
+        v.selRmLab = s && s.done ? 'Remove step (clears its tick)' : 'Remove step';
+        v.applyStep = () => {
+          if (vlen(S.txt) < 3) return this.setState({ tried: true });
+          if (S.sheet === 'add') this.setState({ draft: D.concat([{ id: 'n' + S.nid, text: S.txt.trim(), done: false, origin: 'A', edited: false }]), nid: S.nid + 1, sheet: null, tried: false });
+          else { upd(i, { text: S.txt.trim() }); this.setState({ sheet: null, tried: false }); }
+        };
+      }
+    }
+
+    // ---- E3: each action saves on its own
+    if (MODE === 'E3' && S.sel) {
+      const { k, i } = S.sel, list = L[k], s = list[i];
+      const apply = (next, msg) => {
+        if (P.stale && !off && !this._staleUsed) { this._staleUsed = true; return say('Someone changed these steps. This is the latest list, try again.', null, { lists: setList(k, STALE[k]), sheet: null, sel: null }); }
+        const prev = L;
+        say(off ? msg + '. Saved on this phone.' : msg, () => say('Undone', null, { lists: prev, pend: setPend(k, off) }),
+          { lists: setList(k, next), sheet: null, sel: null, tried: false, pend: setPend(k, off) });
+      };
+      v.selLose = !!(s && s.done && S.txt.trim() !== s.text);
+      v.selText = s ? s.text : ''; v.selDone = !!(s && s.done); v.selN = 'Step ' + (i + 1) + ' of ' + list.length;
+      v.selUpOff = i === 0 ? 'off' : ''; v.selDnOff = !s || i === list.length - 1 ? 'off' : '';
+      v.mRename = () => this.setState({ sheet: 'rename', txt: s.text, tried: false });
+      v.mUp = () => { const b = list.slice(); [b[i - 1], b[i]] = [b[i], b[i - 1]]; apply(b, 'Moved up'); };
+      v.mDn = () => { const b = list.slice(); [b[i + 1], b[i]] = [b[i], b[i + 1]]; apply(b, 'Moved down'); };
+      v.mRemove = () => (s.done ? this.setState({ sheet: 'remove' }) : apply(list.filter((_, j) => j !== i), 'Step removed'));
+      v.mRemoveSure = () => apply(list.filter((_, j) => j !== i), 'Step removed');
+      v.applyStep = () => {
+        if (vlen(S.txt) < 3) return this.setState({ tried: true });
+        if (S.sheet === 'add') apply(list.concat([{ id: 'n' + S.nid, text: S.txt.trim(), done: false, origin: 'A', edited: false }]), 'Step added');
+        else if (S.txt.trim() === s.text) this.setState({ sheet: null });
+        else apply(commit(k, list.map((x, j) => (j === i ? Object.assign({}, x, { text: S.txt }) : x))), 'Step renamed');
+        if (S.sheet === 'add') this.setState({ nid: S.nid + 1 });
+      };
+    }
+    // the text sheet (E2's step and add, E3's rename and add)
+    v.shMenu = S.sheet === 'menu'; v.shStep = S.sheet === 'step'; v.shAdd = S.sheet === 'add'; v.shRename = S.sheet === 'rename';
+    v.shRemove = S.sheet === 'remove'; v.shDiscard = S.sheet === 'discard'; v.shLoss = S.sheet === 'loss'; v.shStale = S.sheet === 'stale';
+    v.shText = v.shStep || v.shAdd || v.shRename;
+    v.txtTitle = v.shAdd ? 'Add a step' : v.shStep ? (v.selN || 'Step') : 'Rename step';
+    v.txtBtn = v.shAdd ? 'Add step' : v.shStep ? 'Done' : 'Save';
+    v.txt = S.txt; v.txtLen = S.txt.length; v.inTxt = (e) => this.setState({ txt: e.target.value.slice(0, 300) });
+    v.txtBad = S.tried && vlen(S.txt) < 3 ? 'bad' : ''; v.txtErr = S.tried && vlen(S.txt) < 3;
+    v.txtLose = !v.shAdd && !!v.selLose;
+    v.txtNote = v.shAdd ? (MODE === 'E2' ? 'Added at the end. Drag it where it belongs.' : 'Added at the end of this issue.') : '';
+    v.hasTxtNote = !!v.txtNote && !v.txtErr; v.lossTxt = S.lossTxt;
+    v.isE2step = v.shStep && MODE === 'E2';
+    v.inEditor = S.ed != null;
+    const stt = P.state || 'late';
+    v.hSt = stt === 'sentBack' ? 'Sent back' : 'In progress'; v.hStCls = stt === 'sentBack' ? 'amb' : 'nav';
+    v.hDue = { inProgress: 'Due Fri, 17:00', today: 'Due today, 17:00', late: '2 days late', sentBack: 'Due Fri, 17:00' }[stt];
+    v.hDueCls = stt === 'late' ? 'late' : stt === 'today' ? 'soon' : '';
+    v.hDone = done; v.hTotal = total; v.hCount = done + '/' + total; v.hSteps = done + ' of ' + total + ' steps';
+    v.ringOff = (160.22 * (1 - (total ? done / total : 0))).toFixed(1);
+    v.hSegs = []; L.forEach((list, k) => list.forEach((s, i) => v.hSegs.push({ cls: (s.done ? 'on' : '') + (k > 0 && i === 0 ? ' gap' : '') })));
+    v.hNowCls = stt === 'sentBack' ? 'now amb' : 'now';
+    v.col = !!S.col; v.colCls = S.col ? 'show' : ''; v.tbCls = S.col ? 'col' : '';
+    v.onScroll = (e) => { const c = e.target.scrollTop > 72; if (c !== !!this.state.col) this.setState({ col: c }); };
+    const PM = 'F1', E = {"name": "Soft brake pedal: air or a leaking wheel cylinder", "cat": "Brakes", "safety": "Chock the wheels and never work under the truck on the jack alone. Don't drive it until the pedal is firm. Brake fluid hurts eyes and strips paint: wear glasses, wipe spills at once.", "parts": ["Rear wheel cylinder", "Brake fluid DOT 3, 1 L", "Wheel cylinder repair kit", "Bleeder screw"], "symptoms": "The pedal sinks slowly under steady pressure or goes near the floor, and pumping firms it up for a moment. The fluid level drops between services, and the inside of a rear wheel may be damp.", "steps": [["a1", "Check the brake fluid level and look for leaks"], ["a2", "Inspect the rear wheel cylinders"], ["a3", "Replace the left rear wheel cylinder"], ["a4", "Bleed the rear brake lines"], ["a5", "Adjust the rear brake shoes"], ["a6", "Road test: pedal firm at 40 km/h"]], "hours": "2.5", "samples": 9, "seen": 14, "last": "Nov 26", "repeat": [{"plate": "NDG 5821", "n": 2, "last": "Sep 14", "me": true}, {"plate": "NBC 1147", "n": 2, "last": "Oct 30", "me": false}]};
+    const ld = P.load || 'ready', rep = P.repeat ?? true;
+    v.fxOpen = !!S.fx && PM !== 'F3';
+    v.openFix = () => this.setState({ fx: true });
+    v.closeFix = () => this.setState({ fx: false });
+    v.kName = E.name; v.kCat = E.cat; v.kSafety = E.safety; v.kSafe = !!E.safety; v.kSym = E.symptoms;
+    v.kParts = E.parts.map((name) => ({ name }));
+    v.kHours = E.hours; v.kSeen = String(E.seen); v.kLast = E.last; v.kSamples = 'from ' + E.samples + ' repairs';
+    v.kFacts = 'About ' + E.hours + ' h of work · Seen ' + E.seen + ' times';
+    v.kThis = rep; v.kRepeat = (rep ? E.repeat : E.repeat.filter((r) => !r.me)).map((r) => Object.assign({}, r, { line: r.n + ' times · last ' + r.last }));
+    v.kLoad = ld === 'loading'; v.kGone = ld === 'gone'; v.kReady = ld === 'ready';
+    // the fix's steps against this issue's list (the list started from the fix)
+    const mine = L[0];
+    v.kSteps = E.steps.map(([id, text], i) => {
+      const m = mine.find((s) => s.id === id);
+      const re = !!m && m.text !== text, gone = !m;
+      return { n: String(i + 1), text, re, gone, now: m ? m.text : '', cls: gone ? 'old' : '' };
+    });
+    v.kAdded = mine.filter((s) => s.origin === 'A').map((s) => ({ text: s.text }));
+    v.kHasAdded = v.kAdded.length > 0;
+    const nRe = v.kSteps.filter((s) => s.re).length, nGone = v.kSteps.filter((s) => s.gone).length, nAdd = v.kAdded.length;
+    const bits = [nRe ? 'reworded ' + nRe : '', nAdd ? 'added ' + nAdd : '', nGone ? 'removed ' + nGone : ''].filter(Boolean);
+    v.kSum = bits.length ? 'Your list started from these. You ' + bits.join(' and ') + '.' : 'Your list follows the fix as it is.';
+    v.kStepsLab = "The fix's " + E.steps.length + ' steps';
+    v.stpOpen = !!S.stp; v.stpTog = () => this.setState({ stp: !S.stp });
+    v.kChev = S.stp ? 'rotate(180deg)' : 'none';
+    // suggest a change (knowledge.suggest), queues offline
+    v.kNotSg = !S.sgDone; v.kSgSent = S.sgDone && !off; v.kSgWait = S.sgDone && off;
+    v.shFxSg = !!S.fxSg; v.sgOpenFix = () => this.setState({ fxSg: true, sgT: '', sgTry: false });
+    v.sgClose = () => this.setState({ fxSg: false, sgTry: false });
+    v.sgT = S.sgT; v.sgLen = S.sgT.length; v.inSgT = (e) => this.setState({ sgT: e.target.value.slice(0, 1000) });
+    v.sgBad = S.sgTry && S.sgT.trim().length < 5 ? 'bad' : ''; v.sgErr = S.sgTry && S.sgT.trim().length < 5;
+    v.sgSend = () => {
+      if (S.sgT.trim().length < 5) return this.setState({ sgTry: true });
+      say(off ? "Saved on this phone. It sends when you're back." : 'Suggestion sent. An admin reviews it.', null, { fxSg: false, sgDone: true, sgTry: false });
+    };
+    // F3: the panel on the card, and "Show what the fix said" marks the list itself
+    v.cmpOn = !!S.cmp; v.cmpCls = S.cmp ? 'on' : ''; v.cmpPressed = S.cmp ? 'true' : 'false';
+    v.cmpTog = () => {
+      const on = !S.cmp; this.setState({ cmp: on });
+      // the marks are up in the list, so bring the first one into view
+      if (on) setTimeout(() => { const w = document.querySelector('.kf-was'); if (w) w.closest('.stepb').scrollIntoView({ block: 'center', behavior: 'smooth' }); }, 60);
+    };
+    const byId = new Map(E.steps.map(([id, text]) => [id, text]));
+    v.issues.forEach((it, k) => {
+      Object.assign(it, {
+        openFix: () => (PM === 'F3' ? this.setState({ fx: !S.fx }) : this.setState({ fx: true })),
+        fixSafe: it.hasFix && !!E.safety && ld !== 'gone', fxIn: PM === 'F3' && !!S.fx && it.hasFix,
+        fxChev: S.fx ? 'rotate(180deg)' : 'none', fxClamp: S.fx ? '' : 'clamp1', fxExp: S.fx ? 'true' : 'false',
+        strip: PM === 'F3' && it.hasFix && !!E.safety && ld === 'ready',
+        fixLab: ld === 'gone' ? 'Known fix no longer available' : it.fix,
+      });
+      it.rows.forEach((r, i) => {
+        const s = L[k][i], was = k === 0 && S.cmp && s.origin === 'K' && byId.has(s.id) && byId.get(s.id) !== s.text;
+        Object.assign(r, { hasWas: was, was: was ? byId.get(s.id) : '', isAdd: k === 0 && S.cmp && s.origin === 'A' });
+        if (k === 0 && S.cmp && s.origin === 'A') r.tag = 'Not in the fix';
+      });
+    });
+    if (S.fx || S.fxSg) v.toastBottom = '24px';
+    return v;
+  }
+}
+</script>
+</body>
+</html>

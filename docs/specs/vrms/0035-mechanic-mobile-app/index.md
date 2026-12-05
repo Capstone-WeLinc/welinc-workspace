@@ -13,6 +13,7 @@ Mechanics get VRMS on their phone, inside the WeLinc app VMMS already built, as 
 
 - [index.md](index.md): feature 48, the tab, sign in across systems, the screens, photos, the merged inbox, push and the installable build.
 - [0001-offline-sync.md](0001-offline-sync.md): feature 49, the local queue, the conflict rule (one rule for the whole app, VMMS included) and what survives closing the app.
+- [0002-repairs-tab-redesign/](0002-repairs-tab-redesign/index.md): feature 76, the redesign from the picked boards: the app's new shell and navigation, the chief's sign off on the phone, six more outbox kinds. Has its own Status line (its own scope row).
 - [rationale.md](rationale.md): context, the options weighed per decision, the industry check and the note for the VMMS group.
 
 **Cross child contract.** Both children share these, so neither may change one alone:
