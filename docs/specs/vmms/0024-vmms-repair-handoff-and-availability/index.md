@@ -58,7 +58,7 @@ Complete VMMS-owned behavior for sending a Chief Mechanic's `For Repair` work or
 - Publish master-data invalidations with a stable event ID. The event prompts BMS to refresh current VMMS fleet data; it is not an authoritative snapshot and must not overwrite newer reads.
 - Treat a BMS HTTP 400 response to a vehicle availability event as terminal: retain the error code and allow later versions for that vehicle to proceed. Retry transient failures in order.
 - Enforce VMMS Admin role for manual retry. Keep assignment checks on Chief/Mechanic work-order actions.
-- Use separate audience-bound BMS and VRMS service tokens for fleet-change delivery; retry the shared outbox event unless both systems accept it.
+- Use separate audience-bound BMS and VRMS service tokens for fleet-change delivery. Retry transient failures with the shared event ID; a BMS or VRMS HTTP 400 is terminal and retained for diagnosis rather than retried indefinitely.
 - Preserve existing maintenance-cost role filtering for VRMS history.
 - Validate callback referral, vehicle, schedule, ticket, status, and provider associations before committing.
 - Persist referral and BMS outbox state before network delivery; use stable IDs and idempotent requests.

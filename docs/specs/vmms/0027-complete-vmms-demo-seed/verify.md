@@ -57,6 +57,9 @@ models and both upload-owned attachment models.
       completion timestamp matched the restored progress timestamp, and the
       recurrence remained pending with start/due dates matching the refreshed
       completion date and interval.
+- [ ] Verify the database default creates sequence-only `WO-######` values and
+      that mobile snapshot reconciliation replaces a stale cached number even
+      when the schedule timestamp is older than the local cache.
 - [x] Snapshot unrelated records, append-only audit rows, and singleton
       configuration other than the two demo thresholds; run the seed and verify
       those values remain unchanged → AC-3, AC-7
@@ -132,6 +135,31 @@ models and both upload-owned attachment models.
       recurrences, or duplicate pending vehicle/title keys were found. All
       completed schedules were verified and the outsourced fixture resolved to
       an active provider.
+- [ ] Verify baseline demo vehicles receive three increasing odometer audit
+      readings within 90 days only when no recent audit history exists, and
+      pending odometer schedules return estimated due dates → AC-5, AC-7
+      Evidence: source now adds synthetic readings at 85, 55, and 25 days
+      before the current demo baseline using truck-specific working mileage.
+      Seed and API runtime verification has not been run.
+- [ ] Inspect seeded maintenance details in the web and confirm notes describe
+      plausible service observations without hiding the dataset's seed origin.
+      Evidence: seed source now uses checklist-specific notes, service remarks,
+      partial in-progress checklist completion, and a normally named workshop;
+      browser and database verification remain pending.
+- [ ] On an empty demo database, verify the seed creates 34 staggered engine
+      tune-up fixtures only for vehicles without an existing completed tune-up
+      fixture, including checklist parts, labor costs, service odometers, and
+      linked next-service recurrences. On a populated database, verify unrelated
+      pending schedules remain unchanged and conflicting recurrences are
+      preserved.
+      Evidence: source now adds a 15,000 km tune-up history with varied dates
+      and repair materials; database relationship and costing checks remain
+      pending.
+- [ ] On the clean demo baseline, verify the dashboard shows 20 active work
+      orders: 8 existing plus 12 additional in-progress, due, or overdue
+      schedules. Confirm each added record has a unique fixture ID, valid
+      checklist template, assigned mechanic or provider, and consistent partial
+      progress.
 - [x] Verify fuel history ordering, cost arithmetic, full-tank anomaly linkage,
       and anomaly detection against the persisted 20% setting → AC-6, AC-9
       Evidence: the four TGD 908 demo fill-ups were chronological by date and

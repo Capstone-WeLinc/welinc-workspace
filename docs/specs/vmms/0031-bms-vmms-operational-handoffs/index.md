@@ -1,6 +1,6 @@
 # 0031. BMS–VMMS operational handoffs
 
-**Status**: Proposed VMMS-owned contract; BMS/shared-auth review and implementation authorization pending  
+**Status**: VMMS-side implementation authorized by user on 2026-12-05; BMS/shared-auth contract review and implementation remain pending
 **Scope**: Completed-trip odometer evidence, utilization summaries, and pre-trip inspection defect intake from BMS to VMMS
 
 Decision history: [rationale.md](rationale.md). Verification plan: [verify.md](verify.md). Detailed flow: [BMS–VMMS operational handoffs](../../../integration/bms-vmms-operational-handoffs.md).
@@ -100,4 +100,4 @@ Define three one-way BMS-to-VMMS handoffs while retaining VMMS ownership of vehi
 
 ## Delivery status
 
-The VMMS behavior boundaries are recorded as a proposal; this is not partner acceptance or implementation authorization. No application code, schema, auth grant, gateway route, or other-system implementation is authorized. The shared flow is recorded in [the integration guide](../../../integration/bms-vmms-operational-handoffs.md).
+The user authorized VMMS-side implementation on 2026-12-05. BMS implementation, exact partner contract acceptance, shared-auth scopes, critical-failure dispatch policy, and integrated runtime acceptance remain pending. No BMS, shared-auth, or gateway changes are authorized by this VMMS approval. The shared flow is recorded in [the integration guide](../../../integration/bms-vmms-operational-handoffs.md).

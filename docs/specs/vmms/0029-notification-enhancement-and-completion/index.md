@@ -31,6 +31,10 @@ Complete the VMMS in-app notifications flow across the core API, web inbox, and 
 |---|---|---|---|
 | Maintenance assignment, due, overdue, odometer threshold | Assigned active Mechanic | `MAINTENANCE` | Open the existing schedule/work-order surface |
 | Maintenance overdue day 1, day 3, day 7 | Chief Mechanic; Admin/Operations; all eligible roles respectively | `MAINTENANCE` | Open schedule/work order |
+| Schedule extension, schedule cancellation, completed-log void, or maintenance-log unlock request | Eligible Admins | `MAINTENANCE` | Open the related schedule/work order |
+| Decision on an extension, cancellation/void, or log-unlock request | The original requester | `MAINTENANCE` | Open the related work order and its history |
+| Mechanic submits work for inspection | Assigned Chief Mechanic | `MAINTENANCE` | Open the submitted work order |
+| Chief Mechanic approves, returns, or transfers submitted work for repair | Assigned Mechanic | `MAINTENANCE` | Open the related work order |
 | Fuel anomaly detected | Admin and Operations | `FUEL` | Open Fuel Management |
 | Fuel anomaly staged day 1/day 3/day 7 | Chief Mechanic; Admin/Operations; all eligible roles respectively | `FUEL` | Open Fuel Management |
 | Daily/monthly scheduled fleet report | Admin and Operations | `REPORT` | Open the relevant reports surface |
@@ -66,6 +70,7 @@ Recipients are selected server-side using active, non-deleted identities and non
 8. Mobile presents the same merged event stream, server unread count, refresh/continuation, reliable read/read-all behavior, and account isolation.
 9. Fuel anomaly acknowledgment remains separate from notification read state; existing critical approval role rules are unchanged.
 10. SMS and remote push are not added. No shared auth, portal, gateway, analytics, VRMS, or BMS implementation is changed.
+11. Actionable schedule requests and work-order review decisions create one deduplicated notification for each eligible recipient, within the transaction that records the event.
 
 ## API, data, and migration impact
 

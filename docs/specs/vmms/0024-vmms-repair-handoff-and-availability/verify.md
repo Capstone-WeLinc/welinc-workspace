@@ -42,8 +42,8 @@
 - [x] Refuse vehicle deactivation or soft deletion while a VRMS repair is open, and identify the ticket in the error.
   Evidence: `vehicles.service.spec.ts` passes 23 tests, including blocked `isActive: false` updates and deletion with an open ticket, plus successful deactivation when no open repair exists.
 - [ ] Make BMS fleet-change delivery unavailable; verify VMMS retains the outbox event and retries without rolling back vehicle/garage changes.
-- [x] Deliver each fleet invalidation to BMS and VRMS using separate audience-bound tokens; mark sent only after both accept.
-  Evidence: `bms-fleet-changes.service.spec.ts` verifies the same event payload/ID is sent to each route with its own token, and a VRMS 503 retains the outbox event for retry.
+- [x] Deliver each fleet invalidation to BMS and VRMS using separate audience-bound tokens; mark sent only after both accept, retry transient failures, and retain HTTP 400 as terminal.
+  Evidence: `bms-fleet-changes.service.spec.ts` verifies the shared event payload/ID and separate tokens, a VRMS 503 retry, and a BMS 400 retained as target-specific terminal error. `bms-availability.service.spec.ts` verifies the advisory lock uses `$executeRaw` and that terminal 400 handling does not block later vehicle versions. Both focused suites pass 10 tests.
 - [ ] Verify that a repair availability event during an active BMS delivery flags the active assignment for follow-up and blocks new assignment without changing BMS's `ON_DELIVERY` trip state.
 
 ## VMMS web and mobile
