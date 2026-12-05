@@ -75,3 +75,7 @@ until enough history exists.
   and derive a time-trigger reference from Due Date and its interval.
 - Keep predictive values ephemeral and read-only; do not add a stored
   forecast, a new notification type, or a work-order creation path.
+- User-approved presentation decision (2026-12-05): remove the standalone
+  projected-odometer panel from Maintenance Scheduling. Keep prediction use in
+  Dashboard due-soon results, AI Analytics estimates, and schedule due-date
+  labels; the Dashboard link continues to open the filtered schedule list.

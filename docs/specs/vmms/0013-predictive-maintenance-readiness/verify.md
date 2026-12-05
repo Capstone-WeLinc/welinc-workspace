@@ -39,8 +39,12 @@ Steps derived from the acceptance criteria in [index.md](index.md).
 - [ ] Verify median-rate calculations, due distances, Manila dates, the
   zero-to-30-day horizon, and omission of already-due/overdue or closed
   schedules → AC-3, AC-4
-- [ ] Verify the web panel links to the existing schedule and causes no
-  writes, status changes, or notifications → AC-5
+- [ ] Verify Dashboard and AI Analytics still display read-only estimates and
+  that eligible schedule details retain the estimated due-date label → AC-5
+- [ ] Verify the Dashboard due-soon link opens the filtered schedule list and
+  Maintenance Scheduling no longer renders a separate projections panel → AC-5
+- [ ] Confirm prediction estimates cause no schedule writes, status changes,
+  or notifications → AC-5
 - [ ] Verify single and bulk vehicle master-reading changes still refresh
   schedule status transactionally, without a new polling writer → AC-8
 

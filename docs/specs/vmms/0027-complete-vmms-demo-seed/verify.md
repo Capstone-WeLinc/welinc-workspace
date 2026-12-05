@@ -155,11 +155,12 @@ models and both upload-owned attachment models.
       Evidence: source now adds a 15,000 km tune-up history with varied dates
       and repair materials; database relationship and costing checks remain
       pending.
-- [ ] On the clean demo baseline, verify the dashboard shows 20 active work
-      orders: 8 existing plus 12 additional in-progress, due, or overdue
-      schedules. Confirm each added record has a unique fixture ID, valid
-      checklist template, assigned mechanic or provider, and consistent partial
-      progress.
+- [ ] On the clean demo baseline, verify the dashboard shows 108 active work
+      orders distributed across the 36-truck fleet. Confirm the records balance
+      in-progress, due, and overdue schedules, have unique fixture IDs and
+      valid checklist templates, and use assigned mechanics or providers.
+      Confirm started jobs have consistent partial checklist progress and that
+      completed history remains available for costing.
 - [x] Verify fuel history ordering, cost arithmetic, full-tank anomaly linkage,
       and anomaly detection against the persisted 20% setting → AC-6, AC-9
       Evidence: the four TGD 908 demo fill-ups were chronological by date and

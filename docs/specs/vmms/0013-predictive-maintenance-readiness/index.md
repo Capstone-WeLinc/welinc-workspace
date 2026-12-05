@@ -57,8 +57,10 @@ schedule date while retaining internal dates needed by recurrence and audit.
 
 ### Predictions
 
-- Add an Operations-only, read-only API and web panel for projected odometer
-  due dates.
+- Keep an Operations-only, read-only API for projected odometer due dates.
+  Use its predictions in Dashboard and AI Analytics estimates and schedule
+  due-date labels; do not render a separate projections panel in Maintenance
+  Scheduling. The Dashboard due-soon link continues to filter schedule rows.
 - Consider only active vehicles and non-deleted odometer schedules in
   `PENDING` or `DUE` state with a valid future `dueOdometer`.
 - Use only valid `ODOMETER_UPDATED` audit records within the preceding 90
@@ -69,9 +71,11 @@ schedule date while retaining internal dates needed by recurrence and audit.
 - Calculate each consecutive interval's distance per day, use the median
   rate, and estimate the Manila calendar date the current odometer will reach
   the schedule's due reading. Return only estimates zero to 30 days ahead.
-- Show the vehicle, schedule, current and due odometers, remaining distance,
-  estimated due date, and sample span. Provide a link to the existing
-  schedule; do not create or edit it from the prediction panel.
+- Keep prediction estimates read-only. Schedule details may show an estimated
+  due date, while Dashboard and AI Analytics consume projections. The
+  Maintenance Scheduling page has no standalone projections panel; its
+  due-soon route filters the schedule list. Predictions do not create or edit
+  schedules.
 - Keep the existing transaction-driven status refresh and notifications.
   Predictions are not a second status authority.
 
@@ -121,9 +125,11 @@ schedule date while retaining internal dates needed by recurrence and audit.
 4. Estimates use the approved 90-day, three-reading, 30-day-span, median-rate,
    30-day-horizon rules. Insufficient, stale, non-increasing, or inconsistent
    history yields no estimate.
-5. The web panel displays predictions as suggestions linking to the existing
-   schedule; it never creates schedules, changes statuses, or sends
-   notifications.
+5. Dashboard and AI Analytics continue to consume read-only predictions, and
+   eligible schedule details show an estimated due date. The Dashboard
+   due-soon link opens the filtered schedule list; Maintenance Scheduling has
+   no separate projections panel. Predictions never create schedules, change
+   statuses, or send notifications.
 6. Synthetic seed fixtures are repeatable, relationally consistent with the
    existing schema, use current relative dates, and do not delete or overwrite
    populated records.

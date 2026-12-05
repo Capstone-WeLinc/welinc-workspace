@@ -98,10 +98,11 @@ attachment records through the application upload flows.
   labor costs so the seed demonstrates completed-cost records and realistic
   upcoming recurrence thresholds without duplicating each vehicle's existing
   tune-up history.
-- Add more active work orders across the demo fleet because the existing
-  dashboard-active fixture count is only eight. Distribute new records across
-  in-progress, due, and overdue states, avoid duplicate active vehicle/title
-  combinations, and include realistic partial checklist progress.
+- Expand the clean demo operations queue to 108 active work orders. Spread
+  deterministic records across the 36-truck roster and service types, balance
+  in-progress, due, and overdue states, avoid duplicate open vehicle/title
+  combinations, and give started jobs realistic partial checklist progress.
+  Preserve completed fixtures for history and costing.
 - Use the two global thresholds from spec 0009; fuel anomaly comparisons
   already use each vehicle's rolling efficiency baseline. Do not add
   per-vehicle threshold overrides in this seed.

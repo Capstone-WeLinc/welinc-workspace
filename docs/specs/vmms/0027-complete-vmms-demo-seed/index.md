@@ -111,10 +111,10 @@ rows from this seed.
   Seed each job with linked checklist completion, parts, labor, and
   service-odometer details; use the normal recurrence flow to provide the next
   service threshold when no unrelated pending schedule conflicts.
-- Seed 12 additional active work orders across distinct vehicles, balancing
-  in-progress, due, and overdue work with partial checklist progress where a
-  mechanic or workshop has started the job. This raises the clean demo baseline
-  from 8 to 20 dashboard-active work orders.
+- Seed a clean-demo operations queue of 108 active work orders across the
+  36-truck fleet. Balance in-progress, due, and overdue states, rotate service
+  types and mechanics/providers, and include partial checklist progress on
+  started jobs. Keep completed fixtures for maintenance history and costing.
 - Seed a year of full-tank fuel history for every truck in the 36-vehicle demo
   fleet, with garage-local station snapshots, current cost and odometer values,
   and deterministic IDs. Include threshold-valid open and resolved anomaly

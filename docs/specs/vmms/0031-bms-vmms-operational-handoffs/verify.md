@@ -8,6 +8,8 @@ Steps derived from [spec 0031 acceptance criteria](index.md). VMMS intake and pe
 - [ ] Verify user tokens, wrong clients/audiences/scopes, unknown or inactive vehicles, malformed IDs, and oversized payloads are rejected with explicit errors.
 - [ ] Verify no cross-system database access, caller-selected VMMS user identity, customer/route data, or arbitrary attachment URL is accepted.
 - [ ] Verify an identical retry returns the existing intake result; the same idempotency ID with changed content returns a conflict.
+- [ ] For Flow D, confirm positive whole-kilometre readings, the approved BMS trip identifier, and the authoritative trip-completion timestamp are validated. Keep CS finalization time distinct from completion time.
+- [ ] For Flow D, submit the same trip with a second event ID and verify it cannot create a duplicate review; a correction after acceptance must use the agreed version/correction path.
 - [ ] Verify BMS retries transient failures using the approved schedule and does not retry other 4xx responses indefinitely.
 
 ## Flow D: trip odometer evidence
@@ -36,11 +38,14 @@ Steps derived from [spec 0031 acceptance criteria](index.md). VMMS intake and pe
 - [ ] Verify the assigned BMS driver completes the versioned checklist before dispatch and BMS retains the full answers, actor identity, and attachments.
 - [ ] Verify a passing inspection remains in BMS and produces no VMMS defect event.
 - [ ] Submit a failed inspection and verify the event contains only the agreed failed-item evidence and identifiers; no customer, booking, route, driver identity, or attachment content is copied to VMMS.
+- [ ] Verify non-empty inspection/trip/checklist identifiers, UTC completion time, unique item codes, and item-code/severity membership in the approved checklist version.
 - [ ] Verify VMMS authenticates the exact BMS service identity, validates the vehicle and payload, and stores the report as pending Operations review.
 - [ ] Retry the same event and verify idempotent acceptance; reuse the event ID with changed content and verify conflict.
+- [ ] Reuse the same inspection ID with a second event ID and verify VMMS prevents a duplicate review; verify the approved correction/supersession path separately.
 - [ ] Confirm and dismiss defects as Operations; verify decision actor/reason are audited and confirmation does not automatically create a schedule/work order or change vehicle status.
 - [ ] Verify a pre-trip odometer is not applied to `Vehicle.odometer`; completed-trip evidence still follows Flow D.
 - [ ] After BMS/VMMS owners approve criticality rules, verify critical-failure dispatch blocking and any authorized override are enforced and audited by BMS.
+- [ ] Verify delivery and VMMS review state cannot release or block BMS dispatch; BMS applies its own approved policy.
 - [ ] Verify BMS attachments remain in BMS and VMMS never follows arbitrary URLs or reads BMS storage.
 
 ## Integration runtime
