@@ -121,7 +121,7 @@ Components use semantic tokens only (`bg-primary`, `text-muted-foreground`). Nev
 
 | Class | Size | Use |
 |---|---|---|
-| `rounded-sm` | 4px | Free (unused) |
+| `rounded-sm` | 4px | Checkboxes and small focus outlines |
 | `rounded-pill` | 6px | Status and priority pills, other pill shaped chips |
 | `rounded-md` | 8px | Role chips, menu items, tooltips, buttons inside the save bar |
 | `rounded-lg` | 10px | Buttons, inputs, selects, comboboxes |
