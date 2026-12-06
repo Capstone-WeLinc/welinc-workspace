@@ -114,6 +114,23 @@ services:
     networks:
       - welinc-network
 
+  # Spec 0042: optional local AI model server. Off by default; start it with
+  # `docker compose -f docker-compose.vrms.yml --profile ollama up -d`, pull the models once
+  # (`docker exec welinc_vrms_ollama ollama pull <model>` for OLLAMA_MODEL and OLLAMA_EMBED_MODEL),
+  # then set AI_PROVIDER=ollama and OLLAMA_URL=http://ollama:11434 in welinc-backend-vrms/.env.
+  # Without it, OLLAMA_URL keeps pointing at an Ollama running on the host, and the AI stays optional.
+  ollama:
+    image: ollama/ollama:0.40.21
+    container_name: welinc_vrms_ollama
+    restart: unless-stopped
+    profiles: ["ollama"]
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama_models:/root/.ollama
+    networks:
+      - welinc-network
+
   web-vrms:
     build:
       context: ./welinc-web-vrms
@@ -133,6 +150,7 @@ services:
 volumes:
   vrms_pgdata:
   vrms_azurite:
+  ollama_models:
 
 networks:
   welinc-network:
