@@ -2,7 +2,8 @@
   "permissions": {
     "allow": [
       "mcp__playwright",
-      "mcp__shadcn"
+      "mcp__shadcn",
+      "Bash(gh pr merge *)"
     ],
     "ask": [
       "Edit(/welinc-web-bms/**)",
