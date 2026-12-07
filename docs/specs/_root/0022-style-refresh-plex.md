@@ -1,7 +1,7 @@
 # 0022. Style refresh: IBM Plex Sans, Soft square pills, plain text plates
 
 **Date**: 2026-12-06
-**Status**: Accepted
+**Status**: Accepted, amended by [0023](0023-readable-small-text-dates-red-counts.md) (*Type scale*, *Numbers, dates and money*, *Color use*)
 **Amends**: suite spec [0016](0016-design-direction-refresh/index.md) (*Typography*, *Status pills*, *Shape and surfaces*, PlateChip, StatCard). Everything in 0016 not named here stays.
 **Repos**: workspace (`design.md`, `docs/context/vrms/design.md`, `scripts/check-design-tokens.mjs` if a token is added), `welinc-web-portal`, `welinc-web-vrms`
 **Design source**: `/Users/sam/Documents/welinc-worktrees/design/STYLE-2026-12.md` (the style sheet) and its reference board `boards/GUIDE-R2-A-HeaderBand.dc.html`, picked on 2026-12-06. The sheet is the source of every value below; where this spec and the sheet disagree, this spec wins.
