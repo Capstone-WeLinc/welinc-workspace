@@ -109,12 +109,13 @@ spec [0007](../../specs/vrms/0007-knowledge-base-fix-library/index.md) · spec [
 - Note (2026-11-10, replan): follow ups from specs 0023 and 0024, none urgent. Check that typical parts and hours are easy to find on the entry page, since the ticket no longer shows them. Move the entry editor's Move up and Move down (`EntryFormSections.tsx`) to the same drag rows the ticket uses, so the two step editors match. Once real data exists, show how often an entry's steps were added to or reworded on tickets, and let a knowledge editor adopt them.
 - Note (2026-12-05): spec 0007's boxes are done (designed, built, verified 2026-10-25). Its test box moves into this redesign's Test it.
 - Note (2026-12-05, `/architect`): spec 0044 accepted, cross checked together with spec 0042. Builds before feature 47. The repeat repair link and its window setting are built here and work with AI off. The library follows the locked KB-R3-Library board. On the ticket the known fix is a small button on each issue that opens a popup (no panel); its final look waits for the ticket page board.
+- Note (2026-12-07): the library list rework and the guide page round 4 (header counts, Applies to counts, usage periods with a custom range, funnel and trend) are merged (welinc-backend-vrms [#142](https://github.com/Capstone-WeLinc/welinc-backend-vrms/pull/142), welinc-web-vrms [#129](https://github.com/Capstone-WeLinc/welinc-web-vrms/pull/129)), after #138, #128 and auth #103. Left: the known fix on the ticket (waits for the ticket board), the phone Known fixes screens, the sweep. Staging shows the graded seed numbers only after a reseed.
 - [x] Design it (spec): `/architect known fixes redesign`
 - [ ] Build it: `/develop known fixes redesign`
-  - [ ] Rename and routes, library and fix page shells on today's data (AC-1, AC-5 to AC-9, AC-7a, AC-14 to AC-16, AC-19)
-  - [ ] Migration, backfill and seed; components, Applies to truck models and pinned trucks, synonyms; search (AC-2 to AC-4, AC-8, AC-10 to AC-13, AC-21, AC-42, AC-43)
-  - [ ] Editor, drafts and versions; the publish permission (AC-18, AC-22, AC-25, AC-26, AC-39 to AC-41, AC-44)
-  - [ ] Repeat link, usage signals and the headline; To review and Needs review (AC-17, AC-20, AC-27 to AC-33, AC-38, AC-49)
+  - [x] Rename and routes, library and fix page shells on today's data (AC-1, AC-5 to AC-9, AC-7a, AC-14 to AC-16, AC-19)
+  - [x] Migration, backfill and seed; components, Applies to truck models and pinned trucks, synonyms; search (AC-2 to AC-4, AC-8, AC-10 to AC-13, AC-21, AC-42, AC-43)
+  - [x] Editor, drafts and versions; the publish permission (AC-18, AC-22, AC-25, AC-26, AC-39 to AC-41, AC-44)
+  - [x] Repeat link, usage signals and the headline; To review and Needs review (AC-17, AC-20, AC-27 to AC-33, AC-38, AC-49)
   - [ ] The known fix on the ticket and parts, after the ticket page board is locked (AC-23, AC-24, AC-34 to AC-37)
   - [ ] Phone Known fixes screens (AC-45 to AC-47)
   - [ ] Sweep: tests, lint, typecheck, build (AC-48)
