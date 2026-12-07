@@ -8,7 +8,7 @@ Mechanics work from a phone on the garage floor; Admin and office staff work on 
 
 ## Hot counts
 
-The suite's gold "needs you" mark goes only on these counts (never on a count of 0):
+The suite's red "needs you" mark (solid `destructive`, white text) goes only on these counts (never on a count of 0):
 
 | Count | Hot for |
 |---|---|
@@ -42,7 +42,7 @@ Soft square like the status pills. Critical is solid `destructive` with `destruc
 
 ## Numbers
 
-Mono is for money (always 2 decimals, `₱7,670.00`; chart axes and the one headline number may round) and ticket or job codes (`REP-…`, `JO-…`) only. Dates, times, counts, percentages and versions are the sans with `tabular-nums`. Dates show `2026-10-14` and `10:25` in Asia/Manila time; only day and month headings keep words.
+Mono is for money (always 2 decimals, `₱7,670.00`; chart axes and the one headline number may round) and ticket or job codes (`REP-…`, `JO-…`) only. Dates, times, counts, percentages and versions are the sans with `tabular-nums`. Dates show `Nov 30, 2026` (`Nov 30` in tight cells in the current year) and `10:25` in Asia/Manila time; ISO stays for exports and file names (suite spec 0023).
 
 ## Naming a ticket
 
