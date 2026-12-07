@@ -1,6 +1,6 @@
-﻿# Needs Reschedule: tell the customer, and let Customer Support reschedule directly
+# Needs Reschedule: tell the customer, and let Customer Support reschedule directly
 
-Status: pushed, not yet in a pull request. Branches: `BMS/needs-reschedule-notice` in `welinc-backend-bms` and `welinc-web-bms` (into `development`); `docs/bms-needs-reschedule-notice` in the workspace repo (into `main`). Follows [spec 0055](../0055-flow-a-reschedule-status-sync/index.md), [0056](../0056-needs-reschedule-job-order-exclusion/index.md) and [0060](../0060-one-needs-reschedule-in-scheduling/index.md).
+Status: merged. Follows [spec 0055](../0055-flow-a-reschedule-status-sync/index.md), [0056](../0056-needs-reschedule-job-order-exclusion/index.md) and [0060](../0060-one-needs-reschedule-in-scheduling/index.md).
 
 Decision history: [rationale.md](rationale.md). Review checklist: [verify.md](verify.md).
 
@@ -35,7 +35,7 @@ It is sent only for bookings whose status changed in that call, so Flow A's repe
 
 ### 3. Customer Support reschedules directly
 
-New route `POST /booking/:id/reschedule-flagged` `{ date, reason? }`, roles Customer Support and Admin, only while the booking is `Needs Reschedule`.
+New route `POST /booking/:id/reschedule-flagged` `{ date, reason? }`, role Customer Support only (Admin and Operations get 403), and only while the booking is `Needs Reschedule`.
 
 - The date must be a real calendar date, today or later in Manila, and not the booking's current date.
 - 409 if the booking has a pending reschedule or cancellation request, is already distributed, or changed while the request ran. 409 if the booking is not `Needs Reschedule`: every other booking still uses the request and Admin approval.
@@ -46,7 +46,7 @@ New route `POST /booking/:id/reschedule-flagged` `{ date, reason? }`, roles Cust
 ## Screens
 
 - **Customer Support Bookings:** the existing **Reschedule** action. For a `Needs Reschedule` booking the dialog says the date takes effect right away with no Admin approval and the customer is emailed, and the button reads **Reschedule now**. It calls the new route and shows "Booking rescheduled". For every other booking the dialog and button are unchanged and still send a request.
-- **Admin:** no screen change. Admin already changes a booking's date directly on the Admin Booking page; the new route also accepts Admin.
+- **Admin:** no change. Admin already changes a booking's date directly on the Admin Booking page; the new route is not open to Admin.
 - **Operations:** unchanged (spec 0060).
 
 ## Changes to earlier specs

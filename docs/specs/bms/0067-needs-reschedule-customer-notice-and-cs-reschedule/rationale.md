@@ -1,4 +1,4 @@
-﻿# Rationale · spec 0067
+# Rationale · spec 0067
 
 ## Context
 
@@ -9,6 +9,8 @@ Found while testing spec 0057 on 2026-12-07. The user asked for three things: bl
 **Customer Support reschedules directly, with no Admin approval.** The approval step exists to check changes the customer or staff ask for. Here the company's own truck problem forced the change, and the flag proves it. Waiting for approval delays a customer who is already waiting. Admins can already change a date directly, so this extends a path BMS already has, for this one status. It stays accountable through the audit entry and the customer email. The user chose this over keeping approval.
 
 **Only for `Needs Reschedule`.** Every other booking keeps the request and approval flow, so the shortcut cannot be used to skip approval in general.
+
+**Customer Support only, not Admin.** The user asked for Customer Support to reschedule flagged bookings. Admin was first allowed on the route as an extra, and was removed on 2026-12-07. Admin loses nothing: Admin can already change a booking's date directly on the Admin Booking page.
 
 **Same effects as an approved request, shared code.** A second copy would drift. Dispatch already reacts to `BOOKING_RESCHEDULE_APPROVED`, so using the same event keeps the old assignment and Job Order handled the same way.
 
