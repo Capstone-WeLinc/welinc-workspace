@@ -8,14 +8,14 @@ The rules every call follows (tokens, duplicates, the retry rule) are in [repair
 
 ## BMS checklist
 
-Nothing for repairs is built in BMS yet. VRMS's side is built and was checked against a stand-in for BMS's routes, so the shapes in [repair-integration.md](repair-integration.md) are the ones VRMS already sends and reads.
+BMS's side of routes C1 to C5 is built (BMS spec [0057](../specs/bms/0057-vrms-repair-integration-backend/index.md)). VRMS's side is built too. Only the joint test of both sides together is left.
 
-- [ ] **Route your gateway:** add `/bms/integrations/vrms/*` to `bms-gateway/src/routes.ts`.
-- [ ] **Serve the truck's upcoming trips** (route C1, [repair route 9](repair-integration.md#route-9-upcoming-trips-bms-serves)) behind `schedule.read` for client `vrms`. It's the same answer as VMMS's route B1.
-- [ ] **Receive repair updates** (route C2, [repair route 10](repair-integration.md#route-10-repair-update-vrms-sends-bms-receives)): write `VehicleDispatchProfile.statusReason`, `expectedBackAt` and `statusRemarks`, flag bookings before `expectedReturnAt` "Affected by repair REP-…", and notify Operations and Customer Support.
-- [ ] **Send expedite requests** (route C3, [repair route 11](repair-integration.md#route-11-expedite-request-bms-sends-vrms-serves)), one per affected Job Order, with the [retry rule](repair-integration.md#the-retry-rule) and a BMS Admin retry button.
-- [ ] **Receive expedite answers** (route C4, [repair route 12](repair-integration.md#route-12-expedite-answer-vrms-sends-bms-receives)) and show them to Operations.
-- [ ] **Show the active repair** (route C5, [repair route 13](repair-integration.md#route-13-active-repair-vrms-serves)) on the booking and truck pages: status, issues done of total, expected return.
+- [x] **Route your gateway:** add `/bms/integrations/vrms/*` to `bms-gateway/src/routes.ts`.
+- [x] **Serve the truck's upcoming trips** (route C1, [repair route 9](repair-integration.md#route-9-upcoming-trips-bms-serves)) behind `schedule.read` for client `vrms`. It's the same answer as VMMS's route B1.
+- [x] **Receive repair updates** (route C2, [repair route 10](repair-integration.md#route-10-repair-update-vrms-sends-bms-receives)): write `VehicleDispatchProfile.statusReason`, `expectedBackAt` and `statusRemarks`, flag bookings before `expectedReturnAt` "Affected by repair REP-…", and notify Operations and Customer Support.
+- [x] **Send expedite requests** (route C3, [repair route 11](repair-integration.md#route-11-expedite-request-bms-sends-vrms-serves)), one per affected Job Order, with the [retry rule](repair-integration.md#the-retry-rule) and a BMS Admin retry button.
+- [x] **Receive expedite answers** (route C4, [repair route 12](repair-integration.md#route-12-expedite-answer-vrms-sends-bms-receives)) and show them to Operations.
+- [x] **Show the active repair** (route C5, [repair route 13](repair-integration.md#route-13-active-repair-vrms-serves)) on the booking and truck pages: status, issues done of total, expected return.
 - [ ] **Test flow C** with VRMS once both sides are in ([When you can test](#when-you-can-test)).
 
 ## VRMS checklist
@@ -64,11 +64,11 @@ BMS keeps one flag per booking with its cause, shared with the truck and mainten
 
 | # | Caller → served by | Route | Scope | Built |
 |---|---|---|---|---|
-| C1 | VRMS → BMS | `GET /bms/integrations/vrms/vehicles/:vmmsVehicleId/schedule` (repair route 9) | `schedule.read` | VRMS yes, BMS no |
-| C2 | VRMS → BMS | `POST /bms/integrations/vrms/repair-updates` (repair route 10) | `repair.update.write` | VRMS yes, BMS no |
-| C3 | BMS → VRMS | `POST /vrms/integrations/bms/expedite-requests` (repair route 11) | `repair.expedite.write` | VRMS yes, BMS sender no |
-| C4 | VRMS → BMS | `POST /bms/integrations/vrms/expedite-answers` (repair route 12) | `repair.update.write` | VRMS yes, BMS no |
-| C5 | BMS → VRMS | `GET /vrms/integrations/bms/vehicles/:vmmsVehicleId/active-repair` (repair route 13) | `repair.status.read` | VRMS yes, BMS client no |
+| C1 | VRMS → BMS | `GET /bms/integrations/vrms/vehicles/:vmmsVehicleId/schedule` (repair route 9) | `schedule.read` | VRMS yes, BMS yes |
+| C2 | VRMS → BMS | `POST /bms/integrations/vrms/repair-updates` (repair route 10) | `repair.update.write` | VRMS yes, BMS yes |
+| C3 | BMS → VRMS | `POST /vrms/integrations/bms/expedite-requests` (repair route 11) | `repair.expedite.write` | VRMS yes, BMS yes |
+| C4 | VRMS → BMS | `POST /bms/integrations/vrms/expedite-answers` (repair route 12) | `repair.update.write` | VRMS yes, BMS yes |
+| C5 | BMS → VRMS | `GET /vrms/integrations/bms/vehicles/:vmmsVehicleId/active-repair` (repair route 13) | `repair.status.read` | VRMS yes, BMS yes |
 
 ## Flow C: repairs and Job Orders (BMS <> VRMS)
 
@@ -80,6 +80,6 @@ BMS keeps one flag per booking with its cause, shared with the truck and mainten
 6. **The expected date changes** (C2 again): BMS flags newly affected work and clears work that is now safe.
 7. **BMS follows the repair** (C5) on booking and truck pages: status, issues done of total, expected return.
 8. **The repair ends:** VMMS sets the truck's status and tells BMS through route A2. Once it's Available, BMS clears any flags left.
-9. **A finished repair can reopen** (VRMS spec [0033](../specs/vrms/0033-admin-status-override/index.md)): a VRMS Admin can put a closed or cancelled ticket back into an open status to fix a mistake. It is the same ticket, so C2 sends an update with the next `eventVersion`, the open status and a `changeReason` like "Status changed to In progress". Treat it like any open repair: fill the truck's repair reason and flag affected work again. Build this in from the start; your receiver doesn't exist yet.
+9. **A finished repair can reopen** (VRMS spec [0033](../specs/vrms/0033-admin-status-override/index.md)): a VRMS Admin can put a closed or cancelled ticket back into an open status to fix a mistake. It is the same ticket, so C2 sends an update with the next `eventVersion`, the open status and a `changeReason` like "Status changed to In progress". Treat it like any open repair: fill the truck's repair reason and flag affected work again. BMS's receiver takes it as a normal update with the next `eventVersion`; it has not been tested with a real reopened ticket yet.
 
 VRMS never writes truck status, and BMS never sees repair costs or notes: only the ticket number, reason, status and dates.

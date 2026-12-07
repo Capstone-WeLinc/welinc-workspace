@@ -44,5 +44,5 @@ VRMS actions went through its API, not its screens. BMS was checked in the brows
 ## Still to check
 
 - [ ] Flow 3 together with the VRMS group.
-- [ ] Closing a ticket as repaired (cancel was tested).
+- [x] Closing a ticket as repaired (cancel was tested too; finishing was run live on 2026-12-07 during spec 0066).
 - [ ] Staging.
