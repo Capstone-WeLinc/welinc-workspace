@@ -123,7 +123,7 @@ Reasoning and options: see [rationale.md](rationale.md).
 | repair-tickets | tickets | open, closed | none |
 | active-repairs | trucks in the shop | overdue, due soon | overdue: `dueResult` = `OVERDUE` |
 | overdue-tickets | overdue tickets | oldest (days), Critical or High | Critical or High: `priority` = `CRITICAL,HIGH` |
-| completed-repairs | on time % | on time count (as "36 of 40", the on time tile's `ratio: { count, of }`), late. The percent, the ratio and late all leave out repairs with no due date, so they always agree; repairs closed counts every closed repair and sits in Details | late: `dueResult` = `LATE` |
+| completed-repairs | on time % | on time count (as "36 of 40", the on time tile's `ratio: { count, of }`), late. The percent, the ratio and late all leave out repairs with no due date, so they always agree (Mechanic workload's on time tile sends `ratio` too; Details, PDF, email and notification write it as "90% (36 of 40)"); repairs closed counts every closed repair and sits in Details | late: `dueResult` = `LATE` |
 | repair-costs | total spend | tickets closed, average per ticket | none |
 | repairs-per-vehicle | trucks repaired | repeat repairs | none |
 | mechanic-workload | closed in the period | open now | none |
