@@ -1,6 +1,6 @@
 # Needs Reschedule: tell the customer, and let Customer Support reschedule directly
 
-Status: pushed, not yet in a pull request. Branches: `BMS/needs-reschedule-notice` in `welinc-backend-bms` and `welinc-web-bms` (into `development`); `docs/bms-needs-reschedule-notice` in the workspace repo (into `main`). Follows [spec 0055](../0055-flow-a-reschedule-status-sync/index.md), [0056](../0056-needs-reschedule-job-order-exclusion/index.md) and [0060](../0060-one-needs-reschedule-in-scheduling/index.md).
+Status: merged.
 
 Decision history: [rationale.md](rationale.md). Review checklist: [verify.md](verify.md).
 

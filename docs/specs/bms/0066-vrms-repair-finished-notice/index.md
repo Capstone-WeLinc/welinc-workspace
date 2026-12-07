@@ -1,6 +1,6 @@
-﻿# Tell the office when a repaired truck is back
+# Tell the office when a repaired truck is back
 
-Status: pushed, not yet in a pull request. Branches: `BMS/needs-reschedule-notice` in `welinc-backend-bms` and `welinc-web-bms` (into `development`); `docs/bms-needs-reschedule-notice` in the workspace repo (into `main`). Follow-up to [spec 0057](../0057-vrms-repair-integration-backend/index.md).
+Status: merged.
 
 Decision history: [rationale.md](rationale.md). Review checklist: [verify.md](verify.md).
 
