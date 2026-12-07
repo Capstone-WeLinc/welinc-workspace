@@ -19,7 +19,7 @@ What makes a screen read as WeLinc:
 
 1. **Navy save bar with a gold commit.** Changes to something that exists are batched, reviewed and saved from one floating navy bar (*Saving and drafts*).
 2. **Mono for money and codes only.** Money and ticket or job codes are in Plex Mono. Plates, dates, times, counts and every other number are in the sans with `tabular-nums`.
-3. **Gold means "needs you".** Gold appears only on: hot counts (sidebar bubbles and the StatCard "Needs you" tag), the draft bubble, the logo, the `commit` button, a moved item's landing flash, and the portal's navy band (*Brand surfaces*). Never as decoration, never as text on a light surface.
+3. **Red counts mean "needs you"; gold is a quiet accent, never a count.** Solid `destructive` with white text marks hot counts (sidebar bubbles and dots, the StatCard "Needs you" tag, tab counts, repair view chip counts, the phone tab bar dot). Gold appears only on: the draft bubble, the logo, the `commit` button, a moved item's landing flash, and the portal's navy band (*Brand surfaces*). Never as decoration, never as text on a light surface.
 4. **Plain text plates and initials tiles.** Trucks are named by their plate as plain text, roles by a square initials tile, people by a round one.
 
 **Hot**: a count of items that wait on the viewer's own role to act. Each system lists its hot counts in its own design file. A count of 0 is never hot. The **draft bubble** is a gold count of unsaved changes on a list row.
@@ -53,8 +53,8 @@ Components use semantic tokens only (`bg-primary`, `text-muted-foreground`). Nev
 | `card-edge` | `#e7eaf0` | The 1px edge of cards and tables (`rgba(255,255,255,0.12)` on the portal's `signin-dark`) |
 | `pill-neutral-bg` | `#f1f3f6` | Neutral pill tint: `secondary` badge, Stopped, Medium and Low priority |
 | `priority-high-bg` | `#faefc8` | High priority pill tint |
-| `muted-foreground` | `#5b6779` | Secondary text on white, canvas, `table-head`, `info-bg` (text) |
-| `muted-strong` | `#475569` | Labels, table headers, unselected options (text) |
+| `muted-foreground` | `#475569` | Secondary text on white, canvas, `table-head`, `info-bg` (text) |
+| `muted-strong` | `#334155` | Labels, table headers, unselected options (text) |
 | `border` | `#e2e8f0` | Outlines of outline buttons and chips |
 | `input` | `#64748b` | Borders of inputs, checkboxes and the off switch (3:1 on white) |
 | `ring` | `#1a1f6e` | Keyboard ring on light surfaces |
@@ -76,7 +76,7 @@ Components use semantic tokens only (`bg-primary`, `text-muted-foreground`). Nev
 | `sidebar` | `#0f1445` | Sidebar, save bar, navy surfaces |
 | `sidebar-foreground` | `#ffffff` | Current page and titles on navy (text) |
 | `sidebar-idle` | `rgba(255,255,255,0.72)` | Idle page names and icons (text) |
-| `sidebar-label` | `rgba(255,255,255,0.55)` | Section labels (text) |
+| `sidebar-label` | `#c3c8ea` | Section labels (text) |
 | `sidebar-hover` | `rgba(255,255,255,0.08)` | Hover fill |
 | `sidebar-current` | `rgba(255,255,255,0.13)` | Current page fill |
 | `sidebar-line` | `rgba(255,255,255,0.08)` | Line between sections |
@@ -87,7 +87,7 @@ Components use semantic tokens only (`bg-primary`, `text-muted-foreground`). Nev
 
 **Status pills (Soft square):** each system owns its status colors. Keep the same shape everywhere: `rounded-pill` (6px), 24px tall (`h-6 px-2`), `text-caption` at 600, sentence case, a flat tint with darker text. No ring, no border, no dot, no icon. Always with the label (never color alone), and the same color for a status in pills and charts. Priority: Critical solid `destructive` with white text, High `priority-high-bg` with `highlight-foreground`, Medium and Low `pill-neutral-bg` with `muted-strong`. "Came back" style flags use `error-bg` and `error`. Filters never use the pill shape.
 
-**Color use:** navy for primary buttons, links, the active tab underline and the current item. Gold only means "needs you", never a chart line or decoration. Status tints only on pills and status charts; other charts use navy shades. Safety notes are one `warning-bg` line with a red shield icon and "More". The orange and blue livery colors appear only on drawn vehicles. One headline stat per page, breakdowns behind a tab or "details".
+**Color use:** navy for primary buttons, links, the active tab underline and the current item. Red counts mean "needs you"; gold is a quiet accent, never a count, a chart line or decoration. Status tints only on pills and status charts; other charts use navy shades. Safety notes are one `warning-bg` line with a red shield icon and "More". The orange and blue livery colors appear only on drawn vehicles. One headline stat per page, breakdowns behind a tab or "details".
 
 ## Typography
 
@@ -105,15 +105,15 @@ Components use semantic tokens only (`bg-primary`, `text-muted-foreground`). Nev
 | `text-group` | 16 / 1.4 | 600 | Group headers inside a card |
 | `text-body` | 14 / 1.5 | 400 (500 for row names) | Body, the default |
 | `text-small` | 13 / 1.4 | 400 (500 for the main cell) | Dense table text, helper text |
-| `text-caption` | 12 / 1.4 | 500 | Metadata, pills (600 in pills) |
-| `text-label` | 12 / 1.4, sentence case, no tracking | 500, `muted-foreground` | Table heads, form labels, stat captions, sidebar section labels (muted white there) |
+| `text-caption` | 13 / 1.4 | 500 | Metadata, pills (600 in pills) |
+| `text-label` | 13 / 1.4, sentence case, no tracking | 500, `muted-foreground` | Table heads, form labels, stat captions, sidebar section labels (muted white there) |
 | `text-base-input` | 16 / 1.5 | 400 | Inputs on phones (16px so iOS doesn't zoom) |
 
 - `text-title` and `text-label` are `@utility` blocks (they carry more than a size); the rest are `--text-*` theme values.
 - **Old sizes** (banned in lint): `text-xs` → `text-caption`, `text-sm` → `text-body`, `text-base` → `text-group` (or `text-base-input` on phone inputs), `text-lg` → `text-subheading`, `text-xl` → `text-heading`, `text-2xl` → `text-title`.
 - Weights: 600 titles, headings and buttons, 500 labels, captions and row names, 400 body.
-- Nothing is smaller than 12px. Sentence case everywhere, headings and buttons included; no uppercase and no wide letter spacing on work pages (portal brand surfaces are exempt, see *Brand surfaces*; keyboard shortcut hints keep their tracking).
-- **Numbers:** sans numbers use `tabular-nums`. Money always shows 2 decimals (`₱7,670.00`) in Plex Mono 500; only chart axes and the one headline number may round. Dates `2026-10-14`, times 24 hour `10:25`, in Asia/Manila time; only day and month headings keep words ("Today", "Mon, Oct 18"). Relative words ("today", "2 days late") may sit beside a date, never replace it in a table.
+- Nothing is smaller than 13px for reading text (pills and chart ticks included). Sentence case everywhere, headings and buttons included; no uppercase and no wide letter spacing on work pages (portal brand surfaces are exempt, see *Brand surfaces*; keyboard shortcut hints keep their tracking).
+- **Numbers:** sans numbers use `tabular-nums`. Money always shows 2 decimals (`₱7,670.00`) in Plex Mono 500; only chart axes and the one headline number may round. Dates read as words: `Nov 30, 2026`, or `Nov 30` in a tight table cell or list when the year is the current one (Asia/Manila), else `Nov 30, 2025`. Times 24 hour (`Nov 30, 2026 10:25`), in Asia/Manila time. Day and month headings keep their words ("Today", "Mon, Oct 18", "October 2026"). ISO `2026-11-30` stays for exports (CSV), file names and anything machine read. Relative words ("today", "2 days late") may sit beside a date, never replace it in a table.
 
 ## Shape and surfaces
 
@@ -176,8 +176,8 @@ Components use semantic tokens only (`bg-primary`, `text-muted-foreground`). Nev
 
 ## Layout and navigation
 
-- **Sidebar:** `sidebar` navy, 240px, the area or system title with your role under it at the top ("VRMS", "Suite management"), and the darker footer strip with the mark, "WeLinc Logistics" and the collapse button at the bottom. Every page has a lucide icon. Section labels (`text-label`, `sidebar-label`) don't fold; a 1px `sidebar-line` separates sections. Idle pages use `sidebar-idle`, hover `sidebar-hover`, the current page `sidebar-current` with `sidebar-foreground` semibold text; no gold edge, no dot. Only a page with pages under it opens and closes. Counts are small bubbles with `tabular-nums` in `sidebar-count`, gold with navy text only when hot.
-- **Collapse:** the toggle in the footer strip collapses the sidebar to a 64px icon strip with a tooltip on each icon; the state is saved per user in `localStorage` (`welinc:sidebar:<user id>`). Collapsed: section labels hide, lines stay, the title shows only its tile and the footer strip only the expand button, count bubbles become 8px dots (gold when hot), and clicking a page that has pages under it expands the sidebar and opens it. No flyouts.
+- **Sidebar:** `sidebar` navy, 240px, the area or system title with your role under it at the top ("VRMS", "Suite management"), and the darker footer strip with the mark, "WeLinc Logistics" and the collapse button at the bottom. Every page has a lucide icon. Section labels (`text-label`, `sidebar-label`) don't fold; a 1px `sidebar-line` separates sections. Idle pages use `sidebar-idle`, hover `sidebar-hover`, the current page `sidebar-current` with `sidebar-foreground` semibold text; no gold edge, no dot. Only a page with pages under it opens and closes. Counts are small bubbles with `tabular-nums` in `sidebar-count`, solid `destructive` with white text only when hot.
+- **Collapse:** the toggle in the footer strip collapses the sidebar to a 64px icon strip with a tooltip on each icon; the state is saved per user in `localStorage` (`welinc:sidebar:<user id>`). Collapsed: section labels hide, lines stay, the title shows only its tile and the footer strip only the expand button, count bubbles become 8px dots (`destructive` when hot), and clicking a page that has pages under it expands the sidebar and opens it. No flyouts.
 - **Phones:** a bottom tab bar for roles with at most 5 items, a sheet otherwise.
 - **Top bar:** white, 64px, sticky, a `border` line under it, at every size; the breadcrumb on the left (the area or system, the page, then the sub page or record; links in `muted-foreground`, the last in `font-medium` `foreground`; only the last below 640px), and on the right the notifications bell (when it exists), the grid system switcher and the avatar account menu.
 - **Page header** (`PageHeader`): title in `text-title`, one context line in `text-small`, the primary action on the right (full width at the bottom on phones). The breadcrumb lives in the top bar.
@@ -225,11 +225,11 @@ Use shadcn/ui components, restyled with the tokens above. Every look decision li
 - **Tabs:** the selected tab has `foreground` text and a 2px navy underline, unselected tabs `muted-strong`.
 - **Switch:** 44 by 26px with a white 20px knob. On is a navy track, off a `muted` track whose 1px `input` border gives the 3:1 edge. On field role screens its hit area is 44px tall. It never uses gold.
 - **Tables:** `table-head` header row with `text-label`, `divider` rows, `accent` hover only on clickable rows, actions in a `⋮` menu (View, Edit, Delete in red). Text wraps, no horizontal scroll on desktop. On phones, rows become stacked cards. An empty column hides; an empty cell shows "—" in `muted-foreground`.
-- **StatCard (KPI):** on `shadow-card`, 20px padding: a `text-label` caption, a `text-stat` number (30px 600, sans, `tabular-nums`), a gold "Needs you" tag beside the number when it is hot, and one context line. The whole card is one link to the list behind the number, already filtered. No icon. The period comes from the page's filter, never written on the card.
+- **StatCard (KPI):** on `shadow-card`, 20px padding: a `text-label` caption, a `text-stat` number (30px 600, sans, `tabular-nums`), a red "Needs you" tag beside the number when it is hot, and one context line. The whole card is one link to the list behind the number, already filtered. No icon. The period comes from the page's filter, never written on the card.
 - **RoleChip:** one neutral chip whatever the role. `info-bg` fill (built in) or white with a 1px `border` (custom), `primary` text, `text-caption` 600, `rounded-md`, 24px tall. Color never encodes a role.
 - **InitialsTile:** 28px in lists, 40px in headers, `info-bg` fill, `primary` text, two letters at 600; square `rounded-md` for roles, round for people.
 - **Plates:** plain text, never a chip: no border, box or background. The sans at 13px, 600, tracking 0.01em, `tabular-nums`, `foreground`, with make and model beside it in `muted-foreground` (details in VRMS's file).
-- **Meter:** a 6px `track` bar with a `primary` fill (gold when hot), with the count beside it in `tabular-nums` (`11/16`).
+- **Meter:** a 6px `track` bar with a `primary` fill (`highlight` when hot), with the count beside it in `tabular-nums` (`11/16`).
 - **Dialogs** for create and edit, **alert dialogs** for destructive confirmations (centered at every size), **sheets** on phones. An action that would orphan data is blocked with the reason and the way out, instead of being confirmed.
 
 ## Saving and drafts
@@ -259,7 +259,7 @@ Loading (skeletons shaped like the content, not spinners), empty (icon, one sent
 
 ## Accessibility (WCAG 2.1 AA)
 
-- Text 4.5:1, control edges and state indicators 3:1. Gold is never text on a light surface.
+- Text 4.5:1, control edges and state indicators 3:1. Gold is never text on a light surface. Hot red counts use white text on solid `destructive`.
 - The keyboard ring follows *Components*. Every icon only button has an `aria-label`, every input a label.
 - Reduced motion follows *Motion*.
 
