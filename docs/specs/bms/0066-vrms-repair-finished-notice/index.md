@@ -1,6 +1,6 @@
 # Tell the office when a repaired truck is back
 
-Status: merged.
+Status: merged. Follow-up to [spec 0057](../0057-vrms-repair-integration-backend/index.md).
 
 Decision history: [rationale.md](rationale.md). Review checklist: [verify.md](verify.md).
 
