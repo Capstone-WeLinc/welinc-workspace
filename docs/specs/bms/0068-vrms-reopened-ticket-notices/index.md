@@ -1,6 +1,6 @@
 # Tell the office again when a repair ticket reopens
 
-Status: built, not yet pushed. Follow-up to [spec 0057](../0057-vrms-repair-integration-backend/index.md) and [spec 0066](../0066-vrms-repair-finished-notice/index.md).
+Status: merged. Follow-up to [spec 0057](../0057-vrms-repair-integration-backend/index.md) and [spec 0066](../0066-vrms-repair-finished-notice/index.md).
 
 Decision history: [rationale.md](rationale.md). Review checklist: [verify.md](verify.md).
 
