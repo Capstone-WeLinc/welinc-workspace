@@ -3,6 +3,8 @@
 **Status:** Implemented; focused backend and web verification passed.
 **Scope:** BMS backend, BMS web, and the BMS–VMMS integration contract in `welinc-workspace`. VMMS remains read-only and unchanged.
 
+**Later change:** [spec 0067](../0067-needs-reschedule-customer-notice-and-cs-reschedule/index.md) lets the customer be emailed once when a booking is first flagged, which replaces the customer-email part of acceptance criterion 5. Nothing else here changes.
+
 ## Problem
 
 Flow A currently records an affected booking in BMS dispatch's `vmms_work_impacts` table and displays a separate “Needs update” badge. The persisted Booking remains `Assigned`, and its Job Order can remain `Distributed`. The Operations Scheduling, Customer Support Booking, and Job Order views therefore disagree with the work-impact state stored by Flow A.
