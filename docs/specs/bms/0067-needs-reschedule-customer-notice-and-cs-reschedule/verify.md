@@ -1,4 +1,4 @@
-﻿# Verify: Needs Reschedule notice and direct reschedule · spec 0067
+# Verify: Needs Reschedule notice and direct reschedule · spec 0067
 
 Tick an item only after it has been checked.
 
@@ -22,7 +22,7 @@ Tick an item only after it has been checked.
 
 - [x] As Customer Support, the direct route refused: no date, an impossible date, a past date and the booking's current date (400 each), a reason over 500 characters (400), a booking with a pending request (409), a booking already distributed (409), a booking that is not flagged (409), an unknown booking (404). None of those bookings changed or emailed anyone.
 - [x] As Operations, the route answers 403.
-- [x] As Admin, the route moved a flagged booking to the new date (reason kept in the audit entry).
+- [x] As Admin, the route answers 403. (The first run allowed Admin and it moved a booking; Admin was then removed from the route and this was checked again on the rebuilt service. A unit test now fixes the role list to Customer Support only.)
 - [x] As Customer Support, the route moved another; Operations then assigned it for the new date through the real assign route, the assignment confirmed, the booking became Assigned, and a Job Order was created.
 - [x] Flagging that booking again queued a new "We need to reschedule" email.
 - [x] The Operations bell showed "Rescheduled booking needs team assignment" for both rescheduled bookings, and the Activity Log line "Rescheduled booking flagged for a truck problem" was recorded.
