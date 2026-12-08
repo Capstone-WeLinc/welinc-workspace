@@ -1,6 +1,6 @@
 # Possible duplicate bookings
 
-Status: built, not yet pushed.
+Status: merged.
 
 Decision history: [rationale.md](rationale.md). Review checklist: [verify.md](verify.md).
 
