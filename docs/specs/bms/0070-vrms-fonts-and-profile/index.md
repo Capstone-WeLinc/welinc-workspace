@@ -1,6 +1,6 @@
 # BMS follows the VRMS fonts and "My profile" page
 
-Status: built, not yet pushed.
+Status: merged.
 
 Decision history: [rationale.md](rationale.md). Review checklist: [verify.md](verify.md).
 
