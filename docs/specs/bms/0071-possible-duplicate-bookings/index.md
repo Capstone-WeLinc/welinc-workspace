@@ -17,8 +17,8 @@ Example: Maria books December 15, sees no confirmation, and books again five min
 1. Two bookings **match** when they share the service date and pickup address, plus the contact number or the email. Capitals, punctuation, `+63` and short forms such as "St." and "Street" don't matter. Time is not compared.
 2. Only bookings from today on that are not Cancelled or Completed are compared.
 3. A new matching booking (website or Customer Support) notifies Customer Support.
-4. Both show **Possible duplicate** on the Customer Support and Admin booking lists and the Admin and Operations scheduling lists. The tag opens the other booking, with its phone number and email as links that start a call or a new email (BMS sends nothing itself).
-5. Customer Support contacts the client, then either requests cancellation of the extra one (Admin approves, as usual) or chooses **Not a duplicate**, which is remembered for that pair.
+4. Both show **Possible duplicate** on the Customer Support and Admin booking lists and the Admin and Operations scheduling lists. The tag opens the other booking: its summary, an **Email** button that starts a new email (BMS sends nothing itself) and, for Customer Support, **Not a duplicate** and **Request cancellation**. The phone number is not shown there.
+5. Customer Support contacts the client, then either requests cancellation of the extra one (the usual request, with "Duplicate booking" filled in; Admin approves) or chooses **Not a duplicate**, which is remembered for that pair.
 6. Assigning a flagged booking asks for confirmation ("Assign anyway"). It is never blocked.
 7. If both were paid, the existing refund request is used. Nothing is refunded or cancelled automatically.
 
