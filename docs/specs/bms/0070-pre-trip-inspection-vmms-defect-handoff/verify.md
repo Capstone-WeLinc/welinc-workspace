@@ -1,11 +1,11 @@
 # Verify: BMS pre-trip inspection and VMMS defect handoff · spec 0070
 
-Checklist derived from [spec 0070 acceptance criteria](index.md). The BMS checklist and failed-inspection policy were approved for local testing on 2026-12-08. Local Compose is explicitly active; other environments default to `DRAFT`. Do not enable the VMMS sender before contract and access approvals.
+Checklist derived from [spec 0070 acceptance criteria](index.md). The BMS checklist and failed-inspection policy were approved for local and staging capstone testing on 2026-12-08. The checklist defaults to `ACTIVE`; set `BMS_PRE_TRIP_CHECKLIST_STATUS=DRAFT` to disable it in an environment. Do not enable the VMMS sender before contract and access approvals.
 
 ## Implementation evidence in this code cut
 
 - [x] Add BMS-local inspection, hold-review, and explicit trip-start persistence models with a migration file; the migration is applied to the local dispatch database only.
-- [x] Default the checklist to `DRAFT`; local Compose explicitly configures `ACTIVE`, and backend tests cover draft rejection and active checklist serving.
+- [x] Default the checklist to `ACTIVE`, retain an explicit `DRAFT` override, and cover both states in backend tests.
 - [x] Add driver-only, assignment-bound inspection/checklist and trip-start endpoints; all-pass and failed inspections have separate outcomes, and failures create an independent hold.
 - [x] Reject trip start while an open hold exists; keep the existing job-order lifecycle status unchanged.
 - [x] Add Operations/Admin-only hold review and clearance that requires a latest pass for the current vehicle and stores reviewer, reason, and time.
@@ -17,8 +17,8 @@ Checklist derived from [spec 0070 acceptance criteria](index.md). The BMS checkl
 
 ## Ownership and checklist approval
 
-- [x] Record BMS owner approval of the current text-only checklist, stable item codes, and driver-safe wording for local testing (2026-12-08); future checklist changes still require review.
-- [x] Record BMS owner approval of the failed-inspection hold/block policy for local testing (2026-12-08), including passing reinspection, authorized clearance, reason, and audit.
+- [x] Record BMS owner approval of the current text-only checklist, stable item codes, and driver-safe wording for local and staging capstone testing (2026-12-08); future checklist changes still require review.
+- [x] Record BMS owner approval of the failed-inspection hold/block policy for local and staging capstone testing (2026-12-08), including passing reinspection, authorized clearance, reason, and audit.
 - [x] Confirm the local implementation has no exceptional override path; VMMS responses cannot clear a BMS hold.
 - [x] Confirm the BMS Operations job-order detail page has a separate **Pre-trip Inspection / Dispatch Readiness** section, and any job-order list badge is distinct from the lifecycle status.
 - [x] Confirm the BMS review surface shows the assigned vehicle, inspection outcome/time, failed items, current hold, and appropriate inspection history without sending full inspection data to VMMS.

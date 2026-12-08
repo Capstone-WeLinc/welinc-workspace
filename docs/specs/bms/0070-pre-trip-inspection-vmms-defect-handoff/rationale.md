@@ -1,6 +1,6 @@
 # 0070. Rationale: BMS pre-trip inspection and VMMS defect handoff
 
-Decision record for [index.md](index.md). BMS owns the checklist and trip-readiness decision; the current text-only checklist and failed-inspection policy were approved for local testing on 2026-12-08.
+Decision record for [index.md](index.md). BMS owns the checklist and trip-readiness decision; the current text-only checklist and failed-inspection policy were approved for local and staging capstone testing on 2026-12-08.
 
 ## Context
 
@@ -14,7 +14,7 @@ The operational goal is to help drivers identify observable truck problems befor
 
 ### BMS owns and versions the checklist
 
-BMS defines stable item codes, versioning, instructions, applicability by truck type, answers, and driver attestation. VMMS work-order templates are not reused. The BMS owner approved the current text-only items and safe wording for local testing on 2026-12-08. Local Compose activates this version explicitly; other environments default to `DRAFT`.
+BMS defines stable item codes, versioning, instructions, applicability by truck type, answers, and driver attestation. VMMS work-order templates are not reused. The BMS owner approved the current text-only items and safe wording for local and staging capstone testing on 2026-12-08. The checklist defaults to `ACTIVE`; an environment can explicitly set `BMS_PRE_TRIP_CHECKLIST_STATUS=DRAFT` to disable it. This lets the capstone staging instance use the approved checklist after a normal backend deployment without requiring a separate staging-only activation setting.
 
 This keeps the trip-start workflow usable without coupling dispatch to VMMS checklist configuration or requiring VMMS user credentials. Each saved inspection retains the exact version and codes used.
 
@@ -24,7 +24,7 @@ The assigned driver sees a **Pre-trip Inspection** action on the confirmed job o
 
 ### BMS makes the dispatch decision
 
-Passing inspections remain in BMS and do not need VMMS review. The approved BMS behavior for a failed inspection is `hold_until_approved`. This is a separate trip-readiness state that keeps the driver from starting the trip. Recovery is to address the defect, require a new passing inspection on the assigned vehicle, then have an authorized BMS reviewer clear the hold with an audited reason. The hold review's **Reassign vehicle** action opens the existing Scheduling edit form for that booking. If Operations confirms no suitable replacement is available for the service date, it may explicitly request Customer Service follow-up. BMS marks the booking `Needs Reschedule` with a persistent marker that requires Admin approval for any date change and creates a deduplicated internal Customer Service notification in the same Booking-service transaction. The notification links directly to the rescheduling form for that booking. This handoff does not email the customer, complete a reschedule/cancellation, or clear the trip-readiness hold. Customer Service submits the change through the original approval workflow; the customer is contacted only after Admin approval. A replacement assignment requires a new inspection, and the original failed evidence is retained. The BMS owner approved this hold/block/clearance and internal Customer Service handoff policy for local testing on 2026-12-08. No exceptional override path is enabled. VMMS receipt or later Operations review cannot start a trip or clear its BMS hold.
+Passing inspections remain in BMS and do not need VMMS review. The approved BMS behavior for a failed inspection is `hold_until_approved`. This is a separate trip-readiness state that keeps the driver from starting the trip. Recovery is to address the defect, require a new passing inspection on the assigned vehicle, then have an authorized BMS reviewer clear the hold with an audited reason. The hold review's **Reassign vehicle** action opens the existing Scheduling edit form for that booking. If Operations confirms no suitable replacement is available for the service date, it may explicitly request Customer Service follow-up. BMS marks the booking `Needs Reschedule` with a persistent marker that requires Admin approval for any date change and creates a deduplicated internal Customer Service notification in the same Booking-service transaction. The notification links directly to the rescheduling form for that booking. This handoff does not email the customer, complete a reschedule/cancellation, or clear the trip-readiness hold. Customer Service submits the change through the original approval workflow; the customer is contacted only after Admin approval. A replacement assignment requires a new inspection, and the original failed evidence is retained. The BMS owner approved this hold/block/clearance and internal Customer Service handoff policy for local and staging capstone testing on 2026-12-08. No exceptional override path is enabled. VMMS receipt or later Operations review cannot start a trip or clear its BMS hold.
 
 This avoids making dispatch readiness depend on a partner API response that represents evidence receipt rather than an authorization decision.
 
