@@ -19,7 +19,7 @@ For building: one small change in welinc-auth, three new read routes and two rep
 
 *Page and filters*
 - **AC-1**: `/analytics` (title "Analytics") has no tabs. From 768px up it shows two panels of equal height: the number list, and the pane for the picked number. At 1440 by 800 nothing scrolls. On a shorter laptop the pane scrolls inside its panel and the page doesn't. Layout and wording follow board `Analytics-R2-C2-PickANumber-S2.dc.html`; where the board and the design files differ (type sizes, money format), the design files win.
-- **AC-2**: The list holds, in this order: Repairs closed, Average days in shop, Finished on time, Repair spend, Repeat repair rate, Fixed first time, and AI suggestions used (AC-16). Each row shows its label, its value, the change ("Up from 2.1", "Down from 84%", "Same as before", "No earlier data") and a small trend line. "Average days in shop" is picked at first.
+- **AC-2**: The list holds, in this order: Repairs closed, Average days in shop, Finished on time, Repair spend, Comeback rate, Fixed first time, and AI suggestions used (AC-16). Each row shows its label, its value, the change ("Up from 2.1", "Down from 84%", "Same as before", "No earlier data") and a small trend line. "Average days in shop" is picked at first.
 - **AC-3**: Three dropdowns filter the whole page: **Dates** (Last month, Last 3 months, Last 6 months as the default, Last 12 months, This year, Custom dates), **Garage** (all or one) and **Issue type** (all or one). **Reset** shows only when a filter is off its default. The header names the dates and what they are compared with ("Jun to Nov 2026, compared with Dec to May").
 - **AC-4**: The picked number and the filters live in the address (`number`, `period`, `from`, `to`, `garageId`, `categoryId`), so a reload or a shared link opens the same view. An unknown number, or one the viewer may not see, falls back to Average days in shop.
 
@@ -35,7 +35,7 @@ For building: one small change in welinc-auth, three new read routes and two rep
 - **AC-11**: A truck row shows a plain text plate, its figure, and its model, garage and repair count in a tooltip. Choosing it opens the truck history (`TruckHistoryLink`, spec 0036).
 - **AC-12**: Outside shops, replacing the In house vs outsourced card (spec 0038 child 0001, AC-14): Repairs closed splits its columns into In house and Outside shop, and Repair spend splits its columns into Parts, Labour and Outside shops.
 - **AC-13**: "See these repairs" opens the matching report with the same dates, garage and issue type (Drill table). It shows only with `reports.view`. AI suggestions used has none.
-- **AC-14**: Completed repairs gains two filters, **Repeat repair** (Yes, No) and **Fixed first time** (Yes, No), on screen, in files, in saved reports and in schedules. They use the same rules as the numbers.
+- **AC-14**: Completed repairs gains two filters, **Comeback** (Yes, No) and **Fixed first time** (Yes, No), on screen, in files, in saved reports and in schedules. They use the same rules as the numbers.
 
 *Rights*
 - **AC-15**: `analytics.view` is on by default for Admin and Chief Mechanic, off for Mechanic. Without `ticket.costs.view` the Repair spend row is left out (no note), and the server never sends a peso figure. With it but without `ticket.outsource.costs`, Repair spend shows plain totals with no split.
@@ -76,7 +76,7 @@ See [rationale.md](rationale.md).
 
 These presets stay out of the Reports `PERIOD_PRESETS`. In the address `to` is exclusive, as in Reports; the date picker shows the last included day.
 
-**Chart steps** (`bucket`): days up to 14 days, weeks up to 100 days, else calendar months. Finished on time, Repeat repair rate, Fixed first time and AI suggestions used switch to months as soon as the dates touch 3 calendar months. Weeks start at `from`; a last piece shorter than 4 days joins the week before it. The dashed line pairs step 1 with step 1 of the period before; an extra step is not drawn but still counts in the figure before. The list's trend lines use the same steps as each number's pane.
+**Chart steps** (`bucket`): days up to 14 days, weeks up to 100 days, else calendar months. Finished on time, Comeback rate, Fixed first time and AI suggestions used switch to months as soon as the dates touch 3 calendar months. Weeks start at `from`; a last piece shorter than 4 days joins the week before it. The dashed line pairs step 1 with step 1 of the period before; an extra step is not drawn but still counts in the figure before. The list's trend lines use the same steps as each number's pane.
 
 **Metric rules** (over the `facts` source below)
 
@@ -86,11 +86,11 @@ These presets stay out of the Reports `PERIOD_PRESETS`. In the address `to` is e
 | `days` | average of `daysBetween(created_at, closed_at)`, each ticket rounded to one decimal as the report does | tickets | down | Most days in the shop (sum) |
 | `ontime` | on time ÷ (on time + late), from `dueResultSql`; no due date is left out | tickets with a due date | up | Most late repairs (tickets) |
 | `spend` | sum of `total_cost` (null is 0) | none, a total | neither | Most expensive trucks (sum) |
-| `repeat` | tickets with an issue whose `repeat_of_issue_id` is set ÷ tickets | tickets | down | Most repeat repairs (tickets) |
+| `repeat` | tickets with an issue whose `repeat_of_issue_id` is set ÷ tickets | tickets | down | Most comebacks (tickets) |
 | `first` | issues with `first_returned_at` null and no later issue (ticket not `CANCELLED`) pointing back ÷ issues | issues | up | Most second tries (issues) |
 | `ai` | `KNOWN_FIX` suggestions matched by `MEANING` with `shown_at` in the dates and `accepted_at` set ÷ those shown | suggestions shown | up | Most suggested guides instead |
 
-- `repeat` reads spec 0044's issue link, not `is_repeat_repair` (spec 0029's count rule, which still feeds the VMMS alert and the Repair tickets and Repairs per vehicle columns).
+- `repeat` reads spec 0044's issue link, not `is_repeat_repair` (spec 0029's count rule, which feeds only the VMMS alert and the "Recurring issue" chip). On screen it is a "comeback"; the keys keep `repeat`.
 - **Issue type filter:** ticket numbers count a ticket that has any issue of that type, with its whole cost and days, like Reports. `first` counts only issues of that type, and `repeat` needs the repeat issue itself to be of that type.
 - **By issue type:** a ticket with two types counts under both, so the bars can add up to more than the total. The list says so in a tooltip on its heading. Issues without a type show as "No type". Up to 7 rows.
 - Garage is always the ticket's garage. AI rows use the suggestion's ticket and issue for garage and type.
@@ -114,7 +114,7 @@ These presets stay out of the Reports `PERIOD_PRESETS`. In the address `to` is e
 | `/vrms/ai/outcomes` | GET (existing) | AI Details. It includes both ends, so the web sends `to` minus 1 ms | as today |
 | `/vrms/reports/completed-repairs` | GET (existing) | new filters `repeatRepair` and `fixedFirstTime`, values `yes`, `no` (both means no filter) | 400 `BAD_FILTER` |
 
-`value` and `previous` are null when the sample is under the minimum. Rates arrive unrounded (0 to 100) and the web rounds once: whole percent, except Repeat repair rate with one decimal. Days show one decimal. The big peso figure may round (₱1.28M); pesos in lists and tooltips show 2 decimals. "Same as before" compares the shown text.
+`value` and `previous` are null when the sample is under the minimum. Rates arrive unrounded (0 to 100) and the web rounds once: whole percent, except Comeback rate with one decimal. Days show one decimal. The big peso figure may round (₱1.28M); pesos in lists and tooltips show 2 decimals. "Same as before" compares the shown text.
 
 **Drill** (always `period=custom` with the resolved `from` and `to`, plus `garageId` and `categoryId` when set)
 
@@ -123,7 +123,7 @@ These presets stay out of the Reports `PERIOD_PRESETS`. In the address `to` is e
 | Repairs closed | `/reports/completed-repairs` |
 | Average days in shop | the same, `sort=turnaroundDays&dir=desc` |
 | Finished on time | the same, `dueResult=LATE` |
-| Repeat repair rate | the same, `repeatRepair=yes` |
+| Comeback rate | the same, `repeatRepair=yes` |
 | Fixed first time | the same, `fixedFirstTime=no` (lists tickets, so it can be fewer rows than missed issues) |
 | Repair spend | `/reports/repair-costs`, `group=month` |
 
@@ -228,5 +228,6 @@ Facade first (the UI refresh phase rule): the page is built on a typed fixture i
 ## Follow-up
 
 - [ ] Spec 0041: the AC-5, AC-9 and AC-14 amendments (filters added, Analytics link gone).
-- [ ] "Repeat repair" on the Repair tickets and Repairs per vehicle reports still means spec 0029's count rule, so those counts can differ from Analytics. Recommended: move both to the issue link, as a spec 0041 amendment.
+- [ ] Build with this spec: the Repair tickets and Repairs per vehicle reports move to the issue link (spec 0041 AC-6 and AC-11, amended 2026-12-08), through `issue-outcome-sql.ts`, so their counts use the same rule as Analytics.
+- [ ] Build with this spec: "Repeat repair" reads "Comeback" on screen in web, phone, settings labels, reports and the knowledge base (spec 0044, Wording). Keys, columns and setting keys stay. "Recurring issue" (spec 0029) and "keeps coming back" (the knowledge base's repeat vehicle) stay.
 - [ ] `/sync` after the build: the analytics lines in the web and backend `AGENTS.md`, and the chart lines in `docs/context/vrms/design.md` (the three new colours are for series such as Parts, Labour and Outside shops).
