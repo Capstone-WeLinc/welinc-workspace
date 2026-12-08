@@ -1,5 +1,7 @@
 # Verification — 0001 AI/Analytics Admin and Operations access
 
+Local-only procedure: [VMMS local verification](../LOCAL-VERIFICATION.md).
+
 Checks are pending. They are derived from the acceptance criteria in
 [index.md](index.md). This documentation update did not run runtime or API
 tests.

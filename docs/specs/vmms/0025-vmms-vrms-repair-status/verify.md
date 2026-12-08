@@ -1,5 +1,7 @@
 # Verification
 
+Local-only procedure: [VMMS local verification](../LOCAL-VERIFICATION.md).
+
 ## Contract acceptance
 
 - [ ] A `vrms` service token for VMMS with `fleet.repair-status.write` is
@@ -29,11 +31,9 @@
 
 - [x] VMMS backend build and Prisma Client generation.
 - [ ] Focused VMMS service/controller checks.
-- [ ] welinc-auth client grant for `vrms` and `VMMS` audience.
-- [ ] VRMS event sender and propagation of accepted VMMS schedule IDs.
-- [ ] Integrated test: create repair, link multiple VMMS schedules, close or
-  cancel the ticket, and observe VMMS final-review state and vehicle status;
-  verify the usual Chief Mechanic approval flow completes the work.
+- VRMS event sender and propagation of accepted VMMS schedule IDs are partner-owned rollout dependencies.
+- Shared-auth client grant for `vrms` and the `VMMS` audience is a shared-service rollout dependency.
+- Integrated VMMS/VRMS repair lifecycle remains rollout acceptance after those dependencies exist; VMMS local contract tests use stubs.
 
-No runtime integration evidence is claimed until the external auth grant and
-VRMS sender exist.
+No partner runtime integration evidence is claimed until the external auth
+grant and VRMS sender exist.

@@ -1,5 +1,7 @@
 # Verification — 0020 Fuel reports filtering and efficiency
 
+Local-only procedure: [VMMS local verification](../LOCAL-VERIFICATION.md).
+
 Checks map to the acceptance criteria in [index.md](index.md). Build evidence
 is separated from runtime acceptance, which remains outstanding.
 

@@ -1,5 +1,7 @@
 # Verification — 0019 Maintenance report accuracy and exports
 
+Local-only procedure: [VMMS local verification](../LOCAL-VERIFICATION.md).
+
 Checks map to the acceptance criteria in [index.md](index.md). Source/build
 evidence is separated from runtime and browser acceptance.
 

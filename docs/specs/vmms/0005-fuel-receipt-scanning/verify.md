@@ -1,5 +1,7 @@
 # Verify: Fuel receipt scanning and review · spec 0005
 
+Local-only procedure: [VMMS local verification](../LOCAL-VERIFICATION.md).
+
 Steps derived from the acceptance criteria in [index.md](index.md).
 
 ## API / automated
@@ -35,16 +37,18 @@ Steps derived from the acceptance criteria in [index.md](index.md).
 - [ ] Scan a JPG/JPEG/PNG receipt and inspect the editable review form
 - [ ] Change extracted values before save and confirm the backend accepts the
   final reviewed values rather than original OCR values
-- [ ] Verify mobile or browser provider-failure messaging offers manual entry
+- [ ] Use a local OCR stub to simulate provider failure; verify mobile/web
+      messaging offers manual entry without losing the reviewed form.
 
 ## Runtime / rollout
 
-- [ ] Configure Azure Document Intelligence endpoint and key for an
-  organization-approved region
-- [ ] Run the approved representative-receipt pilot and measure field accuracy
-  and latency
-- [ ] Verify the private blob migration and compensating cleanup in the deployed
-  environment
+- [ ] Configure a local HTTP OCR stub with representative responses; verify
+      timeout, retry, manual fallback, and role-safe configuration handling.
+- [ ] Use fixed local receipt fixtures and expected responses to verify field
+      mapping, confidence handling, and manual corrections. A real-provider
+      accuracy pilot is rollout evidence, not a local acceptance prerequisite.
+- [ ] Verify the private blob migration and compensating cleanup using local
+      Azurite or the test blob adapter.
 
 ## Commands
 
@@ -56,8 +60,10 @@ Steps derived from the acceptance criteria in [index.md](index.md).
 - [x] Run targeted backend ESLint (non-format rules), Prettier on new/focused
   files, and the backend build; standard ESLint reports formatting issues
   outside the changed hunks, and the `--fix` project script was avoided
-- [ ] Apply and verify the additive receipt migration
-- [ ] Run the representative-receipt accuracy and latency pilot
+- [ ] Apply and verify the additive receipt migration against a fresh and a
+      populated disposable local database.
+- Real-provider accuracy and latency measurements are rollout evidence; local
+  acceptance uses the deterministic fixture corpus above.
 
 ## Acceptance-criteria coverage
 

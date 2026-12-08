@@ -1,5 +1,7 @@
 # Verify: VRMS registration requests and repair reopening
 
+Local-only procedure: [VMMS local verification](../LOCAL-VERIFICATION.md).
+
 Steps derived from [index.md](index.md).
 
 ## Backend
@@ -23,4 +25,5 @@ Steps derived from [index.md](index.md).
 - [ ] Verify the Operations flow against a database.
 - [ ] Focused unit and integration acceptance remains to be run.
 - [ ] Local auth client seed was synced for `vrms` and `vmms`, and the local VRMS stack is running; exercise the end-to-end delivery and Operations flows.
-- [ ] Verify the service grants and delivery on staging with the partner teams.
+- [ ] Use local auth and VRMS HTTP stubs to verify the service grants and event
+      delivery contract. Partner grant provisioning remains a rollout dependency.

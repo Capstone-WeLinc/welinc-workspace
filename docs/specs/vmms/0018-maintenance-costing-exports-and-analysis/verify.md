@@ -1,5 +1,7 @@
 # Verification — 0018 Maintenance costing exports and analysis
 
+Local-only procedure: [VMMS local verification](../LOCAL-VERIFICATION.md).
+
 The feature is approved and implemented. Automated evidence below is complete;
 runtime deployment and interactive acceptance checks remain open. Checks are
 derived from the acceptance criteria in [index.md](index.md).
@@ -41,7 +43,7 @@ These checks were not rerun as part of this documentation update.
 
 ## Export and audit
 
-- [ ] In browser, export PDF and `.xlsx`; compare summary totals, detail rows,
+- [ ] With local component/API fixtures, export PDF and `.xlsx`; compare summary totals, detail rows,
   flags, date range, and truck-selection scope with the screen → AC-1, AC-2
 - [x] Backend workbook test verifies two sheets, selected-truck scope, totals,
   high-cost flag, completed-work detail, and exclusion of income/profit/revenue,
@@ -59,7 +61,7 @@ These checks were not rerun as part of this documentation update.
   denied mechanic roles, and Admin-only threshold updates → AC-6
 - [x] Service test verifies Admin threshold updates persist and use the existing
   threshold audit path; live database acceptance remains pending → AC-6
-- [ ] In browser, verify failure states do not show partial totals as
+- [ ] With local API success/failure fixtures, verify failure states do not show partial totals as
   successful output and existing PDF/drill-down remain compatible → AC-1, AC-2
 
 ## UI/UX verification

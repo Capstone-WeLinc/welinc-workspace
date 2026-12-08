@@ -1,5 +1,7 @@
 # Verify: maintenance log details and work order costing
 
+Local-only procedure: [VMMS local verification](../LOCAL-VERIFICATION.md).
+
 Steps derived from [index.md](index.md). Build/type checks are recorded below; behavioral checks remain pending because automated tests and interactive verification were not run.
 
 ## Checks run
@@ -7,8 +9,8 @@ Steps derived from [index.md](index.md). Build/type checks are recorded below; b
 - [x] `welinc-backend-vmms`: `npm run build`.
 - [x] `welinc-web-vmms`: `npm run build` (`tsc -b && vite build`).
 - [x] `welinc-mobile-vrms_vmms`: `npx tsc --noEmit`.
-- [ ] Automated tests were not run.
-- [ ] Interactive browser/device behavior was not verified.
+- [ ] Run the focused backend/web/mobile behavioral suites with local saved,
+      submitted, approved, and rejected work-order fixtures.
 
 ## Backend
 
@@ -21,7 +23,8 @@ Steps derived from [index.md](index.md). Build/type checks are recorded below; b
 ## Web
 
 - [ ] Open a Maintenance Log from the list and verify it navigates to a direct-linkable full page rather than a modal.
-- [ ] Use Back and browser history; verify search, filter, sort, and pagination state is restored.
+- [ ] Use a local router/history test to verify Back restores search, filter,
+      sort, and pagination state.
 - [ ] Verify all available log sections, optional/empty values, role-based actions, attachments, and decision/audit context.
 - [ ] Verify Work Orders web displays quantity and unit price, the calculated line total, and labor/material/overall summary while preserving current web role permissions.
 - [ ] Verify completed records are read-only unless the existing unlock flow authorizes an edit.
@@ -36,4 +39,5 @@ Steps derived from [index.md](index.md). Build/type checks are recorded below; b
 
 ## Runtime and data
 
-- [ ] Verify Operations/Admin and mechanic role behavior in the browser and on a device; unit/build checks alone do not establish interactive acceptance.
+- [ ] Verify Operations/Admin and mechanic role behavior with local web/mobile
+      role fixtures and mocked API authorization responses.

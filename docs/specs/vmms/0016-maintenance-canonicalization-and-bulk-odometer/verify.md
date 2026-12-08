@@ -1,5 +1,7 @@
 # Verify — 0016 Maintenance canonicalization, navigation alignment, and bulk odometer API
 
+Local-only procedure: [VMMS local verification](../LOCAL-VERIFICATION.md).
+
 ## Acceptance criteria coverage
 
 | AC | Criteria | Verification | Status |
@@ -54,3 +56,26 @@
 - **Runtime/manual verification:** end-to-end notification deep-link, TIME/odometer due-status parity across trigger types and roles, Vehicles bulk manual mixed outcomes and UX, and regression of single odometer update/import flows.
 - **Cross-repo/client parity:** confirm VMMS mobile and analytics consumers are unaffected or aligned with canonical/computed fields if they consume these APIs.
 - **FR/performance/broader acceptance:** not claimed complete by this slice.
+# Verify: Maintenance canonicalization and bulk odometer
+
+Steps derived from the acceptance criteria in [index.md](index.md). Run API,
+web, and mobile checks with local fixtures and a disposable database as
+described in [VMMS local verification](../LOCAL-VERIFICATION.md).
+
+- [ ] Test notification and in-app navigation with `search`/`q` fixtures; open
+      the target and resolve it through front-end lookup without a schedule-ID
+      URL dependency.
+- [ ] Compare backend and web due/status results for target-date TIME,
+      computed TIME, and odometer fixtures at before/on/after due boundaries;
+      ensure workflow and approval states remain unchanged.
+- [ ] Assert schedule/work-order API responses expose the canonical due and
+      computed status fields consumed by the web/mobile adapters.
+- [ ] POST a valid/invalid mixed JSON odometer batch to the local backend and
+      verify per-item results, aggregate counts, audit behavior, and schedule
+      refresh; cover equal, lower, stale, missing, and duplicate readings.
+- [ ] Exercise the Vehicles bulk form with partial-success and full-failure
+      API fixtures; verify row-level feedback and no false all-success state.
+- [ ] Verify existing single-update and workbook-preview/save paths still work
+      and reject unauthorized roles.
+- [ ] Run the focused backend, web, and mobile test files, then their relevant
+      build/type checks.

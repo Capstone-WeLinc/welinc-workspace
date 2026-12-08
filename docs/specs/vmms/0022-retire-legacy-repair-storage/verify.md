@@ -1,5 +1,7 @@
 # Verification
 
+Local-only procedure: [VMMS local verification](../LOCAL-VERIFICATION.md).
+
 ## Automated and schema checks
 
 - [x] Prisma Client generation succeeds as part of `npm run build`.

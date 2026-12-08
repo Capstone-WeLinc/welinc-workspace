@@ -1,5 +1,7 @@
 # Verify: Predictive maintenance readiness · spec 0012
 
+Local-only procedure: [VMMS local verification](../LOCAL-VERIFICATION.md).
+
 Steps derived from the acceptance criteria in [index.md](index.md).
 
 ## Seed data

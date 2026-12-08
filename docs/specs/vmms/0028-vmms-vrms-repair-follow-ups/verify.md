@@ -1,5 +1,7 @@
 # Verification
 
+Local-only procedure: [VMMS local verification](../LOCAL-VERIFICATION.md).
+
 Use the acceptance criteria in [index.md](index.md). Implementation evidence is distinct from live partner/runtime verification.
 
 ## Automated implementation evidence
@@ -41,4 +43,7 @@ These automated tests do not establish production database behavior, service gra
 - [ ] VRMS accepts Flow 6 referrals without `maintenanceScheduleId` or `workOrderNumber`.
 - [ ] VRMS sends Flows 4 and 5 using the documented client, audience, scopes, payloads, and retry IDs.
 - [ ] Apply the migration in an authorized test environment and exercise the full VMMS/VRMS flows.
-- [ ] Obtain partner review and verify the routes through the deployed gateway and auth grants.
+- [ ] Use local gateway/auth stubs to verify route prefix, audience/client
+      binding, grants expected by this service, and request/response behavior.
+- Partner review, shared-auth grant changes, and hosted gateway verification
+  remain rollout dependencies; they are outside local VMMS acceptance.
