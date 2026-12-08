@@ -395,7 +395,7 @@ All go in `src/config/env.ts` and `.env.example` together. `docker-compose.vrms.
 - **AI part failed:** about 2% of suggestions (provider hiccups).
 - **Flags:** on about 3% of suggestions with AI parts, by reason: Too vague 40%, Wrong parts 25%, Wrong problem 20%, Other 10%, Unsafe 5%. That gives at least one Unsafe: one issue hidden with a later suggestion also hidden and the flag still open, and one resolved Keep showing.
 - **Repeat links:** spec 0044's seed makes the word links. This seed adds a few links by meaning (with `repeat_match`) where the same truck came back within 30 days with different words for the same catalog problem.
-- **Tidy states:** on closed tickets of the last 90 days, about 55% Used, 15% Edited, 25% Original kept and 5% Couldn't tidy. Tickets in For verification have Ready tidies, and one has Waiting. Seeded tidy text is a hand written clean variant per catalog problem.
+- **Tidy states:** on closed tickets of the last 90 days, about 55% Used, 15% Edited, 25% Original kept and 5% Couldn't tidy. Tickets in For verification have Ready tidies (amendment 2026-12-08: none Waiting, since a seeded one has no job and would never end). Seeded tidy text is a hand written clean variant per catalog problem.
 - **`ai_calls`:** derived from the seeded suggestions, tidies and drafts, plus about 8 hint calls per ticket created in the last 30 days and a light share of search calls. The failure rate stays under 3%.
 - **`ai_drafts`:** 2 draft known fixes made from Recurring problems groups, left unpublished for the demo (they show as AI drafts in To review).
 

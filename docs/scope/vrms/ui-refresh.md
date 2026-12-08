@@ -150,15 +150,24 @@ spec [0043](../../specs/vrms/0043-analytics-refresh/index.md)
 - [ ] Test it: `/test analytics refresh` (waits for lock-in)
 - [ ] Polish it (optional, ask first): `impeccable` · `web-design-guidelines` · `break-ui` (extreme costs, empty charts, long garage names)
 
-### 64. Audit log page redesign · planned · needs a decision · from spec 0021
+### 64. Audit log page redesign · planned · Facade · from spec 0021
 You find the current Audit log page ugly, and want it redone. It should be redesigned on top of the trail from feature 24, not just restyled. No new page: it replaces `/audit-logs`.
-**Done when:** the page has a new layout you signed off on, its filters come from `GET /vrms/repairs/audit-logs/catalog` (category chips, not 14 flat type chips), the busy step tick and photo rows don't bury status and cost changes, and it reads well at 375px and 1280px in its empty, loading and error states.
+**Done when:** the page has a new layout you signed off on, its Change filter comes from the backend's own list (`GET /vrms/audit-log/choices`), the busy step tick and photo rows don't bury status and cost changes, and it reads well at 375px and 1280px in its empty, loading and error states.
 - Note (2026-11-04): build after feature 24 (spec 0021) ships its categories, filters and catalog. Decide the design source in the spec. Consider sharing the event renderer with feature 32 (the per ticket timeline).
 - Note (2026-11-08, replan): from spec 0024. Group one checklist save's step rows in Activity (a save can write up to about 40 rows, spec 0023).
 - Note (2026-11-10, replan): from spec 0023. Include its four new checklist event types in the Checklist chip.
 - Note (2026-11-12, replan, from suite spec 0011): the day grouped row style built for My profile Recent activity and the Users Activity dialog can be reused here.
 - Note (2026-11-23): your direction so far (carried in the handoffs since Nov 21, parked): a filterable table with a side panel for a row's changes (the GitHub, Okta and Stripe pattern), and two tabs, Timeline and **Deliveries** (feature 56's integration message record). No board exists yet: offer clickable mockups on the S18 look when this starts. Build it on spec 0016 (tables, side sheet, states).
-- [ ] Design it (spec): `/architect audit log page redesign`
+spec [0045](../../specs/vrms/0045-audit-log-redesign/index.md) · code in `welinc-web-vrms/src/features/audit-logs/` and `welinc-backend-vrms/src/modules/vrms/audit-log/`
+- Note (2026-12-08): spec 0045 decided it on board AuditLog-R2: one table with a docked panel, runs of ticks and photos folded into one row, filters in the address, CSV export, and Deliveries in the same look.
+- [x] Design it (spec): `/architect audit log page redesign`
+- [ ] Build it: `/develop audit log page redesign`
+  - [ ] Web: the page on a fixture (AC-1 to AC-14, AC-18 to AC-23)
+  - [ ] Backend: index migration, new routes, export, deliveries (AC-2, AC-3 to AC-9, AC-12 to AC-19, AC-24)
+  - [ ] Web: connect the routes, remove the old parts (AC-2, AC-15 to AC-17, AC-20, AC-21, AC-25)
+  - [ ] Backend: remove the three old routes (AC-25)
+- [ ] Verify it: `/check verify audit log page redesign` (waits for lock-in)
+- [ ] Test it: `/test audit log page redesign` (waits for lock-in)
 - [ ] Polish it (optional, ask first): `impeccable` · `web-design-guidelines` · `break-ui` (long actor names, many step ticks, long remarks, empty filters)
 
 ### 65. Ticket detail redesign · in-progress · Facade · from feature 11
