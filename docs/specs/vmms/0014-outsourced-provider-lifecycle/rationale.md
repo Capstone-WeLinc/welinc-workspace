@@ -16,19 +16,29 @@ catalog inconsistent with retained schedule history.
 **Rejected**: removes or changes the current catalog identity while retained
 work orders and maintenance logs still show the old provider name.
 
-### Freeze used provider identity; allow status changes (chosen)
+### Freeze used provider name; allow contact and status changes (chosen)
 
-Allow edits and hard deletion only when no schedule references the provider.
-When used, preserve the provider name and permit only activation changes.
+Allow renaming and archival only when no schedule references the provider.
+When used, preserve the provider name while allowing Operations to update
+contact person, phone, address, and active status.
 
 **Advantages**:
 - Protects historical schedule snapshots without a data migration.
 - Lets Operations stop new assignments without rewriting history.
+- Keeps current contact details maintainable without changing the identity
+  recorded in schedule history.
 - Keeps the existing active-provider validation for new schedules.
 
 **Tradeoff**: a provider with any retained schedule history cannot be renamed
-or deleted. A future normalized provider-ID migration would need its own
+or archived. A future normalized provider-ID migration would need its own
 approved data migration and history-preservation plan.
+
+## Decision update (2026-12-08): allow contact edits for used providers
+
+Operations may update a referenced provider's contact person, phone, and
+address while keeping its name unchanged. Maintenance schedules store the
+provider name as their historical snapshot; they do not store these current
+contact fields, so contact updates do not rewrite schedule history.
 
 ## Smaller decisions
 

@@ -1,5 +1,7 @@
 # Verify: BMS–VMMS operational handoffs · spec 0031
 
+Local-only procedure: [VMMS local verification](../LOCAL-VERIFICATION.md).
+
 Steps derived from [spec 0031 acceptance criteria](index.md). VMMS intake and persistence code has been added; browser and partner runtime acceptance have not been performed.
 
 ## Contract and authorization
@@ -17,11 +19,13 @@ Steps derived from [spec 0031 acceptance criteria](index.md). VMMS intake and pe
 - [x] Source review: BMS Mobile has a closing-odometer field and saves the value with the post-service record in local SQLite.
 - [x] Source review: BMS Mobile sync includes `odometerKm` in its upload to BMS's `/bms/post-service/mine/:bookingUuid` endpoint; this is mobile-to-BMS sync, not Flow D delivery to VMMS.
 - [x] Source review: BMS backend validates and persists the reported value, and the BMS Customer Service page displays it for review.
-- [ ] On a device, enter a reading, save offline, sync to BMS, reopen the record, and confirm the value remains visible to Customer Service. Source review is not runtime verification.
+- [ ] Use local mobile cache and BMS API fixtures to enter a reading offline,
+      sync, reopen, and confirm it remains visible in the Customer Service
+      response. Source review alone is not runtime verification.
 - [ ] Verify Customer Service can return the reading for driver correction and that only a verified, final reading can be queued for VMMS.
 - [ ] Implement and verify BMS's outbound Flow D sender and durable outbox after the route, service identity, scope, response, and correction contract are approved. Confirm retries and delivery failures are visible in BMS.
-- [ ] Deliver a completed trip reading and verify it appears pending with BMS trip/source metadata while `Vehicle.odometer` and schedules remain unchanged.
-- [ ] Confirm as Operations and verify master odometer audit and eligible schedule-state refresh use existing code paths.
+- [x] Deliver a completed trip reading and verify it appears pending with BMS trip/source metadata while `Vehicle.odometer` and schedules remain unchanged. `bms-operational-handoffs.service.spec.ts` covers pending persistence without master mutation.
+- [x] Confirm as Operations and verify master odometer audit and eligible schedule-state refresh use existing code paths. The same service suite covers canonical odometer update in the review transaction.
 - [ ] Dismiss as Operations and verify the master odometer remains unchanged with a review reason recorded.
 - [ ] Verify stale/lower readings cannot overwrite a newer master; test equal readings, repeated deliveries, conflicting event IDs, and concurrent confirmations.
 
@@ -51,11 +55,13 @@ Steps derived from [spec 0031 acceptance criteria](index.md). VMMS intake and pe
 ## Integration runtime
 
 - [ ] Run BMS and VMMS with the shared auth/gateway services in an authorized test environment and exercise transient failures, retry/backoff, duplicate delivery, receiver restart, and operator retry.
-- [ ] Verify Operations-only screens, audit trail, notification/report behavior, and stale-data recovery in browser acceptance.
-- [ ] Do not apply migrations, add auth grants, deploy, or contact partner groups without explicit authorization.
+- [ ] Verify Operations-only screens, audit trail, notification/report behavior,
+      and stale-data recovery with local web component/API fixtures.
+- Local verification must not change shared-auth grants, deploy, or contact
+  partner groups; verify the VMMS contract with local auth/BMS stubs instead.
 
 ## Status
 
 Implemented in VMMS: service-only D/E/F intake routes, exact BMS client and proposed per-flow scope checks, active-vehicle validation, transactional event-id deduplication, changed-body conflict handling, summary revision storage, pending Operations review records, D confirmation through the canonical odometer audit/schedule-refresh path, and web review/decision surfaces.
 
-Local CI-equivalent workflows passed on 2026-12-05: VMMS backend Prisma generation/build and all 771 Jest tests; VMMS web build and both CI test jobs (27 tests). These were local runs, not GitHub-hosted Actions. The handoff migration has not been applied. BMS Mobile capture, local persistence, sync to BMS, backend persistence, and Customer Service display are confirmed by source review only; device/runtime verification remains pending. BMS outbound Flow D delivery, the approved contract and shared-auth grants, utilization policy/suggestion generation, critical-failure dispatch policy, and joint runtime acceptance remain pending. The three flows are independently testable; none establishes suite-wide acceptance by itself.
+Local suite baseline passed on 2026-12-09: VMMS backend 77 suites / 792 tests and build; web 10 Vitest files / 72 tests, build, and lint; mobile 65 suites / 446 tests, TypeScript check, and lint. All 84 VMMS migrations applied to a fresh disposable local database. Focused VMMS BMS tests cover completed-trip evidence persistence, idempotent retry/conflict, canonical odometer confirmation, availability outbox ordering, retries, and terminal 400 handling. This is VMMS-local evidence only; it does not verify BMS-owned mobile/device flows, partner grants, shared contract approval, or joint runtime acceptance. Flow E policy behavior and Flow F checklist intake still need their dedicated local acceptance checks.

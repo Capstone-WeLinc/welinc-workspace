@@ -1,5 +1,7 @@
 # Verification — 0017 Fuel operations reconciliation and anomaly follow-up
 
+Local-only procedure: [VMMS local verification](../LOCAL-VERIFICATION.md).
+
 Checks are derived from the acceptance criteria in [index.md](index.md).
 Automated implementation evidence is recorded below; live runtime and
 cross-user acceptance remain pending.

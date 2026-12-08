@@ -1,5 +1,7 @@
 # Verify: Restrict VMMS business audit logs to Admin · spec 0002
 
+Local-only procedure: [VMMS local verification](../LOCAL-VERIFICATION.md).
+
 Steps derived from the acceptance criteria in [index.md](index.md).
 
 ## UI and API / manual

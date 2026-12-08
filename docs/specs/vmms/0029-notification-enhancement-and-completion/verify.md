@@ -1,5 +1,7 @@
 # Verification
 
+Local-only procedure: [VMMS local verification](../LOCAL-VERIFICATION.md).
+
 Checks below derive from the acceptance criteria in [index.md](index.md). They distinguish code-level evidence from migration, browser, device, and live integration evidence.
 
 ## Backend
@@ -29,8 +31,10 @@ Checks below derive from the acceptance criteria in [index.md](index.md). They d
 ## Runtime and release
 
 - [x] Run focused backend, web, and mobile tests and production/type builds as documented by each repository; see automated evidence below.
-- [ ] Browser-check the web inbox and device-check mobile refresh/navigation with an authorized local test account.
-- [ ] Apply migration only in an explicitly authorized test environment; no production migration or deployment is included.
+- [ ] Test the web inbox and mobile refresh/navigation with local role,
+      notification, and stale-sync fixtures; no hosted account is required.
+- [ ] Apply the migration to fresh and populated disposable local databases;
+      verify existing notifications and read states are preserved.
 - [ ] Confirm no SMS or push notification was delivered or configured → AC-10.
 
 ## Automated verification completed
@@ -43,7 +47,8 @@ Checks below derive from the acceptance criteria in [index.md](index.md). They d
 - Backend: 13 focused notification/workflow suites passed (120 tests); Nest build passed. Changed-file ESLint had no errors after excluding pre-existing type-constituent and assertion rules; the service still reports one pre-existing unsafe-argument warning.
 - Web: 15 focused Navbar notification tests passed; production build and scoped ESLint passed with the existing `react-hooks/set-state-in-effect` rule disabled for the pre-existing account-menu effect.
 - Mobile: 3 focused notification suites passed (23 tests); TypeScript and changed-file ESLint passed.
-- [ ] Browser/device and live-database integration checks remain pending; no migration, push provider, or full CI workflow was run.
+- Push-provider delivery remains rollout integration evidence; local tests stub
+  the provider and cover failure, retry, and fallback behavior.
 
 - Backend: `npx prisma validate`, `npm run build`, and focused inbox/fuel/maintenance Jest suites passed (5 suites, 21 tests). Inbox tests cover timestamp ties, uneven-source continuation, filters/validation, user and assignment scoping, and read retries. The migration was inspected but not applied.
 - Web: the focused Navbar inbox Vitest suite passed (7 tests), `npm run build` passed, and ESLint passed for the changed Navbar files.

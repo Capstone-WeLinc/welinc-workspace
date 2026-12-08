@@ -1,5 +1,7 @@
 # Verify: Configurable settings catalog · spec 0009
 
+Local-only procedure: [VMMS local verification](../LOCAL-VERIFICATION.md).
+
 Steps derived from the acceptance criteria in [index.md](index.md).
 
 ## API / automated

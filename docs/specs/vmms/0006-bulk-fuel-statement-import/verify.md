@@ -1,5 +1,7 @@
 # Verify: Bulk fuel statement import · spec 0006
 
+Local-only procedure: [VMMS local verification](../LOCAL-VERIFICATION.md).
+
 Steps derived from the acceptance criteria in [index.md](index.md).
 
 ## Workbook / UI

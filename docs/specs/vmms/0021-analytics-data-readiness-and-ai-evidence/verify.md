@@ -1,5 +1,7 @@
 # Verification — 0021 Analytics data readiness and evidence-backed AI
 
+Local-only procedure: [VMMS local verification](../LOCAL-VERIFICATION.md).
+
 The application builds passed. Runtime database, provider, migration
 repeatability, and interactive UI acceptance have not been run; implementation
 status is not runtime acceptance.

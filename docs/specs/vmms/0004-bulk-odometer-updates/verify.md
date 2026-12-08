@@ -1,5 +1,7 @@
 # Verify: Bulk odometer updates and schedule refresh · spec 0004
 
+Local-only procedure: [VMMS local verification](../LOCAL-VERIFICATION.md).
+
 Steps derived from the acceptance criteria in [index.md](index.md).
 
 ## API / automated
@@ -36,7 +38,8 @@ Steps derived from the acceptance criteria in [index.md](index.md).
 - [x] Run changed-file backend lint
 - [x] Build `welinc-web-vmms`
 - [x] Run changed-file web lint
-- [ ] Complete browser interaction acceptance for single and bulk odometer flows
+- [ ] Use local component/API fixtures to exercise single and bulk odometer
+      entry, per-row errors, successful updates, and refreshed schedule states.
 - [ ] Verify analytics refresh and mobile snapshot reconciliation in runtime
 - [ ] Verify default/override behavior across vehicle and category boundaries
 

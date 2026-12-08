@@ -1,5 +1,7 @@
 # Verification — 0040 Admin and Operations page access parity
 
+Local-only procedure: [VMMS local verification](../LOCAL-VERIFICATION.md).
+
 ## Acceptance checks
 
 - Compare Admin and Operations sidebar destinations. They must match except
@@ -15,7 +17,9 @@
 
 - [x] Implementation complete.
 - [x] Web build passes (`npm run build`).
-- [ ] Role-based browser acceptance completed.
+- [ ] Run local route/component acceptance with Admin, Operations, Chief
+      Mechanic, and Mechanic fixtures; verify allowed pages, direct URLs, and
+      role-specific actions.
 - [x] Feature-level permission regression reviewed; this change only updates
   navigation visibility and the Settings/Audit Logs route checks.
 

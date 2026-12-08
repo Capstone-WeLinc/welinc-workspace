@@ -1,5 +1,7 @@
 # Verify: Maintenance scheduling completion · spec 0011
 
+Local-only procedure: [VMMS local verification](../LOCAL-VERIFICATION.md).
+
 Steps derived from the acceptance criteria in [index.md](index.md).
 
 ## API / database
@@ -67,10 +69,11 @@ Steps derived from the acceptance criteria in [index.md](index.md).
   migration
 - [x] Run backend build, mobile typecheck/lint and targeted tests, and web
   production build
-- [ ] Run browser acceptance; the web repository has no Playwright setup, so
-  no browser test or additional tooling was added
+- [ ] Run schedule pages with local API/role fixtures in component tests; cover
+      create/edit, due-date, cancellation, empty, and recoverable error states.
 - [ ] Verify due-date, odometer, in-app notification, and escalation behavior
-  in an integrated VMMS environment; SMS is excluded
+      with local database/API fixtures and a notification-provider stub; SMS is
+      excluded.
 
 ## Acceptance-criteria coverage
 

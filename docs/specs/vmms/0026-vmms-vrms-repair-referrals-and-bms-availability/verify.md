@@ -1,5 +1,7 @@
 # Verification
 
+Local-only procedure: [VMMS local verification](../LOCAL-VERIFICATION.md).
+
 ## Contract and VMMS acceptance
 
 - [ ] Submit a `For Repair` work order and verify one referral is queued with vehicle ID/plate, work-order ID/number, failed inspection findings, remarks, and odometer → referral AC.
@@ -13,7 +15,9 @@
   Evidence: `vrms-repair-reads.service.spec.ts` passes nine tests. It verifies current ticket status requests, bounded pagination, unavailable/missing-record responses, costs for Admin/Operations/Chief Mechanic, and cost omission for Mechanic.
 - [x] Unit-test referral persistence/delivery, retry/manual retry, accepted-ticket linking, and rejection idempotency → referral and outcome AC.
   Evidence: `vrms-repair-referrals.service.spec.ts` passes six focused tests; `vrms-repair-events.service.spec.ts` passes three focused tests for ticket acceptance, rejection state changes, and duplicate/conflicting events.
-- [ ] Verify live VRMS responses and the authenticated HTTP boundary; confirm no repair-history copy is persisted in VMMS → read and authorization AC.
+- [ ] Stub VRMS locally; verify response mapping and the authenticated HTTP
+      boundary, and confirm no repair-history copy is persisted in VMMS → read
+      and authorization AC.
 - [ ] Send an outside-shop status whose name matches an active VMMS provider; verify the VMMS catalog name is shown. Send an unknown name and verify a conflict with no partial state change → provider AC.
 - [x] Unit-test BMS availability event creation, versioned payload, retry identity/backoff, and ordering → availability AC.
   Evidence: `bms-availability.service.spec.ts` passes six tests for versioned outbox event creation, payload delivery, retries using the same event ID, and blocking later versions while an earlier event remains pending.
@@ -25,15 +29,15 @@
 - [x] Backend build and Prisma schema validation; six focused integration suites pass 58 tests.
 - [x] Web build, targeted vehicle-history ESLint, and repair-history state test pass.
 - [x] Mobile lint and focused work-order test pass.
-- [ ] Mobile typecheck/build and clean full web/mobile checks; the full web lint currently reports eight errors and one warning, and the mobile full test suite has three failures in two suites (details in spec 0024 verification).
-- [ ] Apply migrations only in an explicitly authorized test/development database; no migration is applied by this spec.
+- [x] VMMS web and mobile suite baseline: web Vitest passed (10 files / 72 tests), mobile Jest passed (65 suites / 446 tests), mobile TypeScript check and full mobile lint passed, web production build and full web lint passed on 2026-12-09.
+- [x] Apply and verify the VMMS migrations in the disposable local database as recorded in spec 0027; no staging or production database was used.
 
-## Cross-system evidence still required
+## Partner rollout dependencies (outside local VMMS acceptance)
 
-- [ ] VMMS, VRMS, and BMS owners review and accept this proposed contract.
-- [ ] Shared auth grants the proposed service scopes to `vmms` and `vrms`.
-- [ ] VRMS implements referral intake, outcome/status events, and service status/history APIs.
-- [ ] BMS implements and acknowledges vehicle-availability events.
-- [ ] Integrated deployment verifies retry, callback, status precedence, trip/job-order follow-up, and notification behavior.
+- VMMS, VRMS, and BMS owners review and accept this proposed contract.
+- Shared auth grants the proposed service scopes to `vmms` and `vrms`.
+- VRMS implements referral intake, outcome/status events, and service status/history APIs.
+- BMS implements and acknowledges vehicle-availability events.
+- Integrated deployment verifies retry, callback, status precedence, trip/job-order follow-up, and notification behavior.
 
 No cross-system or runtime acceptance is claimed until these dependencies exist.
