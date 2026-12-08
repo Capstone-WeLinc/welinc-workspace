@@ -10,6 +10,10 @@ Checklist derived from [spec 0070 acceptance criteria](index.md). The BMS checkl
 - [x] Reject trip start while an open hold exists; keep the existing job-order lifecycle status unchanged.
 - [x] Add Operations/Admin-only hold review and clearance that requires a latest pass for the current vehicle and stores reviewer, reason, and time.
 - [x] Add the driver **Pre-trip Inspection** entry point and the Operations job-order detail review surface.
+- [x] Backend tests cover failed-inspection hold creation and trip-start blocking.
+- [x] Record the approved `bms-pretrip-v1` severity mapping: critical for tire, wheel, brake, steering, visible leak, and fuel/exhaust failures; high for other items; low unused.
+- [x] Implement the transactional failed-inspection outbox, authenticated sender, retry tracking, delivery status, and Admin retry path; delivery defaults to disabled.
+- [x] In local Compose, submit a failed inspection and verify one outbox row is stored as `BLOCKED` / `FLOW_F_DELIVERY_DISABLED` (2026-12-08). Dispatch became healthy after Prisma Client was regenerated inside its container.
 - [x] Require a non-empty note for each failed item in the backend; focused tests reject missing and whitespace-only notes.
 - [x] Return the latest saved inspection for the currently assigned driver and vehicle when the checklist is reopened.
 - [ ] Add private BMS attachment upload/storage and verify authorized viewing/retention. Attachments are excluded from this text-only local test; decide their storage/retention before implementing them.
@@ -59,9 +63,10 @@ Checklist derived from [spec 0070 acceptance criteria](index.md). The BMS checkl
 
 ## Failed-item event and VMMS review
 
-- [ ] While contract/grants are pending, confirm no VMMS event is sent for passing or failed inspections.
+- [x] With `BMS_VMMS_FLOW_F_ENABLED=false`, backend tests verify the sender makes no VMMS call; a local failed-inspection event remains blocked in the outbox.
 - [ ] Before enabling delivery, approve route, service identity, audience, scope, payload/response, validation, idempotency, retry, retention, and limits with both system owners and shared-auth/gateway owners.
-- [ ] For an approved sender, confirm a failed inspection creates exactly one durable immutable outbox event.
+- [x] Confirm a new failed inspection creates exactly one durable immutable outbox event while delivery is disabled; verified in the local database on 2026-12-08.
+- [ ] After route/grant approval, verify an authorized end-to-end send receives `202` and appears as pending review in VMMS; this has not been jointly tested.
 - [ ] Confirm the event includes only approved inspection/trip/vehicle/version/time and failed-item fields; exclude customer, booking, route, driver identity, full answers, and attachments.
 - [ ] Confirm failed-item codes are unique and belong to the exact submitted checklist version, severity uses an approved mapping, and completion time is UTC.
 - [ ] Retry identical content and verify the same event ID and body are used. Reuse an ID with changed content and verify conflict handling.
