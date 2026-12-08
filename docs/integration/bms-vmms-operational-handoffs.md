@@ -1,6 +1,6 @@
 # BMS–VMMS operational handoffs
 
-BMS owns trips, dispatch, and driver activity; VMMS owns vehicle master odometers and maintenance plans. These one-way workflows let BMS provide operational evidence without writing VMMS data directly. The VMMS-owned design contract is [spec 0031](../specs/vmms/0031-bms-vmms-operational-handoffs/index.md). This document records candidate contract details, TODOs, and current implementation status. Some BMS-local Flow D work and VMMS-side receiver/review code exist locally; no joint contract, shared-auth grant, or end-to-end runtime acceptance is confirmed.
+BMS owns trips, dispatch, and driver activity; VMMS owns vehicle master odometers and maintenance plans. These one-way workflows let BMS provide operational evidence without writing VMMS data directly. The VMMS-owned design contract is [spec 0031](../specs/vmms/0031-bms-vmms-operational-handoffs/index.md). This document records candidate contract details, TODOs, and current implementation status. BMS-local Flow D and Flow F work and VMMS-side receiver/review code exist locally; no joint contract, shared-auth grant, or end-to-end runtime acceptance is confirmed.
 
 Three flows are covered:
 
@@ -8,7 +8,7 @@ Three flows are covered:
 - **E. Utilization summaries** — BMS → VMMS; VMMS presents suggestions and Operations decides whether to adjust maintenance.
 - **F. Pre-trip defects** — BMS → VMMS; the driver completes the full inspection in BMS, and failed-item evidence enters VMMS for Operations review.
 
-For Flow F, the checklist is a BMS-owned, versioned pre-trip template presented from within the BMS trip workflow. BMS must define and maintain its items and versions. It does not come from VMMS's maintenance work-order checklist templates; the exact checklist content and any governing source remain for BMS to decide.
+For Flow F, the checklist is a BMS-owned, versioned pre-trip template presented from within the BMS trip workflow. The current text-only checklist and failed-inspection policy were approved for local testing on 2026-12-08. It does not come from VMMS's maintenance work-order checklist templates.
 
 ## Feasibility
 
@@ -16,7 +16,7 @@ For Flow F, the checklist is a BMS-owned, versioned pre-trip template presented 
 |---|---|---|---|
 | D. Trip odometer | BMS Mobile capture, BMS persistence, and Customer Service review are implemented locally. VMMS intake, pending review, and Operations decision paths are present in local VMMS changes. | Approve the payload/identity/scope contract, implement BMS outbound delivery and outbox, apply migrations and grants in authorized environments, and complete joint runtime acceptance. |
 | E. Utilization | VMMS can accept and persist a summary and revision in local changes. BMS summary production and VMMS suggestion policy/surface are not implemented. | Agree summary periods, revision rules, thresholds, suggestion lifecycle, BMS producer, and Operations surface; then verify end to end. |
-| F. Pre-trip defects | VMMS intake and review-only handling are present in local changes. BMS inspection capture/producer and dispatch policy are not implemented. | Agree checklist versioning, failed-item codes/severity, dispatch blocking/override policy, BMS producer, scopes, and joint acceptance. |
+| F. Pre-trip defects | BMS inspection capture, trip-readiness hold, review, and trip-start gates are implemented locally; only local Compose explicitly activates the approved checklist. VMMS intake and review-only handling are present in local changes. | Add attachment support if required; agree VMMS failed-item severity/contract, implement BMS outbox/sender, approve scopes, and complete joint acceptance. |
 
 These are API integrations, not shared-database access. All three are BMS-to-VMMS only; VMMS remains authoritative for its records and workflows.
 
@@ -26,8 +26,9 @@ These are API integrations, not shared-database access. All three are BMS-to-VMM
 - [ ] Agree the payload, stable identifiers, correction/version behavior, and field ownership for D–F with VMMS.
 - [ ] After Customer Service verifies the post-service record and the trip reading is final, create one immutable D event per trip. Mobile sync to BMS does not deliver the event to VMMS.
 - [ ] Produce bounded E summaries without customer, route, or booking detail.
-- [ ] Define and maintain the versioned pre-trip checklist within BMS; keep the full inspection, driver identity, and attachments in BMS. Do not reuse VMMS maintenance work-order templates. Send F only when an item fails, with stable inspection/event and trip IDs, VMMS vehicle ID, checklist version, completion time, and the agreed failed-item fields.
-- [ ] Apply the jointly approved critical-failure dispatch and override policy in BMS; do not infer it from VMMS response status.
+- [x] Define and maintain the versioned pre-trip checklist within BMS; the current text-only version is approved for local testing and explicitly active only in local Compose. Do not reuse VMMS maintenance work-order templates. Photo/attachment capture is not implemented.
+- [x] Apply the BMS-approved local policy: any failed item holds trip readiness; clearance requires a passing reinspection and an authorized review with a reason. Keep the job order active and assigned; do not infer readiness from VMMS response status.
+- [ ] Agree VMMS failed-item severity mapping and contract fields. Send F only for failures, with stable inspection/event and trip IDs, VMMS vehicle ID, checklist version, completion time, and agreed failed-item fields.
 - [ ] Implement a durable outbox for D–F, persist delivery outcomes, and follow the agreed retry behavior. Flow D outbound delivery is not part of the current BMS-local odometer implementation.
 - [ ] Obtain BMS/VMMS and shared-auth owner approval for the receiver contract and scopes before enabling cross-system delivery.
 - [ ] Run the joint acceptance scenarios in [When you can test](#when-you-can-test) after both systems are implemented.
@@ -143,21 +144,23 @@ No individual trip, booking, customer, route, or driver data is needed. The util
 
 ## Flow F: pre-trip inspection defect handoff
 
-Flow F work is tracked below as TODOs. VMMS receiver details and remaining receiver work are in [VMMS spec 0031](../specs/vmms/0031-bms-vmms-operational-handoffs/index.md).
+The BMS-local inspection and trip-readiness behavior is implemented and explicitly enabled only in local Compose. The BMS owner approved the current text-only checklist and failed-inspection policy for local testing on 2026-12-08. VMMS receiver details and remaining receiver work are in [VMMS spec 0031](../specs/vmms/0031-bms-vmms-operational-handoffs/index.md).
 
-1. **BMS inspection (pending):** before dispatch, the assigned Driver completes a versioned checklist for the assigned VMMS vehicle and trip. BMS stores the complete answers, actor, completion time, and attachments. No BMS pre-trip producer or dispatch policy was found in the reviewed code.
-2. **BMS dispatch decision (pending policy):** BMS evaluates the completed inspection under a BMS-owned rule. All-pass inspections remain in BMS and produce no VMMS event. If any item fails, BMS applies the owner-approved hold/block/override rule; the VMMS response never decides whether a trip can depart.
+1. **BMS inspection (implemented locally):** before dispatch, the assigned Driver completes a versioned checklist for the assigned vehicle and job order. BMS stores the complete answers, actor, and completion time. The checklist defaults to `DRAFT`; local Compose explicitly sets it to `ACTIVE`. Photo/attachment capture is not implemented.
+2. **BMS dispatch decision and Customer Service handoff (implemented and locally tested):** all-pass inspections remain in BMS and produce no VMMS event. Any failed item creates a separate trip-readiness hold, leaves the job order active and assigned, and blocks trip start. Clearance requires a passing reinspection for the currently assigned vehicle plus an authorized BMS reviewer and reason. If Operations confirms no suitable replacement vehicle is available, BMS marks the booking **Needs Reschedule**, sends a deduplicated internal Customer Service notification linked to that booking's rescheduling form, and requires Admin approval for a date change. The handoff does not email the customer or clear the trip-readiness hold; customer contact follows Admin approval. No exceptional hold override path is enabled. The VMMS response never decides whether a trip can depart.
 3. **BMS event and delivery (pending):** for an inspection with failures, BMS creates one immutable outbox event per inspection containing only the agreed failed-item evidence and identifiers. It excludes customer, booking, route, driver identity, full checklist answers, and attachment content. BMS records delivery acceptance/failure separately from dispatch readiness.
 4. **VMMS intake (implemented locally; contract approval pending):** the service receiver authenticates BMS, validates the VMMS vehicle and payload, and stores the report as **Pending Operations review**. `202 Accepted` means durable receipt only; it does not resolve the defect, create a work order, change vehicle status, or determine trip readiness.
 5. **VMMS Operations review:** Operations confirms or dismisses a pending report with a reason. A confirmed report is evidence for Operations to use the existing maintenance workflow when appropriate; the handoff itself does not change maintenance or dispatch state. No review-decision callback to BMS is defined.
 6. **Correction and replay:** identical retries reuse the same event ID and body. Changed content under the same ID conflicts. A corrected inspection after VMMS acceptance needs an agreed new inspection/version and supersession rule; it must not overwrite accepted evidence.
-7. Pre-trip odometer and all photos remain BMS data. Flow D handles completed-trip odometer evidence. VMMS does not fetch BMS files or follow caller-provided URLs.
+7. Pre-trip odometer and any future photos remain outside this handoff. Flow D handles completed-trip odometer evidence. No attachment upload is implemented, and VMMS does not fetch BMS files or follow caller-provided URLs.
 
 ### Flow F TODOs
 
-- [ ] BMS: define and maintain the pre-trip checklist in the BMS trip workflow, with stable item codes, versioning, severity mapping, and assigned-vehicle/trip identifiers. Confirm the checklist's content source; VMMS work-order templates are not the source.
-- [ ] BMS: retain the full inspection, driver identity, answers, attachments, and audit history. Send no event when every item passes.
-- [ ] BMS: define which failures hold dispatch, how a hold is cleared, and who may override it. Keep this decision independent of VMMS delivery and review.
+- [x] BMS: define and maintain the pre-trip checklist in the BMS trip workflow, with stable item codes, versioning, and assigned-vehicle/job-order binding. The current checklist is approved and active only in local Compose; VMMS work-order templates are not the source.
+- [x] BMS: retain the full text inspection, driver identity, answers, and audit history. Send no event when every item passes. Attachment capture is not implemented.
+- [x] BMS: apply the approved local hold policy for any failed item; keep the job order active, block trip start, and require a passing reinspection plus authorized clearance with a reason. No exceptional override path is enabled.
+- [x] BMS: hand off a no-replacement failed-inspection case to Customer Service as **Needs Reschedule**, link the internal notification to the exact booking form, and require Admin approval without emailing the customer before approval. Locally tested; this does not depend on or send a VMMS event.
+- [ ] BMS/VMMS: agree failed-item severity mapping and exact payload/retention bounds.
 - [ ] BMS: create one immutable outbox event per failed inspection; include only inspection/trip IDs, VMMS vehicle UUID, checklist version, completion time, and failed item code/severity/bounded note.
 - [ ] VMMS: enforce non-empty identifiers, UTC completion time, approved code/severity membership, unique failed item codes, and one review per inspection even if a retry uses another event ID.
 - [ ] VMMS: keep intake as pending evidence; require Operations reason for confirm/dismiss, and avoid automatic changes to dispatch readiness, vehicle status, odometer, schedule, or work order.
@@ -184,11 +187,11 @@ Payload fields to finalize:
 }
 ```
 
-The event contains no driver identity: BMS retains the actor audit, while VMMS records the BMS service as its source. Critical-failure dispatch blocking, severity definitions, and authorized override behavior remain TODOs for joint approval. The initial flow does not transfer inspection photos or pre-trip odometer readings.
+The event contains no driver identity: BMS retains the actor audit, while VMMS records the BMS service as its source. VMMS severity definitions/mapping remain pending. The current BMS policy holds on any failed item and has no exceptional override path; the initial flow does not transfer inspection photos or pre-trip odometer readings.
 
 ## When you can test
 
-No joint runtime acceptance has been performed. Local CI-equivalent workflows passed on 2026-12-05: VMMS backend Prisma generation/build and all 771 Jest tests; VMMS web build and both CI test jobs (27 tests). BMS Mobile, backend and CS code were source-reviewed for Flow D, not exercised on a device or against a joint environment. The VMMS handoff migration has not been applied. These were local runs, not GitHub-hosted Actions. Run the joint scenarios only after the contracts/grants are approved and both systems are available in an authorized test environment:
+No joint VMMS runtime acceptance has been performed. BMS-local Flow F backend tests cover draft rejection, checklist serving, inspection outcomes, holds, trip-start blocking, and clearance. The BMS owner reports that authenticated local mobile submission, Operations review, and the Customer Service reschedule/Admin approval flow have been tested successfully. This confirms only the BMS-local behavior; no VMMS event sender is enabled and no joint contract or receiver scenario has been accepted. Local CI-equivalent workflows passed on 2026-12-05: VMMS backend Prisma generation/build and all 771 Jest tests; VMMS web build and both CI test jobs (27 tests). BMS Mobile, backend and CS code were source-reviewed for Flow D, not exercised on a device or against a joint environment. The VMMS handoff migration has not been applied. These were local runs, not GitHub-hosted Actions. Run the joint scenarios only after the contracts/grants are approved and both systems are available in an authorized test environment:
 
 **Flow D**
 1. Complete a BMS trip on a seeded VMMS vehicle and send a closing odometer.
@@ -208,17 +211,17 @@ No joint runtime acceptance has been performed. Local CI-equivalent workflows pa
 2. Complete a failed inspection; verify BMS applies the approved dispatch policy and sends only failed-item evidence as pending review in VMMS.
 3. Verify identical event retries are idempotent, changed content under the same event ID conflicts, and a second event ID for the same inspection cannot create another review.
 4. Confirm and dismiss defects as Operations; verify a reason is audited and neither action automatically changes dispatch readiness, vehicle status, odometer, schedules, or work orders.
-5. After owners agree dispatch policy, verify critical-failure blocking and authorized overrides are enforced and audited by BMS, independently of VMMS delivery/review.
-6. Verify driver identity, full answers, and attachments stay in BMS; VMMS does not access BMS storage or follow attachment URLs.
+5. Verify BMS clearance requires a passing reinspection, authorized reviewer, and reason, independently of VMMS delivery/review.
+6. Verify driver identity and full answers stay in BMS. Attachment capture is not implemented; if added later, VMMS must not access BMS storage or follow attachment URLs.
 
 ## Implementation gates
 
 1. **Pending:** agree stable identifiers, correction/version rules, retention, payload bounds, exact routes, and response schemas between BMS and VMMS.
 2. **Pending:** define the VMMS utilization policy, threshold values, review surface, and suggestion lifecycle before enabling computed suggestions.
-3. **Pending:** agree BMS checklist ownership, template versioning, failure codes/severity, retention, payload bounds, critical-failure behavior, and override authority.
+3. **Pending:** agree VMMS failed-item severity mapping, exact payload/retention bounds, and any future contract changes. BMS-local checklist ownership and hold policy are approved for local testing.
 4. **Pending:** approve exact service scopes, rate limits, gateway route, and failure notifications with the shared-auth owner. Delivery retry timing follows the proposal above.
 5. **Boundary agreed in this design:** attachment viewing is out of scope; any future viewer needs a separate authenticated BMS API and cannot use a caller-provided URL.
 
 ## Boundary
 
-This document describes the proposed integration contract and records local implementation status; it does not approve deployment or shared-auth grants. BMS Mobile post-service capture and BMS-local persistence/CS review exist for Flow D. VMMS receiver, persistence and review code for D–F exist in local VMMS changes. BMS outbound D delivery, BMS E/F producers, the E suggestion policy, the F inspection/dispatch policy, shared-auth grants, gateway enablement, migrations in an authorized environment, and joint runtime acceptance remain outstanding. Keep system databases separate and use only the jointly approved API when delivery is enabled.
+This document describes the proposed integration contract and records local implementation status; it does not approve deployment or shared-auth grants. BMS Mobile post-service capture and BMS-local persistence/CS review exist for Flow D. BMS Flow F inspection, hold, review, and trip-start behavior are implemented and active only in local Compose; attachment capture and the outbound F producer/outbox remain outstanding. VMMS receiver, persistence and review code for D–F exist in local VMMS changes. BMS outbound D delivery, BMS E/F producers, the E suggestion policy, VMMS severity mapping, shared-auth grants, gateway enablement, migrations in an authorized environment, and joint runtime acceptance remain outstanding. Keep system databases separate and use only the jointly approved API when delivery is enabled.

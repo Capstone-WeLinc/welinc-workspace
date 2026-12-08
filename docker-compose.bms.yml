@@ -106,6 +106,7 @@ services:
       <<: *auth
       PORT: 3022
       AUTH_CLIENT_ID: bms
+      BMS_PRE_TRIP_CHECKLIST_STATUS: ACTIVE
       VMMS_INTERNAL_URL: http://vmms-backend:3010
       SUITE_GATEWAY_INTERNAL_URL: http://api-gateway:3000
       DATABASE_URL: postgresql://bms_user:bms_pass@bms-dispatch-db:5432/bms_dispatch_db?schema=public
