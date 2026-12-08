@@ -6,3 +6,4 @@
 - [x] Local, as Admin: both rows tagged on Bookings and Scheduling, with no Not a duplicate button.
 - [ ] A match arriving from the website webhook.
 - [ ] Staging (run the migration).
+- [ ] Clicking the phone number and email link.
