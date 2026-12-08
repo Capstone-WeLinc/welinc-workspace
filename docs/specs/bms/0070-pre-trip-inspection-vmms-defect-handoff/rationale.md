@@ -1,0 +1,69 @@
+# 0070. Rationale: BMS pre-trip inspection and VMMS defect handoff
+
+Decision record for [index.md](index.md). BMS owns the checklist and trip-readiness decision; the current text-only checklist and failed-inspection policy were approved for local testing on 2026-12-08.
+
+## Context
+
+BMS owns driver assignments, job orders, and trip dispatch. The mobile app currently has no pre-trip inspection action or checklist, and its `ONGOING` status is derived from date and booking completion rather than a driver's start action.
+
+VMMS checklist templates are associated with maintenance workflows. They are not a pre-trip checklist assigned to a BMS driver, and the existing VMMS user-facing template routes do not provide the BMS-owned operational checklist boundary. Flow F assigns the checklist and full inspection to BMS, with only failed-item evidence potentially handed to VMMS for Operations review.
+
+The operational goal is to help drivers identify observable truck problems before departure and reduce preventable roadside breakdowns. A checklist cannot guarantee that a mechanical failure will not happen and must not ask drivers to perform unsafe or mechanic-only procedures.
+
+## Decisions
+
+### BMS owns and versions the checklist
+
+BMS defines stable item codes, versioning, instructions, applicability by truck type, answers, and driver attestation. VMMS work-order templates are not reused. The BMS owner approved the current text-only items and safe wording for local testing on 2026-12-08. Local Compose activates this version explicitly; other environments default to `DRAFT`.
+
+This keeps the trip-start workflow usable without coupling dispatch to VMMS checklist configuration or requiring VMMS user credentials. Each saved inspection retains the exact version and codes used.
+
+### The inspection action is separate from trip start
+
+The assigned driver sees a **Pre-trip Inspection** action on the confirmed job order. Selecting it opens the checklist and does not immediately start the trip. After a complete passing inspection, the driver must explicitly choose **Start trip** when ready to depart; submitting the inspection alone never records the trip-start transition. BMS uses the driver and vehicle identifiers from the assignment; the driver cannot select another vehicle. The start transition is a separate BMS record and does not repurpose the existing date-derived `ONGOING` status.
+
+### BMS makes the dispatch decision
+
+Passing inspections remain in BMS and do not need VMMS review. The approved BMS behavior for a failed inspection is `hold_until_approved`. This is a separate trip-readiness state that keeps the driver from starting the trip. Recovery is to address the defect, require a new passing inspection on the assigned vehicle, then have an authorized BMS reviewer clear the hold with an audited reason. The hold review's **Reassign vehicle** action opens the existing Scheduling edit form for that booking. If Operations confirms no suitable replacement is available for the service date, it may explicitly request Customer Service follow-up. BMS marks the booking `Needs Reschedule` with a persistent marker that requires Admin approval for any date change and creates a deduplicated internal Customer Service notification in the same Booking-service transaction. The notification links directly to the rescheduling form for that booking. This handoff does not email the customer, complete a reschedule/cancellation, or clear the trip-readiness hold. Customer Service submits the change through the original approval workflow; the customer is contacted only after Admin approval. A replacement assignment requires a new inspection, and the original failed evidence is retained. The BMS owner approved this hold/block/clearance and internal Customer Service handoff policy for local testing on 2026-12-08. No exceptional override path is enabled. VMMS receipt or later Operations review cannot start a trip or clear its BMS hold.
+
+This avoids making dispatch readiness depend on a partner API response that represents evidence receipt rather than an authorization decision.
+
+### BMS Operations review belongs with the job order
+
+The proposed BMS staff review surface is a separate **Pre-trip Inspection / Dispatch Readiness** section on the BMS Operations job-order detail page. That keeps the defect evidence and hold visible in the context of the assigned trip and vehicle without overloading or changing the job-order lifecycle status. A list badge may expose that a hold needs attention, while the detail page carries the review and history.
+
+BMS Operations/Fleet users with explicitly approved permissions can review the BMS-retained inspection and, after the approved repair/reinspection process, clear the hold with a reason and audit record. This local dispatch decision remains separate from VMMS Operations' review of any minimal failed-item report. VMMS cannot clear the BMS hold.
+
+### Retain full evidence locally; minimize external data
+
+BMS retains full answers, actor identity, and completion time. Each failed answer requires a non-empty, bounded defect note so the inspection contains actionable evidence; passing answers do not require notes. Attachment capture is not part of local testing. If outbound delivery is later approved, VMMS receives only the agreed failed-item evidence and identifiers. It does not receive passing inspections, full checklist answers, driver identity, customer/booking/route data, or attachment contents.
+
+### Defer the sender until the contract is approved
+
+The candidate Flow F route, scope, payload, and `202 Accepted` response require approval from BMS, VMMS, and shared-auth/gateway owners. A durable outbox and immutable retry semantics are required for eventual delivery, but are not permission to enable an unapproved sender.
+
+## Alternatives not chosen
+
+### Reuse VMMS maintenance templates
+
+Rejected because maintenance work-order checklists serve a different workflow and are not the BMS driver's pre-trip checklist. Reuse would make BMS trip readiness depend on VMMS configuration and ownership.
+
+### Send every inspection to VMMS
+
+Rejected because passing inspections do not require Operations review. Sending only failed-item evidence minimizes data sharing and keeps VMMS's role focused on potential defects.
+
+### Let VMMS determine whether a BMS trip can depart
+
+Rejected because VMMS acceptance is evidence intake, not a dispatch authorization. BMS remains the authority for BMS trip readiness.
+
+### Claim the checklist guarantees a safe trip
+
+Rejected. Driver-visible checks can reduce preventable risk but cannot certify all components or guarantee that a breakdown will not occur.
+
+## Open decisions before extending local testing or enabling delivery
+
+- Review future changes to checklist items, wording, expected results, vehicle-type applicability, and version publishing.
+- Confirm offline capture and trip-start behavior, including the user-visible handling of pending sync.
+- Decide attachment storage and retention before adding photo evidence; attachments are not part of local testing.
+- Approve severity definitions and mapping for any failed-item evidence sent to VMMS.
+- Approve the exact VMMS contract, shared-auth identity/audience/scope, retry policy, bounds, retention, and correction/supersession behavior.
