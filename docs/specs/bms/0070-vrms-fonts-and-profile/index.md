@@ -33,9 +33,9 @@ The page at `/admin/profile`, `/cs/profile` and `/operations/profile` is now VRM
 
 The Administrator only "Open portal activity" link is gone: Recent activity replaces it for everyone, as in VRMS.
 
-## 3. Tables, codes, pop-ups and messages
+## 3. Codes, pop-ups and messages
 
-- **Table headers** are the VRMS ones: light background, 13px medium, normal case, thin dividers. Headings typed in capitals are rewritten.
+- **Table headers** stay as BMS has them (dark blue, capitals).
 - **Booking, Job Order and repair ticket numbers** in tables, lists and the Truck repair dialog use IBM Plex Mono. Titles, form fields and sentences keep the normal font.
 - **Confirm pop-ups** look like VRMS (a destructive choice is red text). The two browser pop-ups (withdraw a request, release an assignment) use the same one.
 - **Messages** look and behave like VRMS: bottom right (top centre on phones), at most 3, 5 seconds with a time bar, errors stay until closed.
@@ -46,5 +46,5 @@ The Administrator only "Open portal activity" link is gone: Recent activity repl
 
 - **AC-1**: Every BMS page renders in IBM Plex Sans, with no request to Google Fonts.
 - **AC-2**: Each profile section calls the same welinc-auth route VRMS calls, with the same messages.
-- **AC-3**: No BMS table has a dark or capitals header, and booking and JO numbers in lists are monospace.
+- **AC-3**: Booking and JO numbers in lists are monospace.
 - **AC-4**: No BMS action opens a browser `confirm` box; an error message stays until closed.
