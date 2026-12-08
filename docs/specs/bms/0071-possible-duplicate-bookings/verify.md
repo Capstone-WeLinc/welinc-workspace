@@ -6,5 +6,5 @@
 - [x] Local, as Admin: both rows tagged on Bookings and Scheduling, with no Not a duplicate button.
 - [ ] A match arriving from the website webhook.
 - [ ] Staging (run the migration).
-- [ ] Clicking the Email button on a computer with a mail app.
+- [x] Clicking the Email button on a computer with a mail app opens a new email (checked by the owner, 2026-12-08).
 - [x] Local: the redesigned dialog matches the owner's reference; Request cancellation opens the cancel dialog with the reason filled in (not submitted).
