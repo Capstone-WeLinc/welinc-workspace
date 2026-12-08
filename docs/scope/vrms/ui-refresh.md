@@ -132,12 +132,22 @@ Copy the spec 0001 tokens and shared components into `welinc-web-portal` (alread
 - Note (2026-10-30): the portal has no app picker yet (it redirects straight to one system). Feature 60 builds it; restyle the picker here only once it exists.
 - Note (2026-11-10, replan): dropped, replaced by [S4. App initiated login and launcher](../_root/shared-services.md#s4-app-initiated-login-and-launcher--in-progress). Its branch moves the portal to Tailwind v4, shadcn and tokens with a lint rule against raw colors, and builds the launcher. The login and forgot password keep their gradient and glows on purpose (spec 0007 AC-22), so no further restyle is planned. Kept here for history.
 
-### 51. Analytics page · planned · needs a decision · Facade
-Analytics charts on the new tokens. Split from feature 15.
-**Done when:** charts use theme colors, and the page reads well on a phone and in its empty, loading and error states.
+### 51. Analytics page · in-progress · Facade
+One screen: pick a number, and the pane explains it by trend, garage, issue type and truck. Split from feature 15.
+**Done when:** the seven numbers follow the Dates, Garage and Issue type filters and compare with the period before, "See these repairs" opens a matching report, Chief Mechanics see the page, spend stays hidden without the cost right, and it reads well on a phone and in its empty, loading and error states.
 - Note (2026-10-29): the page silently swapped in sample numbers when any of its nine calls failed, so CSV and PDF exports could carry fake data.
 - Note (2026-10-31, replan): feature 3 (spec 0013) fixed that: the sample data fallback is gone, and the page has error and empty states and a guarded export. What is left here is the token and chart restyle, and a phone check. Skip this if it looks fine to you.
-- [ ] Design it (spec): `/architect analytics refresh`
+- Note (2026-12-08, `/architect`): spec 0043. The old tabs, charts, risk table and nine routes go. In house vs outsourced becomes a split in two charts. No migration. After the deploy, a suite admin turns on "See the Analytics page" for Chief Mechanic in the portal (the catalog sync doesn't change existing cells).
+spec [0043](../../specs/vrms/0043-analytics-refresh/index.md)
+- [x] Design it (spec): `/architect analytics refresh` (2026-12-08)
+- [ ] Build it: `/develop analytics refresh`
+  - [ ] Web: the page on a fixture, phone screens, chart colours (AC-1 to AC-4, AC-7 to AC-12, AC-17, AC-19, AC-20)
+  - [ ] Auth: `analytics.view` on by default for Chief Mechanic (AC-15)
+  - [ ] Backend: the new routes, the minimum setting, two report filters, seed check (AC-3, AC-5 to AC-9, AC-12, AC-14 to AC-16)
+  - [ ] Web: connect the routes, report links and filters, remove the old page (AC-8, AC-13 to AC-16, AC-18, AC-21)
+  - [ ] Backend: remove the nine old routes (AC-21)
+- [ ] Verify it: `/check verify analytics refresh` (waits for lock-in)
+- [ ] Test it: `/test analytics refresh` (waits for lock-in)
 - [ ] Polish it (optional, ask first): `impeccable` · `web-design-guidelines` · `break-ui` (extreme costs, empty charts, long garage names)
 
 ### 64. Audit log page redesign · planned · needs a decision · from spec 0021
