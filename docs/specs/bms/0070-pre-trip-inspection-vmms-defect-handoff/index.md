@@ -1,6 +1,6 @@
 # 0070. BMS pre-trip inspection and VMMS defect handoff
 
-**Status**: BMS Flow F is implemented and locally tested; the checklist defaults to active with an explicit draft override; the VMMS event contract and sender remain pending
+**Status**: BMS Flow F inspection and dispatch behavior, approved versioned severity mapping, durable sender/outbox, retry tracking, and Admin retry are implemented and locally verified. A local failed-inspection smoke test created a `BLOCKED` outbox row with `FLOW_F_DELIVERY_DISABLED`. Staging deployment, route/grant approval, and joint acceptance remain pending; delivery is disabled by default.
 **Scope**: BMS-owned pre-trip inspection for an assigned vehicle and the proposed failed-defect handoff to VMMS
 
 Decision history: [rationale.md](rationale.md). Review checklist: [verify.md](verify.md). Related proposal: [BMS–VMMS operational handoffs](../../../integration/bms-vmms-operational-handoffs.md), Flow F, and [VMMS spec 0031](../../vmms/0031-bms-vmms-operational-handoffs/index.md).
@@ -11,18 +11,19 @@ Add a driver pre-trip inspection to the assigned job-order start flow. BMS owns 
 
 The current text-only checklist and conservative failed-inspection policy were approved by the BMS owner for local and staging capstone testing on 2026-12-08. The checklist defaults to `ACTIVE`; an environment can explicitly set `BMS_PRE_TRIP_CHECKLIST_STATUS=DRAFT` to disable it. The staging instance will use this behavior after the updated backend is deployed. A failed inspection holds trip readiness until the defect is addressed, a new inspection passes, and an authorized BMS decision clears the hold (`hold_until_approved`). Show the hold separately from the existing job-order status: keep the job order active and assigned, but do not start its trip. VMMS receipt or review does not determine whether a BMS trip can start.
 
-Passing inspections remain in BMS and produce no VMMS event. If/when the outbound contract and shared-auth grants are approved, BMS may send a minimal immutable event for failed-item evidence only. No VMMS sender is enabled by this planning spec.
+Passing inspections remain in BMS and produce no VMMS event. Failed inspections create a minimal immutable event with a BMS-approved versioned severity mapping. The sender requires `BMS_VMMS_FLOW_F_ENABLED=true`, which defaults to false and must only be enabled after the authorized route and service grant are deployed.
 
 ## Current implementation state
 
 - BMS dispatch now has append-only-through-the-API inspection records with a checklist-definition snapshot, separate trip-readiness holds and clearance audit fields, and an explicit trip-start record. The migration is applied to the local dispatch database only; staging/production deployment is not claimed.
+- Each job's inspection attempts share an opaque BMS trip UUID; failed inspections create a durable outbox event in the same transaction as the inspection and hold. It contains only failed-item codes, approved severities, bounded notes, and handoff identifiers.
 - The mobile job-order detail has a **Pre-trip Inspection** action for drivers with an assigned vehicle. It reads the assigned vehicle from the server, requires connectivity, and does not queue or represent an offline submission as accepted.
 - The BMS Operations job-order detail has a separate inspection-history and hold-review section. Only authenticated BMS `OPERATIONS` or `ADMIN` roles can clear a hold, and the server requires the latest passing inspection for the currently assigned vehicle plus a reason.
 - An open hold provides a **Reassign vehicle** action that opens the booking's Scheduling edit form. If Operations confirms no suitable replacement is available for the service date, it can mark the booking **Needs Reschedule** and send an internal Customer Service notification. The notification opens that booking's rescheduling form; Customer Service submits the date change through the original Admin-approval workflow. The handoff does not email the customer, complete a reschedule/cancellation, or clear the trip-readiness hold.
-- The checklist status defaults to `ACTIVE`; setting `BMS_PRE_TRIP_CHECKLIST_STATUS=DRAFT` keeps an environment inactive. Submission and trip-start endpoints reject use when the checklist is in draft. No activation endpoint or VMMS sender has been added.
+- The checklist status defaults to `ACTIVE`; setting `BMS_PRE_TRIP_CHECKLIST_STATUS=DRAFT` keeps an environment inactive. Submission and trip-start endpoints reject use when the checklist is in draft. Flow F VMMS delivery defaults to disabled; the authenticated sender is gated by `BMS_VMMS_FLOW_F_ENABLED`.
 - The BMS owner reports successful local end-to-end testing of the mobile inspection and Operations/Customer Service reschedule-approval flow. Staging Flow F behavior must be rechecked after this default-status change is deployed; this is not joint VMMS acceptance.
 - Photo/attachment upload and private attachment storage are not implemented. The local test flow is text-only; decide storage and retention before adding attachment evidence.
-- The BMS owner approved the current checklist and hold/reinspection/clearance policy for local and staging testing. This does not approve VMMS severity mapping, sender, contract, shared-auth grants, or joint acceptance.
+- The BMS owner approved the current checklist, hold/reinspection/clearance policy, and versioned severity mapping. The local Compose dispatch service was verified healthy after regenerating Prisma Client in the container. This does not establish a staging deployment, deployed shared-auth grants, or joint runtime acceptance.
 
 ## Findings and ownership
 
@@ -39,8 +40,8 @@ Passing inspections remain in BMS and produce no VMMS event. If/when the outboun
 3. The driver answers every item, enters a non-empty note for each failed item, and attests before submission. BMS stores the exact checklist version, item codes, answers, driver, assigned vehicle, job-order/trip relationship, and completion time. Attachment references are not part of the current text-only local implementation.
 4. An all-pass inspection is retained in BMS and does not produce a VMMS event. Submitting the inspection does not start the trip; the assigned driver must explicitly choose **Start trip** when ready to depart.
 5. Any failed item puts the inspection and trip on hold under the approved `hold_until_approved` policy. Keep trip readiness distinct from job-order status and do not record trip start. The clearance path is to address the defect, complete a new passing inspection for the currently assigned vehicle, and have an authorized BMS reviewer clear the hold with a recorded reason. The hold's **Reassign vehicle** action opens Scheduling for the same booking; the driver cannot substitute a vehicle, and a replacement assignment requires its own inspection. If Operations confirms no suitable replacement vehicle is available for the service date, it may mark the booking **Needs Reschedule** and send a deduplicated internal notification to BMS Customer Service. The notification opens the rescheduling form for that booking. This status change sends no customer email and does not clear the trip-readiness hold; Customer Service submits a reschedule or cancellation request through the original Admin-approval workflow. The customer is contacted only after Admin approves the request. The original failed evidence remains unchanged. VMMS acceptance or review cannot clear the hold.
-6. After the integration contract is approved, BMS creates one immutable outbox event for a failed inspection, containing only agreed identifiers and failed-item evidence. Delivery state remains separate from trip readiness and VMMS review state.
-7. Identical retries reuse the same event ID and body. A correction after VMMS acceptance requires an agreed supersession/version rule and does not overwrite accepted evidence.
+6. For each failed inspection, BMS transactionally creates one durable outbox event with an event ID and BMS-generated opaque trip ID shared across attempts. It contains only handoff identifiers and failed item codes, approved severities, and bounded notes. Passing inspections create no event.
+7. The authenticated sender and retry worker deliver the immutable event to the candidate VMMS route only when `BMS_VMMS_FLOW_F_ENABLED=true`. This flag defaults to false. Identical retries reuse the same event ID and body; `202 Accepted` records receipt only. A correction after VMMS acceptance requires an agreed supersession/version rule and does not overwrite accepted evidence.
 
 The **Pre-trip Inspection** action and subsequent trip-start transition are new behavior; do not treat the current `ONGOING` job-order status as proof of a trip start.
 
@@ -75,8 +76,8 @@ This draft is not a mechanic inspection, substitute for scheduled maintenance, o
 6. An all-pass inspection is retained in BMS and sends no VMMS event.
 7. A failed inspection is retained in BMS and follows the BMS-approved `hold_until_approved` policy, including hold-clear authority, required reason, passing reinspection, and audit record.
 8. VMMS delivery and review never determine BMS trip readiness. Delivery acceptance is distinct from Operations review and defect resolution.
-9. The eventual failed-item event excludes customer, booking, route, driver identity, full answers, and attachment content.
-10. BMS persists any future outbound event durably before sending. Retries reuse an immutable event ID and body; corrections after acceptance use an agreed supersession flow.
+9. The failed-item event excludes customer, booking, route, driver identity, full answers, and attachment content.
+10. BMS persists each failed-inspection event durably before sending. Retries reuse an immutable event ID and body; corrections after acceptance use an agreed supersession flow.
 11. Existing assignment, job-order status, trip completion, post-service, and sync behavior remains compatible. Date-derived `ONGOING` is not repurposed as an explicit trip-start record.
 12. Reopening the inspection after submission restores the latest saved result and does not prompt for another inspection. A reinspection is started explicitly after a failed result.
 
@@ -94,7 +95,7 @@ The integration document lists this candidate shape; field names, bounds, and se
   completedAt: string;      // UTC ISO-8601
   failedItems: Array<{
     itemCode: string;       // unique stable code from the checklist version
-    severity: 'LOW' | 'HIGH' | 'CRITICAL'; // mapping requires owner agreement
+    severity: 'LOW' | 'HIGH' | 'CRITICAL'; // versioned BMS-approved mapping; LOW is currently unused
     note?: string;          // bounded and free of customer/route details
   }>;
 }
@@ -126,9 +127,9 @@ This is separate from the VMMS Operations review surface. If the outbound contra
 2. **Implemented and locally active:** Add the **Pre-trip Inspection** job-order action, BMS-local inspection persistence, driver authorization, assignment/vehicle binding, and explicit trip-start state after successful inspection.
 3. **Implemented and locally active:** Record failed-inspection holds, require a passing reinspection and authorized reasoned clearance, and keep readiness separate from job-order status.
 4. **Implemented:** Add the BMS Operations job-order detail review surface and role-guarded, audited hold-clear workflow.
-5. **Locally verified; staging recheck pending:** Focused backend tests cover draft rejection, active checklist serving, pass/fail persistence, hold blocking, and clearance audit. The BMS owner reports successful local end-to-end testing of the mobile inspection and Operations/Customer Service reschedule-approval flow. Attachment storage remains outstanding; the inspection migration is applied locally and in staging.
-6. **Pending:** Approve the exact VMMS route, service identity, audience, scope, payload, response, idempotency, retry, bounds, and retention with both system owners and shared-auth/gateway owners.
-7. **Not implemented:** Add the durable outbox and sender only after contract and grants are approved; run joint acceptance before enabling delivery.
+5. **Locally verified; staging recheck pending:** Focused backend tests cover draft rejection, active checklist serving, pass/fail persistence, hold blocking, clearance audit, outbox creation, payload validation, and sender retries. On 2026-12-08, a local failed-inspection smoke test created an outbox row with `BLOCKED` / `FLOW_F_DELIVERY_DISABLED`; the local dispatch service returned healthy after Prisma Client regeneration in its container. The BMS owner reports successful local end-to-end testing of the mobile inspection and Operations/Customer Service reschedule-approval flow. The migration is applied locally; staging deployment and verification remain pending. Attachment storage remains outstanding.
+6. **Pending:** Approve and deploy the exact VMMS route, service identity, audience, scope, payload, response, idempotency, retry, bounds, and retention with both system owners and shared-auth/gateway owners.
+7. **Implemented locally; gated:** The durable outbox and authenticated sender are implemented. Keep delivery disabled until route/grant deployment, migration, and joint acceptance are completed in an authorized environment.
 
 ## Not in this change
 

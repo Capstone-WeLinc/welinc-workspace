@@ -36,11 +36,11 @@ BMS Operations/Fleet users with explicitly approved permissions can review the B
 
 ### Retain full evidence locally; minimize external data
 
-BMS retains full answers, actor identity, and completion time. Each failed answer requires a non-empty, bounded defect note so the inspection contains actionable evidence; passing answers do not require notes. Attachment capture is not part of local testing. If outbound delivery is later approved, VMMS receives only the agreed failed-item evidence and identifiers. It does not receive passing inspections, full checklist answers, driver identity, customer/booking/route data, or attachment contents.
+BMS retains full answers, actor identity, and completion time. Each failed answer requires a non-empty, bounded defect note so the inspection contains actionable evidence; passing answers do not require notes. Attachment capture is not part of local testing. When outbound delivery is enabled after approval, VMMS receives only the agreed failed-item evidence and identifiers. It does not receive passing inspections, full checklist answers, driver identity, customer/booking/route data, or attachment contents.
 
-### Defer the sender until the contract is approved
+### Implement the sender, but gate delivery on contract approval
 
-The candidate Flow F route, scope, payload, and `202 Accepted` response require approval from BMS, VMMS, and shared-auth/gateway owners. A durable outbox and immutable retry semantics are required for eventual delivery, but are not permission to enable an unapproved sender.
+The BMS durable outbox, authenticated sender, retry tracking, and Admin retry path are implemented locally. A local failed-inspection smoke test verified an outbox event is stored as `BLOCKED` with `FLOW_F_DELIVERY_DISABLED`; `BMS_VMMS_FLOW_F_ENABLED` defaults to false. The candidate Flow F route, scope, payload bounds, and `202 Accepted` response still require approval from BMS, VMMS, and shared-auth/gateway owners. Local implementation is not permission to enable an unapproved sender.
 
 ## Alternatives not chosen
 
@@ -65,5 +65,5 @@ Rejected. Driver-visible checks can reduce preventable risk but cannot certify a
 - Review future changes to checklist items, wording, expected results, vehicle-type applicability, and version publishing.
 - Confirm offline capture and trip-start behavior, including the user-visible handling of pending sync.
 - Decide attachment storage and retention before adding photo evidence; attachments are not part of local testing.
-- Approve severity definitions and mapping for any failed-item evidence sent to VMMS.
+- The initial versioned severity mapping is approved; review it jointly before publishing any changed mapping.
 - Approve the exact VMMS contract, shared-auth identity/audience/scope, retry policy, bounds, retention, and correction/supersession behavior.
