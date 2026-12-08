@@ -2,5 +2,6 @@
 
 - **Why change the Tailwind scale instead of each class?** One place covers every page; editing about a thousand class names would risk missing some.
 - **Why copy the VRMS logic files?** The two apps share no package. The validation and error wording are copied as they are, so the behaviour matches; a later VRMS change has to be copied too.
-- **Differences from VRMS:** the email code is one 6 digit field (VRMS draws six boxes); the controls are small BMS copies of the VRMS card, button and field looks, because BMS is on Tailwind 3.
-- **Not covered:** VRMS's colors, page header layout of other pages (BMS keeps its icon and uppercase titles) and the mobile app.
+- **Second round (2026-12-08):** the owner chose to keep the BMS page titles (icon, capitals) and to follow VRMS for tables, codes and the profile details.
+- **Why keep sonner's own toasts?** Styling them gives the VRMS look without rewriting every message. `src/lib/toast.ts` only keeps errors open.
+- **Differences left:** page titles of other pages, VRMS colors elsewhere, warnings last 5 seconds (VRMS: 8) and have no BMS use today, and the mobile app. The controls are BMS copies of the VRMS looks because BMS is on Tailwind 3.
