@@ -1,7 +1,7 @@
 # 0043. Analytics: pick a number
 
 **Date**: 2026-12-08
-**Status**: Proposed
+**Status**: In Progress
 
 ## Summary
 
