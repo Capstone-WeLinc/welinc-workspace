@@ -123,6 +123,7 @@ services:
       <<: *auth
       PORT: 3023
       BMS_VMMS_FLOW_D_ENABLED: "${BMS_VMMS_FLOW_D_ENABLED:-false}"
+      BMS_VMMS_FLOW_E_ENABLED: "${BMS_VMMS_FLOW_E_ENABLED:-false}"
       SUITE_GATEWAY_INTERNAL_URL: http://api-gateway:3000
       DATABASE_URL: postgresql://bms_user:bms_pass@bms-completion-db:5432/bms_completion_db?schema=public
     depends_on: { bms-completion-db: { condition: service_healthy } }

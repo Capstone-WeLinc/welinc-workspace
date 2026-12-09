@@ -15,7 +15,7 @@ For Flow F, the checklist is a BMS-owned, versioned pre-trip template presented 
 | Flow | Current implementation status | Remaining before end-to-end acceptance |
 |---|---|---|---|
 | D. Trip odometer | BMS capture, CS finalization gate, linked trip/vehicle lookup, immutable outbox, sender/retry worker, Admin status/retry surface, and VMMS intake/review paths are implemented locally. BMS delivery defaults off. | Approve payload/identity/scope/response semantics, apply migrations and grants in authorized environments, deploy both sides, then complete joint runtime acceptance. |
-| E. Utilization | VMMS can accept and persist a summary and revision in local changes. BMS summary production and VMMS suggestion policy/surface are not implemented. | Agree summary periods, revision rules, thresholds, suggestion lifecycle, BMS producer, and Operations surface; then verify end to end. |
+| E. Utilization | BMS has a local bounded summary producer, revision/outbox persistence, default-off sender/retry worker, and Admin status/retry surface. VMMS can accept and persist a summary and revision locally. Period/distance/revision contracts, suggestion policy, and Operations surface remain pending. | Agree summary periods, revision rules, thresholds, suggestion lifecycle, route/grant, and Operations surface; deploy and verify end to end. |
 | F. Pre-trip defects | BMS inspection capture, trip-readiness hold, review, and trip-start gates are implemented. The approved versioned severity mapping, durable outbox, authenticated sender, retry policy, and Admin retry path are implemented locally. A local failed-inspection smoke test created an outbox row with delivery blocked by the default-off flag. VMMS intake and review-only handling are present in local changes. | Deploy and verify the BMS migration in authorized staging; approve/deploy the route and service grant; then enable the feature flag there and complete joint acceptance. Attachment support remains optional and unimplemented. |
 
 These are API integrations, not shared-database access. All three are BMS-to-VMMS only; VMMS remains authoritative for its records and workflows.
@@ -27,7 +27,7 @@ These are API integrations, not shared-database access. All three are BMS-to-VMM
 - [ ] Agree the payload, stable identifiers, correction/version behavior, and field ownership for D–F with VMMS.
 - [x] After Customer Service finalizes a new eligible Driver submission, create one immutable D event in the same transaction. The candidate event is retained even when blocked; a decimal/zero reading blocks Flow D only and does not change BMS acceptance or prevent CS finalization. Mobile sync to BMS does not deliver the event to VMMS.
 - [x] Implement the candidate authenticated sender, durable delivery outcomes, retry policy, and Admin status/retry surface. `BMS_VMMS_FLOW_D_ENABLED` defaults to `false`; while disabled, valid candidate events remain `BLOCKED` with `FLOW_D_DELIVERY_DISABLED`. This does not authorize or enable cross-system delivery.
-- [ ] Produce bounded E summaries without customer, route, or booking detail.
+- [x] Implement a BMS-local bounded E summary producer, durable outbox, authenticated sender, retry tracking, and Admin status/retry path. `BMS_VMMS_FLOW_E_ENABLED` defaults to `false`. The period/distance/revision contract and suggestion policy remain pending.
 - [x] Define and maintain the versioned pre-trip checklist within BMS; the current text-only version is approved for local and staging capstone testing and defaults to `ACTIVE`, with an explicit `DRAFT` override. Do not reuse VMMS maintenance work-order templates. Photo/attachment capture is not implemented.
 - [x] Apply the BMS-approved local policy: any failed item holds trip readiness; clearance requires a passing reinspection and an authorized review with a reason. Keep the job order active and assigned; do not infer readiness from VMMS response status.
 - [x] Agree a versioned item-code severity mapping for `bms-pretrip-v1`: critical for tires, wheels, brakes, steering, visible fluid leaks, and fuel/exhaust warnings; high for the remaining items; low is unused. Severity does not relax BMS's hold policy.
@@ -76,7 +76,7 @@ A failed delivery should be exposed to a BMS Admin for manual retry; retry resta
 | Flow | Caller → receiver | Proposed VMMS route | Candidate scope | Current status |
 |---|---|---|---|---|
 | D | BMS → VMMS | `POST /vmms/integrations/bms/trip-odometer-readings` | `vehicle.odometer.evidence.write` | Candidate BMS sender/outbox and VMMS receiver exist locally; route, payload, scope, grant, and activation still require approval |
-| E | BMS → VMMS | `POST /vmms/integrations/bms/utilization-summaries` | `maintenance.utilization.write` | Contract/scope proposed; VMMS intake exists locally; BMS producer, policy, and grant pending |
+| E | BMS → VMMS | `POST /vmms/integrations/bms/utilization-summaries` | `maintenance.utilization.write` | BMS producer/outbox/sender and manual Admin UI/API exist locally; delivery remains disabled; VMMS intake exists locally; BMS proposes monthly periods and route-estimated distance; joint contract approval, policy, grant, deployment, scheduled automation, and acceptance remain pending |
 | F | BMS → VMMS | `POST /vmms/integrations/bms/pre-trip-inspections` | `maintenance.inspection-defect.write` | BMS sender/outbox and agreed severity mapping implemented locally; gateway grant and joint runtime acceptance remain pending |
 
 Candidate names are not auth grants. Shared-auth and both system owners must approve exact names and scopes.
@@ -137,7 +137,7 @@ Important block reasons include `INVALID_ODOMETER_READING`, `MISSING_DRIVER_SUBM
 
 ## Flow E: utilization-based maintenance suggestions
 
-1. **Pending in BMS:** produce a bounded aggregate for a VMMS vehicle and agreed time window; no BMS utilization-summary producer was found in the reviewed code.
+1. **Implemented locally in BMS:** produce a bounded aggregate for a VMMS vehicle and a full calendar-month period in Asia/Manila. Eligible completed trips are selected by the Driver-submitted `submittedAt` timestamp and finalized BMS status. The BMS proposal uses the route service's estimated distance, captured once per trip/vehicle when first included in a summary and reused for later revisions. It is an estimate, not actual distance driven.
 2. BMS will send trip frequency and total distance aggregates with a stable summary identity and revision, without customer, booking, route or driver data.
 3. **Implemented locally in VMMS:** validate and store summary revisions. No utilization policy or computed suggestion is implemented yet.
 4. **Pending in VMMS:** agree the policy and show any recommendation with its measured period, distance, trip count/frequency, and reason. Do not create or modify a schedule automatically.
@@ -159,7 +159,9 @@ Proposed payload:
 }
 ```
 
-No individual trip, booking, customer, route, or driver data is needed. The utilization summary is not a master odometer reading and must not be added to `Vehicle.odometer` or `VehicleAuditLog` as if Operations entered it. Period length, threshold/baseline, revision ordering, retention, and suggestion lifecycle are open for joint design.
+The BMS proposal defines each period as a complete Asia/Manila calendar month, with inclusive `periodEnd`. `periodStart` and `periodEnd` identify the month; trips are included by Driver-submitted `submittedAt` (reported completion time), not booking service date or BMS receipt time. Late CS finalization remains assigned to the Driver-submitted month and creates a higher revision if the aggregate changes. BMS proposes monotonically increasing revisions; VMMS should treat a higher revision as current and reject or safely ignore an older one. An empty month may produce a zero-count, zero-distance summary, but should not create a VMMS suggestion. BMS limits one generated period to 1,000 completed trips and a total distance no greater than `9,999,999,999.999` km.
+
+No individual trip, booking, customer, route, or driver data is needed. The utilization summary is not a master odometer reading and must not be added to `Vehicle.odometer` or `VehicleAuditLog` as if Operations entered it. These are BMS proposals; VMMS owners must approve the timestamp, distance meaning, revision behavior, retention, payload bounds, suggestion thresholds/lifecycle, and response semantics before delivery is enabled. The distance snapshot is first captured at summary generation using the then-current booking locations; it does not guarantee a route frozen at dispatch. The BMS Admin status/generation/retry APIs and manual web UI exist locally; scheduled automation is not implemented.
 
 ## Flow F: pre-trip inspection defect handoff
 
