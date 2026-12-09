@@ -40,7 +40,7 @@ BMS remains the source of the Driver-submitted post-service value and CS verific
 
 The event includes only the agreed stable delivery ID, opaque BMS trip ID, mapped VMMS vehicle ID, verified closing odometer in km, and completed-at time. Customer, booking, route, address, driver identity, and attachment contents are unnecessary for this evidence and are excluded.
 
-The proposed endpoint and scope in the integration handoff are not implementation-ready until the BMS-facing API and service-auth contract are approved. The integration uses the approved service token and gateway, never a user's token or direct database access.
+The candidate endpoint and scope in the integration handoff are not approved or enabled until the BMS-facing API and service-auth contract are confirmed. The local sender uses the service-token and gateway pattern, never a user's token or direct database access; its feature flag defaults off.
 
 ## Decision 5: use an outbox and explicit correction behavior
 
@@ -62,6 +62,10 @@ The user accepted these recommendations for the BMS feature. The exact BMS-facin
 | Reading correction after delivery | Do not mutate an accepted event or reuse its event ID with a changed body; handle later corrections only through a separately agreed contract |
 | Downstream decision visibility | Track delivery acceptance/failure in BMS only; do not infer or mirror a downstream review outcome in this spec |
 | Field requiredness | Require the value for new post-service submissions with a VMMS-sourced vehicle; if no VMMS vehicle is assigned, preserve the existing BMS flow and do not enqueue Flow D |
+| Flow D precision | Preserve existing BMS acceptance of zero and up to two decimals. The handoff requires positive whole kilometres; invalid values remain saved in BMS and block only Flow D, without rounding or preventing CS finalization. |
+| `completedAt` | Use the mobile Driver's `submittedAt`; separately save BMS `reportedOdometerReceivedAt`. Offline synchronization can delay receipt, so `completedAt` is driver-reported submission time, not server-observed trip completion. |
+| Trip and vehicle identity | Reuse the pre-trip inspection's existing `tripId` via the recorded `PreTripStart.inspectionId`; use the vehicle snapshot from trip start and block if it differs from the Driver-submission vehicle snapshot. |
+| Delivery gate | Keep `BMS_VMMS_FLOW_D_ENABLED=false` until route, payload, scope, response, and shared-auth grants are approved and deployed. |
 
 ## Alternatives not chosen
 
