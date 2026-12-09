@@ -2,7 +2,7 @@
 
 **Date**: 2026-12-08
 **Status**: Proposed
-**Scope row**: to be linked by the lead. Also finishes row 59 (its own permission key, phone pickers).
+**Scope row**: [78](../../../scope/vrms/operations.md). Also finishes row 59 (its own permission key, phone pickers).
 
 ## Summary
 
