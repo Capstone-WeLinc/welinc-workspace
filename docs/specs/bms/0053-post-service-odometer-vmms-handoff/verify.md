@@ -1,6 +1,6 @@
 # Verify: Post-service odometer verification and VMMS handoff · spec 0053
 
-Checklist derived from [spec 0053 acceptance criteria](index.md). BMS-local scenarios can be verified independently. Do not implement or verify outbound delivery until the BMS-facing integration contract and an authorized test environment are available.
+Checklist derived from [spec 0053 acceptance criteria](index.md). BMS-local behavior can be verified independently. The candidate sender is implemented but must remain disabled until the BMS-facing integration contract and authorized deployment are approved.
 
 **Scope note**: This checklist verifies BMS behavior and its use of the agreed API contract. It does not verify or specify another system's internal implementation.
 
@@ -8,8 +8,9 @@ Checklist derived from [spec 0053 acceptance criteria](index.md). BMS-local scen
 
 - [ ] Confirm the BMS-facing API contract, service identity, audience, scope, payload, response, and CS verification gate before enabling outbound delivery.
 - [ ] Confirm implementation uses the accepted BMS decisions: kilometres, CS verification before delivery, and no automatic historical backfill.
-- [ ] Confirm accepted reading bounds, retention, and timestamp semantics.
-- [ ] Confirm the Flow D contract accepts the same VMMS-sourced vehicle ID already used by BMS availability and dispatch.
+- [ ] Confirm positive whole-kilometre bounds for Flow D while preserving BMS's existing acceptance of zero and up to two decimals.
+- [ ] Confirm `completedAt` means mobile Driver `submittedAt`; BMS receipt time remains separately stored and neither is presented as server-observed trip completion.
+- [ ] Confirm the Flow D contract accepts the existing pre-trip inspection `tripId`, linked through `PreTripStart`, and the vehicle snapshot taken at trip start.
 - [ ] Confirm the approved service client, audience, route, scope, gateway path, rate limits, payload limits, and response schema are available to BMS.
 - [ ] Agree correction behavior after VMMS accepts an event and decide whether VMMS review outcomes must be reflected in BMS.
 
@@ -17,35 +18,41 @@ Checklist derived from [spec 0053 acceptance criteria](index.md). BMS-local scen
 
 - [ ] As a Driver, enter a valid closing odometer in the existing post-service form and submit it.
 - [ ] Reopen the post-service record and confirm the persisted value and unit are displayed.
-- [ ] Submit a malformed, missing, negative, or out-of-range value according to the approved validation rules; confirm a clear error and no false success.
+- [ ] Confirm BMS stores the server-received timestamp separately from the mobile `submittedAt`.
+- [ ] Submit a malformed, negative, or out-of-range reading; confirm existing BMS validation still responds clearly and never reports an unsaved submission as successful.
+- [ ] Submit a zero or decimal reading that passes existing BMS validation; confirm it remains stored unchanged and the Flow D handoff is blocked with `INVALID_ODOMETER_READING` without preventing CS finalization.
 - [ ] Confirm the odometer is required for a new post-service submission with a VMMS-sourced vehicle, while a record without an assigned VMMS vehicle retains the existing BMS flow and creates no Flow D event.
-- [ ] As CS, open the submission and confirm the Driver-entered odometer and trip/vehicle context are visible.
+- [ ] As CS, open the submission and confirm the Driver-entered odometer, mobile submission time, and BMS receipt time are visible.
 - [ ] Verify a valid record and confirm the verification decision is audited.
 - [ ] Return a record with a reason; confirm it remains unfinalized and the Driver sees the reason, can correct the odometer, and resubmit.
 - [ ] Confirm a returned record cannot be finalized until the Driver resubmits it.
 - [ ] Confirm CS cannot silently replace the Driver's submitted value unless a separately approved audit-preserving correction behavior is defined.
-- [ ] Confirm existing post-service records remain readable and are not automatically backfilled or emitted.
+- [ ] Confirm the trip ID comes from the pre-trip inspection linked through the recorded trip start, and the trip-start vehicle snapshot is compared with the Driver-submission vehicle.
+- [ ] Confirm existing post-service records remain readable, default to Flow D ineligible, and are not automatically backfilled or emitted.
 
 ## BMS-to-VMMS delivery
 
-- [ ] While delivery is unimplemented, confirm BMS-local submission and CS return/finalization do not contact VMMS or create outbound events.
-- [ ] Confirm a verified trip creates exactly one durable outbox event with the approved event ID, BMS trip ID, VMMS vehicle ID, `odometerKm`, and UTC `completedAt`.
+- [ ] With `BMS_VMMS_FLOW_D_ENABLED=false`, confirm valid finalized submissions create one durable `BLOCKED` candidate with `FLOW_D_DELIVERY_DISABLED`, and no HTTP request is sent.
+- [ ] Confirm a CS finalization creates no event for a returned/pending record and creates no event for a submission without a VMMS vehicle assignment.
+- [ ] Confirm an eligible finalization creates exactly one durable immutable outbox event in the same transaction, with a stable event ID, linked trip ID, trip-start vehicle ID, `odometerKm`, and Driver-reported `completedAt`.
+- [ ] Confirm unavailable trip context, missing submit time, missing/mismatched vehicle, and invalid payload each create an explicit `BLOCKED` reason without undoing BMS finalization.
 - [ ] Confirm the event excludes customer, booking, route, address, driver identity, and attachment data.
-- [ ] Confirm BMS sends the existing VMMS-sourced vehicle ID unchanged and does not introduce another mapping or guess an identifier.
-- [ ] Simulate a transient failure and confirm retry/backoff, persisted delivery state, and Admin visibility.
+- [ ] Confirm a fractional or zero reading is not rounded and does not change the stored BMS value.
+- [ ] Simulate a transient failure and confirm retry/backoff and persisted delivery state.
+- [ ] Confirm Admin Post-Service details show operational delivery state without exposing internal event, trip, or vehicle identifiers; confirm CS does not receive or display handoff details.
 - [ ] Retry the same event ID and body; confirm BMS retries consistently. Reuse the ID with a changed body; confirm BMS does not treat it as an ordinary retry and surfaces the contract error.
-- [ ] Confirm permanent 4xx responses do not retry indefinitely and can be inspected/retried only through the approved recovery path.
+- [ ] Confirm permanent 4xx responses do not retry indefinitely and can be inspected; Admin retry is available only for `FAILED` delivery and when Flow D is enabled.
 
 ## BMS response handling
 
-- [ ] On the contract's successful intake response, mark BMS delivery accepted but do not display or record that the master odometer was applied.
+- [ ] On any contract-approved successful 2xx intake response, mark BMS delivery accepted but do not display or record that the master odometer was applied.
 - [ ] On timeout, network, rate-limit, or server error, retain the outbox event and retry according to the approved policy.
 - [ ] On authentication, validation, stale-reading, or conflict errors, surface the explicit response and do not report success.
 - [ ] Confirm BMS does not issue direct database writes/reads to determine downstream review or master-odometer state.
 
 ## Regression and boundaries
 
-- [ ] Existing Driver post-service submission, CS verification, and trip-completion flows still work for records without a VMMS handoff.
+- [ ] Existing Driver post-service submission, CS verification, and trip-completion flows still work for records without a VMMS handoff and when a candidate handoff is blocked.
 - [ ] No cross-system database access, user-token impersonation, attachment transfer, or unapproved shared-auth grant is introduced.
 - [ ] No Flow E utilization or Flow F inspection-defect behavior is added as part of this spec.
 - [ ] Confirm BMS delivery status is not confused with downstream review or master-update status; any API returning those decisions requires a separate approved contract.
