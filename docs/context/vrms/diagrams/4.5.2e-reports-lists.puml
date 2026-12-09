@@ -1,0 +1,77 @@
+@startuml 4.5.2e-reports-lists
+!include _style.iuml
+title VRMS physical schema (PostgreSQL 16): Reports and managed lists
+hide circle
+hide empty members
+skinparam linetype ortho
+skinparam class {
+  AttributeFontSize 10
+}
+entity "saved_reports" as saved_reports {
+  * <<PK>> id : uuid
+  --
+  * owner_user_id : uuid
+  * owner_name : varchar(100)
+  * report_key : varchar(40)
+  * name : varchar(80)
+  description : varchar(200)
+  * filters : jsonb
+  * columns : jsonb
+  * sort : jsonb
+  * shared : boolean
+  shared_at : timestamptz(3)
+  * updated_by_user_id : uuid
+  * updated_by_name : varchar(100)
+  * created_at : timestamptz(3)
+  * updated_at : timestamptz(3)
+}
+entity "report_subscriptions" as report_subscriptions {
+  * <<PK>> id : uuid
+  --
+  * user_id : uuid
+  * report_key : varchar(40)
+  saved_report_id : uuid <<FK>>
+  filters : jsonb
+  * frequency : ReportFrequency
+  * skip_when_empty : boolean
+  * next_run_at : timestamptz(3)
+  last_sent_at : timestamptz(3)
+  last_period_from : timestamptz(3)
+  last_period_to : timestamptz(3)
+  paused_at : timestamptz(3)
+  paused_reason : varchar(30)
+  * created_at : timestamptz(3)
+  * updated_at : timestamptz(3)
+}
+entity "report_favorites" as report_favorites {
+  * <<PK>> user_id : uuid
+  * <<PK>> report_key : varchar(40)
+  --
+  * created_at : timestamptz(6)
+}
+entity "lookup_values" as lookup_values {
+  * <<PK>> id : uuid
+  --
+  * list : varchar(40)
+  * name : varchar(100)
+  * name_key : varchar(100)
+  * is_active : boolean
+  * sort_order : integer
+  * created_at : timestamptz(6)
+  * updated_at : timestamptz(6)
+}
+entity "lookup_value_changes" as lookup_value_changes {
+  * <<PK>> id : uuid
+  --
+  * lookup_value_id : uuid <<FK>>
+  * action : varchar(12)
+  before : jsonb
+  after : jsonb
+  actor_user_id : uuid
+  actor_name : varchar(100)
+  actor_email : varchar(255)
+  * created_at : timestamptz(3)
+}
+lookup_values ||--o{ lookup_value_changes
+saved_reports |o--o{ report_subscriptions
+@enduml
