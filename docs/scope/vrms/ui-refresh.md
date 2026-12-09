@@ -22,7 +22,7 @@ Login, OTP, forgot password and profile restyled with clear errors and loading s
 ### 10. Dashboard · in-progress · Facade
 Answers "what needs my attention?" first: open, overdue and waiting tickets up top.
 **Done when:** stat tiles and lists use the design system, and empty, loading and error states render.
-spec [0002](../../specs/vrms/0002-dashboard-attention-first/index.md) · code in `welinc-web-vrms/src/features/dashboard/`
+spec [0047](../../specs/vrms/0047-dashboard-by-garage/index.md) (supersedes [0002](../../specs/vrms/0002-dashboard-attention-first/index.md)) · code in `welinc-web-vrms/src/features/dashboard/`, `welinc-backend-vrms/src/modules/vrms/`
 - [x] Design it (spec): `/architect dashboard refresh`
 - [x] Build it: `/develop dashboard refresh`
   - [x] Data layer: attention helpers on one `fetchedAt`, `useDashboardData` with visible tab polling, refresh state and truncation flag, audit fetch dropped (AC-1, AC-3, AC-13, AC-14, AC-18)
@@ -32,6 +32,15 @@ spec [0002](../../specs/vrms/0002-dashboard-attention-first/index.md) · code in
 - [x] Verify it: `/check verify dashboard refresh` (2026-10-25: passed; midnight and last month checks not run)
 - Note (2026-11-23): picked in the S18 rounds (`Kpis13`, spec 0016 AC-14 and Follow-up): the KPI tiles become K15 `StatCard`s (caption, big mono number, a gold "Needs you" tag when hot, one context line, the whole card a link to the filtered list, no icon), and the dashboard gets a **period and garage filter** so no card says "last 7 days" (the period comes from the filter). S18's sweep restyles the tiles; the filter itself is this feature's work and still needs a ticket line for the PM. Retest after that settles.
 - [ ] Test it: `/test dashboard refresh` (deferred 2026-11-02: the UI may be redone, so tests wait until it settles)
+- Note (2026-12-10): spec [0047](../../specs/vrms/0047-dashboard-by-garage/index.md) supersedes 0002 and 0022: the three locked boards (Admin garages, Chief garage pulse, Mechanic my work) from one `GET /vrms/dashboard?garageId=` that builds only the sections your permissions allow, refreshed by the live ticket stream. The boxes above are the old build; the build below replaces it.
+- [ ] Build it: `/develop dashboard by garage` (spec 0047)
+  - [ ] Web boards on fixtures: response type, Admin garages, garage pulse with Team, Mechanic my work, loading, error per card, empty and one screen fit (AC-4, AC-6, AC-9, AC-14 to AC-23, AC-25)
+  - [ ] Backend endpoint: garage check, sections by key, parallel build with limits, shared `isLate`, the two settings (AC-1 to AC-4, AC-8, AC-10, AC-11, AC-24)
+  - [ ] Backend sections: pulse, chart, team, Need you kinds and reason order, my work, indexes, unit and db tests (AC-12, AC-13, AC-15 to AC-22)
+  - [ ] Web wiring: one call, live refresh and 60 s poll, AC-2 fallback, old components and `attention.ts` deleted, seed check of every Need you kind (AC-2, AC-5, AC-7)
+  - [ ] Phone build routine: each native build's APK as a GitHub release (AC-23)
+- [ ] Verify it: `/check verify dashboard by garage`
+- [ ] Test it: `/test dashboard by garage`
 - [ ] Polish it (optional, ask first): `impeccable` · `web-design-guidelines` · `break-ui` (zero and huge counts, empty lists, long plates)
 
 ### 11. Repair list & detail · in-progress · Facade
@@ -260,12 +269,13 @@ Redesign the VRMS Repairs tab in the shared phone app (`welinc-mobile-vrms_vmms/
 spec [0035 child 0002](../../specs/vrms/0035-mechanic-mobile-app/0002-repairs-tab-redesign/index.md) · code in `welinc-mobile-vrms_vmms/App.tsx`, `welinc-mobile-vrms_vmms/vrms/`, `welinc-backend-vrms/src/modules/vrms/`
 - [x] Pick the boards, one screen at a time: My tickets, ticket, the chief's sign off queue, sheets, inbox and Profile parts
 - [x] Design it (spec): `/architect phone repairs tab redesign`
-- [ ] Build it: `/develop phone repairs tab redesign`
+- [x] Build it: `/develop phone repairs tab redesign`
   - [x] Shell: the package gate, then PRs before the Dec 4 merge freeze (navigator and providers, the Repairs screens, then the bottom tab bar, titles and no system alerts), version 1.1.0 (AC-1 to AC-6, AC-41)
   - [x] Mechanic screens: My tickets, the ticket, the known fix and AI sheets on today's data, then every write through the outbox (send, transfer, edit steps, suggest, photos) (AC-7 to AC-24, AC-38, AC-39)
   - [x] Server facts and the chief: `sendBackCount`, the After photo thumb, `knowledgeHint`, the push `example`; To check, review, Return, Verify and close, transfer decisions (AC-25 to AC-30, AC-36, AC-37)
   - [x] Inbox, Profile and Dashboard: I1c with U2, N2b, D3's Today list (AC-31 to AC-35)
-  - [ ] Fit, finish and release: 360 px and large text, haptics, `OFFLINE_DATABASE.md`, the 1.1.0 preview APK (AC-6, AC-40, AC-41)
+  - [x] Fit, finish and release: 360 px and large text, haptics, `OFFLINE_DATABASE.md`, the 1.1.0 preview APK (AC-6, AC-40, AC-41)
+- Note (2026-12-10): fit and finish merged (mobile [#36](https://github.com/Capstone-WeLinc/welinc-mobile-vrms_vmms/pull/36)). It is JavaScript only, so it reaches installed 1.2.2 apps as the `preview` over the air update; no new APK (1.1.0 and later already carry the native parts).
 - [ ] Verify it: `/check verify phone repairs tab redesign`
 - [ ] Test it: `/test phone repairs tab redesign`
 - [ ] Polish it (optional, ask first): `impeccable` or `emil-design-eng` (one taste skill per change) · `web-design-guidelines` · `break-ui` (long plates and issues, 20 steps, 30 tickets, nothing assigned, offline with 5 changes waiting)
