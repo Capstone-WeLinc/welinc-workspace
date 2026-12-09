@@ -1,7 +1,7 @@
 # 0046. Branches: people work in the garages they are given
 
 **Date**: 2026-12-08
-**Status**: Accepted
+**Status**: Proposed
 **Scope row**: to be linked by the lead. Also finishes row 59 (its own permission key, phone pickers).
 
 ## Summary
