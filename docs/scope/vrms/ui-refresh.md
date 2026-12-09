@@ -269,12 +269,13 @@ Redesign the VRMS Repairs tab in the shared phone app (`welinc-mobile-vrms_vmms/
 spec [0035 child 0002](../../specs/vrms/0035-mechanic-mobile-app/0002-repairs-tab-redesign/index.md) · code in `welinc-mobile-vrms_vmms/App.tsx`, `welinc-mobile-vrms_vmms/vrms/`, `welinc-backend-vrms/src/modules/vrms/`
 - [x] Pick the boards, one screen at a time: My tickets, ticket, the chief's sign off queue, sheets, inbox and Profile parts
 - [x] Design it (spec): `/architect phone repairs tab redesign`
-- [ ] Build it: `/develop phone repairs tab redesign`
+- [x] Build it: `/develop phone repairs tab redesign`
   - [x] Shell: the package gate, then PRs before the Dec 4 merge freeze (navigator and providers, the Repairs screens, then the bottom tab bar, titles and no system alerts), version 1.1.0 (AC-1 to AC-6, AC-41)
   - [x] Mechanic screens: My tickets, the ticket, the known fix and AI sheets on today's data, then every write through the outbox (send, transfer, edit steps, suggest, photos) (AC-7 to AC-24, AC-38, AC-39)
   - [x] Server facts and the chief: `sendBackCount`, the After photo thumb, `knowledgeHint`, the push `example`; To check, review, Return, Verify and close, transfer decisions (AC-25 to AC-30, AC-36, AC-37)
   - [x] Inbox, Profile and Dashboard: I1c with U2, N2b, D3's Today list (AC-31 to AC-35)
-  - [ ] Fit, finish and release: 360 px and large text, haptics, `OFFLINE_DATABASE.md`, the 1.1.0 preview APK (AC-6, AC-40, AC-41)
+  - [x] Fit, finish and release: 360 px and large text, haptics, `OFFLINE_DATABASE.md`, the 1.1.0 preview APK (AC-6, AC-40, AC-41)
+- Note (2026-12-10): fit and finish merged (mobile [#36](https://github.com/Capstone-WeLinc/welinc-mobile-vrms_vmms/pull/36)). It is JavaScript only, so it reaches installed 1.2.2 apps as the `preview` over the air update; no new APK (1.1.0 and later already carry the native parts).
 - [ ] Verify it: `/check verify phone repairs tab redesign`
 - [ ] Test it: `/test phone repairs tab redesign`
 - [ ] Polish it (optional, ask first): `impeccable` or `emil-design-eng` (one taste skill per change) · `web-design-guidelines` · `break-ui` (long plates and issues, 20 steps, 30 tickets, nothing assigned, offline with 5 changes waiting)
