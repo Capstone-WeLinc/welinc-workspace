@@ -22,7 +22,7 @@ _These are recommendations to keep your build orderly, not requirements. Skip an
 | Repair workflow | [repair-workflow.md](repair-workflow.md) | 13 done, 7 in-progress, 5 planned, 1 dropped |
 | Platform | [platform.md](platform.md) | 2 done, 5 in-progress, 3 planned, 3 dropped |
 | Outsourcing | [outsourcing.md](outsourcing.md) | 4 in-progress |
-| Operations | [operations.md](operations.md) | 1 done, 5 planned, 1 dropped |
+| Operations | [operations.md](operations.md) | 1 done, 6 planned, 1 dropped |
 | Reports & AI | [reports-ai.md](reports-ai.md) | 4 planned |
 
 ## At a glance
@@ -108,6 +108,7 @@ _These are recommendations to keep your build orderly, not requirements. Skip an
 | 44 | Driver role | Slice 5 | planned |
 | 59 | Mechanic home garage | Slice 5 | in-progress |
 | 71 | Company profile settings | Slice 5 | planned |
+| 78 | Garages for everyone | Slice 5 | planned |
 | 45 | Reports module with filters & export | Slice 6 | in-progress |
 | 46 | Ready made reports | Slice 6 | in-progress |
 | 47 | AI repair suggestions | Slice 6 | in-progress |
