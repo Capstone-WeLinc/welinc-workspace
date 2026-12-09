@@ -1,0 +1,73 @@
+@startuml 4.4.2-class-services
+!include _style.iuml
+title VRMS class diagram (services)
+skinparam linetype ortho
+hide empty members
+hide circle
+  class RepairsService {
+    +create()
+    +updateStatus()
+    +overrideStatus()
+    +updateCosts()
+    +unlockTicket()
+  }
+  class StatusMove <<function applyStatusMove>> {
+    +apply(move)
+  }
+  class OutsourcingService {
+    +send()
+    +close()
+    +approve()
+    +bringBack()
+  }
+  class TimeLogService {
+    +start()
+    +pause()
+  }
+  class ReferralIntakeService {
+    +receive()
+  }
+  class DeliveryWorker {
+    +tick()
+  }
+  class SuggestionsService {
+    +suggest()
+    +runJob()
+  }
+  interface AiProvider {
+    +embed()
+    +generateJson()
+  }
+  class GeminiProvider
+  class AttachmentsService {
+    +upload()
+    +list()
+  }
+  interface FileStore {
+    +put()
+    +readUrl()
+  }
+  class BlobFileStore
+class RepairTicket <<domain>> #FFFFFF;line:E8B800
+class Delivery <<domain>> #FFFFFF;line:E8B800
+class OutsourcedJob <<domain>> #FFFFFF;line:E8B800
+class TimeEntry <<domain>> #FFFFFF;line:E8B800
+class Referral <<domain>> #FFFFFF;line:E8B800
+class AiIssueSuggestion <<domain>> #FFFFFF;line:E8B800
+class Attachment <<domain>> #FFFFFF;line:E8B800
+
+RepairsService .down.> RepairTicket : manages
+RepairsService --> StatusMove
+OutsourcingService --> StatusMove
+StatusMove .down.> Delivery : queues events
+DeliveryWorker .down.> Delivery
+SuggestionsService --> AiProvider
+GeminiProvider ..|> AiProvider
+AttachmentsService --> FileStore
+BlobFileStore ..|> FileStore
+OutsourcingService ..> OutsourcedJob
+TimeLogService ..> TimeEntry
+ReferralIntakeService ..> Referral
+SuggestionsService ..> AiIssueSuggestion
+AttachmentsService ..> Attachment
+@enduml

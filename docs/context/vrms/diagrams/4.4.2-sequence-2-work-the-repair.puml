@@ -5,24 +5,27 @@ autonumber
 skinparam responseMessageBelowArrow true
 
 actor Mechanic
-participant "VRMS web app" as Web
+participant "Phone app or\nweb app" as App
 participant "VRMS backend" as BE
 database "VRMS database" as DB
 participant "File storage\n(Azure Blob)" as Blob
 
-Mechanic -> Web : take a Before photo
-Web -> BE : upload the photo
-BE -> BE : check the file type and\nthat it is not a duplicate
+Mechanic -> App : take a Before photo
+App -> BE : upload the photo
+BE -> BE : check the file type, size\nand that it is not a duplicate
 BE -> Blob : store the photo
 BE -> DB : save the photo record,\nwrite the audit entry
-Mechanic -> Web : press Start work
-Web -> BE : move the ticket to In progress
-BE -> DB : check a Before photo exists,\nsave the new status and audit entry
-Mechanic -> Web : tick checklist steps,\nadd After photos
-Web -> BE : save the ticks and photos
+Mechanic -> App : press Start work
+App -> BE : move the ticket to In progress
+BE -> DB : check a Before photo exists,\nsave the status and audit entry
+App -> BE : start the clock
+BE -> DB : open a time entry
+Mechanic -> App : tick checklist steps,\nadd After photos
+App -> BE : save the ticks and photos
 BE -> Blob : store the After photos
-Mechanic -> Web : record what fixed each issue,\npress Send for verification
-Web -> BE : move the ticket to For verification
-BE -> DB : save the fixes, the new status\nand the audit entry
-BE --> Web : updated ticket
+Mechanic -> App : record what fixed each issue,\npress Send for verification
+App -> BE : move the ticket to For verification
+BE -> DB : stop the clock, save the fixes,\nstatus and audit entry; queue\nmessages for VMMS and BMS
+BE --> App : updated ticket
+BE -> BE : notify the verifiers
 @enduml

@@ -1,0 +1,195 @@
+@startuml 4.5.2d-integrations
+!include _style.iuml
+title VRMS physical schema (PostgreSQL 16): Integrations and notifications
+hide circle
+hide empty members
+skinparam linetype ortho
+skinparam class {
+  AttributeFontSize 10
+}
+entity "referrals" as referrals {
+  * <<PK>> id : uuid
+  --
+  * vehicle_id : uuid <<FK>>
+  * vmms_vehicle_id : uuid
+  * vehicle_plate : varchar(20)
+  * source : ReferralSource
+  fuel_transaction_id : uuid
+  maintenance_schedule_id : uuid
+  work_order_number : varchar(40)
+  * odometer_reading : integer
+  * findings : jsonb
+  chief_mechanic_remarks : text
+  * status : ReferralStatus
+  rejection_reason : text
+  decided_by_user_id : uuid
+  decided_by_name : varchar(100)
+  decided_at : timestamptz(6)
+  repair_ticket_id : uuid <<FK>>
+  * received_at : timestamptz(6)
+  * payload_hash : char(64)
+}
+entity "expedite_requests" as expedite_requests {
+  * <<PK>> id : uuid
+  --
+  * repair_ticket_id : uuid <<FK>>
+  * job_order_number : varchar(40)
+  * reason : text
+  needed_by : date
+  * status : ExpediteStatus
+  response_reason : text
+  new_priority : RepairPriority
+  new_due_at : timestamptz(6)
+  decided_by_user_id : uuid
+  decided_by_name : varchar(100)
+  decided_at : timestamptz(6)
+  * received_at : timestamptz(6)
+  * payload_hash : char(64)
+}
+entity "retirement_requests" as retirement_requests {
+  * <<PK>> id : uuid
+  --
+  * repair_ticket_id : uuid <<FK>>
+  * vehicle_id : uuid <<FK>>
+  * reason : text
+  estimated_repair_cost : decimal(10,2)
+  * status : RetirementStatus
+  requested_by_user_id : uuid
+  requested_by_name : varchar(100)
+  decision_reason : text
+  decided_at : timestamptz(6)
+  decision_event_id : uuid
+  received_payload_hash : char(64)
+  * created_at : timestamptz(6)
+}
+entity "repeat_alerts" as repeat_alerts {
+  * <<PK>> id : uuid
+  --
+  * vehicle_id : uuid <<FK>>
+  * category_id : uuid <<FK>>
+  * repair_ticket_ids : uuid[]
+  * window_start : timestamptz(6)
+  * sent_at : timestamptz(6)
+}
+entity "register_requests" as register_requests {
+  * <<PK>> id : uuid
+  --
+  * plate_number : varchar(20)
+  * model : varchar(100)
+  garage_id : uuid <<FK>>
+  note : text
+  * requested_by_user_id : uuid
+  * requested_by_name : varchar(100)
+  * status : RegisterRequestStatus
+  vehicle_id : uuid <<FK>>
+  ready_at : timestamptz(6)
+  * created_at : timestamptz(6)
+}
+entity "deliveries" as deliveries {
+  * <<PK>> id : uuid
+  --
+  * seq : bigint
+  * target : DeliveryTarget
+  * kind : DeliveryKind
+  * payload : jsonb
+  * status : DeliveryStatus
+  * attempts : integer
+  first_attempt_at : timestamptz(6)
+  * next_attempt_at : timestamptz(6)
+  last_attempt_at : timestamptz(6)
+  last_status_code : integer
+  last_error : varchar(500)
+  sent_at : timestamptz(6)
+  * manual_retry_count : integer
+  dismiss_reason : text
+  * created_at : timestamptz(6)
+  repair_ticket_id : uuid <<FK>>
+  referral_id : uuid <<FK>>
+  expedite_request_id : uuid <<FK>>
+  retirement_request_id : uuid <<FK>>
+  register_request_id : uuid <<FK>>
+  waits_for_id : uuid <<FK>>
+}
+entity "notifications" as notifications {
+  * <<PK>> id : uuid
+  --
+  * recipient_user_id : uuid
+  * type : varchar(50)
+  * category : varchar(30)
+  * severity : varchar(10)
+  * title : varchar(120)
+  * message : varchar(300)
+  * data : jsonb
+  actor_user_id : uuid
+  actor_name : varchar(100)
+  target_type : varchar(30)
+  target_id : uuid
+  repair_ticket_id : uuid <<FK>>
+  * in_app : boolean
+  read_at : timestamptz(6)
+  * created_at : timestamptz(6)
+}
+entity "notification_preferences" as notification_preferences {
+  * <<PK>> auth_user_id : uuid
+  * <<PK>> type : varchar(50)
+  --
+  in_app : boolean
+  email : boolean
+  push : boolean
+  * updated_at : timestamptz(6)
+}
+entity "push_devices" as push_devices {
+  * <<PK>> id : uuid
+  --
+  * auth_user_id : uuid
+  * expo_token : varchar(255)
+  * platform : varchar(10)
+  app_version : varchar(30)
+  device_name : varchar(100)
+  * created_at : timestamptz(6)
+  * last_seen_at : timestamptz(6)
+  disabled_at : timestamptz(6)
+  disabled_reason : varchar(50)
+}
+entity "push_sends" as push_sends {
+  * <<PK>> id : uuid
+  --
+  * delivery_id : uuid <<FK>>
+  * push_device_id : uuid <<FK>>
+  expo_ticket_id : varchar(100)
+  * status : varchar(20)
+  error : varchar(100)
+  * created_at : timestamptz(6)
+  checked_at : timestamptz(6)
+}
+entity "vehicles" as vehicles #EEEEEE {
+  * <<PK>> id : uuid
+}
+entity "repair_tickets" as repair_tickets #EEEEEE {
+  * <<PK>> id : uuid
+}
+entity "issue_categories" as issue_categories #EEEEEE {
+  * <<PK>> id : uuid
+}
+entity "garages" as garages #EEEEEE {
+  * <<PK>> id : uuid
+}
+vehicles ||--o{ referrals
+repair_tickets |o--o{ referrals
+repair_tickets ||--o{ expedite_requests
+repair_tickets |o--o{ deliveries
+referrals |o--o{ deliveries
+expedite_requests |o--o{ deliveries
+retirement_requests |o--o{ deliveries
+register_requests |o--o{ deliveries
+deliveries |o--o{ deliveries
+repair_tickets ||--o| retirement_requests
+vehicles ||--o{ retirement_requests
+vehicles ||--o{ repeat_alerts
+issue_categories ||--o{ repeat_alerts
+garages |o--o{ register_requests
+vehicles |o--o{ register_requests
+repair_tickets |o--o{ notifications
+deliveries ||--o{ push_sends
+push_devices ||--o{ push_sends
+@enduml
