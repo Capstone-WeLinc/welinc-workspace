@@ -1,5 +1,7 @@
 # Verify: Append-only business audit · spec 0010
 
+Local-only procedure: [VMMS local verification](../LOCAL-VERIFICATION.md).
+
 Steps derived from the acceptance criteria in [index.md](index.md).
 
 ## Database / API

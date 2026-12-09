@@ -1,5 +1,7 @@
 # Verification — 0015 Fleet dashboard enhancement and completion
 
+Local-only procedure: [VMMS local verification](../LOCAL-VERIFICATION.md).
+
 ## Status
 
 Frontend implementation slice applied in `welinc-web-vmms`. Integrated runtime/manual verification and performance evidence are **not yet recorded** in this environment.
@@ -56,3 +58,25 @@ Frontend implementation slice applied in `welinc-web-vmms`. Integrated runtime/m
 - Exact period completion/cost attribution blocked by missing schedule completion timestamp in client payloads; requires backend/contract follow-up.
 - Audit/access evidence for dashboard/report views/exports (FR-26.5 and related SCs) not addressed by this UI slice.
 - No integrated browser run executed during this edit session. Run manual checks in a running VMMS environment before treating feature as complete.
+# Verify: Fleet dashboard enhancement
+
+Steps derived from the acceptance criteria in [index.md](index.md). Run all
+route/UI checks with local role and API fixtures as described in
+[VMMS local verification](../LOCAL-VERIFICATION.md).
+
+- [ ] Test All, Today, This month, custom, invalid, and restored URL filters
+      with fixed Manila-date work-order fixtures.
+- [ ] Verify current operational totals stay independent from the selected
+      period; confirm period activity uses the displayed recorded-date basis.
+- [ ] Render due, overdue, due-soon, awaiting-review, fuel-anomaly, empty, and
+      error fixtures; verify each supported queue action opens its target.
+- [ ] Verify status breakdown, garage workload, and recent work orders use the
+      same role-scoped dataset.
+- [ ] Verify manual/focus refresh updates last-updated time and preserves the
+      last successful data with a recoverable error after a failed request.
+- [ ] Verify Admin/Operations anomaly panels and fetches are role-gated, and
+      Mechanic work is limited to assigned fixtures.
+- [ ] Run the focused Dashboard component/model tests, then `npx vitest run`
+      and `npm run build` in `welinc-web-vmms`.
+- [ ] At narrow and wide viewport sizes, verify filter controls, queues, and
+      status labels remain usable without horizontal clipping.

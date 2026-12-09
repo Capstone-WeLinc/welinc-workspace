@@ -1,5 +1,7 @@
 # Verify: Operations ownership of vehicle odometer updates · spec 0003
 
+Local-only procedure: [VMMS local verification](../LOCAL-VERIFICATION.md).
+
 Steps derived from the acceptance criteria in [index.md](index.md).
 
 ## API / automated

@@ -31,7 +31,7 @@ One spec in two files. This `index.md` is the build spec. [rationale.md](rationa
 | The Review list page, its type filter and its count | 0044 | 0042 adds two item types into the slot: AI flags and AI drafts (AC-28) |
 | The one known fix surface on the ticket (AC-36) | 0044 | 0042 supplies its known fix base as the first match, its AI notes folded with their Flag, and the AI guess. Layout comes from the ticket page redesign boards |
 | Phone | 0044 builds the read only Known fixes screens (Active fixes only). Editing stays on the web | 0042 builds its phone parity, including the read only preview of an AI draft |
-| Wording | both | "Repeat repair" and "Already open". Never "comeback" or "duplicate" on screen |
+| Wording | both | "Comeback" and "Already open" (amendment 2026-12-08: the word fleet shops use; where this spec or 0042 says "Repeat repair" on screen, read "Comeback"). Never "duplicate" on screen. Keys and setting keys keep `repeat` |
 
 ## Requirements
 

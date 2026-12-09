@@ -1,5 +1,7 @@
 # Verify: Mobile global search · spec 0011
 
+Local-only procedure: [VMMS local verification](../LOCAL-VERIFICATION.md).
+
 Steps derived from the acceptance criteria in [index.md](index.md).
 
 ## Automated

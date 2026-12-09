@@ -1,5 +1,7 @@
 # Verification
 
+Local-only procedure: [VMMS local verification](../LOCAL-VERIFICATION.md).
+
 ## VMMS backend
 
 - [ ] Submit a Chief Mechanic `REPAIR` review and verify the schedule transition and referral outbox row commit atomically.
@@ -25,7 +27,8 @@
 - [ ] Complete a ticket; verify linked schedules return to fresh Chief Mechanic verification and do not complete until normal VMMS approval.
 - [x] Unit-test status/history read behavior, pagination, failure responses, and service-layer cost filtering.
   Evidence: `vrms-repair-reads.service.spec.ts` passes nine tests for fresh ticket status, bounded cursor pagination, explicit unavailable/not-found errors, and cost visibility for Admin, Operations, and Chief Mechanic while omitting it for Mechanic.
-- [ ] Verify live VRMS status/history responses, controller authorization, and no persisted history copy.
+- [ ] Stub VRMS locally; verify status/history response mapping, VMMS controller
+      authorization, and that no repair-history copy is persisted in VMMS.
 - [x] Unit-test referral persistence, duplicate prevention, outbound retry/manual retry, ticket acceptance, and rejection handling.
   Evidence: `vrms-repair-referrals.service.spec.ts` passes 15 tests for exact referral payload shape (no attachment/cost fields), duplicate prevention, missing findings, successful delivery with the referral ID as `Idempotency-Key`, retry backoff and expiration, and manual retry with the original ID. `vrms-repair-events.service.spec.ts` passes six tests for accepted-ticket linking, rejection state updates, idempotent/conflicting event replay, and event-version handling.
 - [ ] Verify mapped outsourced shops use the VMMS catalog name; unknown names cause no partial event update.
@@ -72,9 +75,12 @@
   - Web: `npx vitest run src/pages/Vehicles/repairHistoryState.test.ts` passed three tests; `npm run build` and targeted ESLint for `Vehicles.tsx` and `repairHistoryState.test.ts` passed.
   - Mobile: `npm run lint` passed; `npm test -- --runInBand` passed 23 Node tests and 67 Jest tests.
 - Closed implementation gap (2026-11-27): `GET /fleet/*` now uses `@ServiceRoute('fleet.read', 'bms')`; `requireService` rejects a different `client_id` even when it has the required scope. `npm test -- --runInBand src/auth/verify/guards.spec.ts` passes 11 tests, `npm run build` passes, and targeted ESLint passes. AC-9 live route access remains pending with the BMS auth grant and runtime environment.
-- [ ] Resolve remaining broad-check failures and complete interactive/browser/device acceptance. The local browser preview could not exercise the flow because the VMMS API/session service was unavailable.
-- [ ] Migration remains unapplied; the local database was unreachable during migration creation, and no live VRMS event has been exercised.
-- [ ] BMS implements the fleet-change receiver, refreshes the VMMS fleet snapshot, and blocks dispatch whenever its pre-assignment VMMS read fails.
-- [ ] Obtain VMMS, VRMS, and BMS review of the proposed shared contract, auth grants, partner implementations, and integrated runtime evidence.
+- [ ] Complete local component/integration checks with stubbed VRMS/BMS responses;
+      use emulator automation only for native OS-specific behavior.
+- [ ] Apply the migration to fresh and populated disposable local databases;
+      exercise the VRMS event receiver with a local stub, including replay.
+- BMS fleet-change receiver implementation, fleet snapshot refresh, and dispatch fail-closed behavior are partner-owned rollout dependencies; they are outside local VMMS acceptance.
+- Partner review, shared-auth grants, and partner deployment remain rollout
+  dependencies; they are outside local VMMS acceptance.
 
 No automated or integrated check is marked complete until it is actually run.

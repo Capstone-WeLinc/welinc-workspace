@@ -7,10 +7,34 @@ Decision history: [rationale.md](rationale.md). Verification: [verify.md](verify
 
 ## Summary
 
-Provide a synthetic development dataset for all seed-owned VMMS models that are
-not covered by manual integration testing or private file uploads. Refresh
-seed-owned mutable fixtures by deterministic ID while leaving unrelated
-operational data, protected audit history, and manual-upload metadata intact.
+Provide a representative VMMS fleet baseline with linked vehicle, maintenance,
+fuel, costing, and report records. The seed fully resets the VMMS application
+tables before it creates this baseline.
+
+## Superseding staging reseed decision (2026-12-09)
+
+The seed now follows the VRMS clean-and-seed model for VMMS: it truncates every
+application table in the VMMS database in one transaction, restarts generated
+IDs, then inserts the complete fleet baseline. It preserves only
+`_prisma_migrations`; it does not preserve manual rows, integration rows,
+settings, audit history, upload metadata, or import drafts. The production
+`SEED_ALLOW=staging` guard remains in force. Run it only when the configured
+database is the intended staging target.
+
+Seeded operational records use ordinary fleet language and plausible values;
+they do not display “demo” or “synthetic” labels. Fuel import drafts are not
+seeded, because they represent a user's in-progress manual upload. Each vehicle
+has at most one work order in progress or awaiting review. Other due or overdue
+orders remain queued, and the API rejects attempts to start another order until
+the active order is completed and reviewed.
+
+This decision supersedes the 2026-11-27 and 2026-12-02 preservation decisions
+below wherever they conflict. The fixture source remains representative test
+data; it is not a copy of live fleet records.
+
+The 2026-12-09 staging reseed reduced the maintenance baseline from 494 to 246
+work orders. It keeps one dated service visit and one preventive history entry
+per vehicle, upcoming schedules, and the active/queued examples.
 
 ## Sources and decisions
 
@@ -47,14 +71,14 @@ operational data, protected audit history, and manual-upload metadata intact.
 
 ## Coverage
 
-The schema currently has 43 models. The seed provides linked synthetic records
-for all 30 models in its scope:
+The schema currently has 43 models. The seed provides linked representative
+records for 29 models:
 
 | Area                         | Models                                                                                                                                                                                                                                                                                                                                   |
 | ---------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Identity and fleet           | `DirectorySyncState`, `VmmsPerson`, `Garage`, `Vehicle`, `Mechanic`, `OutsourcedProvider`, `VehicleAuditLog`                                                                                                                                                                                                                             |
 | Maintenance                  | `ChecklistTemplate`, `ChecklistItem`, `VehicleMaintenanceDefault`, `MaintenanceSchedule`, `MaintenanceScheduleCancellation`, `MaintenanceScheduleExtension`, `MaintenanceScheduleExtensionAudit`, `MaintenanceScheduleRescheduleAudit`, `MaintenanceLogEditUnlock`, `MaintenanceLogEditAudit`, `MaintenanceNotification`, `Notification` |
-| Fuel                         | `FuelStation`, `FuelAnomalySetting`, `FuelAnomalyThresholdAudit`, `FuelImportDraft`, `FuelFillUp`, `FuelAnomaly`, `FuelAuditLog`                                                                                                                                                                                                                 |
+| Fuel                         | `FuelStation`, `FuelAnomalySetting`, `FuelAnomalyThresholdAudit`, `FuelFillUp`, `FuelAnomaly`, `FuelAuditLog`                                                                                                                                                                                                                 |
 | Costing and reports          | `MaintenanceCostingSetting`, `MaintenanceCostingThresholdAudit`, `MaintenanceCostingExportAudit`, `ScheduledFleetReport`                                                                                                                                                                                                                 |
 | Excluded partner integrations (11) | `VrmsRepairIntegrationState`, `VrmsRepairEventReceipt`, `VrmsRepairOdometerReview`, `VmmsRepairReferral`, `VrmsRetirementRequest`, `VrmsRetirementDecisionOutbox`, `VrmsVehicleRegisterRequest`, `VrmsRepeatRepairAlert`, `VrmsRepairReferralEventReceipt`, `BmsVehicleAvailabilityEvent`, `BmsFleetChangeEvent` |
 | Upload-owned metadata (2) | `FuelAnomalyAttachment`, `FuelReceiptAttachment` |

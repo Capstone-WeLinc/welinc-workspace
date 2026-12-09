@@ -19,8 +19,9 @@ physically remove the catalog row.
   `MaintenanceSchedule.outsourcedProvider` historical snapshot.
 - User decision (2026-12-04): use `deleted_at` for soft deletes so catalog
   records and their relationships remain recoverable.
-- An unused provider can be renamed or archived; once any schedule references
-  it, only active/inactive status may change.
+- An unused provider can be renamed or archived. Once any schedule references
+  it, its name is immutable and it cannot be archived; Operations may still
+  update its contact person, phone, address, and active status.
 
 ## Behavior and API
 
@@ -29,8 +30,9 @@ physically remove the catalog row.
   so retained history is protected.
 - Include `usageCount` in the provider list response for the Operations UI.
 - Operations may rename and archive providers with a zero usage count.
+- A used provider cannot be renamed or archived. Operations may update its
+  contact person, phone, address, and active status while preserving its name.
 - Return a conflict when attempting to rename or delete a used provider.
-  Operations may still activate or deactivate it.
 - `DELETE /config/outsourced-providers/:id` sets `deleted_at` and
   `is_active=false` for an unused provider. Repeating the delete is idempotent.
 - Deleted providers are excluded from the catalog list. Creating a provider
@@ -49,10 +51,11 @@ physically remove the catalog row.
    provider, including completed, cancelled, and soft-deleted schedules.
 2. Operations can rename or soft-delete a provider with no references; names
    remain unique case-insensitively.
-3. Rename and delete of a referenced provider return a conflict and leave
-   provider data unchanged.
-4. Operations can activate/deactivate referenced providers; inactive
-   providers are excluded from new schedule assignments.
+3. Rename and delete of a referenced provider return a conflict and leave its
+   name and schedule history unchanged.
+4. Operations can update contact details and activate/deactivate referenced
+   providers without changing the provider name; inactive providers are
+   excluded from new schedule assignments.
 5. Editing an existing schedule can preserve its same inactive provider.
 6. Admin can list providers but cannot create, edit, toggle, or delete them.
 7. Deleting an unused provider sets `deleted_at`, disables it, and preserves

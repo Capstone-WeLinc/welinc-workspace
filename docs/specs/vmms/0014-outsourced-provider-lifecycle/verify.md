@@ -1,5 +1,7 @@
 # Verify: Outsourced provider lifecycle · spec 0014
 
+Local-only procedure: [VMMS local verification](../LOCAL-VERIFICATION.md).
+
 Steps derived from the acceptance criteria in [index.md](index.md).
 
 ## API / automated
@@ -14,6 +16,8 @@ Steps derived from the acceptance criteria in [index.md](index.md).
   unchanged provider/schedule data → AC-3
 - [x] Activate/deactivate a used provider; verify new schedule assignments
   reject inactive providers → AC-4
+- [ ] Update contact details for a used provider; verify its name and stored
+  schedule provider names remain unchanged → AC-4, AC-9
 - [x] Edit a schedule retaining its same inactive provider; verify it saves,
   while switching to that inactive provider is rejected → AC-5
 - [ ] Verify Admin can read the catalog but cannot mutate it → AC-6
@@ -23,7 +27,8 @@ Steps derived from the acceptance criteria in [index.md](index.md).
 ## UI / manual
 
 - [ ] As Operations, verify unused providers offer edit/archive and used
-  providers offer only activation controls.
+  providers allow contact edits while keeping the name disabled and archive
+  unavailable.
 - [ ] Confirm archive requires a confirmation, explains that provider history is
   retained, and API errors are displayed.
 - [ ] As Admin, verify provider actions are read-only.
