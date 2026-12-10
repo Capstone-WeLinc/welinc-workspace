@@ -69,7 +69,7 @@ Locally the gateway serves `/uploads/` correctly (checked), so this fix is for t
 
 ### 7. Follow-up changes (2026-12-09)
 
-- **Job Order:** the Pending KPI card and the "Pending" option of the status filter are removed (Total Job Orders and Distributed stay). Applies to Admin and Operations, which share the page.
+- **Job Order:** the Pending KPI card and the "Pending" filter option were removed, then restored on 2026-12-10. The page again shows Total Job Orders, Pending and Distributed, and filters by All Status, Pending and Distributed (Admin and Operations share the page).
 - **Approval statuses:** Rejected is red and Withdrawn is grey everywhere they show: the CS For Approvals table, the Admin approvals badge, the shared badges, and the status timelines. Approved is green.
 - **Weekly Job Volume heading:** left aligned, title case, same style as "Booking this week" on the CS dashboard (`text-lg font-medium text-slate-900`).
 - **Operations dashboard layout:** Weekly Job Volume and Today's Jobs swapped places: the chart is now top left, Today's Jobs below it.

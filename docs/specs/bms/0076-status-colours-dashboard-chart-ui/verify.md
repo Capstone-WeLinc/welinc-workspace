@@ -15,8 +15,8 @@
 - [ ] Profile photo on a hosted build (the CSP fix only applies there)
 
 ## Follow-up checks (local browser, 2026-12-09)
-- [x] Job Order has no Pending card (Ops page)
-- [ ] Job Order status filter lists only All Status and Distributed
+- [ ] Job Order shows the Pending card again (Admin and Ops)
+- [ ] Job Order status filter lists All Status, Pending and Distributed
 - [x] CS For Approvals: Rejected red, Withdrawn grey, Approved green
 - [x] Weekly Job Volume heading is title case, left aligned; chart above Today's Jobs on the Ops dashboard
 
