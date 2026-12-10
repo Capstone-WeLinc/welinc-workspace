@@ -1,7 +1,7 @@
 # 0024. Role ceilings: editable roles that can't exceed their level
 
 **Date**: 2026-12-10
-**Status**: Accepted
+**Status**: Accepted (built 2026-12-10)
 
 ## Summary
 
