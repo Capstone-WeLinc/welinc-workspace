@@ -12,12 +12,12 @@ WL-601 and WL-602. One place for every export, with filters and a preview.
 - Note (2026-11-27, from spec 0030): add due date, Overdue, and on time versus late to the reports and their export (WL-207's "shown in reports").
 - Note (2026-12-05, `/architect`): spec [0041](../../specs/vrms/0041-reports/index.md), with row 46 built together. Its own Reports page (Insights, under Analytics) with 8 ready made reports, server side definitions feeding the paged preview, streamed CSV, Excel (About and Issues sheets) and PDF (2,000 rows), a column picker, saved reports shared with everyone who has Reports, and subscriptions (daily, weekly, monthly or yearly: in app plus email with counts and a link). Three welinc-auth keys (`reports.view`, `reports.export`, `reports.manage`), a Reports audit category, two tables (migrations `20261209000000_report_indexes`, `20261209010000_saved_reports`). The Analytics Reports tab and jsPDF go. Spec 0039's Labour section becomes Mechanic workload columns.
 - [x] Design it (spec): `/architect reports module`
-- [ ] Build it: `/develop reports`
-  - [ ] Thread: the welinc-auth keys, the report engine with Overdue tickets, the Reports page, preview, filters and phone cards (AC-1, AC-2, AC-4, AC-8, AC-14, AC-15, AC-17, AC-31 to AC-34, AC-41, AC-42)
-  - [ ] Export and audit: CSV, Excel and PDF writers streamed, caps, throttle, file names, REPORT_EXPORTED and the Reports audit category (AC-18 to AC-26)
-  - [ ] The other seven reports and the column picker (AC-6, AC-7, AC-9 to AC-13, AC-16, AC-20)
-  - [ ] Saved reports and subscriptions: the migration, routes, Save, Share and Copy flows, the job, notifications, email and setting (AC-3, AC-27 to AC-30, AC-35 to AC-40)
-  - [ ] Retire the Analytics exports, seed and OpenAPI (AC-5, AC-43)
+- [x] Build it: `/develop reports` (2026-12-11 check: all milestones merged)
+  - [x] Thread: the welinc-auth keys, the report engine with Overdue tickets, the Reports page, preview, filters and phone cards (AC-1, AC-2, AC-4, AC-8, AC-14, AC-15, AC-17, AC-31 to AC-34, AC-41, AC-42) (shipped: be #136, #146 to #148, web #133 and later)
+  - [x] Export and audit: CSV, Excel and PDF writers streamed, caps, throttle, file names, REPORT_EXPORTED and the Reports audit category (AC-18 to AC-26) (shipped: be #136, #146 to #148, web #133 and later)
+  - [x] The other seven reports and the column picker (AC-6, AC-7, AC-9 to AC-13, AC-16, AC-20) (shipped: be #136, #146 to #148, web #133 and later)
+  - [x] Saved reports and subscriptions: the migration, routes, Save, Share and Copy flows, the job, notifications, email and setting (AC-3, AC-27 to AC-30, AC-35 to AC-40) (shipped: be #136, #146 to #148, web #133 and later)
+  - [x] Retire the Analytics exports, seed and OpenAPI (AC-5, AC-43) (shipped: be #136, #146 to #148, web #133 and later)
 - [ ] Verify it: `/check verify reports` (waits for lock in)
 - [ ] Test it: `/test reports` (waits for lock in)
 - [ ] Polish it (optional, ask first): `impeccable` · `web-design-guidelines` · `break-ui` (huge result sets, empty filters, long names)
@@ -26,7 +26,7 @@ WL-601 and WL-602. One place for every export, with filters and a preview.
 WL-603. The specific reports management asks for (outsourced cost, mechanic workload, overdue tickets, repairs per vehicle as a start).
 **Done when:** each confirmed report type has its own view and export.
 - Note (2026-12-05, `/architect`): designed and built with row 45 in spec [0041](../../specs/vrms/0041-reports/index.md). Eight reports: Repair tickets, Active repairs (FR-001), Overdue tickets (FR-002), Completed repairs (monthly), Repair costs (by month or year, FR-004), Repairs per vehicle, Mechanic workload, Outsourced repairs. Their boxes live on row 45.
-- [ ] Build it: tracked on row 45 (`/develop reports`, milestone 3)
+- [x] Build it: tracked on row 45 (`/develop reports`, milestone 3) (shipped with row 45)
 
 ### 47. AI repair suggestions · in-progress
 Jira WL-E7 says optional local AI (Ollama); the code uses Gemini. Decide the provider and what the suggestion feature must do, building on feature G.
@@ -38,10 +38,10 @@ spec [0042](../../specs/vrms/0042-ai-repair-suggestions/index.md) · code in `we
 - Note (2026-12-05, `/architect`): spec 0042 accepted, cross checked together with spec 0044. Builds after feature 15's spec 0044, using its offers, `/search`, To review, the repeat link and the ticket's known fix entry (no separate AI card; on the ticket an "AI guess" button opens a popup). Gemini is hosted; Ollama can be switched on by setting.
 - [x] Design it (spec): `/architect AI repair suggestions`
 - [ ] Build it: `/develop AI repair suggestions`
-  - [ ] Provider, pause, daily limit, usage log, settings; migration, known fix embeddings and the leased job worker (AC-1, AC-2, AC-4 to AC-6, AC-25, AC-29, AC-35)
-  - [ ] Suggestions per issue and Use this fix, typing hints and warnings, the repeat link by meaning, search by meaning and grouping (AC-3, AC-6 to AC-19, AC-10a, AC-10b)
-  - [ ] Note tidy, flags, Draft with AI, outcome numbers and the seed (AC-20 to AC-28, AC-36)
-  - [ ] Web UI after the ticket page board is locked (AC-10 to AC-16, AC-22, AC-26, AC-27)
+  - [x] Provider, pause, daily limit, usage log, settings; migration, known fix embeddings and the leased job worker (AC-1, AC-2, AC-4 to AC-6, AC-25, AC-29, AC-35) (shipped: be #139, web spec 0042 commits)
+  - [x] Suggestions per issue and Use this fix, typing hints and warnings, the repeat link by meaning, search by meaning and grouping (AC-3, AC-6 to AC-19, AC-10a, AC-10b) (shipped: be #139, web spec 0042 commits)
+  - [x] Note tidy, flags, Draft with AI, outcome numbers and the seed (AC-20 to AC-28, AC-36) (shipped: be #139, web spec 0042 commits)
+  - [x] Web UI after the ticket page board is locked (AC-10 to AC-16, AC-22, AC-26, AC-27) (shipped: be #139, web spec 0042 commits)
   - [ ] Phone app, full parity with the read only draft preview (AC-31 to AC-34)
 - [ ] Verify it: `/check verify AI repair suggestions` (waits for lock in)
 - [ ] Test it: `/test AI repair suggestions` (waits for lock in)

@@ -152,7 +152,7 @@ spec [0021](../../specs/vrms/0021-full-ticket-audit-trail/index.md)
   - [x] Append only: trigger migration, seed disable and enable, guard test (AC-13, AC-14)
   - [x] Coverage and sweep: coverage test over every ticket action, lint, build, tests, live check of the new rows (AC-6, AC-15)
 Code in `welinc-backend-vrms/src/modules/vrms/audit-events.ts` (catalog, builders, filters), `repairs.service.ts` (`saveUnlocked`, `updateCosts`, `checkStep`, `findAuditEvents`, `findAuditCatalog`), `prisma/migrations/20261104120000_audit_logs_append_only/`, `welinc-web-vrms/src/features/audit-logs/` (sentences and lines)
-- Note (2026-11-04, verify): the mechanics save (spec 0019) shared one time for its removed and added rows; fixed so they are stamped in write order like the other multi row actions. Two wording gaps in spec 0021 (AC-6 actor of the deactivation unassign, AC-9 unknown stored actions) were fixed by `/architect` on 2026-11-04. `attachments/AGENTS.md` still names `hideDocumentEvents`, now `hiddenAuditEvents` (`/sync`).
+- Note (2026-11-04, verify): the mechanics save (spec 0019) shared one time for its removed and added rows; fixed so they are stamped in write order like the other multi row actions. Two wording gaps in spec 0021 (AC-6 actor of the deactivation unassign, AC-9 unknown stored actions) were fixed by `/architect` on 2026-11-04. (The `hideDocumentEvents` name in AGENTS.md is fixed.)
 - [x] Verify it: `/check verify full ticket audit trail`
 - [x] Test it: `/test full ticket audit trail`
 
@@ -354,7 +354,7 @@ WL-205. A clickable timeline inside the ticket view, linked from My Repairs.
 - [ ] Test it: `/test repair history timeline` (waits for lock-in)
 - [ ] Polish it (optional, ask first): `impeccable` · `web-design-guidelines` · `break-ui` (long timelines, events with long notes)
 
-### 33. Admin status override · in-progress
+### 33. Admin status override · done
 WL-108, built on Jira's proposed rules. Admin fixes a wrong status with a reason.
 **Done when:** Admin can set any valid status with a required reason, the entry is marked Override in the timeline, and the mechanic is notified.
 - Note (2026-11-01, replan): from spec 0014. Build this as the one bypass of the transition table, reusing the `applyStatusMove` effects and its finished field clearing. Until it ships, a ticket closed by mistake can't be reopened in the app.
@@ -370,7 +370,7 @@ spec [0033](../../specs/vrms/0033-admin-status-override/index.md) · code in `we
   - [x] Reopen and VMMS: the route 2 contract amendment and a local reopen run (AC-6) (2026-12-02: run live on staging instead, on REP-20261201-9KP9: override to Closed, then reopen to In progress; VMMS showed the ticket In progress and truck TGD 908 Under Repair again)
   - [x] Reopen guard: a reopen refuses 409 `OPEN_TICKET_EXISTS` or `TRUCK_INACTIVE` under the truck's row lock, and the dialog warns first (AC-12)
 - [ ] Verify it: `/check verify admin status override`
-- [ ] Test it: `/test admin status override`
+- [x] Test it: `/test admin status override` (be 099c5f4, 541d159)
 - [ ] Polish it (optional, ask first): `web-design-guidelines`
 
 ### 62. Costs after close · planned · needs a decision · from spec 0015

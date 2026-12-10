@@ -66,24 +66,24 @@ Mechanics belong to no garage today (only tickets do). Give each in house mechan
 - Note (2026-12-09): row 78 (spec 0046) finishes the open box: its own permission key and the phone pickers are part of that build.
 - Spec: [0040](../../specs/vrms/0040-mechanic-garage/index.md)
 - [x] Design it (spec): `/architect mechanic home garage` (2026-12-04)
-- [ ] Build it: `/develop mechanic home garage`
+- [x] Build it: `/develop mechanic home garage` (2026-12-11 check: merged)
   - [x] Web and backend (AC-1 to AC-8) (2026-12-05, merged: backend #133, web #122; staging needs the reseed for garages)
-  - [ ] Its own permission key and the phone pickers
+  - [x] Its own permission key and the phone pickers (shipped with row 78: team.garages.manage, mobile #34)
 - [ ] Verify it: `/check verify mechanic home garage` (waits for lock-in)
 - [ ] Test it: `/test mechanic home garage` (waits for lock-in)
 - [ ] Polish it (optional, ask first): `web-design-guidelines` · `break-ui` (long garage names, mechanics with no garage)
 
-### 78. Garages for everyone · planned · from spec 0046
+### 78. Garages for everyone · in-progress · from spec 0046
 Every person, page and count follows the garages they are given. A Chief Mechanic handles only the garages an Admin gives them (the server enforces it), Admins see every garage, a mechanic can be borrowed onto a ticket, and a ticket can move to another garage with a reason.
 **Done when:** a Chief sees and acts only in their garages everywhere (lists, tickets, sign off, reports, exports, notices), another garage's ticket answers "This ticket is at Pulilan", an Admin picks each Chief's garages, a ticket moves with a reason, borrowed mechanics show where they are from, a truck's history shows other garages' repairs without names, costs or links, and the phone pickers follow the same garages.
 spec [0046](../../specs/vrms/0046-branches/index.md)
 - [x] Design it (spec): `/architect branches` (2026-12-09)
-- [ ] Build it: `/develop garages for everyone`
-  - [ ] Keys and garages handled: auth keys, migration, the garages route, Users page (AC-7 to AC-10, AC-25, AC-26)
-  - [ ] The lock: abilities with garages, every Coverage row, notices by garage, the route sweep test, seed (AC-1 to AC-5, AC-16, AC-20, AC-21, AC-23, AC-24, AC-28)
-  - [ ] The picker: garage on counts and lists, top bar picker, dashboard, Repairs, History, sidebar, Team (AC-5, AC-6, AC-11 to AC-14, AC-16, AC-22)
-  - [ ] Borrow and move: move route and dialog, "from" labels, seed (AC-15, AC-17 to AC-19, AC-28)
-  - [ ] Phone: garage pickers on To check and Team, "from" labels, the other garage message (AC-15, AC-27)
+- [x] Build it: `/develop garages for everyone` (2026-12-11 check: all milestones merged)
+  - [x] Keys and garages handled: auth keys, migration, the garages route, Users page (AC-7 to AC-10, AC-25, AC-26) (shipped: auth #108, be #155 and #157, web #139 and #140)
+  - [x] The lock: abilities with garages, every Coverage row, notices by garage, the route sweep test, seed (AC-1 to AC-5, AC-16, AC-20, AC-21, AC-23, AC-24, AC-28) (shipped: auth #108, be #155 and #157, web #139 and #140)
+  - [x] The picker: garage on counts and lists, top bar picker, dashboard, Repairs, History, sidebar, Team (AC-5, AC-6, AC-11 to AC-14, AC-16, AC-22) (shipped: auth #108, be #155 and #157, web #139 and #140)
+  - [x] Borrow and move: move route and dialog, "from" labels, seed (AC-15, AC-17 to AC-19, AC-28) (shipped: auth #108, be #155 and #157, web #139 and #140)
+  - [x] Phone: garage pickers on To check and Team, "from" labels, the other garage message (AC-15, AC-27) (shipped: mobile #34)
 - [ ] Verify it: `/check verify garages for everyone` (waits for lock-in)
 - [ ] Test it: `/test garages for everyone` (waits for lock-in)
 - [ ] Polish it (optional, ask first): `web-design-guidelines` · `break-ui` (long garage names, a Chief with three garages, no garage)
