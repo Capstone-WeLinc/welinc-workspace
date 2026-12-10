@@ -34,6 +34,19 @@ their own due calculations and deadlines while queued. Operations may
 reschedule through the existing audited path when the plan genuinely changes;
 the queue display does not alter dates or statuses.
 
+An odometer-triggered work order also remains queued until the vehicle's latest
+stored odometer reaches its due threshold; the warning buffer alone does not
+make it startable. Starting preventive work before that threshold would make
+the order active while its schedule still says the service is not due. The
+server checks this under the same vehicle lock as the active-order and repair
+checks. Web and mobile provide an early explanation,
+but neither client reading is authoritative. Missing current or due readings
+fail closed. This does not apply to time-based or manual work.
+
+Existing work already recorded as In Progress is not automatically moved
+back to the queue: the checklist or repair may already be underway. Review
+such records through the existing work-order workflow.
+
 ## Alternatives
 
 - **Add a new `WAITING` lifecycle status:** rejected. Queue position is derived

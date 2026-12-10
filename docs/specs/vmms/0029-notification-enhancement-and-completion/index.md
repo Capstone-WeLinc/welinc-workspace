@@ -54,7 +54,8 @@ Recipients are selected server-side using active, non-deleted identities and non
 ### Web and mobile
 
 - Web and mobile use the unified inbox; show accurate server unread counts, loading/error/empty states, retry, read state, and bounded continuation.
-- Web supports category/read-state filtering and mark-all-read. Its bell/modal remains the entry point.
+- Web inbox follows the VRMS interaction pattern: Unread/All views, mark-all-read, and a settings entry in the inbox header. The API retains category filtering for compatible clients, but the web inbox does not expose a separate category selector.
+- Web and mobile show only notification preferences backed by VMMS producers or available delivery channels. Required alerts remain on; optional preferences stay role-aware. Push controls appear only after a device is registered, and Email controls appear only when VMMS email delivery is configured.
 - Mobile supports pull-to-refresh, unread count, continuation, per-item/read-all actions, and account-switch isolation. Critical fuel acknowledgment remains a separate workflow action.
 - Action targets are allow-listed by clients. Unknown or absent actions remain non-navigable.
 
@@ -66,7 +67,7 @@ Recipients are selected server-side using active, non-deleted identities and non
 4. Mark-one-read and mark-all-read are idempotent and do not update another user's or a reassigned/deleted schedule notification.
 5. Existing producer recipient rules and staged escalation timings remain intact; duplicate scheduled events do not create duplicate notifications.
 6. General notifications carry a stable category and optional typed action; arbitrary URLs are never stored or followed.
-7. Web presents readable loading, error/retry, empty, unread, filtered, and continuation states; action routing is limited to known VMMS targets.
+7. Web presents readable loading, error/retry, empty, unread/all, and continuation states; action routing is limited to known VMMS targets.
 8. Mobile presents the same merged event stream, server unread count, refresh/continuation, reliable read/read-all behavior, and account isolation.
 9. Fuel anomaly acknowledgment remains separate from notification read state; existing critical approval role rules are unchanged.
 10. SMS and remote push are not added. No shared auth, portal, gateway, analytics, VRMS, or BMS implementation is changed.

@@ -10,6 +10,8 @@ Decision history: [rationale.md](rationale.md). Verification: [verify.md](verify
 
 Complete VMMS-owned behavior for sending a Chief Mechanic's `For Repair` work order to VRMS, tracking its outcome, showing VRMS repair history, and publishing vehicle availability updates to BMS plus fleet-change updates to BMS and VRMS. Serve fleet and pre-dispatch availability reads from VMMS. Do not edit VRMS, BMS, shared auth, gateway, analytics, or portal implementation.
 
+**Flow A status:** VMMS fleet reads, versioned availability events, and fleet-change invalidations are implemented locally. Focused A2/A3 unit evidence is recorded in [verification](verify.md); post-fix joint runtime acceptance remains pending.
+
 ## Requirements and behavior
 
 - When the Chief Mechanic chooses `For Repair`, VMMS records a durable referral request containing the VMMS vehicle, work order, failed inspection findings, remarks, and odometer.

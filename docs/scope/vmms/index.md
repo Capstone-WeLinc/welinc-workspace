@@ -13,7 +13,7 @@ The RTM summary reports 102 requirements. Its body contains 102 requirements acr
 - BRD assumption A-14 says VMMS may reference VRMS repair costs read-only. Keep repair-ticket and repair-cost ownership in VRMS; any integration must use its API and a spec.
 - **Resolved (2026-11-25):** Admin and Operations may access the VMMS AI/Analytics page and fleet analytics read endpoints, aligning FR-27.10 with the BRD role descriptions for Operations fleet dashboards and reports. Preserve the API's Admin/Operations fleet-role guard. Manual analytics sync remains Admin-only, and existing assigned-work-order policies remain unchanged. See [spec 0001](../../specs/vmms/0001-ai-analytics-admin-access/index.md).
 - Explicit non-goals include GPS/telemetry, advanced mechanical-failure prediction, supplier/shop automation, vendor price estimation, payroll/HR, income or profit calculations, and VRMS repair-ticket administration or duplicate repair storage. The VMMS-owned referral, status, and history integration is a scope extension; VRMS `UNDER_REPAIR` status takes precedence over VMMS maintenance status.
-- Proposed VMMS-owned BMS handoffs—Operations-reviewed trip odometer evidence, policy-driven utilization suggestions, and driver pre-trip defect reports for Operations review—are specified in [spec 0031](../../specs/vmms/0031-bms-vmms-operational-handoffs/index.md). Partner contract review and explicit implementation authorization remain pending.
+- VMMS-owned BMS handoffsâ€”Operations-reviewed trip odometer evidence, policy-driven utilization suggestions, and driver pre-trip defect reports for Operations reviewâ€”are specified in [spec 0031](../../specs/vmms/0031-bms-vmms-operational-handoffs/index.md). VMMS-side implementation was authorized on 2026-12-05; partner contract approval, shared-auth grants, Flow E suggestion policy, and joint runtime acceptance remain pending.
 
 | # | Feature | Phase | Status |
 |---:|---|---|---|
@@ -45,15 +45,15 @@ Requirements: BR-01 to BR-03; FR-01.* to FR-03.*; SC-01, SC-02, SC-16.
   - Confirmed: mobile login is role-limited to Mechanic and Chief Mechanic behavior, while Operations and Admin are routed to the web app.
   - Confirmed: account creation, role assignment, account deactivation, account deletion and login audit ownership remain in `welinc-auth` and the portal. VMMS has no duplicate account store or account CRUD implementation.
   - FR-01.1: Shared portal/auth validates active-account credentials; VMMS web starts the shared SSO flow and VMMS mobile uses the shared mobile login. End-to-end credential acceptance remains unexecuted.
-  - FR-01.2–01.5: Generic failed-login messaging, five-attempt lockout, Admin unlock, and account-name validation are shared auth/portal responsibilities; no duplicate VMMS implementation. Verify these in the owning shared services.
+  - FR-01.2â€“01.5: Generic failed-login messaging, five-attempt lockout, Admin unlock, and account-name validation are shared auth/portal responsibilities; no duplicate VMMS implementation. Verify these in the owning shared services.
   - FR-02.1: VMMS accepts only its four defined roles; account assignment itself is owned by shared auth.
   - FR-02.2: VMMS web routes admit Admin and Operations; the mobile flow is for Mechanic and Chief Mechanic, with Admin/Operations sent to web.
-  - Page access decision ([spec 0040](../../specs/vmms/0040-admin-operations-page-access/index.md)): Admin and Operations share access to VMMS web pages, except Admin-only Settings and Audit Logs. Role-specific actions within shared pages remain governed by their existing feature permissions.
+  - Page access decision ([spec 0040](../../specs/vmms/0040-admin-operations-page-access/index.md)): Admin and Operations share VMMS web page access except Admin-only Settings and Audit Logs and the Operations-only Requests & reviews queue. Role-specific actions within shared pages remain governed by their existing feature permissions.
   - FR-02.3: Web session refresh hydrates the in-memory auth store and role-based navigation immediately; mobile role state is applied at login. Runtime acceptance remains unexecuted.
   - FR-02.4: The shared web login returns users to their requested VMMS address, and the VMMS root/fallback routes to `/dashboard`; mobile routes users by role. A distinct role-specific web dashboard is not evidenced.
   - FR-02.5: Deactivation is owned by shared auth. VMMS consumes shared session status and ends a revoked session at its next check; immediate cross-platform cutoff timing needs integration verification.
   - FR-02.6: VMMS web now pings activity only on trusted input (at most once per minute), checks the server cutoff, warns before idle or 12-hour max-age expiry, offers stay/keep-working and logout actions, and broadcasts refresh/activity/end events to same-origin tabs. It uses existing VMMS session routes; session authority remains `welinc-auth`.
-  - FR-03.1–03.3: Login-event audit and Admin account/activity screens are shared auth/portal responsibilities. VMMS links to portal account management and reads the shared activity feed; verify audit timing, fields, and immediate account-change propagation in integration acceptance.
+  - FR-03.1â€“03.3: Login-event audit and Admin account/activity screens are shared auth/portal responsibilities. VMMS links to portal account management and reads the shared activity feed; verify audit timing, fields, and immediate account-change propagation in integration acceptance.
   - All 14 RTM execution statuses remain **Not Executed**; this checkbox records code/ownership reconciliation only, not acceptance completion. Feature status remains **in progress** pending shared-service and end-to-end verification.
 
 ### 2. Vehicles, garages, and fleet records
@@ -94,18 +94,20 @@ Done when: the whichever-comes-first rule, due-date and odometer alerts, status 
 
 Requirements: BR-07 to BR-11; FR-07.* to FR-11.*; SC-05 to SC-07, SC-18, SC-19, SC-21, SC-23.
 
+- Maintenance lifecycle uses `UPCOMING` / â€œUpcomingâ€ before the trigger, followed by `DUE`, `OVERDUE`, `IN_PROGRESS`, and the existing completion states. Review queues and checklist items retain their own Pending state. See [spec 0046](../../specs/vmms/0046-upcoming-maintenance-status/index.md).
+
 - [x] Reconcile the 25 Module 3 RTM rows with the scheduler, notification flows, and web and mobile views.
 
   Reconciliation evidence as of 2026-11-22:
-  - FR-07.1–07.3: Partial. The API models odometer, time and dual triggers and computes due date/odometer states. Existing eligible odometer schedule statuses refresh transactionally when the master reading changes; analytics and mobile consume those persisted statuses through existing refresh/snapshot paths. Schedule creation remains Operations-managed: threshold crossings update existing schedule state and do not generate replacement schedules, as specified in [spec 0004](../../specs/vmms/0004-bulk-odometer-updates/index.md). Runtime/integration acceptance remains pending.
+  - FR-07.1â€“07.3: Partial. The API models odometer, time and dual triggers and computes due date/odometer states. Existing eligible odometer schedule statuses refresh transactionally when the master reading changes; analytics and mobile consume those persisted statuses through existing refresh/snapshot paths. Schedule creation remains Operations-managed: threshold crossings update existing schedule state and do not generate replacement schedules, as specified in [spec 0004](../../specs/vmms/0004-bulk-odometer-updates/index.md). Runtime/integration acceptance remains pending.
   - Predictive maintenance: Implemented in backend and web code; Operations-facing due-window suggestions use recent odometer audit history. Initial schedule creation remains manual, and predictions do not create or modify work orders. Runtime/API verification remains pending in [spec 0012](../../specs/vmms/0012-predictive-maintenance-readiness/index.md).
   - FR-07.4: Implemented. Operations can create schedules for a specific truck with mechanic, checklist, trigger, Due Date, account/provider and notes; the web provides create/edit flows.
   - FR-07.5: Implemented. Due Date is the only user-entered schedule date; the internal start date is the Manila creation day on create and remains unchanged on edit.
   - FR-07.6: Implemented. New schedules use the Manila current day internally; users cannot set a past start date, and edits preserve the stored start date.
-  - FR-07.7: Implemented. Server and web paths block duplicate Pending schedules for the same truck and maintenance type.
+  - FR-07.7: Implemented. Server and web paths block duplicate Upcoming schedules for the same truck and maintenance type.
   - FR-08.1: Implemented. Web has a monthly calendar using start/due dates and displays truck/type/status cells.
   - FR-08.2: Partial. Web list/calendar views include status, priority, vehicle, Garage Branch, Maintenance Type, search and date filters, with sorting by date, priority, Garage Branch and Maintenance Type. Runtime acceptance remains pending.
-  - FR-08.3–08.5: Implemented in code. Web and VMMS mobile use Pending green, Due orange, Overdue red, In Progress blue, Done/awaiting review amber, and closed muted; schedule, work-order, dashboard, and notification surfaces include status guidance. Visual and integrated runtime acceptance remain pending.
+  - FR-08.3â€“08.5: Implemented in code. Web and VMMS mobile use muted gray for Upcoming, orange for Due, red for Overdue, blue for In Progress, amber for Done/awaiting review, and muted colors for closed states; schedule, work-order, dashboard, and notification surfaces include status guidance. Visual and integrated runtime acceptance remain pending.
   - FR-08.6: Implemented. Priority defaults to Medium and create/update/permissions tests cover Admin/Operations control.
   - FR-08.7: Implemented in code. Web registered-option selectors are searchable without creating or activating records; Parts Used remains free text with prior-name suggestions on web and mobile. Keyboard, focus, empty-result, and inactive-option acceptance remain pending.
   - FR-09.1: Semaphore SMS is explicitly excluded from the approved VMMS implementation by [spec 0012](../../specs/vmms/0012-maintenance-scheduling-completion/index.md) until separately approved. Existing in-app maintenance notifications and the schedule evaluation cron remain in scope; do not treat SMS as an implementation gap.
@@ -122,6 +124,11 @@ Requirements: BR-07 to BR-11; FR-07.* to FR-11.*; SC-05 to SC-07, SC-18, SC-19, 
   - Runtime evidence: existing unit coverage covers duplicate schedules, trigger rules, overdue escalation, cancellation and workflow. New focused extension-service and mobile date/status-filter tests pass; backend build, mobile type/lint checks, and web build pass. [Spec 0008](../../specs/vmms/0008-maintenance-status-lifecycle/index.md) documents and tests the existing lifecycle boundaries; integrated browser/API verification remains pending. Spec 0016 also adds canonical `dueDate`/`dueOdometer` and additive `computedStatus` fields to key schedule API responses and aligns maintenance deep-links to supported search prefill. No end-to-end RTM, browser, or mobile-device acceptance is recorded. The migration remains unapplied; feature status remains **in progress**.
 
 ### 4. Work orders, checklists, and maintenance history
+- Work-order AI recommendation removal is recorded in [spec 0050](../../specs/vmms/0050-remove-work-order-ai-recommendations/index.md); fleet analytics and Operations maintenance predictions remain separate.
+- Mobile service odometer validation is recorded in [spec 0051](../../specs/vmms/0051-service-odometer-validation/index.md); work-order readings remain evidence and do not update the vehicle master odometer.
+- Mobile Maintenance status tabs are recorded in [spec 0052](../../specs/vmms/0052-maintenance-work-order-status-tabs/index.md).
+- Inspection outcomes and return cycles are recorded in [spec 0053](../../specs/vmms/0053-work-order-inspection-return/index.md).
+- Extension cancellation and canonical mobile due values are recorded in [spec 0054](../../specs/vmms/0054-extension-request-cancellation-and-mobile-due-odometer/index.md).
 
 Support assigned work, checklist completion, parts and labor details, mechanic submission, Chief Mechanic review, and searchable per-vehicle maintenance history.
 
@@ -133,7 +140,7 @@ Requirements: BR-12 to BR-15; FR-12.* to FR-15.*; SC-08, SC-09, SC-20.
 
 - VMMS-to-VRMS repair referrals, referral outcomes, ticket status, and VRMS-owned repair-history reads are a scope extension in [spec 0024](../../specs/vmms/0024-vmms-repair-handoff-and-availability/index.md). The cross-system API proposal is pending review in [spec 0026](../../specs/vmms/0026-vmms-vrms-repair-referrals-and-bms-availability/index.md); VRMS and auth implementation are outside VMMS ownership.
 - VMMS in-app notification delivery and the unified web/mobile inbox are an approved scope extension under [spec 0029](../../specs/vmms/0029-notification-enhancement-and-completion/index.md), aligned with proposed VMMS notification contract [spec 0030](../../specs/vmms/0030-vmms-notification-contract/index.md). VMMS implementation is complete; migration deployment and browser/device acceptance remain pending. Other system adoption remains with their owners.
-- VMMS-owned follow-ups for beyond-repair retirement, repeated-repair alerts, and fuel-anomaly referrals (repair integration Flows 4–6) are implemented in backend and web under [spec 0028](../../specs/vmms/0028-vmms-vrms-repair-follow-ups/index.md). Partner contract review, auth grants, migration application, and live integration remain pending.
+- VMMS-owned follow-ups for beyond-repair retirement, repeated-repair alerts, and fuel-anomaly referrals (repair integration Flows 4â€“6) are implemented in backend and web under [spec 0028](../../specs/vmms/0028-vmms-vrms-repair-follow-ups/index.md). Partner contract review, auth grants, migration application, and live integration remain pending.
 
 - [x] Reconcile the 14 Module 4 RTM rows with API workflow rules, admin views, and VMMS mobile screens.
 
@@ -207,7 +214,7 @@ Requirements: BR-20 to BR-22; FR-20.* to FR-22.*; SC-12, SC-13.
   - FR-20.2: Implemented by data source boundaries. Costing reads only VMMS maintenance schedules and does not include VRMS repair or fuel data.
   - FR-20.3: Implemented. The dashboard exposes maintenance-cost KPIs and truck cost detail only, with no income, profit or revenue fields.
   - FR-21.1: Implemented. Selecting a truck shows completed work in the selected period with work-order number, type, mechanic, completion date and cost.
-  - FR-21.2: Implemented. Admin configures a positive PHP threshold; totals above the threshold are visually flagged.
+  - FR-21.2: Implemented in code. Admin configures a fleet-wide positive PHP default and optional per-vehicle overrides; totals above each truck's effective threshold are flagged. Spec 0049 adds Settings controls, audited override storage, and effective threshold/source in the report and XLSX. Runtime and migration verification remain pending.
   - Spec 0009 backend catalog: the existing maintenance-cost threshold remains the source of truth and is exposed/updated through the VMMS settings catalog API. Web UI and runtime acceptance remain pending.
   - FR-21.3: Implemented. The backend marks recurring-high-cost candidates when monthly totals exceed the threshold in the latest three consecutive Manila months.
   - FR-21.4: Implemented. The dashboard defaults to the current Manila month and supports custom and common period types, truck selection and cost detail updates.
@@ -242,7 +249,9 @@ Requirements: BR-23 to BR-26; FR-23.* to FR-26.*; SC-14, SC-15.
   - FR-26.5: Partial. Fuel report exports record the authenticated actor and bounded report context in the existing append-only fuel audit log. General dashboard/report page-view audit coverage remains outside this implementation.
   - Update 2026-12-03 ([spec 0035](../../specs/vmms/0035-maintenance-and-fuel-reports-completion/index.md)): VMMS web/backend builds pass; the local development database has 864 fuel fill-ups across all 36 demo vehicles and six linked anomalies. Fuel cost arithmetic, odometer/date ordering, and persisted-threshold comparisons were validated. Report-screen browser acceptance and an expanded-seed repeatability run remain pending.
   - Business audit logs: Admin-only access is implemented in the web route/navigation and backend role guard under [VMMS spec 0002](../../specs/vmms/0002-business-audit-admin-only/index.md). The API role-matrix test, web navigation-permission test, and both production builds pass; interactive route and shared-portal acceptance remain pending. The shared integration guide still needs alignment through its review process.
-  - Acceptance evidence: VMMS web and backend production builds pass for report specs 0018–0020; no tests were run. Runtime export parity, print output, full report-source accuracy, fuel audit persistence, and report/dashboard audit coverage remain unexecuted. Feature status remains **in progress**.
+  - Acceptance evidence: VMMS web and backend production builds pass for report specs 0018â€“0020; no tests were run. Runtime export parity, print output, full report-source accuracy, fuel audit persistence, and report/dashboard audit coverage remain unexecuted. Feature status remains **in progress**.
+
+- Event-specific VMMS notification channels and per-user preferences are recorded in [spec 0055](../../specs/vmms/0055-vmms-notification-events-and-preferences/index.md); VRMS preferences remain separate.
 
 ## Cross-cutting
 

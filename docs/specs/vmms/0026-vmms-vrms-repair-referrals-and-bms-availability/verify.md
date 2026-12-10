@@ -19,8 +19,8 @@ Local-only procedure: [VMMS local verification](../LOCAL-VERIFICATION.md).
       boundary, and confirm no repair-history copy is persisted in VMMS → read
       and authorization AC.
 - [ ] Send an outside-shop status whose name matches an active VMMS provider; verify the VMMS catalog name is shown. Send an unknown name and verify a conflict with no partial state change → provider AC.
-- [x] Unit-test BMS availability event creation, versioned payload, retry identity/backoff, and ordering → availability AC.
-  Evidence: `bms-availability.service.spec.ts` passes six tests for versioned outbox event creation, payload delivery, retries using the same event ID, and blocking later versions while an earlier event remains pending.
+- [x] Unit-test BMS availability event creation, versioned payload, retry identity/backoff, ordering, and terminal HTTP 400 handling → availability AC.
+  Evidence: `bms-availability.service.spec.ts` passes seven tests covering versioned event creation, payload delivery, retry with a stable event ID, backoff, blocking later versions while an earlier event is retrying, use of `$executeRaw` for the advisory lock, and HTTP 400 becoming terminal without blocking later vehicle versions.
 - [ ] Change a vehicle status through repair, maintenance, and Operations paths; verify one ordered BMS event per actual status transition, durable retry, and no BMS event for a no-op → availability AC.
 - [ ] Verify a service token from the intended client/audience/scope succeeds and a user token, wrong client, audience, or missing scope is denied → security AC.
 

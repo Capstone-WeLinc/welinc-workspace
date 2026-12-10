@@ -9,6 +9,7 @@ and feature contracts are maintained separately.
 - [Glossary](glossary.md)
 - [Local setup](setup.md)
 - [Design rules](design.md)
+- [Visualization catalog and chart justifications](visualizations.md)
 - [VMMS scope and requirements reconciliation](../../scope/vmms/index.md)
 - [VMMS feature specifications](../../specs/vmms/)
 

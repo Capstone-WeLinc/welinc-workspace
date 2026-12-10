@@ -1,6 +1,6 @@
 # 0026. VMMS repair referrals and fleet availability
 
-**Status**: Proposed cross-system contract; pending VMMS, VRMS, and BMS group review
+**Status**: VMMS-owned implementation is present locally; cross-system contract approval and joint runtime acceptance remain pending with VMMS, VRMS, and BMS owners
 **Scope**: VMMS sends maintenance-to-repair referrals to VRMS, consumes VRMS repair outcomes and history, and publishes vehicle availability to BMS.
 
 Decision history: [rationale.md](rationale.md). Verification: [verify.md](verify.md).
