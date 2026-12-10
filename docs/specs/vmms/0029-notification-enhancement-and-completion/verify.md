@@ -4,6 +4,9 @@ Local-only procedure: [VMMS local verification](../LOCAL-VERIFICATION.md).
 
 Checks below derive from the acceptance criteria in [index.md](index.md). They distinguish code-level evidence from migration, browser, device, and live integration evidence.
 
+The Operations-only schedule-extension review recipient update is not verified
+yet. Checked results below predate this change.
+
 ## Backend
 
 - [x] Unit tests cover stable ordering across timestamp ties, per-source keyset continuation, and a page dominated by one source → AC-2–3.
@@ -41,8 +44,8 @@ Checks below derive from the acceptance criteria in [index.md](index.md). They d
 
 ## Additional review-workflow notification coverage
 
-- [x] Backend tests cover extension request and decision notifications, eligible Admin recipients, stable per-request dedupe keys, cancellation and completed-log void requests/reviews, maintenance-log unlock requests/reviews, and work-order submission/Chief Mechanic decisions.
-- [x] Web notification tests verify request alerts open the scheduling page's pending-extension queue and decision alerts open the matching work order; the Admin queue opens automatically when pending requests exist.
+- [x] Backend tests cover extension request and decision notifications, eligible Operations recipients, stable per-request dedupe keys, cancellation and completed-log void requests/reviews, maintenance-log unlock requests/reviews, and work-order submission/Chief Mechanic decisions.
+- [x] Web notification tests verify request alerts open the scheduling page's pending-extension queue and decision alerts open the matching work order; the reviewer queue opens automatically when pending requests exist.
 - [x] Mobile screen tests verify general maintenance notifications show their producer title rather than a generic overdue-escalation label.
 - Backend: 13 focused notification/workflow suites passed (120 tests); Nest build passed. Changed-file ESLint had no errors after excluding pre-existing type-constituent and assertion rules; the service still reports one pre-existing unsafe-argument warning.
 - Web: 15 focused Navbar notification tests passed; production build and scoped ESLint passed with the existing `react-hooks/set-state-in-effect` rule disabled for the pre-existing account-menu effect.

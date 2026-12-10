@@ -14,14 +14,16 @@ have owners and contracts.
 
 ### Let a Mechanic edit the due date directly
 
-**Rejected**: bypasses Admin approval and does not preserve the request,
+**Rejected**: bypasses Operations approval and does not preserve the request,
 decision, and date-change history.
 
-### Admin-reviewed extension requests (chosen)
+### Operations-reviewed extension requests (chosen)
 
-Keep the current target date until an Admin approves a request. Persist the
-request and review state, and append request/decision events and a reschedule
-event in the same transactions as their business changes.
+Keep the current target date until Operations approves a reason-only request
+and selects a later date. Persist the request and review state, and append
+request/decision events and a reschedule event in the same transactions as
+their business changes. Operations is the only role allowed to review these
+requests; Mechanics do not propose a date.
 
 **Advantages**:
 - Enforces the user-approved role boundary at the API.

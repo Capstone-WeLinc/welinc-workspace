@@ -10,7 +10,7 @@
 - [ ] Mobile schedule details show one canonical `Due odometer (km)` row and omit odometer reading, interval, and buffer distance.
 - [ ] Manual schedules without an odometer due target do not show an odometer due row.
 - [ ] Time-triggered work orders show the canonical `Due date` from synchronized VMMS schedule data.
-- [ ] Extension calendar opens to the current Manila month and permits selecting today or later; submission rejects dates on/before the current due date.
+- [ ] Mechanic extension requests submit a reason without a proposed due date; Operations selects the new date on approval.
 
 ## Implementation status
 
@@ -18,10 +18,13 @@
   cancellation audit event, and mobile confirmation flow.
 - Implemented: due-odometer details row replacing odometer reading, interval,
   and buffer distance.
+- Updated contract: Mechanics submit extension reasons only; Operations chooses
+  the due date on approval.
 
 ## Verification status
 
-- Passed: mobile TypeScript check and VMMS backend build.
+- Previously passed before the Operations-owned due-date update: mobile
+  TypeScript check and VMMS backend build. Not rerun for the current changes.
 - Passed: Impeccable detector returned no findings for the changed mobile screen.
 - Not run: automated tests.
 - Pending: apply the database migration, then verify the cancellation API and

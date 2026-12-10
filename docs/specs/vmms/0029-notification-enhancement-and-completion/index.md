@@ -31,7 +31,8 @@ Complete the VMMS in-app notifications flow across the core API, web inbox, and 
 |---|---|---|---|
 | Maintenance assignment, due, overdue, odometer threshold | Assigned active Mechanic | `MAINTENANCE` | Open the existing schedule/work-order surface |
 | Maintenance overdue day 1, day 3, day 7 | Chief Mechanic; Admin/Operations; all eligible roles respectively | `MAINTENANCE` | Open schedule/work order |
-| Schedule extension, schedule cancellation, completed-log void, or maintenance-log unlock request | Eligible Admins | `MAINTENANCE` | Open the related schedule/work order |
+| Schedule extension request | Eligible Operations reviewers | `MAINTENANCE` | Open the scheduling page's pending-extension queue |
+| Schedule cancellation, completed-log void, or maintenance-log unlock request | Eligible Admins | `MAINTENANCE` | Open the related schedule/work order |
 | Decision on an extension, cancellation/void, or log-unlock request | The original requester | `MAINTENANCE` | Open the related work order and its history |
 | Mechanic submits work for inspection | Assigned Chief Mechanic | `MAINTENANCE` | Open the submitted work order |
 | Chief Mechanic approves, returns, or transfers submitted work for repair | Assigned Mechanic | `MAINTENANCE` | Open the related work order |

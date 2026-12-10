@@ -1,27 +1,27 @@
-# Verify: VMMS BMS maintenance-hold caller
+# Verification: VMMS maintenance schedule feed for BMS
 
-Local-only verification plan. Never edit shared-auth grants or deploy as part of local checks.
+Status is tracked separately from implementation. No new-flow item below is marked complete until its source and observable behavior are verified.
 
-## Reads and reservation
+## VMMS implementation
 
-- [ ] Verify B1 returns the upcoming trip summary and B2 returns conflicts for the selected inclusive date range.
-- [ ] Verify B2 does not create a hold and a B3 conflict blocks schedule creation/movement.
-- [ ] Verify B3 includes the active VMMS vehicle UUID, plate, schedule ID, and stable hold request ID.
-- [ ] Verify the hold ends on the time-based due date or odometer estimated due date; with no odometer estimate, it covers only the start date.
-- [ ] Verify Operations sees the conflicts returned by B2/B3 before confirming the schedule operation.
+- [ ] VMMS schedule create, edit, completion, and cancellation do not call BMS and still save when BMS is unavailable.
+- [ ] The create-schedule UI has no BMS preview, availability warning, or save-anyway branch.
+- [ ] The authenticated BMS-only feed returns ID-ordered pages capped at 100, includes current active and inactive schedule snapshots, and omits costs and mechanic/checklist data.
+- [ ] Per-schedule feed version increments on vehicle, maintenance-date, status, work-order number, and deletion changes.
+- [ ] Repeated pagination and a schedule update between pages converge on the newest version without losing the schedule.
+- [ ] Only service client `bms`, with audience `VMMS` and scope `maintenance.schedule.read`, can read the feed.
+- [ ] Automated API, schedule workflow, authorization, migration, and pagination checks pass.
 
-## Commit, move, release, cancellation
+## BMS-owned consumer and joint acceptance
 
-- [ ] Verify schedule create obtains B3 before database persistence and queues B5 if persistence fails.
-- [ ] Verify schedule create queues B4 after commit, retries transient errors, and preserves delivery order.
-- [ ] Verify schedule movement creates a same-schedule B3 hold, keeps the former block until replacement B4 succeeds, and handles conflict without altering the old schedule.
-- [ ] Verify Operations cancellation approval queues B6; a pending/rejected request does not release the block.
-- [ ] Verify B6 event versions increase per work order and duplicate delivery is idempotent.
+- [ ] BMS owners reconcile active holds created by the superseded B1-B6 contract during rollout before disabling legacy handling.
+- [ ] BMS traverses the feed pages and records the highest applied version per VMMS schedule.
+- [ ] BMS creates a local provisional block before dispatch can assign the vehicle after an active schedule is ingested.
+- [ ] BMS review confirmation promotes the local block and handles affected Bookings, Job Orders, Operations and Customer Support notifications.
+- [ ] BMS rejection, overlap, or feed outage leaves the VMMS schedule intact and does not release the provisional block; BMS shows the unresolved review or stale-feed state.
+- [ ] A newer VMMS moved, cancelled, completed, or deleted version updates or releases the BMS block.
+- [ ] Shared-auth grant and gateway route are deployed by their owners; joint runtime acceptance verifies the schedule-save/read/review/dispatch race.
 
-## Expiry, recovery, and access
+## Legacy implementation status
 
-- [ ] Verify B4 `HOLD_EXPIRED` triggers a new B3 request and confirm.
-- [ ] Verify a conflict during reacquisition leaves the schedule intact and exposes `Needs date check` to Operations.
-- [ ] Verify authorization rejects missing scope, wrong audience/client, and user JWTs.
-- [ ] Verify no BMS response mutates VMMS schedule, vehicle status, or odometer.
-- [ ] Run the joint BMS/VMMS acceptance scenarios only after the shared-auth grants and gateway routes are deployed in an authorized environment.
+The legacy synchronous B1-B6 preview/hold implementation was present when this checklist was first revised. VMMS source changes now remove that schedule dependency and add the read-only feed, but no checklist item is marked complete until the corresponding behavior is verified. BMS spec 0072 and BMS-owned checklists remain with the BMS group.

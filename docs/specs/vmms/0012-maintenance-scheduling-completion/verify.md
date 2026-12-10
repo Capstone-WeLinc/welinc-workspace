@@ -4,13 +4,18 @@ Local-only procedure: [VMMS local verification](../LOCAL-VERIFICATION.md).
 
 Steps derived from the acceptance criteria in [index.md](index.md).
 
+The reason-only Mechanic request and Operations-owned approval date changes
+are not verified yet. Checked results below predate this update.
+
 ## API / database
 
-- [ ] Verify assigned Mechanic, unassigned Mechanic, Admin, Operations, and
-  closed-schedule access for request and review routes → AC-3–5, AC-7
-- [ ] Verify later-date validation, required reasons, two total requests,
-  one-pending-request rule, and concurrent duplicate submission behavior →
-  AC-4
+- [ ] Verify the assigned Mechanic can request, Operations can review, Admin
+  is denied review access, and unassigned/closed-schedule access is denied
+  for request and review routes -> AC-3-5, AC-7
+- [ ] Verify Operations approval requires a date later than the current
+  due date; verify reason-only requests, required rejection reasons, two total
+  requests, one-pending-request rule, and concurrent duplicate submission
+  behavior -> AC-4
 - [ ] Verify rejection leaves the schedule unchanged; approval changes only
   the target due date and records reviewer and decision → AC-5
 - [ ] Verify approval for an overdue in-progress schedule both before and
@@ -36,9 +41,9 @@ Steps derived from the acceptance criteria in [index.md](index.md).
 
 ## Web / mobile
 
-- [ ] Verify Admin can find, inspect, approve, and reject pending extension
-  requests through the 50-item cursor-paginated queue, with clear validation
-  and server errors → AC-5, AC-7
+- [ ] Verify Operations can find, inspect, set a later due date, approve,
+  and reject pending extension requests through the 50-item cursor-paginated
+  queue, with clear validation and server errors -> AC-5, AC-7
 - [ ] Verify assigned Mechanic can request and review extension history;
   another Mechanic cannot see or change that schedule's requests → AC-3,
   AC-7
