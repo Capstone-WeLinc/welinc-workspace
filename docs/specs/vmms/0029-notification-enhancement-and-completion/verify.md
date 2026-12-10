@@ -16,7 +16,7 @@ Checks below derive from the acceptance criteria in [index.md](index.md). They d
 ## Web
 
 - [x] Unit tests cover server unread counts, mark-all, per-item retry, and cursor continuation → AC-2, AC-4, AC-7.
-- [x] Unit tests verify category/read filters reset pagination and do not reuse the previous cursor → AC-2–3, AC-7.
+- [x] Unit tests verify Unread/All view changes reset pagination and do not reuse the previous cursor; API category filtering remains covered at the service/API layer → AC-2–3, AC-7.
 - [ ] Verify loading, empty, error/retry, retained-data-on-error, and successful refresh behavior → AC-7.
 - [x] Unit tests verify known fuel/report actions route locally and unknown action types do not navigate → AC-6–7.
 - [x] Unit tests verify a previous account's items and pending responses are hidden after an account switch → AC-1, AC-7.

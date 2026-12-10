@@ -2,7 +2,7 @@
 
 Local-only procedure: [VMMS local verification](../LOCAL-VERIFICATION.md).
 
-Steps derived from [spec 0031 acceptance criteria](index.md). VMMS intake and persistence code has been added; browser and partner runtime acceptance have not been performed.
+Steps derived from [spec 0031 acceptance criteria](index.md). VMMS D/E/F intake, persistence, and review code is present. Partner delivery is still default-off; current partner contract, shared-auth grants, and joint runtime acceptance are pending. The D/F receiver hardening recorded below has not been runtime-verified.
 
 ## Contract and authorization
 
@@ -32,9 +32,9 @@ Steps derived from [spec 0031 acceptance criteria](index.md). VMMS intake and pe
 ## Flow E: utilization
 
 - [ ] Verify period bounds, trip count, distance, revision/idempotency, and vehicle ownership are validated.
-- [ ] Verify the active VMMS-approved policy produces explainable suggestions with the period and evidence shown.
-- [ ] Verify suggestions remain review-only and leave vehicle odometer, schedules, and work orders unchanged until an Operations user acts through existing maintenance workflows.
-- [ ] Verify no scored/prioritized suggestion is produced while the policy is absent or disabled.
+- [ ] Verify the review-only projection shows period distance, inclusive day count, current odometer, each future open odometer threshold, and the estimated days remaining.
+- [ ] Verify the projection leaves vehicle odometer, schedules, and work orders unchanged until an Operations user acts through existing maintenance workflows.
+- [ ] Verify time-based/manual schedules and summaries without usable distance/current odometer do not produce an odometer projection.
 - [ ] Verify duplicate, corrected, late, empty, and out-of-order period summaries follow the agreed version rule.
 
 ## Flow F: pre-trip inspection defects
@@ -62,6 +62,6 @@ Steps derived from [spec 0031 acceptance criteria](index.md). VMMS intake and pe
 
 ## Status
 
-Implemented in VMMS: service-only D/E/F intake routes, exact BMS client and proposed per-flow scope checks, active-vehicle validation, transactional event-id deduplication, changed-body conflict handling, summary revision storage, pending Operations review records, D confirmation through the canonical odometer audit/schedule-refresh path, and web review/decision surfaces.
+Implemented locally in VMMS: service-only D/E/F intake routes, exact BMS client and candidate per-flow scope checks, active-vehicle validation, event-id idempotency and changed-body conflicts, summary revision storage, pending Operations review records, D confirmation through the canonical odometer audit/schedule-refresh path, and web review/decision surfaces. Current D/F source validates UTC instants and enforces one review per trip/inspection across different event IDs; F checks failed items against the `bms-pretrip-v1` code/severity mapping. E has a review-only projection using period-average distance against current VMMS odometer and future open odometer-based schedule thresholds. Flow B has B1/B2 preview, B3-before-write, B4/B5/B6 outbox, issue retry/review controls, and schedule-create/move/cancellation callers in local code. These latest implementation changes have not been verified in this batch; shared grants, owner acceptance, and integrated runtime acceptance remain outstanding.
 
-Local suite baseline passed on 2026-12-09: VMMS backend 77 suites / 792 tests and build; web 10 Vitest files / 72 tests, build, and lint; mobile 65 suites / 446 tests, TypeScript check, and lint. All 84 VMMS migrations applied to a fresh disposable local database. Focused VMMS BMS tests cover completed-trip evidence persistence, idempotent retry/conflict, canonical odometer confirmation, availability outbox ordering, retries, and terminal 400 handling. This is VMMS-local evidence only; it does not verify BMS-owned mobile/device flows, partner grants, shared contract approval, or joint runtime acceptance. Flow E policy behavior and Flow F checklist intake still need their dedicated local acceptance checks.
+Local suite baseline passed on 2026-12-09: VMMS backend 77 suites / 792 tests and build; web 10 Vitest files / 72 tests, build, and lint; mobile 65 suites / 446 tests, TypeScript check, and lint. All 84 VMMS migrations applied to a fresh disposable local database. Focused VMMS BMS tests cover completed-trip evidence persistence, idempotent retry/conflict, canonical odometer confirmation, availability outbox ordering, retries, and terminal 400 handling. This baseline predates the current D/F validation, E projection, and Flow B caller/UI changes; those changes are unverified. It does not verify BMS-owned device flows, partner grants, shared contract approval, or joint runtime acceptance.

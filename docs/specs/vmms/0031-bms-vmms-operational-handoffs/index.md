@@ -1,6 +1,6 @@
 # 0031. BMS–VMMS operational handoffs
 
-**Status**: VMMS-side implementation authorized by user on 2026-12-05; BMS/shared-auth contract review and implementation remain pending
+**Status**: VMMS local D/E/F receivers and review surfaces are implemented; BMS senders exist locally behind disabled flags. Shared-auth grants, owner acceptance, deployment, and joint runtime verification remain pending.
 **Scope**: Completed-trip odometer evidence, utilization summaries, and pre-trip inspection defect intake from BMS to VMMS
 
 Decision history: [rationale.md](rationale.md). Verification plan: [verify.md](verify.md). Detailed flow: [BMS–VMMS operational handoffs](../../../integration/bms-vmms-operational-handoffs.md).
@@ -13,7 +13,7 @@ Define three one-way BMS-to-VMMS handoffs while retaining VMMS ownership of vehi
 
 - Handoffs tracked here: completed-trip odometer evidence, utilization-based maintenance planning, and failed-item reports from a pre-trip checklist.
 - Existing decisions: odometer readings remain pending until Operations confirms them; utilization informs review-only suggestions under a VMMS-approved policy.
-- Flow F TODO: BMS and VMMS must confirm checklist ownership, failed-item evidence, and the dispatch policy before implementing BMS capture or delivery.
+- Flow F: BMS owns the versioned checklist and dispatch-readiness decision. Its local rule holds a trip for any failed item and requires a passing reinspection plus authorized review to clear; the VMMS handoff does not control dispatch readiness. Joint contract approval and runtime acceptance remain pending.
 - Related VMMS requirements: FR-05.1 (Operations-owned master odometer), FR-07.* (maintenance scheduling), and FR-10.* (maintenance work-order checklists), as reconciled in the [VMMS scope](../../../scope/vmms/index.md). FR-10.* does not define a per-trip inspection; this flow is a scope extension.
 - Related VMMS decision: [vehicle odometer ownership](../0003-operations-odometer-ownership/index.md).
 - System-to-system APIs are the only permitted integration boundary. No cross-system database access is in scope.
@@ -36,15 +36,15 @@ Define three one-way BMS-to-VMMS handoffs while retaining VMMS ownership of vehi
 3. VMMS Operations confirms or dismisses the evidence with a reason. Confirmation uses VMMS's canonical odometer update and audit path; dismissal leaves the vehicle master unchanged.
 4. BMS records delivery acceptance/failure separately from its finalized post-service state and does not mirror the VMMS decision. Neither system rewrites accepted evidence in place.
 
-The candidate API contract and known reconciliation gaps are recorded in the [shared Flow D workflow](../../../integration/bms-vmms-operational-handoffs.md#flow-d-completed-trip-odometer-evidence). In particular, BMS currently stores decimal readings while VMMS applies whole-number kilometres; the BMS trip-ID source and trip-completion timestamp still need confirmation; and the VMMS receiver currently enforces event-ID idempotency but not one-event-per-trip uniqueness. These are delivery gates, not assumptions that the current code already satisfies them.
+The candidate API contract and known reconciliation gaps are recorded in the [shared Flow D workflow](../../../integration/bms-vmms-operational-handoffs.md#flow-d-completed-trip-odometer-evidence). The VMMS receiver now enforces one review per BMS trip as well as event-ID idempotency. BMS trip-ID source, correction/version behavior, and joint contract acceptance remain delivery gates.
 
 ### Flow E: utilization-based maintenance suggestions
 
 - BMS submits bounded per-vehicle summaries of completed-trip count/frequency and distance for an explicit period. It does not send passenger/customer, booking, or route details.
 - VMMS validates and idempotently stores summaries by vehicle and period, including an explicit revision for corrections.
-- VMMS may use a VMMS-approved utilization policy to produce suggestions. The policy and its thresholds are set during implementation. Suggestions explain the period and metrics used and are review-only.
+- VMMS currently displays a review-only projection using the summary's distance divided by inclusive period days, the current VMMS odometer, and pending/due/overdue odometer-based schedule thresholds. Time-based/manual schedules are not projected. This preliminary projection is not an approved service interval policy; owner approval is still required before treating it as an operational recommendation.
 - Utilization summaries and suggestions never update the master odometer, create a schedule, change an existing schedule, or trigger a work order automatically.
-- Operations decides whether to bring maintenance forward through the existing scheduling workflow. Summary windows, utilization thresholds, and suggestion lifecycle require owner agreement before implementation.
+- Operations decides whether to bring maintenance forward through the existing scheduling workflow. The projection never creates or changes a schedule or odometer automatically. Summary windows, distance meaning, thresholds, and suggestion lifecycle require owner agreement before live cross-system use.
 
 ### Flow F: pre-trip inspection defect handoff
 
@@ -55,21 +55,21 @@ The candidate API contract and known reconciliation gaps are recorded in the [sh
 - VMMS validates the BMS service identity and active vehicle, then stores the report as a pending Operations review. A successful response means durable receipt only; it does not mean the defect was confirmed or repaired.
 - Operations may confirm or dismiss each reported defect with a reason. A confirmed defect may be handled through the existing VMMS maintenance workflow; VMMS does not automatically create a schedule or work order, change vehicle status, or update the master odometer.
 - A pre-trip odometer, if recorded by BMS, remains BMS data. Flow D continues to cover final completed-trip odometer evidence; a pre-trip reading is not applied as master odometer evidence by this flow.
-- TODO: BMS and VMMS owners must decide critical-failure blocking, severity definitions, and override authority before implementation. No safety default is approved here.
+- BMS's local dispatch policy holds on any failed item and has no exceptional override path; the versioned severity mapping is recorded in the shared handoff document. VMMS receipt or review never changes BMS dispatch readiness. Joint acceptance of the payload, correction flow, and security contract remains pending.
 - BMS uses a stable `eventId` for delivery idempotency. Identical retries return the existing review state; reusing an ID with changed content is rejected.
 
 ### Flow F TODO checklist
 
-- [ ] BMS: define checklist versions, stable item codes/severity, assigned-vehicle/trip identifiers, and the full inspection record.
-- [ ] BMS: define and enforce dispatch holds and authorized overrides; VMMS intake/review must not control trip readiness.
-- [ ] BMS: create no event for an all-pass inspection; send one immutable failed-item event through a durable outbox when any item fails.
-- [ ] VMMS: validate the approved identifiers, UTC completion time, checklist code/severity mapping, and unique failed-item codes.
-- [ ] VMMS: enforce one review per inspection, including when a sender retries the inspection with a different event ID.
-- [ ] VMMS: keep the report pending until Operations confirms or dismisses it with a reason; do not create maintenance work or change vehicle status automatically.
+- [x] BMS-local implementation: define the versioned checklist, stable item codes/severity, assigned-vehicle/trip identifiers, and retain the full inspection record in BMS.
+- [x] BMS-local implementation: hold dispatch for any failed item; require a passing reinspection and authorized review to clear. VMMS intake/review does not control trip readiness.
+- [x] BMS-local implementation: create no event for an all-pass inspection; send one immutable failed-item event through a durable outbox when any item fails. Delivery remains default-off.
+- [x] VMMS implementation: validate non-empty identifiers, UTC completion time, the `bms-pretrip-v1` item-code/severity mapping, and unique failed-item codes.
+- [x] VMMS implementation: enforce one review per inspection, including when a sender retries the inspection with a different event ID.
+- [x] VMMS: keep the report pending until Operations confirms or dismisses it with a reason; do not create maintenance work or change vehicle status automatically.
 - [ ] BMS and VMMS: agree how corrected inspections supersede accepted reports; never rewrite accepted evidence.
 - [ ] System and shared-auth owners: approve route, service identity, audience, scope, retention, response, retries, limits, and failure visibility.
 
-Detailed BMS/VMMS TODOs and the current receiver gaps are recorded in the [shared Flow F workflow](../../../integration/bms-vmms-operational-handoffs.md#flow-f-pre-trip-inspection-defect-handoff). The VMMS receiver currently deduplicates by `eventId` only; it does not enforce inspection-ID uniqueness, validate item codes against a checklist version, reject duplicate item codes, require non-empty identifiers, or enforce UTC timestamp semantics.
+Detailed BMS/VMMS TODOs and remaining cross-owner gates are recorded in the [shared Flow F workflow](../../../integration/bms-vmms-operational-handoffs.md#flow-f-pre-trip-inspection-defect-handoff). VMMS source enforces the local checklist code/severity mapping, unique failed-item codes, UTC timestamp semantics, one review per inspection, and Operations confirm/dismiss decisions. Runtime verification and the correction/supersession contract remain open.
 
 ## Transport and security TODOs
 
@@ -92,7 +92,7 @@ Detailed BMS/VMMS TODOs and the current receiver gaps are recorded in the [share
 8. Passing inspections remain in BMS. Failed inspections send only the agreed failed-item evidence to VMMS; customer, booking, route, and attachment data are not copied.
 9. VMMS validates the exact BMS service identity, stores failed-item reports idempotently as pending Operations review, and returns a durable-acceptance response.
 10. Operations can confirm or dismiss a reported defect with an audit reason; confirmation does not automatically create a schedule/work order or change vehicle status.
-11. BMS remains the authority for trip dispatch readiness. Critical-failure blocking, severity mapping, and override behavior are agreed by both owners before implementation.
+11. BMS remains the authority for trip dispatch readiness. Its current local policy holds on any failed item and has no exceptional override path; VMMS receipt and review do not decide readiness. Joint runtime acceptance remains pending.
 12. Pre-trip odometer values do not update `Vehicle.odometer`; completed-trip odometer evidence continues through Flow D.
 13. Retries, duplicate IDs, changed payloads, unknown/inactive vehicles, malformed findings, and partial failures have explicit outcomes.
 14. Existing manual fuel entry, Operations odometer ownership, maintenance workflow, audit behavior, and reports remain compatible; no BMS fuel-purchase handoff is included.
@@ -125,4 +125,4 @@ Detailed BMS/VMMS TODOs and the current receiver gaps are recorded in the [share
 
 ## Delivery status
 
-The user authorized VMMS-side implementation on 2026-12-05. BMS implementation, exact partner contract acceptance, shared-auth scopes, critical-failure dispatch policy, and integrated runtime acceptance remain pending. No BMS, shared-auth, or gateway changes are authorized by this VMMS approval. The shared flow is recorded in [the integration guide](../../../integration/bms-vmms-operational-handoffs.md).
+The user authorized VMMS-side implementation on 2026-12-05. VMMS receiver source now validates D/F source identifiers and timestamps, deduplicates D by trip and F by inspection under transaction locks, and checks F findings against `bms-pretrip-v1`. These source changes have not been runtime-verified in this batch. BMS delivery remains default-off; exact partner contract acceptance, shared-auth scopes, and integrated runtime acceptance remain pending. BMS's local trip-readiness rule holds on any failed item with no exceptional override; joint operational acceptance remains pending. No BMS, shared-auth, or gateway changes are authorized by this VMMS approval. The shared flow is recorded in [the integration guide](../../../integration/bms-vmms-operational-handoffs.md).

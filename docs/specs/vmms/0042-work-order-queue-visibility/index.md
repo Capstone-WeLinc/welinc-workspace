@@ -19,6 +19,15 @@ separating active execution from due and overdue work.
 - Treat `IN_PROGRESS`, `DONE` (awaiting review), and `OVERDUE` whose progress
   says it was `IN_PROGRESS` as active work. Treat `PENDING`, `DUE`, and queued
   `OVERDUE` as queued work.
+- An odometer-triggered work order cannot start until the vehicle's current
+  odometer reaches its due odometer (not merely the warning-buffer activation
+  point). Block when either reading is missing.
+  Check the latest vehicle reading on the server while holding the vehicle
+  start lock; web and mobile show the same reason before requesting a start.
+  Time-based and manual work orders keep their existing start rules.
+- Do not silently rewrite work orders already marked In Progress when this
+  guard is introduced. Their actual execution state must be reviewed through
+  the existing work-order workflow.
 - A queued order retains its status and own time or odometer due information.
   The UI derives a waiting message when another active order exists for the
   same truck. It does not change the due date, start the order, or add a new
@@ -51,6 +60,11 @@ separating active execution from due and overdue work.
    layout continue to work.
 7. A mechanic sees a known same-truck blocker before starting from mobile, and
    can refresh after it closes before explicitly starting the queued order.
+8. An odometer-based work order below its due odometer (or without a known
+   current/due reading) stays queued and cannot start from web, mobile, or a
+   direct API request. The user sees the current and due readings when known.
+   At or above the due odometer, the existing date, checklist, and active-order
+   guards still apply.
 
 ## Verification status
 

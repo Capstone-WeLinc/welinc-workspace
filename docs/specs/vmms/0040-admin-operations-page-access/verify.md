@@ -1,15 +1,16 @@
-# Verification — 0040 Admin and Operations page access parity
+# Verification — 0040 Admin and Operations page access
 
 Local-only procedure: [VMMS local verification](../LOCAL-VERIFICATION.md).
 
 ## Acceptance checks
 
-- Compare Admin and Operations sidebar destinations. They must match except
-  Settings, Audit Logs, and the shared portal Manage People link, which remain
-  Admin-only.
+- Compare Admin and Operations sidebar destinations. Requests & reviews is
+  Operations-only; Settings, Audit Logs, and Manage People are Admin-only.
 - Open each shared VMMS page directly as Admin and Operations.
 - Open `/settings` and `/audit-logs` as Operations; both must redirect to the
   dashboard. Confirm Admin can open both.
+- Confirm Admin cannot see Requests & reviews and is redirected from its
+  direct URL; confirm Operations can open the queue.
 - Confirm Chief Mechanic and Mechanic remain blocked from the web app.
 - Confirm feature-specific controls and API role guards remain unchanged.
 
@@ -21,5 +22,5 @@ Local-only procedure: [VMMS local verification](../LOCAL-VERIFICATION.md).
       Mechanic, and Mechanic fixtures; verify allowed pages, direct URLs, and
       role-specific actions.
 - [x] Feature-level permission regression reviewed; this change only updates
-  navigation visibility and the Settings/Audit Logs route checks.
+  navigation visibility and role-specific route checks.
 

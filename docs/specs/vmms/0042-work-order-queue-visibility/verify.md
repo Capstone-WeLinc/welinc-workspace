@@ -23,6 +23,13 @@ Steps derived from the acceptance criteria in [index.md](index.md).
       the fixture, refresh, and explicitly start without changing due data.
 - [ ] Verify the server start-guard message still names a blocker that is not
       present in the mobile cache.
+- [ ] Verify an odometer-based order cannot start below its due threshold, or
+      when current/due odometer data is missing, through web, mobile, and a
+      direct API request; confirm the queued status and work-order data remain
+      unchanged. Confirm start succeeds at or above the threshold when all
+      other guards pass.
+- [ ] Verify web and mobile explain the current and due odometer readings and
+      disable the start action while the odometer threshold is not reached.
 - [x] Web TypeScript and production build: `npm run build` passed; focused
       ESLint for Vehicles, Work Orders, and Dashboard passed.
 - [x] Web tests: `WorkOrderQueueCue.test.tsx` (8 tests) and full web Vitest

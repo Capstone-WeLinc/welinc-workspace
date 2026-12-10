@@ -2,6 +2,10 @@
 
 Local-only procedure: [VMMS local verification](../LOCAL-VERIFICATION.md).
 
+## Flow A status
+
+VMMS Flow A source implementation is complete: A1 serves active, non-deleted fleet records and returns 404 for inactive/deleted/unknown detail IDs; A2 records versioned status events and uses `$executeRaw` for the advisory lock, with terminal HTTP 400 and per-vehicle ordering; A3 emits transactional fleet invalidations for vehicle/garage lifecycle changes and treats HTTP 400 from either target as terminal. Focused A2/A3 unit evidence is recorded below. Keep the listed end-to-end and database-backed workflow checks open until they are run against the current BMS receiver and local database.
+
 ## VMMS backend
 
 - [ ] Submit a Chief Mechanic `REPAIR` review and verify the schedule transition and referral outbox row commit atomically.
