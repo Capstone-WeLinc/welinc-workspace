@@ -169,6 +169,7 @@ You find the current Audit log page ugly, and want it redone. It should be redes
 - Note (2026-11-23): your direction so far (carried in the handoffs since Nov 21, parked): a filterable table with a side panel for a row's changes (the GitHub, Okta and Stripe pattern), and two tabs, Timeline and **Deliveries** (feature 56's integration message record). No board exists yet: offer clickable mockups on the S18 look when this starts. Build it on spec 0016 (tables, side sheet, states).
 spec [0045](../../specs/vrms/0045-audit-log-redesign/index.md) · code in `welinc-web-vrms/src/features/audit-logs/` and `welinc-backend-vrms/src/modules/vrms/audit-log/`
 - Note (2026-12-08): spec 0045 decided it on board AuditLog-R2: one table with a docked panel, runs of ticks and photos folded into one row, filters in the address, CSV export, and Deliveries in the same look.
+- Note (2026-12-10): spec 0045 accepted on board AuditLog-R3-A: the page follows the top bar garage picker (no Garage filter of its own), a Chief sees only their garage and no Deliveries tab, moved tickets and garage changes get their own rows and a panel note, and the December style. New AC-26 to AC-29.
 - [x] Design it (spec): `/architect audit log page redesign`
 - [ ] Build it: `/develop audit log page redesign`
   - [ ] Web: the page on a fixture (AC-1 to AC-14, AC-18 to AC-23)

@@ -43,6 +43,8 @@ The dashboard becomes the three locked boards (Admin garages, Chief garage pulse
 *Pulse: one garage picked (a Chief, or an Admin who picked one)*
 - **AC-16**: Headline "14 trucks in repair now" plus "3 late >" (opens the late list). "Where they stand" bar: No mechanic (`OPEN`), Not started (`ASSIGNED`), In repair (`IN_PROGRESS`), On hold (`ON_HOLD`), To sign off (`FOR_VERIFICATION`), Outside shops (`OUTSOURCED`); late trucks stay in their status part. The parts the viewer acts on (No mechanic with `ticket.assign`, To sign off with `ticket.verify`) are plum with the legend "Next step is yours". Each part opens the filtered list.
 
+- **AC-26**: The Repairs list takes `stage=`, combinable with every other filter: `waiting` (`OPEN`, `ASSIGNED`), `working` (`IN_PROGRESS`, `ON_HOLD`, `OUTSOURCED`) and `signoff` (`FOR_VERIFICATION`) leave late tickets out, like the Admin bar parts; `noMechanic`, `notStarted`, `inRepair`, `onHold` and `outside` are one status each with late included, like the Chief's parts. An unknown value is 400. Each bar part links with its stage (the late part with `overdue=1`), so the count you click equals the list you get.
+
 *Chart*
 - **AC-17**: "Came in and finished", last 14 Manila days including today, for the picked scope: came in = tickets created that day (not `CANCELLED`); finished = tickets closed (`verifiedAt`) that day. The line above reads "Last 14 days: 6 more came in than finished" (or "finished than came in", or "as many finished as came in").
 
@@ -80,7 +82,7 @@ See [rationale.md](rationale.md).
 - `pulse`: `{ mode: 'garages', total, garages: [{ id, name, free, size, parts: { late, waiting, working, signoff }, breakdown, oldestSignoffAt }] }` or `{ mode: 'garage', total, late, parts: { noMechanic, notStarted, inRepair, onHold, signoff, outside }, yours: ('noMechanic' | 'signoff')[] }`.
 - `chart`: `{ days: [{ day: 'YYYY-MM-DD', cameIn, finished }] }` (14 entries).
 - `needYou`: `{ total, rows: [{ ticketId | null, referralId | null, plate, garageName, kind, text, since }] }`.
-- `team`: `{ people: [{ userId, name, initials, fromGarage | null, you, state: 'on' | 'trucks' | 'free', onPlate, more, trucks }] }`.
+- `team`: `{ people: [{ userId, mechanicId, name, initials, fromGarage | null, you, state: 'on' | 'trucks' | 'free', onPlate, more, trucks }] }` (`mechanicId` opens Repairs filtered to that mechanic).
 - `myWork`: `{ onNow, otherTrucks: { open[], withChief[], signedOff[], signedOffMore, monthCount }, week: { totalMinutes, days[] }, guides[], appUrl | null }`.
 
 **Value sourcing**:
