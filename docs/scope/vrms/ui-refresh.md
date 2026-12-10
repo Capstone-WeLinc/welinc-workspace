@@ -63,7 +63,22 @@ spec [0004](../../specs/vrms/0004-repair-list-detail-refresh/index.md) · code i
 ### 12. Repair form · in-progress · Facade
 The new repair form in the stakeholder approved layout (WL-201), with pickers instead of typing.
 **Done when:** the form matches the approved mockup, validation is inline, and it is usable with one thumb on a phone.
-spec [0005](../../specs/vrms/0005-repair-form-refresh/index.md) · code in `welinc-web-vrms/src/features/repair/`, `welinc-web-vrms/src/main.tsx`, `welinc-web-vrms/src/components/ui/combobox.tsx`, `welinc-web-vrms/src/components/ui/toggle-group.tsx`
+spec [0048](../../specs/vrms/0048-new-ticket-form/index.md) (supersedes [0005](../../specs/vrms/0005-repair-form-refresh/index.md)) · code in `welinc-web-vrms/src/features/repair/`, `welinc-backend-vrms/src/modules/vrms/`
+- Note (2026-12-10): redesigned as the locked three step board (round 8, `design/new-ticket/NewTicket-R8.html`): live due date and work estimate, custom due date, trip check, mechanic load. No migration. Spec 0048 replaces 0005's layout; the 0005 boxes below record the first refresh.
+- [x] Design it again (spec): `/architect new ticket form` (2026-12-10, spec 0048)
+- [ ] Build it (0048): `/develop new ticket form`
+  - [ ] Web: `formatNearDateTime` and the due mirror with shared vectors (AC-9, AC-19)
+  - [ ] Web: three step shell, headers, Create jump, draft, on fixtures at `?v2=1` (AC-17, AC-18, AC-20, AC-21)
+  - [ ] Web: steps 1 and 2 with their panels (AC-1 to AC-8)
+  - [ ] Web: step 3 cards, Custom calendar, When card, Bill to, Who and mechanic panels (AC-10 to AC-16)
+  - [ ] Backend: create gains `dueAt`, `ticket.assign` and garage checks, 90 day cap removed (AC-23 to AC-25)
+  - [ ] Backend: `/repairs/new/options`, `/trucks`, `/trips` (AC-1, AC-2, AC-26)
+  - [ ] Backend: summary extensions (AC-3, AC-4, AC-7, AC-8)
+  - [ ] Backend: `/repairs/new/assignees` (AC-15, AC-16, AC-26)
+  - [ ] Web: wire real calls, map errors, switch over and delete the old form (AC-22, all)
+  - [ ] Seed check for every panel state (AC-8, AC-12, AC-16)
+- [ ] Verify it: `/check verify new ticket form`
+- [ ] Test it: `/test new ticket form`
 - Note (2026-10-25): no mockup exists in the repo or Jira, so the layout follows `design.md` and the current fields. Frontend only; issue types, saved priority, open ticket counts and Assigned or Open on create stay with feature 18.
 - [x] Design it (spec): `/architect repair form refresh`
 - [x] Build it: `/develop repair form refresh`

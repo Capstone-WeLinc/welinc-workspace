@@ -3,6 +3,7 @@
 **Date**: 2026-12-06
 **Status**: Accepted
 **Amends**: suite spec [0022](0022-style-refresh-plex.md) (*Type scale*, *Numbers, dates and money*, *Color use*) and through it [0016](0016-design-direction-refresh/index.md). Everything in 0022 not named here stays.
+**Updated**: 2026-12-10, rule 5 added (day words for near dates in forms, from the VRMS New ticket board).
 **Repos**: workspace (`design.md`, `docs/context/vrms/design.md`, `scripts/check-design-tokens.mjs` if a token value moves), `welinc-web-portal`, `welinc-web-vrms`
 **Design source**: board `TEXT-SIZE` (today beside 13px and the darker grey) and the guide page boards `GUIDE-R4-Overview` and `GUIDE-R4-Usage` (readable dates, red sidebar counts), in `/Users/sam/Documents/welinc-worktrees/design/boards/`, picked on 2026-12-06.
 
@@ -22,6 +23,8 @@ Three suite rules change after the knowledge base QA. The smallest text goes fro
 2. **Darker muted grey.** `muted-foreground` becomes `#475569` (the value `muted-strong` has today). `muted-strong` becomes `#334155`. On the navy sidebar the muted white moves from `#aab0dc` to `#c3c8ea`.
 3. **Readable dates on screen.** Dates people read show `Nov 30, 2026`; in tight table cells and lists, `Nov 30` when the year is the current year (Asia/Manila), else `Nov 30, 2025`. Times stay 24 hour (`Nov 30, 2026 10:25`). Day and month headings keep their words ("Today", "Mon, Oct 18", "October 2026"). ISO `2026-11-30` stays for CSV and other exports, file names and anything machine read. Time zone stays `Asia/Manila`.
 4. **Red "needs you" counts.** The sidebar count bubble and its collapsed dot when hot, the StatCard "Needs you" tag, tab counts (Knowledge base Suggestions), repair view chip counts and the phone tab bar dot use solid `destructive` (`#b42318`) with white text. Gold stays for non-count marks only (the logo tile, "Unlocked", "Transfer requested", the meter's hot bar). 0022's line "Gold only means needs you" becomes "Red counts mean needs you; gold is a quiet accent, never a count".
+
+5. **Day words for near dates in forms (amendment, 2026-12-10).** In forms, side panels and due lines, a date within six days of today (Asia/Manila) reads as day words with the time: `Today 17:40`, `Tomorrow 09:40`, `Yesterday 16:10`, `Sun, Dec 13 09:40`. Further dates use rule 3 (`Dec 24 09:40`, the year when not the current one). Tables and lists keep rule 3 (`Dec 13 10:25`) so a date column stays one length. Picked on the VRMS New ticket board (round 8): a due date read as "Tomorrow 09:40" is understood at a glance, and a column of dates still lines up.
 
 ## Rationale
 
