@@ -1,23 +1,29 @@
-# Rationale: VMMS BMS maintenance-hold caller
+# Rationale: VMMS maintenance schedule feed for BMS
 
 ## Context
 
-BMS already implements candidate routes B1–B6 for schedule reads, date checks, atomic maintenance holds, hold confirmation/release, and cancellation. The VMMS integration checklist still has no callers, so VMMS schedule changes do not currently protect BMS dispatch dates.
+The original 0045 contract made VMMS call BMS to preview bookings and reserve a short hold before saving a schedule. That made an external service part of a VMMS-owned write and created an approval prompt when BMS was unavailable. It also left a race between a saved VMMS schedule and BMS confirmation.
 
-The user directed VMMS to implement incomplete Flows B, D, E, and F rather than leave them as proposals. Workspace ownership still limits this change to VMMS-owned repositories; BMS routes and shared auth remain owned elsewhere.
+The user clarified that VMMS owns its schedule and must save it independently. BMS reads the schedule and owns its dispatch block, booking rescheduling, review, and notifications. Maintenance has priority over booking.
 
 ## Decision
 
-Implement the documented B1–B6 caller contract in VMMS. Use synchronous B3 for the date reservation that gates a schedule write. Deliver B4/B5/B6 through a durable, per-schedule ordered outbox so transient failures can be retried without losing state. Treat BMS trip conflicts as explicit Operations decisions and keep VMMS records intact if a hold expires or must be reviewed again.
+Replace the request/hold/confirm/cancel caller with a read-only, versioned schedule feed from VMMS to BMS. VMMS publishes its current schedule state after its own database commit; no BMS call participates in a schedule transaction. A per-schedule version lets BMS deduplicate snapshots and recognize moves, status changes, completion, deletion, and cancellation.
 
-Use the schedule's derived `expectedReturnDate` as the last held date: its target due date for time-based schedules, or its history-based estimated due date for odometer schedules. If no estimate is available, use a one-day hold on the start date. This keeps the BMS range tied to the schedule's visible estimate and avoids inventing a service duration.
+BMS applies a local provisional dispatch block as soon as it ingests an active schedule, before its staff review it. This closes the ordinary dispatch race during review. Confirmation promotes the BMS block and triggers BMS-owned booking and Job Order handling. A rejection is recorded in BMS for review and cannot undo the VMMS schedule or release the provisional block. An outage leaves VMMS fully usable; BMS retains known blocks, surfaces stale feed state, and reconciles before new assignments to affected vehicles.
+
+The feed uses bounded ID-ordered pages and exposes only the work-order, vehicle, service-date, status, deletion, update-time, and version data BMS needs. It remains read-only: no BMS write token or callback is introduced. Shared auth must grant BMS a dedicated `maintenance.schedule.read` token for the VMMS audience before joint deployment.
+
+The legacy synchronous B1-B6 caller flow is not the active contract. Existing BMS-owned B1-B6 routes and the merged BMS 0072 implementation are outside VMMS ownership; BMS owners must update their own spec and implementation to consume the feed.
 
 ## Alternatives considered
 
-- **No BMS integration:** leaves a gap where BMS dispatch can assign a truck already scheduled for VMMS maintenance.
-- **Synchronous B4/B5/B6 only:** a network failure after the VMMS database commit could permanently lose confirmation or release. The outbox provides durable recovery.
-- **Automatically reschedule or cancel VMMS work after an expired hold:** risks silent operational changes. Instead retain the schedule and request an Operations date review.
+- **Keep the B3 hold and offer a bypass:** rejected because it still makes BMS availability visible in and influential on VMMS schedule creation.
+- **Save first, then write B3/B4 asynchronously:** rejected because this retains a second VMMS-to-BMS write workflow and still depends on BMS accepting a hold.
+- **Let BMS block only after staff confirmation:** rejected because dispatch can assign the vehicle during review.
+- **Shared database, shared lock, or BMS callback into VMMS:** rejected because the systems own separate databases and this workflow needs no BMS write into VMMS.
+- **Single unversioned list:** rejected because BMS needs to distinguish newer schedule moves or cancellations from delayed duplicate reads.
 
 ## Security and scope
 
-Calls use a VMMS service token and the suite gateway. The BMS database is never read directly. BMS-provided trip data is display-only evidence; BMS alone changes its booking state. Missing shared-auth grants prevent live delivery and must be completed by the owning shared-service group.
+The feed is a BMS service-token read on the VMMS API through the suite gateway. It excludes costs, mechanic identities, checklist contents, booking/customer information, and credentials. VMMS does not change bookings or Job Orders. No shared-auth grants or BMS-owned source are changed by the VMMS implementation.

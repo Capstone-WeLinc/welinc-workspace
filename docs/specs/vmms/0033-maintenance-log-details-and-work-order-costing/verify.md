@@ -16,6 +16,9 @@ Steps derived from [index.md](index.md). Build/type checks are recorded below; b
 
 - [ ] Validate quantity, unit price, and labor boundaries, including invalid, blank, zero, and negative values.
 - [ ] Submit changed items with different quantities and prices; verify each extended line, parts subtotal, and total with labor are rounded to two decimals and persisted consistently.
+- [ ] Verify Mechanic progress cannot create or change part names, quantities, or prices, including a forged API payload; verify only the assigned Chief Mechanic can edit these fields during review.
+- [ ] Verify assigned Mechanics can still upload and remove checklist photos/attachments, and Chief inspection displays those attachments as review evidence.
+- [ ] Verify Chief Mechanic approval is blocked until every changed item has complete valid parts details and required photos, then persists server-calculated totals.
 - [ ] Verify server totals ignore/reject conflicting client aggregate totals.
 - [ ] Verify work-order update, submit, approval/rejection, and authorized maintenance-log edit preserve role, assignment, lock, and audit rules.
 - [ ] Inspect the seeded completed quantity-four example; verify the line and materials subtotal are ₱12,800, labor is ₱1,200, total is ₱14,000, and checklist execution/inspection results are populated.
@@ -32,7 +35,7 @@ Steps derived from [index.md](index.md). Build/type checks are recorded below; b
 
 ## Mobile
 
-- [ ] Verify VMMS mechanic work order entry labels the amount as unit price and shows quantity, unit price, extended line total, material subtotal, labor, and total.
+- [ ] Verify Mechanics retain the Photos flow but have no editable part name, quantity, or price fields; the assigned Chief Mechanic records those parts details during inspection and sees mechanic-uploaded photos, line totals, and the cost summary.
 - [ ] Verify submit validation and backend reconciliation on a work order with quantity greater than one.
 - [ ] Verify completed VMMS work order details and exported PDF use the same line totals and aggregate totals.
 - [ ] Confirm VRMS mobile screens and behavior are unchanged.

@@ -9,7 +9,7 @@ Decision history: [rationale.md](rationale.md). Verification: [verify.md](verify
 
 Close the identified Module 3 implementation gaps without changing the
 Operations-owned schedule-creation policy or the lifecycle in [Spec 0008](../0008-maintenance-status-lifecycle/index.md).
-Add an auditable reschedule and Admin-reviewed extension workflow, align
+Add an auditable reschedule and Operations-reviewed extension workflow, align
 schedule status colors, and make the relevant reference selectors searchable.
 
 ## Sources and decisions
@@ -23,11 +23,12 @@ schedule status colors, and make the relevant reference selectors searchable.
   - Assigned Mechanics may submit at most two extension requests per
     schedule while work is in progress. Every submitted request counts,
     including rejected requests; only one request may be pending at a time.
-  - Admin approves or rejects requests. The target due date changes only on
-    approval.
-  - A request date must be later than the current target due date. No
-    arbitrary maximum extension duration is imposed.
-  - A non-empty request reason and a non-empty Admin rejection reason are
+  - A Mechanic requests more time by submitting a reason only; the Mechanic
+    does not choose or propose the new due date.
+  - Operations chooses the new target due date when approving a request. The
+    selected date must be later than the current target due date. No arbitrary
+    maximum extension duration is imposed.
+  - A non-empty request reason and a non-empty reviewer rejection reason are
     required.
   - An `OVERDUE` schedule is eligible only when
     `workOrderProgress.overdueFromStatus` is `IN_PROGRESS`.
@@ -65,22 +66,22 @@ schedule status colors, and make the relevant reference selectors searchable.
 - Add an extension request only for the schedule's assigned Mechanic when
   status is `IN_PROGRESS`, or when status is `OVERDUE` with saved prior state
   `IN_PROGRESS`.
-- Require a trimmed request reason of 1–2000 characters and a proposed
-  target due date strictly later than the current target due date. Compare
-  date-only values; the proposal need not be later than today's date.
+- Require a trimmed request reason of 1 to 2000 characters. Mechanics do not submit a due date with the request.
 - Reject requests for closed schedules, schedules not assigned to the caller,
   schedules with a pending request, or schedules that already have two
   submitted requests.
-- Admin may approve or reject a pending request. Reject decisions require a
-  trimmed reason of 1–2000 characters. Persist requester and reviewer
-  identity, request/decision timestamps, reasons, and decision.
+- Operations may approve or reject a pending request. Approval requires a new
+  target due date strictly later than the schedule's current target due date;
+  compare date-only values. Rejection requires a trimmed reason of 1 to 2000
+  characters. Persist requester and reviewer identity, request/decision
+  timestamps, Operations' selected date, reasons, and decision.
 - Approval changes the target due date only. If an overdue schedule's
   approved target due date is today or later in Manila time, restore
   `IN_PROGRESS` and clear its saved overdue marker. If it remains before
   today, keep `OVERDUE` and preserve the marker.
 - Rejection and request creation do not change schedule dates or status.
 - Keep requests and decision events available in authorized schedule history.
-  Admin receives a pending-review list; no unrelated schedule is exposed.
+  Operations receives a pending-review list; no unrelated schedule is exposed.
 
 ### Status colors and searchable selectors
 
@@ -104,7 +105,7 @@ schedule status colors, and make the relevant reference selectors searchable.
 ## API, data, and security impact
 
 - Add authenticated VMMS routes for assigned Mechanic request creation and
-  authorized extension history, plus Admin pending-list and review actions.
+  authorized extension history, plus Operations-only pending-list and review actions.
   The Admin list is cursor-paginated in pages of 50.
 - Enforce assignment, role, request-count, pending-request, date, and reason
   rules in the backend, not only in clients.
@@ -128,7 +129,7 @@ schedule status colors, and make the relevant reference selectors searchable.
 4. The API rejects invalid dates, missing/invalid reasons, a third request,
    a second pending request, unassigned callers, and closed or ineligible
    schedules.
-5. Only Admin can review. Approval updates the target due date and records
+5. Only Operations can review. Approval updates the target due date and records
    decision and reschedule audits atomically; rejection requires a reason and
    changes neither the schedule date nor status.
 6. Overdue work is restored to `IN_PROGRESS` only when the approved date is
@@ -149,7 +150,7 @@ schedule status colors, and make the relevant reference selectors searchable.
 
 - `welinc-backend-vmms`: request/review API, validation, transaction-backed
   persistence, append-only audit, migration, and tests.
-- `welinc-web-vmms`: Admin review flow, searchable schedule selectors, and
+- `welinc-web-vmms`: Operations review flow, searchable schedule selectors, and
   consistent status colors/legend.
 - `welinc-mobile-vrms_vmms`: assigned Mechanic extension request/history and
   consistent status colors/legend, limited to VMMS screens.
