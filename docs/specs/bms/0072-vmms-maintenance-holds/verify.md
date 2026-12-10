@@ -16,3 +16,13 @@
 - [x] `lint`, `typecheck`, `vitest`, `vite build`
 - [x] Local browser (2026-12-09): calendar label, Customer Support clash message and bell, Job Order hidden
 - [ ] Assignment refusal seen on the Operations assign screen
+
+## Schedule feed and review (2026-12-11)
+- [x] Backend `lint:ci`, `typecheck`, `build`, `test`; web `lint`, `typecheck`, `test`, `build:prod`
+- [x] Unit tests: pending block, approve, reject keeps the block, move, cancel, old version, failed read, VMMS item mapping (`schedule-feed.spec.ts`)
+- [x] Local, test schedules: Operations refused a truck on a pending date (409, nothing saved)
+- [x] Local: Admin approved a schedule clashing with a booked trip; trip flagged, booking `Needs Reschedule`, Operations and Customer Support notified
+- [x] Local: Operations rejected a schedule; it stayed pending with the reason shown
+- [ ] Reading VMMS's real feed, with its pages (needs the grant)
+- [ ] Out-of-date warning on the Scheduling page
+- [ ] Customer email on approval
