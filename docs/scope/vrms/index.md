@@ -18,12 +18,12 @@ _These are recommendations to keep your build orderly, not requirements. Skip an
 | Epic | File | Status |
 |---|---|---|
 | Foundations | [foundations.md](foundations.md) | 8 existing, 7 done, 1 planned |
-| UI refresh | [ui-refresh.md](ui-refresh.md) | 5 done, 8 in-progress, 1 planned, 1 dropped |
-| Repair workflow | [repair-workflow.md](repair-workflow.md) | 13 done, 7 in-progress, 5 planned, 1 dropped |
-| Platform | [platform.md](platform.md) | 2 done, 5 in-progress, 3 planned, 3 dropped |
+| UI refresh | [ui-refresh.md](ui-refresh.md) | 5 done, 9 in-progress, 1 dropped |
+| Repair workflow | [repair-workflow.md](repair-workflow.md) | 14 done, 6 in-progress, 5 planned, 1 dropped |
+| Platform | [platform.md](platform.md) | 2 done, 7 in-progress, 1 planned, 3 dropped |
 | Outsourcing | [outsourcing.md](outsourcing.md) | 4 in-progress |
-| Operations | [operations.md](operations.md) | 1 done, 6 planned, 1 dropped |
-| Reports & AI | [reports-ai.md](reports-ai.md) | 4 planned |
+| Operations | [operations.md](operations.md) | 1 done, 2 in-progress, 4 planned, 1 dropped |
+| Reports & AI | [reports-ai.md](reports-ai.md) | 3 in-progress, 1 planned |
 
 ## At a glance
 
@@ -59,7 +59,7 @@ _These are recommendations to keep your build orderly, not requirements. Skip an
 | 15 | Known fixes | UI refresh | in-progress |
 | 50 | Portal on the design system | UI refresh | dropped |
 | 51 | Analytics page | UI refresh | in-progress |
-| 64 | Audit log page redesign | UI refresh | planned |
+| 64 | Audit log page redesign | UI refresh | in-progress |
 | 65 | Ticket detail redesign | UI refresh | in-progress |
 | 70 | Navigation redesign | UI refresh | done |
 | 73 | Error scenes | UI refresh | done |
@@ -108,7 +108,7 @@ _These are recommendations to keep your build orderly, not requirements. Skip an
 | 44 | Driver role | Slice 5 | planned |
 | 59 | Mechanic home garage | Slice 5 | in-progress |
 | 71 | Company profile settings | Slice 5 | planned |
-| 78 | Garages for everyone | Slice 5 | planned |
+| 78 | Garages for everyone | Slice 5 | in-progress |
 | 45 | Reports module with filters & export | Slice 6 | in-progress |
 | 46 | Ready made reports | Slice 6 | in-progress |
 | 47 | AI repair suggestions | Slice 6 | in-progress |

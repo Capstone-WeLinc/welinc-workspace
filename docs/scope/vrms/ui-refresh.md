@@ -33,12 +33,12 @@ spec [0047](../../specs/vrms/0047-dashboard-by-garage/index.md) (supersedes [000
 - Note (2026-11-23): picked in the S18 rounds (`Kpis13`, spec 0016 AC-14 and Follow-up): the KPI tiles become K15 `StatCard`s (caption, big mono number, a gold "Needs you" tag when hot, one context line, the whole card a link to the filtered list, no icon), and the dashboard gets a **period and garage filter** so no card says "last 7 days" (the period comes from the filter). S18's sweep restyles the tiles; the filter itself is this feature's work and still needs a ticket line for the PM. Retest after that settles.
 - [ ] Test it: `/test dashboard refresh` (deferred 2026-11-02: the UI may be redone, so tests wait until it settles)
 - Note (2026-12-10): spec [0047](../../specs/vrms/0047-dashboard-by-garage/index.md) supersedes 0002 and 0022: the three locked boards (Admin garages, Chief garage pulse, Mechanic my work) from one `GET /vrms/dashboard?garageId=` that builds only the sections your permissions allow, refreshed by the live ticket stream. The boxes above are the old build; the build below replaces it.
-- [ ] Build it: `/develop dashboard by garage` (spec 0047)
-  - [ ] Web boards on fixtures: response type, Admin garages, garage pulse with Team, Mechanic my work, loading, error per card, empty and one screen fit (AC-4, AC-6, AC-9, AC-14 to AC-23, AC-25)
-  - [ ] Backend endpoint: garage check, sections by key, parallel build with limits, shared `isLate`, the two settings (AC-1 to AC-4, AC-8, AC-10, AC-11, AC-24)
-  - [ ] Backend sections: pulse, chart, team, Need you kinds and reason order, my work, indexes, unit and db tests (AC-12, AC-13, AC-15 to AC-22)
-  - [ ] Web wiring: one call, live refresh and 60 s poll, AC-2 fallback, old components and `attention.ts` deleted, seed check of every Need you kind (AC-2, AC-5, AC-7)
-  - [ ] Phone build routine: each native build's APK as a GitHub release (AC-23)
+- [x] Build it: `/develop dashboard by garage` (spec 0047) (2026-12-11 check: merged, be #158, web #141)
+  - [x] Web boards on fixtures: response type, Admin garages, garage pulse with Team, Mechanic my work, loading, error per card, empty and one screen fit (AC-4, AC-6, AC-9, AC-14 to AC-23, AC-25) (shipped: be #158, web #141)
+  - [x] Backend endpoint: garage check, sections by key, parallel build with limits, shared `isLate`, the two settings (AC-1 to AC-4, AC-8, AC-10, AC-11, AC-24) (shipped: be #158, web #141)
+  - [x] Backend sections: pulse, chart, team, Need you kinds and reason order, my work, indexes, unit and db tests (AC-12, AC-13, AC-15 to AC-22) (shipped: be #158, web #141)
+  - [x] Web wiring: one call, live refresh and 60 s poll, AC-2 fallback, old components and `attention.ts` deleted, seed check of every Need you kind (AC-2, AC-5, AC-7) (shipped: be #158, web #141)
+  - [x] Phone build routine: each native build's APK as a GitHub release (AC-23) (shipped: mobile 2970131)
 - [ ] Verify it: `/check verify dashboard by garage`
 - [ ] Test it: `/test dashboard by garage`
 - [ ] Polish it (optional, ask first): `impeccable` · `web-design-guidelines` · `break-ui` (zero and huge counts, empty lists, long plates)
@@ -140,8 +140,8 @@ spec [0007](../../specs/vrms/0007-knowledge-base-fix-library/index.md) · spec [
   - [x] Migration, backfill and seed; components, Applies to truck models and pinned trucks, synonyms; search (AC-2 to AC-4, AC-8, AC-10 to AC-13, AC-21, AC-42, AC-43)
   - [x] Editor, drafts and versions; the publish permission (AC-18, AC-22, AC-25, AC-26, AC-39 to AC-41, AC-44)
   - [x] Repeat link, usage signals and the headline; To review and Needs review (AC-17, AC-20, AC-27 to AC-33, AC-38, AC-49)
-  - [ ] The known fix on the ticket and parts, after the ticket page board is locked (AC-23, AC-24, AC-34 to AC-37)
-  - [ ] Phone Known fixes screens (AC-45 to AC-47)
+  - [x] The known fix on the ticket and parts, after the ticket page board is locked (AC-23, AC-24, AC-34 to AC-37) (shipped: web 5200f07, 0da2abf)
+  - [x] Phone Known fixes screens (AC-45 to AC-47) (shipped: mobile #41)
   - [ ] Sweep: tests, lint, typecheck, build (AC-48)
 - [ ] Verify it: `/check verify known fixes redesign` (waits for lock in)
 - [ ] Test it: `/test known fixes redesign` (waits for lock in)
@@ -164,17 +164,17 @@ One screen: pick a number, and the pane explains it by trend, garage, issue type
 - Note (2026-12-08, `/architect`): spec 0043. The old tabs, charts, risk table and nine routes go. In house vs outsourced becomes a split in two charts. No migration. After the deploy, a suite admin turns on "See the Analytics page" for Chief Mechanic in the portal (the catalog sync doesn't change existing cells).
 spec [0043](../../specs/vrms/0043-analytics-refresh/index.md)
 - [x] Design it (spec): `/architect analytics refresh` (2026-12-08)
-- [ ] Build it: `/develop analytics refresh`
+- [x] Build it: `/develop analytics refresh` (2026-12-11 check: all milestones merged)
   - [x] Web: the page on a fixture, phone screens, chart colours (AC-1 to AC-4, AC-7 to AC-12, AC-17, AC-19, AC-20)
   - [x] Auth: `analytics.view` on by default for Chief Mechanic (AC-15)
   - [x] Backend: the new routes, the minimum setting, two report filters, seed check (AC-3, AC-5 to AC-9, AC-12, AC-14 to AC-16)
   - [x] Web: connect the routes, report links and filters, remove the old page (AC-8, AC-13 to AC-16, AC-18, AC-21)
-  - [ ] Backend: remove the nine old routes (AC-21)
+  - [x] Backend: remove the nine old routes (AC-21) (shipped: be #156)
 - [ ] Verify it: `/check verify analytics refresh` (waits for lock-in)
 - [ ] Test it: `/test analytics refresh` (waits for lock-in)
 - [ ] Polish it (optional, ask first): `impeccable` · `web-design-guidelines` · `break-ui` (extreme costs, empty charts, long garage names)
 
-### 64. Audit log page redesign · planned · Facade · from spec 0021
+### 64. Audit log page redesign · in-progress · Facade · from spec 0021
 You find the current Audit log page ugly, and want it redone. It should be redesigned on top of the trail from feature 24, not just restyled. No new page: it replaces `/audit-logs`.
 **Done when:** the page has a new layout you signed off on, its Change filter comes from the backend's own list (`GET /vrms/audit-log/choices`), the busy step tick and photo rows don't bury status and cost changes, and it reads well at 375px and 1280px in its empty, loading and error states.
 - Note (2026-11-04): build after feature 24 (spec 0021) ships its categories, filters and catalog. Decide the design source in the spec. Consider sharing the event renderer with feature 32 (the per ticket timeline).
@@ -186,11 +186,11 @@ spec [0045](../../specs/vrms/0045-audit-log-redesign/index.md) · code in `welin
 - Note (2026-12-08): spec 0045 decided it on board AuditLog-R2: one table with a docked panel, runs of ticks and photos folded into one row, filters in the address, CSV export, and Deliveries in the same look.
 - Note (2026-12-10): spec 0045 accepted on board AuditLog-R3-A: the page follows the top bar garage picker (no Garage filter of its own), a Chief sees only their garage and no Deliveries tab, moved tickets and garage changes get their own rows and a panel note, and the December style. New AC-26 to AC-29.
 - [x] Design it (spec): `/architect audit log page redesign`
-- [ ] Build it: `/develop audit log page redesign`
-  - [ ] Web: the page on a fixture (AC-1 to AC-14, AC-18 to AC-23)
-  - [ ] Backend: index migration, new routes, export, deliveries (AC-2, AC-3 to AC-9, AC-12 to AC-19, AC-24)
-  - [ ] Web: connect the routes, remove the old parts (AC-2, AC-15 to AC-17, AC-20, AC-21, AC-25)
-  - [ ] Backend: remove the three old routes (AC-25)
+- [x] Build it: `/develop audit log page redesign` (2026-12-11 check: all milestones merged)
+  - [x] Web: the page on a fixture (AC-1 to AC-14, AC-18 to AC-23) (shipped: web #143, #145)
+  - [x] Backend: index migration, new routes, export, deliveries (AC-2, AC-3 to AC-9, AC-12 to AC-19, AC-24) (shipped: be #159)
+  - [x] Web: connect the routes, remove the old parts (AC-2, AC-15 to AC-17, AC-20, AC-21, AC-25) (shipped: web #143, #145)
+  - [x] Backend: remove the three old routes (AC-25) (shipped: be #160)
 - [ ] Verify it: `/check verify audit log page redesign` (waits for lock-in)
 - [ ] Test it: `/test audit log page redesign` (waits for lock-in)
 - [ ] Polish it (optional, ask first): `impeccable` · `web-design-guidelines` · `break-ui` (long actor names, many step ticks, long remarks, empty filters)
