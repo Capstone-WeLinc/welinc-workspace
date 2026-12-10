@@ -26,11 +26,11 @@ Flow A's VMMS fleet reads and outbound availability/fleet-change events are impl
 **Flow B, versioned maintenance-schedule feed (proposed):**
 
 - [ ] **Expose a VMMS read-only feed** with schedule snapshots, a per-schedule version, pagination, and cancelled/completed/deleted states. VMMS source changes are present locally; verification remains pending (VMMS spec 0045).
-- [ ] **Read every feed page from BMS** with a service token for audience VMMS and scope maintenance.schedule.read; store and apply the newest version per VMMS schedule. Shared-auth grant and BMS consumer are pending.
-- [ ] **Block dispatch provisionally when a schedule is ingested, before BMS review.** A pending or rejected review must not leave the truck assignable or alter the VMMS schedule.
-- [ ] **On BMS confirmation,** retain the local block, flag affected Bookings for rescheduling, set related Job Orders pending with the maintenance work order as the reason, and notify Operations and Customer Support.
-- [ ] **On a newer inactive or moved VMMS version,** reconcile or release the BMS local block and leave booking resolution to BMS staff.
-- [ ] **When feed sync is stale or unavailable,** retain known blocks, show the stale-feed state, and reconcile before accepting assignments for affected vehicles.
+- [x] **Read every feed page from BMS** with a service token for audience VMMS and scope maintenance.schedule.read; store and apply the newest version per VMMS schedule. The BMS reader is built, switched off, and waits for the shared-auth grant (BMS spec 0072).
+- [x] **Block dispatch provisionally when a schedule is ingested, before BMS review.** A pending or rejected review must not leave the truck assignable or alter the VMMS schedule. BMS source built, switched off, not yet run against the real feed (BMS spec 0072).
+- [x] **On BMS confirmation,** retain the local block, flag affected Bookings for rescheduling, set related Job Orders pending with the maintenance work order as the reason, and notify Operations and Customer Support. BMS source built, switched off, not yet run against the real feed (BMS spec 0072).
+- [x] **On a newer inactive or moved VMMS version,** reconcile or release the BMS local block and leave booking resolution to BMS staff. BMS source built, switched off, not yet run against the real feed (BMS spec 0072).
+- [ ] **When feed sync is stale or unavailable,** retain known blocks, show the stale-feed state, and reconcile before accepting assignments for affected vehicles. BMS keeps known blocks and warns on Scheduling after 5 minutes without a read; it does not stop assignment (open question 2).
 - [ ] **Flow A joint runtime acceptance:** re-run the end-to-end scenarios below after the current VMMS sender fixes. VMMS source and focused unit evidence are complete; this post-fix runtime check is not.
 - [ ] **Flow B joint runtime acceptance:** complete feed pagination, BMS review, provisional blocking, stale-feed, and dispatch-race scenarios after VMMS, BMS, gateway, and shared-auth changes are ready.
 
@@ -120,7 +120,7 @@ VMMS senders A2 and A3 retry transient failures from 30 seconds up to one hour, 
 | A1 | BMS to VMMS | GET /vmms/fleet/vehicles, /vehicles/:id, /garages | fleet.read | yes, both |
 | A2 | VMMS to BMS | POST /bms/integrations/vmms/vehicle-availability | fleet.availability.write | BMS yes; grant yes; VMMS sender implemented and focused-unit-tested; post-fix joint runtime pending |
 | A3 | VMMS to BMS | POST /bms/integrations/vmms/fleet-changes | fleet.change.write | yes, both; grant yes |
-| B7 | BMS to VMMS | GET /vmms/integrations/bms/maintenance-schedules?cursor=...&limit=... | maintenance.schedule.read | VMMS source added; verification, grant, and BMS consumer pending |
+| B7 | BMS to VMMS | GET /vmms/integrations/bms/maintenance-schedules?cursor=...&limit=... | maintenance.schedule.read | VMMS source added; BMS reader built, switched off; verification and grant pending |
 
 Route A1 is called on the internal network at VMMS_INTERNAL_URL (fleet-api.md). Other routes go through the suite gateway.
 ## Flow A: fleet list and availability (VMMS > BMS)
@@ -155,7 +155,7 @@ BMS reads the one truck fresh at every assignment and refuses for the first reas
 | VMMS doesn't answer in 3 s, or answers 5xx | 503 `FLEET_UNAVAILABLE` | "VMMS is offline. Try again in a moment." |
 | Deleted, deactivated or unknown truck (VMMS answers 404) | 409 `VEHICLE_UNAVAILABLE`, as built ([`vmms-fleet.provider.ts`](../../welinc-backend-bms/bms-dispatch-service/src/fleet/vmms-fleet.provider.ts)) | Specific deactivated/deleted reason when the A3 event was recorded; otherwise "Vehicle is no longer available in VMMS." |
 | Status isn't Available | 409 `VEHICLE_UNAVAILABLE` | "This truck is Under Repair" (or Under Maintenance) |
-| Maintenance date has a provisional local block from an ingested VMMS schedule | 409 VEHICLE_MAINTENANCE_BLOCKED | Maintenance is scheduled on this date (VMMS work order ...) |
+| Maintenance date has a provisional local block from an ingested VMMS schedule | 409 `VEHICLE_MAINTENANCE_PENDING` | "Maintenance on this date (VMMS WO-…) is waiting for review." |
 | Maintenance date has a confirmed local block | 409 `VEHICLE_MAINTENANCE_BLOCKED` | Maintenance scheduled on this date (VMMS work order ...). |
 | Truck already taken on that date | dispatch's existing answer | unchanged |
 
@@ -244,15 +244,16 @@ VMMS retains cancelled, completed, and deleted schedule rows in the feed as inac
 **Timing and dispatch safety:** BMS must apply each active snapshot as a provisional local block before its assignment path can allocate that vehicle/date. BMS's feed consumer must run continuously and show its last successful reconciliation time. A feed outage never blocks VMMS schedule saving; BMS retains known blocks and follows its stale-feed assignment policy until it has reconciled again.
 ## Open questions
 
-1. BMS owners must approve and implement the proposed B7 feed consumer in BMS spec 0072 before the new Flow B can be released.
-2. BMS owners and VMMS must agree the feed polling/freshness target and the precise assignment behavior while the feed is stale.
+1. The BMS reader for B7 is built (BMS spec 0072) and switched off until the grant and the VMMS feed are verified.
+2. BMS owners and VMMS must agree the feed polling/freshness target and the precise assignment behavior while the feed is stale. BMS proposes: read every minute, warn after 5 minutes, keep known blocks and allow assignment.
 3. Shared auth must approve and deploy maintenance.schedule.read for client bms on audience VMMS.
 4. Joint acceptance must verify page traversal, version deduplication, provisional blocks before review, and the schedule-save/dispatch race.
+5. Whether a job lasting several days should block every day. BMS blocks `serviceDate` only.
 
 Settled:
 
 - **The offline list** (agreed 2026-11-27): when VMMS is down, the list shows the last copy with "VMMS offline, last updated ...", and assignment keeps reading fresh and refusing with 503 FLEET_UNAVAILABLE. Showing an old copy is fine; acting on one isn't. See fleet-api.md.
 - **Flow B ownership and authority:** VMMS writes its own schedule without calling BMS. BMS reads the versioned feed and owns local dispatch blocks and booking handling. A BMS decision never writes back to or rejects the VMMS schedule.
 - **Flow B privacy:** only schedule identifiers, work-order number, vehicle identity, planned service date, status, deletion state, version, and update time are shared. No cost, mechanic, checklist, or booking/customer fields.
-- **Legacy contract:** B1-B6 preview/hold/confirm/cancel is superseded for the VMMS schedule workflow. Existing BMS spec 0072 remains BMS-owned and must be updated by BMS owners.
+- **Legacy contract:** B1-B6 preview/hold/confirm/cancel is superseded for the VMMS schedule workflow. BMS spec 0072 describes the BMS side.
 - **Flow B scopes:** the earlier vmms-to-BMS schedule.read and maintenance.write grants are superseded. The proposed grant is maintenance.schedule.read for client bms on audience VMMS and remains pending shared-auth approval.
