@@ -122,17 +122,18 @@ The phone app gets the same features after the mock defense. The old per ticket 
 - **AC-14**: The suggestions read can fail, and so can a provider. Either way the ticket page, phone screen and every action still work; the AI part is just absent and the word matches stay.
 
 *Typing hints, already open and repeat repair*
-- **AC-15**: While someone types an issue description (a pause of about 0.7 seconds and at least 12 characters), up to 3 known fixes at or above `ai.similar_floor` show under the box: "Looks like: Brake pad replacement, 86%".
+- **AC-15**: While someone types an issue description (a pause of about 0.7 seconds and at least 12 characters), up to 3 known fixes at or above `ai.similar_floor` show under the box: "Looks like: Brake pad replacement, 86%" (on the new ticket form they show in step 2's side panel as the "AI suggestions" card, "86% match"; spec 0048 AC-8).
   - Picking one does exactly what picking from the common issue picker does (spec 0007 AC-25).
+  - On the new ticket form it does what a suggested guide's Use does (spec 0048 AC-6): it sets the guide, system and hours, fills no description and changes no priority.
   - Where: the new ticket form, the add and edit issue dialog, and accepting a VMMS referral into the truck's open ticket.
-  - With the provider unusable the same call answers by words (`meaning: false`): known fixes from spec 0044's `/search` in typed mode, at most 3, with no percentage.
+  - With the provider unusable the same call answers by words (`meaning: false`): known fixes from spec 0044's `/search` in typed mode, at most 3, with no percentage. The new ticket form shows no hint card then: its suggested guides already match by words.
   - The form sends what it showed for each issue in spec 0044's offer shape: `offers[{ entryId, rank, source: AI, surface: AI_TYPING }]` (3 at most; `source: WORD_SEARCH` when the hint came by words), inside the create ticket, add issue, edit issue and referral accept bodies. On save the backend writes them through spec 0044's offer service (one row per issue and fix, AC-38's rules).
 - **AC-16**: The same hint call warns, never blocking the save:
   - **Unsaved form:** "Already listed: issue 1" when two issues on it match at or above `ai.repeat_match`.
   - **Existing ticket:** "Already open: <repair number>, issue 2" when the typed issue matches an open issue on that ticket.
   - **Recent repeat:** "Repeat repair: same fix closed N days ago" with a link, when it matches an issue on a ticket of the same truck closed within `tickets.repeat_repair_days`.
 
-  Only tickets the caller can read are named. The words "duplicate" and "comeback" never appear in the UI.
+  Only tickets the caller can read are named. The word "duplicate" never appears in the UI. "Comeback" may (2026-12-11, product owner): the comeback card (spec 0036, spec 0048 AC-8) and the hint line in the edit and referral dialogs use it.
 - **AC-17**: The repeat link (`repair_issues.repeat_of_issue_id`, `repeat_match`), its window `tickets.repeat_repair_days`, its word matcher in the save path, its backfill and its badge are **spec 0044's** (AC-49), built first and working with AI off. This spec adds only the **match by meaning**, as a step of the SUGGEST job, which also runs for Closed tickets:
   - Candidates are spec 0044's (same vehicle, ticket closed within the window before this issue was created, never the same ticket), compared by meaning with the same embed model.
   - The closest candidate at or above `ai.repeat_match` (ties: the most recently closed) **replaces** the link, with `repeat_match` set to its score.
