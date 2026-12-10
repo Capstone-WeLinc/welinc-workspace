@@ -542,10 +542,11 @@ Roles stay editable, but none can go past its level: the Admin role is locked, C
 **Done when:** the server refuses any change above a role's ceiling, the portal shows blocked cells as text, the Admin role has no switches, copying a role leaves Admin only keys off, and the first sync turns off cells already too high with a History line each.
 - Spec: [0024](../../specs/_root/0024-role-ceilings.md) (changes 0018's custom role powers and AC-30)
 - [x] Design it (spec): `/architect role ceilings` (2026-12-10, cross checked)
-- [ ] Build it: `/develop role ceilings`
-  - [ ] welinc-auth catalog, migration and the ceiling rule (AC-1 to AC-3, AC-11)
-  - [ ] welinc-auth sync turn offs, save check, copy and Roles page fields (AC-4 to AC-7, AC-10)
-  - [ ] Portal blocked cells, Admin page, Reset and copy note (AC-8, AC-9)
+- [x] Build it: `/develop role ceilings`
+  - [x] welinc-auth catalog, migration and the ceiling rule (AC-1 to AC-3, AC-11)
+  - [x] welinc-auth sync turn offs, save check, copy and Roles page fields (AC-4 to AC-7, AC-10)
+  - [x] Portal blocked cells, Admin page, Reset and copy note (AC-8, AC-9)
+- Note (2026-12-10): built and merged: welinc-auth [#109](https://github.com/Capstone-WeLinc/welinc-auth/pull/109), portal [#70](https://github.com/Capstone-WeLinc/welinc-web-portal/pull/70); contract 0001 version 8.4 and a spec 0018 note. welinc-auth keeps its `docs/openapi.json` current (it feeds the contract route check); the VRMS backend's API docs stay frozen.
 - [ ] Verify it: `/check verify role ceilings`
 - [ ] Test it: `/test role ceilings`
 
