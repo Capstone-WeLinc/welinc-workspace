@@ -110,6 +110,7 @@ What it needs and what to know:
 - `auth-seed-staging` and `vrms-seed-staging` use the owner database role, since both seeds switch append only triggers off for their own rows. `vrms-seed-staging` has its own identity with Storage Blob Data Contributor on `vrms-attachments` and Storage Blob Delegator on the account, for the seed photos. A narrower role later means deleting the old assignment by hand (Bicep never removes one).
 - The fleet link calls VMMS through the gateway with VRMS's service token. While VMMS binds `/vmms/fleet/*` to the `bms` client only, step 3 fails with 403 (`docs/integration/demo-data.md`, first item).
 - The reseed wipes all VRMS demo data on staging, including tickets QA made by hand. welinc-auth keeps every real person and real action (its seed replaces only its own seed id space).
+- Booking, dispatch and completion run `npm run seed:reset`, which empties their data first (BMS spec 0078); the jobs go back to `npm run seed` afterwards.
 - BMS runs `npm run seed` per service only, never its internal demo steps; staging BMS gets bookings once BMS makes that its supported demo seed.
 - Rollback: run the reseed again (the same day gives the same story), or point a seed job at an earlier commit's seed image by hand.
 

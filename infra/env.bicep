@@ -622,9 +622,13 @@ module groupJob 'modules/job.bicep' = [for j in allGroupJobs: {
       seedAllow,
       (j.?seed ?? false) ? seedNode : {},
       // The BMS demo seeds read the real fleet from VMMS (scripts/demo-common.mjs); only dispatch's
-      // app has this address, so every BMS seed job gets it (VRMS spec 0032, 2026-12-01)
+      // app has this address, so every BMS seed job gets it (VRMS spec 0032, 2026-12-01). The gateway
+      // is for dispatch's seed, which reads VRMS's open repairs (BMS spec 0078).
       (j.?seed ?? false) && j.group == 'bms'
-        ? { VMMS_INTERNAL_URL: groupUpstream('vmms', 'vmms-backend', enabledGroups, nameSuffix, internal) }
+        ? {
+            VMMS_INTERNAL_URL: groupUpstream('vmms', 'vmms-backend', enabledGroups, nameSuffix, internal)
+            SUITE_GATEWAY_INTERNAL_URL: gatewayInternal
+          }
         : {}
     )
     secretSettings: union(
