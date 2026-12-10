@@ -2,7 +2,7 @@
 
 **Date**: 2026-11-04
 **Updated**: 2026-11-05 (design review: the `/mechanics` page is replaced by a Team section on a reworked Chief dashboard; second pass the same day: a verification summary on top, a Team roster with workload bars and a Busy and Free switch)
-**Status**: Accepted
+**Status**: Superseded by [0047](../0047-dashboard-by-garage/index.md)
 
 ## Summary
 

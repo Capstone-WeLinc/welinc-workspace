@@ -1,0 +1,51 @@
+@startuml 4.5.1e-reports-lists
+!include _style.iuml
+title VRMS entity relationship diagram: Reports and managed lists
+hide circle
+hide empty members
+skinparam linetype ortho
+skinparam class {
+  AttributeFontSize 10
+}
+entity "saved_reports" as saved_reports {
+  * <<PK>> id : uuid
+  --
+  * owner_user_id : uuid
+  * owner_name : varchar(100)
+  * report_key : varchar(40)
+  * name : varchar(80)
+}
+entity "report_subscriptions" as report_subscriptions {
+  * <<PK>> id : uuid
+  --
+  saved_report_id : uuid <<FK>>
+  * user_id : uuid
+  * report_key : varchar(40)
+  filters : jsonb
+  * frequency : ReportFrequency
+}
+entity "report_favorites" as report_favorites {
+  * <<PK>> user_id : uuid
+  * <<PK>> report_key : varchar(40)
+  --
+
+}
+entity "lookup_values" as lookup_values {
+  * <<PK>> id : uuid
+  --
+  * list : varchar(40)
+  * name : varchar(100)
+  * name_key : varchar(100)
+  * is_active : boolean
+}
+entity "lookup_value_changes" as lookup_value_changes {
+  * <<PK>> id : uuid
+  --
+  * lookup_value_id : uuid <<FK>>
+  * action : varchar(12)
+  before : jsonb
+  after : jsonb
+}
+lookup_values ||--o{ lookup_value_changes
+saved_reports |o--o{ report_subscriptions
+@enduml

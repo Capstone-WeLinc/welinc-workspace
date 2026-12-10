@@ -1,0 +1,95 @@
+@startuml 4.5.1c-ai
+!include _style.iuml
+title VRMS entity relationship diagram: AI suggestions
+hide circle
+hide empty members
+skinparam linetype ortho
+skinparam class {
+  AttributeFontSize 10
+}
+entity "knowledge_entry_embeddings" as knowledge_entry_embeddings {
+  * <<PK>> entry_id : uuid <<FK>>
+  --
+  * embedding : vector(768)
+  * model : varchar(60)
+  * text_hash : char(64)
+}
+entity "issue_embeddings" as issue_embeddings {
+  * <<PK>> issue_id : uuid <<FK>>
+  --
+  * embedding : vector(768)
+  * model : varchar(60)
+  * text_hash : char(64)
+}
+entity "ai_jobs" as ai_jobs {
+  * <<PK>> id : uuid
+  --
+  * repair_ticket_id : uuid <<FK>>
+  * kind : AiJobKind
+  * status : AiJobStatus
+  * manual : boolean
+  * attempts : integer
+}
+entity "ai_issue_suggestions" as ai_issue_suggestions {
+  * <<PK>> id : uuid
+  --
+  * repair_issue_id : uuid <<FK>>
+  * repair_ticket_id : uuid <<FK>>
+  knowledge_entry_id : uuid <<FK>>
+  * kind : AiSuggestionKind
+  base_entry_version : integer
+  match_score : double precision
+  match_by : AiMatchBy
+}
+entity "ai_flags" as ai_flags {
+  * <<PK>> id : uuid
+  --
+  * suggestion_id : uuid <<FK>>
+  * user_id : uuid
+  * user_name : varchar(100)
+  * reason : FixFeedbackReason
+  note : varchar(300)
+}
+entity "ai_drafts" as ai_drafts {
+  * <<PK>> id : uuid
+  --
+  * knowledge_entry_id : uuid <<FK>>
+  * source_issue_ids : uuid[]
+  * total_with_notes : integer
+  * step_sources : jsonb
+  * model : varchar(60)
+}
+entity "ai_calls" as ai_calls {
+  * <<PK>> id : uuid
+  --
+  * feature : AiCallFeature
+  * trigger : AiTrigger
+  user_id : uuid
+  * model : varchar(60)
+}
+entity "ai_provider_state" as ai_provider_state {
+  * <<PK>> id : smallint
+  --
+  * consecutive_failures : integer
+  paused_until : timestamptz(6)
+  trial_until : timestamptz(6)
+  last_failure_at : timestamptz(6)
+}
+entity "repair_issues" as repair_issues #EEEEEE {
+  * <<PK>> id : uuid
+}
+entity "repair_tickets" as repair_tickets #EEEEEE {
+  * <<PK>> id : uuid
+}
+entity "knowledge_entries" as knowledge_entries #EEEEEE {
+  * <<PK>> id : uuid
+}
+repair_issues ||--o| issue_embeddings
+repair_tickets ||--o{ ai_jobs
+repair_issues ||--o{ ai_issue_suggestions
+repair_tickets ||--o{ ai_issue_suggestions
+knowledge_entries |o--o{ ai_issue_suggestions
+knowledge_entries ||--o| knowledge_entry_embeddings
+knowledge_entries ||--o| ai_drafts
+ai_issue_suggestions ||--o{ ai_flags
+@enduml

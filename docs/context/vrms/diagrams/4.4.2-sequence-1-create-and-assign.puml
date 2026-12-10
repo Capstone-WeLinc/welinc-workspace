@@ -9,21 +9,24 @@ actor "Chief Mechanic" as Chief
 participant "VRMS web app" as Web
 participant "VRMS backend" as BE
 database "VRMS database" as DB
-participant "WeLinc sign in\nservice" as Auth
+participant "VMMS" as VMMS
+participant "BMS" as BMS
 
 Admin -> Web : open the new repair form
 Web -> BE : load garages, trucks, drivers,\nmechanics and known fixes
 BE --> Web : form choices
 Admin -> Web : enter truck, driver, odometer,\npriority and issues, pick mechanics
 Web -> BE : create the ticket
-BE -> Auth : check the session is still signed in
-BE -> BE : check the Admin may create tickets
-BE -> DB : lock the truck and make sure\nit has no other open ticket
-BE -> DB : save the ticket, issues, checklist steps\nand mechanics, mark the truck under repair,\nwrite the audit entry
+BE -> BE : check the token, the session,\nthe permission and the garage
+BE -> VMMS : read the truck's latest record
+BE -> DB : lock the truck; refuse if it has an open\nticket or a retirement request waiting
+BE -> DB : save the ticket, issues, checklist steps,\nmechanics, due date and audit entry;\nqueue the repair messages in the outbox
 BE --> Web : new repair number
 Web --> Admin : show the ticket
+note over BE, BMS : the outbox worker sends OPENED to VMMS and\nthe repair dates to BMS (sequence 5)
 Chief -> Web : change the assigned mechanics
 Web -> BE : save the mechanic list
-BE -> DB : update assignments and status,\nwrite the audit entry
+BE -> DB : update assignments and status,\nwrite the audit entry, queue messages
 BE --> Web : updated ticket
+BE -> BE : notify the assigned mechanics\n(bell, email, phone)
 @enduml

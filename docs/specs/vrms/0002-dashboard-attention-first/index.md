@@ -1,7 +1,7 @@
 # 0002. Attention first dashboard for web-vrms
 
 **Date**: 2026-10-22
-**Status**: In Progress
+**Status**: Superseded by [0047](../0047-dashboard-by-garage/index.md)
 **Updated**: 2026-11-11 (staleness sweep). Status and field names follow spec 0010 (`PENDING` is `ASSIGNED`, `COMPLETED` is `CLOSED`, `targetDueDate` is `dueAt`, `completedAt` is `closedAt`). The view is chosen by permission keys, never the role name (spec 0011 AC-14, spec 0015 AC-11). Needs attention gained a "no mechanic" tier between overdue and waiting, with the empty text "No overdue tickets, none without a mechanic, and nothing waiting for sign off." (spec 0011 AC-34, spec 0019 AC-13). The Chief view is replaced by spec 0022.
 
 Decision history (context, options, rationale): [rationale.md](rationale.md). Verify steps: [verify.md](verify.md).

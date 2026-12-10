@@ -1,0 +1,205 @@
+@startuml 4.5.2b-knowledge
+!include _style.iuml
+title VRMS physical schema (PostgreSQL 16): Knowledge base
+hide circle
+hide empty members
+skinparam linetype ortho
+skinparam class {
+  AttributeFontSize 10
+}
+entity "knowledge_entries" as knowledge_entries {
+  * <<PK>> id : uuid
+  --
+  * name : varchar(100)
+  * name_key : varchar(100)
+  * category_id : uuid <<FK>>
+  * status : KnowledgeEntryStatus
+  * symptoms : text
+  description_template : text
+  * suggested_priority : RepairPriority
+  estimated_hours : decimal(5,2)
+  safety_notes : text
+  * created_by_email : varchar(255)
+  * updated_by_email : varchar(255)
+  * created_at : timestamptz(6)
+  * updated_at : timestamptz(6)
+  component_id : uuid <<FK>>
+  version : integer
+  review_by : timestamptz(6)
+  last_reviewed_at : timestamptz(6)
+  search_vector : tsvector
+}
+entity "knowledge_entry_steps" as knowledge_entry_steps {
+  * <<PK>> id : uuid
+  --
+  * entry_id : uuid <<FK>>
+  * position : integer
+  * text : varchar(300)
+}
+entity "knowledge_entry_parts" as knowledge_entry_parts {
+  * <<PK>> id : uuid
+  --
+  * entry_id : uuid <<FK>>
+  * position : integer
+  * name : varchar(100)
+  * quantity : integer
+  part_number : varchar(60)
+  estimated_unit_cost : decimal(10,2)
+}
+entity "knowledge_components" as knowledge_components {
+  * <<PK>> id : uuid
+  --
+  * category_id : uuid <<FK>>
+  * name : varchar(50)
+  * name_key : varchar(50)
+  * is_active : boolean
+  * sort_order : integer
+  * created_at : timestamptz(6)
+  * updated_at : timestamptz(6)
+}
+entity "knowledge_entry_truck_models" as knowledge_entry_truck_models {
+  * <<PK>> entry_id : uuid <<FK>>
+  * <<PK>> make_key : varchar(100)
+  * <<PK>> model_key : varchar(100)
+  --
+  * label : varchar(201)
+}
+entity "knowledge_entry_trucks" as knowledge_entry_trucks {
+  * <<PK>> entry_id : uuid <<FK>>
+  * <<PK>> vehicle_id : uuid <<FK>>
+  --
+
+}
+entity "knowledge_entry_versions" as knowledge_entry_versions {
+  * <<PK>> id : uuid
+  --
+  * entry_id : uuid <<FK>>
+  * number : integer
+  * content : jsonb
+  note : varchar(300)
+  published_by_id : uuid
+  published_by_name : varchar(100)
+  * published_by_email : varchar(255)
+  * published_at : timestamptz(3)
+}
+entity "knowledge_entry_drafts" as knowledge_entry_drafts {
+  * <<PK>> entry_id : uuid <<FK>>
+  --
+  * base_version : integer
+  * content : jsonb
+  highlight_step : integer
+  author_id : uuid
+  updated_by_name : varchar(100)
+  * updated_by_email : varchar(255)
+  * created_at : timestamptz(3)
+  * updated_at : timestamptz(3)
+}
+entity "knowledge_entry_changes" as knowledge_entry_changes {
+  * <<PK>> id : uuid
+  --
+  entry_id : uuid <<FK>>
+  category_id : uuid <<FK>>
+  actor_user_id : uuid
+  actor_name : varchar(100)
+  actor_email : varchar(255)
+  actor_role : varchar(30)
+  * action : varchar(50)
+  * changes : jsonb
+  note : text
+  * created_at : timestamptz(3)
+}
+entity "knowledge_suggestions" as knowledge_suggestions {
+  * <<PK>> id : uuid
+  --
+  * kind : SuggestionKind
+  * status : SuggestionStatus
+  entry_id : uuid <<FK>>
+  repair_issue_id : uuid <<FK>>
+  * body : text
+  * created_by_email : varchar(255)
+  resolved_by_email : varchar(255)
+  resolved_at : timestamptz(6)
+  * created_at : timestamptz(6)
+}
+entity "knowledge_offers" as knowledge_offers {
+  * <<PK>> id : uuid
+  --
+  * repair_issue_id : uuid <<FK>>
+  * entry_id : uuid <<FK>>
+  entry_version : integer
+  * source : OfferSource
+  * surface : OfferSurface
+  * rank : integer
+  * outcome : OfferOutcome
+  shown_by_id : uuid
+  * shown_at : timestamptz(3)
+  resolved_at : timestamptz(3)
+}
+entity "knowledge_feedback" as knowledge_feedback {
+  * <<PK>> id : uuid
+  --
+  * entry_id : uuid <<FK>>
+  * entry_version : integer
+  repair_issue_id : uuid <<FK>>
+  * kind : FeedbackKind
+  * reason : FixFeedbackReason
+  note : varchar(300)
+  * created_by_id : uuid
+  created_by_name : varchar(100)
+  * created_by_email : varchar(255)
+  * created_at : timestamptz(3)
+  handled_at : timestamptz(3)
+  handled_by_id : uuid
+  handled_by_name : varchar(100)
+  handled_note : varchar(300)
+}
+entity "knowledge_ticket_change_decisions" as knowledge_ticket_change_decisions {
+  * <<PK>> id : uuid
+  --
+  * entry_id : uuid <<FK>>
+  * text_key : char(64)
+  * kind : varchar(10)
+  * label : varchar(400)
+  * decision : TicketChangeDecision
+  decided_by_name : varchar(100)
+  * decided_by_email : varchar(255)
+  * decided_at : timestamptz(3)
+}
+entity "knowledge_synonym_groups" as knowledge_synonym_groups {
+  * <<PK>> id : uuid
+  --
+  * words : text[]
+  * created_by_email : varchar(255)
+  * updated_by_email : varchar(255)
+  * created_at : timestamptz(6)
+  * updated_at : timestamptz(6)
+}
+entity "issue_categories" as issue_categories #EEEEEE {
+  * <<PK>> id : uuid
+}
+entity "repair_issues" as repair_issues #EEEEEE {
+  * <<PK>> id : uuid
+}
+entity "vehicles" as vehicles #EEEEEE {
+  * <<PK>> id : uuid
+}
+issue_categories ||--o{ knowledge_entries
+knowledge_components |o--o{ knowledge_entries
+knowledge_entries ||--o{ knowledge_entry_steps
+knowledge_entries ||--o{ knowledge_entry_parts
+knowledge_entries |o--o{ knowledge_suggestions
+repair_issues |o--o{ knowledge_suggestions
+knowledge_entries |o--o{ knowledge_entry_changes
+issue_categories |o--o{ knowledge_entry_changes
+issue_categories ||--o{ knowledge_components
+knowledge_entries ||--o{ knowledge_entry_truck_models
+knowledge_entries ||--o{ knowledge_entry_trucks
+vehicles ||--o{ knowledge_entry_trucks
+knowledge_entries ||--o{ knowledge_entry_versions
+knowledge_entries ||--o| knowledge_entry_drafts
+repair_issues ||--o{ knowledge_offers
+knowledge_entries ||--o{ knowledge_offers
+knowledge_entries ||--o{ knowledge_feedback
+repair_issues |o--o{ knowledge_feedback
+knowledge_entries ||--o{ knowledge_ticket_change_decisions
+@enduml

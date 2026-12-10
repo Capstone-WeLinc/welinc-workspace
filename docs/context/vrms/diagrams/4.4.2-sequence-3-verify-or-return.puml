@@ -13,14 +13,20 @@ participant "File storage\n(Azure Blob)" as Blob
 Chief -> Web : open the ticket
 Web -> BE : get the ticket and its photos
 BE -> Blob : sign short lived links\nfor each photo
-BE --> Web : ticket, allowed actions\nand photo links
+BE --> Web : ticket, allowed actions, things\nto look at and photo links
 Web -> Blob : show the photos
+Chief -> Web : mark each issue Good or Not fixed
+Web -> BE : save the reviews
 alt the work is done
   Chief -> Web : press Verify and close
-  Web -> BE : close the ticket
-  BE -> BE : check the Chief is not\nassigned to this ticket
+  Web -> BE : close the ticket (outcome repaired\nor beyond repair, closing odometer)
+  BE -> BE : check the Chief is not assigned\nand no issue is Not fixed
   BE -> DB : mark it closed with who verified it,\nwrite the audit entry
-  BE -> DB : return the truck to its\nearlier status
+  alt repaired
+    BE -> DB : queue COMPLETED for VMMS and\n"repair finished" for BMS
+  else beyond repair
+    BE -> DB : save a retirement request and\nqueue it for VMMS
+  end
   BE --> Web : closed ticket
 else more work is needed
   Chief -> Web : press Return to mechanic,\nwrite remarks

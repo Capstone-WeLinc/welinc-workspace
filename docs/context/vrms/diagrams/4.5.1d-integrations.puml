@@ -1,0 +1,137 @@
+@startuml 4.5.1d-integrations
+!include _style.iuml
+title VRMS entity relationship diagram: Integrations and notifications
+hide circle
+hide empty members
+skinparam linetype ortho
+skinparam class {
+  AttributeFontSize 10
+}
+entity "referrals" as referrals {
+  * <<PK>> id : uuid
+  --
+  * vehicle_id : uuid <<FK>>
+  repair_ticket_id : uuid <<FK>>
+  * vmms_vehicle_id : uuid
+  * vehicle_plate : varchar(20)
+  * source : ReferralSource
+  fuel_transaction_id : uuid
+}
+entity "expedite_requests" as expedite_requests {
+  * <<PK>> id : uuid
+  --
+  * repair_ticket_id : uuid <<FK>>
+  * job_order_number : varchar(40)
+  * reason : text
+  needed_by : date
+  * status : ExpediteStatus
+}
+entity "retirement_requests" as retirement_requests {
+  * <<PK>> id : uuid
+  --
+  * repair_ticket_id : uuid <<FK>>
+  * vehicle_id : uuid <<FK>>
+  * reason : text
+  estimated_repair_cost : decimal(10,2)
+  * status : RetirementStatus
+  decision_reason : text
+}
+entity "repeat_alerts" as repeat_alerts {
+  * <<PK>> id : uuid
+  --
+  * vehicle_id : uuid <<FK>>
+  * category_id : uuid <<FK>>
+  * repair_ticket_ids : uuid[]
+  * window_start : timestamptz(6)
+  * sent_at : timestamptz(6)
+}
+entity "register_requests" as register_requests {
+  * <<PK>> id : uuid
+  --
+  garage_id : uuid <<FK>>
+  vehicle_id : uuid <<FK>>
+  * plate_number : varchar(20)
+  * model : varchar(100)
+  note : text
+  * status : RegisterRequestStatus
+}
+entity "deliveries" as deliveries {
+  * <<PK>> id : uuid
+  --
+  repair_ticket_id : uuid <<FK>>
+  referral_id : uuid <<FK>>
+  expedite_request_id : uuid <<FK>>
+  retirement_request_id : uuid <<FK>>
+  register_request_id : uuid <<FK>>
+  waits_for_id : uuid <<FK>>
+  * seq : bigint
+  * target : DeliveryTarget
+  * kind : DeliveryKind
+  * payload : jsonb
+}
+entity "notifications" as notifications {
+  * <<PK>> id : uuid
+  --
+  repair_ticket_id : uuid <<FK>>
+  * recipient_user_id : uuid
+  * type : varchar(50)
+  * category : varchar(30)
+  * severity : varchar(10)
+}
+entity "notification_preferences" as notification_preferences {
+  * <<PK>> auth_user_id : uuid
+  * <<PK>> type : varchar(50)
+  --
+  in_app : boolean
+  email : boolean
+  push : boolean
+}
+entity "push_devices" as push_devices {
+  * <<PK>> id : uuid
+  --
+  * auth_user_id : uuid
+  * expo_token : varchar(255)
+  * platform : varchar(10)
+  app_version : varchar(30)
+}
+entity "push_sends" as push_sends {
+  * <<PK>> id : uuid
+  --
+  * delivery_id : uuid <<FK>>
+  * push_device_id : uuid <<FK>>
+  expo_ticket_id : varchar(100)
+  * status : varchar(20)
+  error : varchar(100)
+  checked_at : timestamptz(6)
+}
+entity "vehicles" as vehicles #EEEEEE {
+  * <<PK>> id : uuid
+}
+entity "repair_tickets" as repair_tickets #EEEEEE {
+  * <<PK>> id : uuid
+}
+entity "issue_categories" as issue_categories #EEEEEE {
+  * <<PK>> id : uuid
+}
+entity "garages" as garages #EEEEEE {
+  * <<PK>> id : uuid
+}
+vehicles ||--o{ referrals
+repair_tickets |o--o{ referrals
+repair_tickets ||--o{ expedite_requests
+repair_tickets |o--o{ deliveries
+referrals |o--o{ deliveries
+expedite_requests |o--o{ deliveries
+retirement_requests |o--o{ deliveries
+register_requests |o--o{ deliveries
+deliveries |o--o{ deliveries
+repair_tickets ||--o| retirement_requests
+vehicles ||--o{ retirement_requests
+vehicles ||--o{ repeat_alerts
+issue_categories ||--o{ repeat_alerts
+garages |o--o{ register_requests
+vehicles |o--o{ register_requests
+repair_tickets |o--o{ notifications
+deliveries ||--o{ push_sends
+push_devices ||--o{ push_sends
+@enduml

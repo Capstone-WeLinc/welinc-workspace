@@ -1,0 +1,136 @@
+@startuml 4.5.2c-ai
+!include _style.iuml
+title VRMS physical schema (PostgreSQL 16): AI suggestions
+hide circle
+hide empty members
+skinparam linetype ortho
+skinparam class {
+  AttributeFontSize 10
+}
+entity "knowledge_entry_embeddings" as knowledge_entry_embeddings {
+  * <<PK>> entry_id : uuid <<FK>>
+  --
+  * embedding : vector(768)
+  * model : varchar(60)
+  * text_hash : char(64)
+  * created_at : timestamptz(6)
+  * updated_at : timestamptz(6)
+}
+entity "issue_embeddings" as issue_embeddings {
+  * <<PK>> issue_id : uuid <<FK>>
+  --
+  * embedding : vector(768)
+  * model : varchar(60)
+  * text_hash : char(64)
+  * created_at : timestamptz(6)
+  * updated_at : timestamptz(6)
+}
+entity "ai_jobs" as ai_jobs {
+  * <<PK>> id : uuid
+  --
+  * kind : AiJobKind
+  * repair_ticket_id : uuid <<FK>>
+  * status : AiJobStatus
+  * manual : boolean
+  requested_by_user_id : uuid
+  * attempts : integer
+  * run_after : timestamptz(6)
+  locked_until : timestamptz(6)
+  last_error : varchar(300)
+  * created_at : timestamptz(6)
+  * updated_at : timestamptz(6)
+}
+entity "ai_issue_suggestions" as ai_issue_suggestions {
+  * <<PK>> id : uuid
+  --
+  * repair_issue_id : uuid <<FK>>
+  * repair_ticket_id : uuid <<FK>>
+  * kind : AiSuggestionKind
+  knowledge_entry_id : uuid <<FK>>
+  base_entry_version : integer
+  match_score : double precision
+  match_by : AiMatchBy
+  * notes : jsonb
+  guess : jsonb
+  * ai_status : AiPartStatus
+  * input_hash : char(64)
+  * embed_model : varchar(60)
+  model : varchar(60)
+  * trigger : AiTrigger
+  requested_by_user_id : uuid
+  latency_ms : integer
+  * is_current : boolean
+  shown_at : timestamptz(6)
+  accepted_at : timestamptz(6)
+  accepted_by_user_id : uuid
+  accepted_by_name : varchar(100)
+  hidden_at : timestamptz(6)
+  * created_at : timestamptz(6)
+}
+entity "ai_flags" as ai_flags {
+  * <<PK>> id : uuid
+  --
+  * suggestion_id : uuid <<FK>>
+  * user_id : uuid
+  * user_name : varchar(100)
+  * reason : FixFeedbackReason
+  note : varchar(300)
+  * status : AiFlagStatus
+  resolved_by_user_id : uuid
+  resolved_by_name : varchar(100)
+  resolved_at : timestamptz(6)
+  * created_at : timestamptz(6)
+  * updated_at : timestamptz(6)
+}
+entity "ai_drafts" as ai_drafts {
+  * <<PK>> id : uuid
+  --
+  * knowledge_entry_id : uuid <<FK>>
+  * source_issue_ids : uuid[]
+  * total_with_notes : integer
+  * step_sources : jsonb
+  * model : varchar(60)
+  * created_by_user_id : uuid
+  created_by_email : varchar(255)
+  * created_at : timestamptz(6)
+}
+entity "ai_calls" as ai_calls {
+  * <<PK>> id : uuid
+  --
+  * feature : AiCallFeature
+  * trigger : AiTrigger
+  user_id : uuid
+  * model : varchar(60)
+  * result : AiCallResult
+  * latency_ms : integer
+  tokens_in : integer
+  tokens_out : integer
+  * created_at : timestamptz(6)
+}
+entity "ai_provider_state" as ai_provider_state {
+  * <<PK>> id : smallint
+  --
+  * consecutive_failures : integer
+  paused_until : timestamptz(6)
+  trial_until : timestamptz(6)
+  last_failure_at : timestamptz(6)
+  * updated_at : timestamptz(6)
+}
+entity "repair_issues" as repair_issues #EEEEEE {
+  * <<PK>> id : uuid
+}
+entity "repair_tickets" as repair_tickets #EEEEEE {
+  * <<PK>> id : uuid
+}
+entity "knowledge_entries" as knowledge_entries #EEEEEE {
+  * <<PK>> id : uuid
+}
+repair_issues ||--o| issue_embeddings
+repair_tickets ||--o{ ai_jobs
+repair_issues ||--o{ ai_issue_suggestions
+repair_tickets ||--o{ ai_issue_suggestions
+knowledge_entries |o--o{ ai_issue_suggestions
+knowledge_entries ||--o| knowledge_entry_embeddings
+knowledge_entries ||--o| ai_drafts
+ai_issue_suggestions ||--o{ ai_flags
+@enduml

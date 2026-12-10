@@ -403,11 +403,12 @@ Track real labour time per job instead of a typed guess: Start and Pause on the 
 - Note (2026-12-03, `/architect`): spec [0039](../../specs/vrms/0039-mechanic-time-log/index.md), accepted. One `time_entries` table per ticket and person; the server holds one running clock per person (database index plus a per person lock). Start work and Resume start your own clock, leaving In progress stops everyone's, the shift end (settings, default 07:00 to 17:00) stops a forgotten one with a push, and a tick with the clock off offers a backdated start. Clocking on the phone (offline with the phone's time, clamped, the server wins overlaps) and on the web ticket, with source marks on every entry. Send fills hours by tick times (still editable); verify flags hours against the known fix's usual time and against the log. Only a chief or admin fixes someone else's entry, with a reason. The Analytics page gets a Labour section (logged hours and efficiency, no direct labour %). Two new welinc-auth keys (`ticket.time.manage`, `reports.labour.view`), six settings, one migration `20261208000000_mechanic_time_log`. Merges after the Dec 5 mock freeze.
 - Note (2026-12-05, from spec 0041): the Labour section moves to the Reports page as Mechanic workload columns (logged hours, tickets worked, efficiency, behind `reports.labour.view`); update 0039 AC-32 and drop `/analytics/labour` and the PDF master section from its build. The notification recipient rule `{ kind: 'person' }` is shared with 0041: whichever ships first adds it.
 - [x] Design it (spec): `/architect mechanic time log`
-- [ ] Build it: `/develop mechanic time log`
-  - [ ] Clock thread: the welinc-auth keys, the migration and time log service, the status, assignment and roster wiring (AC-1 to AC-8, AC-11, AC-12, AC-15, AC-16)
-  - [ ] Clocking on phone and web: outbox kinds and replay, the working on bar and ticket header control, the Today header, the web Time block and labour cost hint (AC-9, AC-10, AC-12 to AC-16, AC-30, AC-31)
-  - [ ] Safety nets, send and verify: the `time` settings and auto stop job, the nudge and backdate check, the send split and `loggedHours`, the verify flags and usual time filter (AC-17 to AC-26)
-  - [ ] Corrections, report and seed: the chief endpoints and audit, the Labour section and PDF, the demo seed (AC-27 to AC-30, AC-32, AC-33)
+- [x] Build it: `/develop mechanic time log`
+  - [x] Clock thread: the welinc-auth keys, the migration and time log service, the status, assignment and roster wiring (AC-1 to AC-8, AC-11, AC-12, AC-15, AC-16)
+  - [x] Clocking on phone and web: outbox kinds and replay, the working on bar and ticket header control, the Today header, the web Time block and labour cost hint (AC-9, AC-10, AC-12 to AC-16, AC-30, AC-31)
+  - [x] Safety nets, send and verify: the `time` settings and auto stop job, the nudge and backdate check, the send split and `loggedHours`, the verify flags and usual time filter (AC-17 to AC-26)
+  - [x] Corrections, report and seed: the chief endpoints and audit, the Labour section and PDF, the demo seed (AC-27 to AC-30, AC-32, AC-33)
+- Note (2026-12-10): built and merged: backend [#149](https://github.com/Capstone-WeLinc/welinc-backend-vrms/pull/149), web [#136](https://github.com/Capstone-WeLinc/welinc-web-vrms/pull/136), phone [#27](https://github.com/Capstone-WeLinc/welinc-mobile-vrms_vmms/pull/27). Verify and Test wait for lock in.
 - [ ] Verify it: `/check verify mechanic time log` (waits for lock in)
 - [ ] Test it: `/test mechanic time log` (waits for lock in)
 

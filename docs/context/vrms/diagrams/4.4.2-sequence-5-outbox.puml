@@ -1,0 +1,30 @@
+@startuml 4.4.2-sequence-5-outbox
+!include _style.iuml
+title Sequence 5: a repair event goes out through the outbox
+autonumber
+skinparam responseMessageBelowArrow true
+
+participant "VRMS backend\n(ticket change)" as BE
+database "VRMS database" as DB
+participant "Outbox worker\n(every 15 s)" as W
+participant "welinc-auth" as Auth
+participant "Suite gateway" as GW
+participant "VMMS" as VMMS
+
+BE -> DB : in one transaction: save the ticket\nchange and a PENDING delivery\n(the event with the full current state)
+BE -> W : wake up (database notify)
+W -> DB : claim the oldest due delivery\nper ticket, in order
+W -> Auth : get a service token for VMMS\n(cached until it expires)
+Auth --> W : token
+W -> GW : POST /vmms/integrations/vrms/repair-events\n(event id, event version)
+GW -> VMMS : forward
+alt accepted (2xx)
+  VMMS --> W : 200 (a repeated event id is ignored)
+  W -> DB : mark SENT
+else no answer, 5xx, 401, 429
+  W -> DB : stay PENDING, retry in 30 s,\ndoubling up to 1 h
+  note right of W : after 24 h it becomes FAILED and\nan Admin can retry or dismiss it
+else other 4xx
+  W -> DB : mark FAILED
+end
+@enduml

@@ -2,62 +2,80 @@
 !include _style.iuml
 title VRMS component diagram
 skinparam linetype polyline
-skinparam nodesep 35
-skinparam ranksep 45
+skinparam nodesep 30
+skinparam ranksep 50
 
-rectangle "Users and browser" as tier1 {
+rectangle "People" as tier1 {
   actor "Admin, Chief Mechanic,\nMechanic" as user
-  component "VRMS web app" as web
+  component "VRMS web app\n(React)" as web
+  component "Phone app, Repairs tab\n(Expo, shared with VMMS)" as phone
   component "WeLinc portal\n(sign in)" as portal
 }
 
-rectangle "Gateway" as tier2 {
-  component "API gateway" as gw
-}
+component "Suite gateway (Nginx)" as gw
 
-rectangle "welinc-backend-vrms" as tier3 #FFFFFF;line:E8B800;line.bold {
-  component "Access check: signed in and allowed (every request)" as guard
+rectangle "welinc-backend-vrms (NestJS modular monolith)" as tier3 #FFFFFF;line:E8B800;line.bold {
   component "Sign in and sessions" as sess
+  component "Access check: token, session, permission\nand garage (every request)" as guard
+  component "Service route check: service token,\naudience, scope, client (other systems)" as svc
   rectangle "Feature modules" as mods {
-    component "Repair tickets\n(create, assign, work,\nverify, costs)" as tickets
-    component "Fix library" as kb
-    component "Analytics" as an
-    component "Settings and\nlookup lists" as set
-    component "AI diagnosis" as ai
-    component "Photos and\ndocuments" as files
+    component "Repairs\n(tickets, assign, work,\nverify, costs, outside\nshops, time log, transfers)" as tickets
+    component "Knowledge base" as kb
+    component "AI suggestions" as ai
+    component "Attachments" as files
+    component "Notifications\n(bell, email, push)" as notif
+    component "Reports and\nanalytics" as rep
+    component "Integrations\n(VMMS, BMS, outbox)" as integ
+    component "Settings, lookups,\npeople and garages" as set
   }
-  component "Data access layer (shared by every module)" as data
+  component "Data access layer (Prisma, shared by every module)" as data
+  component "Timers (outbox worker, AI jobs, directory and\npermission sync, fleet reconcile, alerts, purges)" as jobs
 }
 
 rectangle "Data and outside services" as tier4 {
-  database "VRMS database\n(PostgreSQL)" as db
-  cloud "Google Gemini" as gemini
+  database "VRMS database\n(PostgreSQL 16 + pgvector)" as db
   cloud "File storage\n(Azure Blob)" as blob
-  component "WeLinc sign in service\n(welinc-auth)" as auth
+  cloud "Google Gemini" as gemini
+  cloud "Email (Brevo)\nand Expo Push" as msg
+  component "welinc-auth" as auth
+  component "VMMS" as vmms
+  component "BMS" as bms
 }
 
-' Left to right order inside each tier, so lines drop straight down
+web -[hidden]right- phone
+phone -[hidden]right- portal
 tickets -[hidden]right- kb
-kb -[hidden]right- an
-an -[hidden]right- set
-set -[hidden]right- ai
+kb -[hidden]right- ai
 ai -[hidden]right- files
-db -[hidden]right- gemini
-gemini -[hidden]right- blob
-blob -[hidden]right- auth
-guard -[hidden]right- sess
-web -[hidden]right- portal
+files -[hidden]right- notif
+notif -[hidden]right- rep
+rep -[hidden]right- integ
+integ -[hidden]right- set
+db -[hidden]right- blob
+blob -[hidden]right- gemini
+gemini -[hidden]right- msg
+msg -[hidden]right- auth
+auth -[hidden]right- vmms
+vmms -[hidden]right- bms
 
 user --> web : uses
+user --> phone : uses
 user --> portal : signs in
-web --> gw : sends requests
+web --> gw : requests
+phone --> gw : requests
+gw --> sess : sign in
 gw --> guard : app requests
-gw --> sess : sign in requests
-guard --> mods : passes allowed requests
+gw --> svc : other systems' calls
+guard --> mods : allowed requests
+svc --> integ : allowed calls
 mods --> data : reads and saves
-data --> db : stores records
-ai --> gemini : asks for a diagnosis
+jobs --> data
+data --> db
 files --> blob : stores files
-sess --> auth : exchanges login code
-guard --> auth : checks session\nand permissions
+ai --> gemini : prompts, embeddings
+notif --> msg : email and push
+sess --> auth : login code
+guard --> auth : keys, session check
+integ --> vmms : events, requests (via gateway)
+integ --> bms : repair updates (via gateway)
 @enduml

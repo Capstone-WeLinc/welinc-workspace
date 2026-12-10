@@ -1,0 +1,41 @@
+@startuml 4.4.2-sequence-4-vmms-referral
+!include _style.iuml
+title Sequence 4: a VMMS referral becomes a repair ticket
+autonumber
+skinparam responseMessageBelowArrow true
+
+participant "VMMS" as VMMS
+participant "Suite gateway" as GW
+participant "welinc-auth" as Auth
+participant "VRMS backend" as BE
+database "VRMS database" as DB
+participant "VRMS web app" as Web
+actor "Chief Mechanic" as Chief
+
+VMMS -> Auth : get a service token\n(scope repair.referral.write)
+Auth --> VMMS : token
+VMMS -> GW : POST /vrms/integrations/vmms/repair-referrals
+GW -> BE : forward
+BE -> BE : check the token's audience,\nscope and client
+BE -> DB : same referral id seen before?
+alt new referral
+  BE -> DB : save the referral (WAITING)
+  BE -> BE : notify the garage's Chief and Admin
+  BE --> VMMS : 202 accepted
+else resend with the same body
+  BE --> VMMS : 202, the first answer again
+end
+Chief -> Web : open the referrals view
+Web -> BE : list waiting referrals
+alt open a ticket
+  Chief -> Web : open a ticket from it (form prefilled)
+  Web -> BE : create the ticket with the referral id
+  BE -> DB : ticket saved, referral OPENED_TICKET,\nOPENED event queued for VMMS
+else add to the truck's open ticket
+  Web -> BE : add to ticket
+  BE -> DB : one issue per finding,\nLINKS_UPDATED queued
+else reject
+  Web -> BE : reject with a reason
+  BE -> DB : referral REJECTED,\nrejection queued for VMMS
+end
+@enduml

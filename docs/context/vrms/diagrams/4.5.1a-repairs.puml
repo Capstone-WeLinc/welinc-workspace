@@ -1,0 +1,218 @@
+@startuml 4.5.1a-repairs
+!include _style.iuml
+title VRMS entity relationship diagram: Repairs and workshop
+hide circle
+hide empty members
+skinparam linetype ortho
+skinparam class {
+  AttributeFontSize 10
+}
+entity "repair_tickets" as repair_tickets {
+  * <<PK>> id : uuid
+  --
+  * vehicle_id : uuid <<FK>>
+  driver_id : uuid <<FK>>
+  * garage_id : uuid <<FK>>
+  previous_ticket_id : uuid <<FK>>
+  * repair_number : varchar(50)
+  * repair_status : RepairStatus
+  * priority : RepairPriority
+  * odometer : integer
+}
+entity "vehicles" as vehicles {
+  * <<PK>> id : uuid
+  --
+  vehicle_type_id : uuid <<FK>>
+  garage_id : uuid <<FK>>
+  * plate_number : varchar(20)
+  * model : varchar(100)
+  * capacity : integer
+  * status : VehicleStatus
+}
+entity "garages" as garages {
+  * <<PK>> id : uuid
+  --
+  * name : varchar(50)
+  * is_active : boolean
+  vmms_garage_id : uuid
+  synced_at : timestamptz(6)
+}
+entity "person_garages" as person_garages {
+  * <<PK>> auth_user_id : uuid <<FK>>
+  * <<PK>> garage_id : uuid <<FK>>
+  --
+
+}
+entity "mechanics" as mechanics {
+  * <<PK>> id : uuid
+  --
+  garage_id : uuid <<FK>>
+  * auth_user_id : uuid
+  email : varchar(255)
+  * name : varchar(100)
+  * is_active : boolean
+}
+entity "drivers" as drivers {
+  * <<PK>> id : uuid
+  --
+  * name : varchar(100)
+  * license_number : varchar(50)
+  * is_verified : boolean
+  * is_active : boolean
+}
+entity "ticket_assignments" as ticket_assignments {
+  * <<PK>> id : uuid
+  --
+  * repair_ticket_id : uuid <<FK>>
+  * mechanic_id : uuid <<FK>>
+  * assigned_at : timestamptz(6)
+}
+entity "transfer_requests" as transfer_requests {
+  * <<PK>> id : uuid
+  --
+  * repair_ticket_id : uuid <<FK>>
+  * mechanic_id : uuid <<FK>>
+  * reason_id : uuid <<FK>>
+  suggested_mechanic_id : uuid <<FK>>
+  replacement_mechanic_id : uuid <<FK>>
+  note : text
+  * status : TransferStatus
+  decision_reason : text
+  cancel_cause : varchar(20)
+}
+entity "repair_issues" as repair_issues {
+  * <<PK>> id : uuid
+  --
+  * repair_ticket_id : uuid <<FK>>
+  category_id : uuid <<FK>>
+  knowledge_entry_id : uuid <<FK>>
+  repeat_of_issue_id : uuid <<FK>>
+  * description : text
+  resolution_note : text
+  hours_spent : decimal(5,2)
+  logged_hours : decimal(5,2)
+}
+entity "repair_issue_steps" as repair_issue_steps {
+  * <<PK>> id : uuid
+  --
+  * repair_issue_id : uuid <<FK>>
+  * position : integer
+  * text : varchar(300)
+  checked_at : timestamptz(6)
+  * origin : StepOrigin
+}
+entity "repair_parts" as repair_parts {
+  * <<PK>> id : uuid
+  --
+  * repair_ticket_id : uuid <<FK>>
+  knowledge_entry_part_id : uuid <<FK>>
+  * description : varchar(255)
+  * unit_cost : decimal(10,2)
+  * quantity : integer
+  * subtotal : decimal(10,2)
+}
+entity "attachments" as attachments {
+  * <<PK>> id : uuid
+  --
+  * repair_ticket_id : uuid <<FK>>
+  issue_id : uuid <<FK>>
+  outsourced_job_id : uuid <<FK>>
+  * kind : AttachmentKind
+  * storage_key : varchar(300)
+  thumbnail_key : varchar(300)
+  * file_name : varchar(255)
+}
+entity "outsourced_jobs" as outsourced_jobs {
+  * <<PK>> id : uuid
+  --
+  * repair_ticket_id : uuid <<FK>>
+  * reason_id : uuid <<FK>>
+  * sequence : integer
+  * vmms_provider_id : uuid
+  * shop_name : varchar(150)
+  * reason_name : varchar(100)
+}
+entity "time_entries" as time_entries {
+  * <<PK>> id : uuid
+  --
+  * repair_ticket_id : uuid <<FK>>
+  * mechanic_id : uuid <<FK>>
+  * started_at : timestamptz(3)
+  ended_at : timestamptz(3)
+  * cap_at : timestamptz(3)
+  * start_source : TimeSource
+}
+entity "audit_logs" as audit_logs {
+  * <<PK>> id : uuid
+  --
+  repair_ticket_id : uuid <<FK>>
+  * action : varchar(50)
+  * changes : jsonb
+  note : text
+}
+entity "ticket_views" as ticket_views {
+  * <<PK>> user_id : uuid
+  * <<PK>> repair_ticket_id : uuid <<FK>>
+  --
+  * last_seen_at : timestamptz(3)
+}
+entity "issue_categories" as issue_categories {
+  * <<PK>> id : uuid
+  --
+  * name : varchar(50)
+  * name_key : varchar(50)
+  description : varchar(200)
+  * is_active : boolean
+}
+entity "vehicle_changes" as vehicle_changes {
+  * <<PK>> id : uuid
+  --
+  * vehicle_id : uuid <<FK>>
+  repair_ticket_id : uuid <<FK>>
+  * field : varchar(30)
+  before : jsonb
+  after : jsonb
+  note : text
+}
+entity "lookup_values" as lookup_values #EEEEEE {
+  * <<PK>> id : uuid
+}
+entity "knowledge_entries" as knowledge_entries #EEEEEE {
+  * <<PK>> id : uuid
+}
+entity "knowledge_entry_parts" as knowledge_entry_parts #EEEEEE {
+  * <<PK>> id : uuid
+}
+lookup_values |o--o{ vehicles
+garages |o--o{ vehicles
+garages |o--o{ mechanics
+garages ||--o{ person_garages
+repair_tickets ||--o{ ticket_views
+vehicles ||--o{ repair_tickets
+drivers |o--o{ repair_tickets
+garages ||--o{ repair_tickets
+repair_tickets |o--o{ repair_tickets
+repair_tickets ||--o{ ticket_assignments
+mechanics ||--o{ ticket_assignments
+repair_tickets ||--o{ transfer_requests
+mechanics ||--o{ transfer_requests
+lookup_values ||--o{ transfer_requests
+mechanics |o--o{ transfer_requests
+repair_tickets ||--o{ repair_issues
+issue_categories |o--o{ repair_issues
+knowledge_entries |o--o{ repair_issues
+repair_issues |o--o{ repair_issues
+repair_issues ||--o{ repair_issue_steps
+repair_tickets ||--o{ repair_parts
+knowledge_entry_parts |o--o{ repair_parts
+repair_tickets |o--o{ audit_logs
+repair_tickets ||--o{ attachments
+repair_issues |o--o{ attachments
+outsourced_jobs |o--o{ attachments
+repair_tickets ||--o{ outsourced_jobs
+lookup_values ||--o{ outsourced_jobs
+vehicles ||--o{ vehicle_changes
+repair_tickets |o--o{ vehicle_changes
+repair_tickets ||--o{ time_entries
+mechanics ||--o{ time_entries
+@enduml

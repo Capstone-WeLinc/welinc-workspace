@@ -49,6 +49,7 @@ _These are recommendations to keep the build orderly, not requirements. Skip any
 | S24 | Each group's own mail account | Config | in-progress |
 | S25 | Profile photo and open jobs check | Account | in-progress |
 | S26 | Style refresh: Plex Sans, Soft square pills, plain text plates | Design | in-progress |
+| S27 | Role ceilings | Configuration | in-progress |
 
 ## Contract
 
@@ -535,6 +536,19 @@ The 2026-12-06 style picks (IBM Plex Sans, Soft square pills, no plate chip, sen
   - [ ] Dates, time zone, money and the pinned tests (VRMS)
 - [ ] Verify it: `/check verify style refresh`
 - [ ] Test it: `/test style refresh`
+
+### S27. Role ceilings · in-progress · Beta · from S21
+Roles stay editable, but none can go past its level: the Admin role is locked, Chief Mechanic can gain anything except five Admin only permissions, Mechanic can only lose permissions, and custom roles can hold anything except the Admin only five. Keeps money away from mechanics and stops a second Admin.
+**Done when:** the server refuses any change above a role's ceiling, the portal shows blocked cells as text, the Admin role has no switches, copying a role leaves Admin only keys off, and the first sync turns off cells already too high with a History line each.
+- Spec: [0024](../../specs/_root/0024-role-ceilings.md) (changes 0018's custom role powers and AC-30)
+- [x] Design it (spec): `/architect role ceilings` (2026-12-10, cross checked)
+- [x] Build it: `/develop role ceilings`
+  - [x] welinc-auth catalog, migration and the ceiling rule (AC-1 to AC-3, AC-11)
+  - [x] welinc-auth sync turn offs, save check, copy and Roles page fields (AC-4 to AC-7, AC-10)
+  - [x] Portal blocked cells, Admin page, Reset and copy note (AC-8, AC-9)
+- Note (2026-12-10): built and merged: welinc-auth [#109](https://github.com/Capstone-WeLinc/welinc-auth/pull/109), portal [#70](https://github.com/Capstone-WeLinc/welinc-web-portal/pull/70); contract 0001 version 8.4 and a spec 0018 note. welinc-auth keeps its `docs/openapi.json` current (it feeds the contract route check); the VRMS backend's API docs stay frozen.
+- [ ] Verify it: `/check verify role ceilings`
+- [ ] Test it: `/test role ceilings`
 
 ## Why this order
 

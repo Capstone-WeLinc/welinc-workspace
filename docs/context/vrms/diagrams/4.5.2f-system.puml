@@ -1,0 +1,81 @@
+@startuml 4.5.2f-system
+!include _style.iuml
+title VRMS physical schema (PostgreSQL 16): People, permissions and settings
+hide circle
+hide empty members
+skinparam linetype ortho
+skinparam class {
+  AttributeFontSize 10
+}
+entity "vrms_people" as vrms_people {
+  * <<PK>> auth_user_id : uuid
+  --
+  * name : varchar(255)
+  * email : varchar(255)
+  picture : text
+  * roles : text[]
+  * temporary_roles : text[]
+  * is_active : boolean
+  * deleted : boolean
+  * updated_at : timestamptz(6)
+}
+entity "role_permissions" as role_permissions {
+  * <<PK>> role : varchar(30)
+  * <<PK>> permission : varchar(60)
+  --
+  * allowed : boolean
+  * updated_at : timestamptz(3)
+  updated_by_user_id : uuid
+}
+entity "permission_matrix" as permission_matrix {
+  * <<PK>> id : smallint
+  --
+  * version : integer
+  * updated_at : timestamptz(3)
+}
+entity "permission_sync_state" as permission_sync_state {
+  * <<PK>> id : text
+  --
+  etag : varchar(40)
+  synced_at : timestamptz(3)
+  failing_since : timestamptz(3)
+  lease_until : timestamptz(3)
+  lease_owner : uuid
+}
+entity "directory_sync_state" as directory_sync_state {
+  * <<PK>> id : text
+  --
+  cursor : text
+  lease_until : timestamptz(3)
+  lease_owner : uuid
+  failing_since : timestamptz(3)
+  * updated_at : timestamptz(3)
+}
+entity "app_settings" as app_settings {
+  * <<PK>> key : varchar(60)
+  --
+  * value : jsonb
+  * updated_at : timestamptz(3)
+  updated_by_user_id : uuid
+}
+entity "settings_state" as settings_state {
+  * <<PK>> id : smallint
+  --
+  * version : integer
+  * updated_at : timestamptz(3)
+}
+entity "setting_changes" as setting_changes {
+  * <<PK>> id : uuid
+  --
+  * key : varchar(60)
+  * before : jsonb
+  * after : jsonb
+  * action : varchar(10)
+  actor_user_id : uuid
+  actor_name : varchar(100)
+  actor_email : varchar(255)
+  note : text
+  * created_at : timestamptz(3)
+}
+
+@enduml
