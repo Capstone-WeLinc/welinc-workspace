@@ -321,7 +321,7 @@ WL-204. A mechanic asks to hand off a ticket; Admin approves or rejects.
 - [ ] Test it: `/test transfer requests` (waits for lock-in)
 - [ ] Polish it (optional, ask first): `web-design-guidelines` · `break-ui` (long reasons, many pending requests)
 
-### 31. On hold for parts · planned · needs a decision
+### 31. On hold for parts · planned
 WL-208, built on proposed defaults. Pause a ticket for missing parts with the reason verified.
 **Done when:** a mechanic sets the hold with parts and reason, a verifier approves or rejects it, hold time is tracked for reports, and held tickets stand out in lists.
 - Note (2026-10-29): `TicketHold` is designed in spec 0010 with a partial unique index (raw SQL) for one open hold per ticket. Same Prisma drift risk as feature 30: check the `prisma-cli` skill and make sure later generated migrations do not drop it.
@@ -330,7 +330,12 @@ WL-208, built on proposed defaults. Pause a ticket for missing parts with the re
 - Note (2026-11-08, replan): feature 66 may widen this to a hold with a reason (parts, approval, tech away) shown on the dashboard. Design it after feature 66.
 - Note (2026-11-27, from spec 0030): decide whether time on hold extends the due date; today On hold tickets can go Overdue.
 - Note (2026-11-29, replan, from spec 0027): add an On hold sub page under Repair tickets (`view=onhold`) and its count in `/vrms/nav/counts`.
-- [ ] Design it (spec): `/architect on hold for parts`
+- Note (2026-12-10, /architect): one hold action with an Admin reason list (`hold_reason` with fixed codes parts, approval, tool, other), an expected date on every hold, part lines on a parts hold (offered as ticket part lines after it ends). Goes On hold at once; the Chief confirms or rejects (new key `ticket.hold.approve`, on for Chief), and can still reject a hold already resumed (the rejection takes back the extra time). The due clock pauses (due = expected date + work left, source HOLD; "Parts late" past the expected date) and only the hold writes the due date while held; resume by hand only; repeat holds, one open at a time; phone hold actions work offline. Shows on `view=onhold` plus nav count, the ticket banner, dashboard Need you kinds, the phone ("…" menu Put on hold, Resume, chief To check) and a Holds report with time by reason. Settings `tickets.hold_confirm_hours` (24) and `tickets.hold_max_days` (7). No VMMS/BMS contract change.
+- Spec: [0049](../../specs/vrms/0049-on-hold-for-parts/index.md)
+- [x] Design it (spec): `/architect on hold for parts` (2026-12-10)
+- [ ] Build it: `/develop on hold for parts` (spec 0049)
+- [ ] Verify it: `/check verify on hold for parts` (waits for lock-in)
+- [ ] Test it: `/test on hold for parts` (waits for lock-in)
 - [ ] Polish it (optional, ask first): `web-design-guidelines`
 
 ### 32. Repair history timeline · in-progress
@@ -394,6 +399,7 @@ Swap the shared 3 second ticket poll (`useVisiblePoll`, spec 0019) on the detail
 A few more yes or no switches in Settings that add or remove one condition on one move, like "Require costs before closing" (spec 0015), without changing the statuses or the transition table.
 **Done when:** each chosen switch is in Settings, Tickets, guards its one move on the server with a clear refusal and a disabled button with the reason, and its changes are logged; the override (feature 33) skips them.
 - Note (2026-12-01): agreed while designing feature 33 instead of an editable workflow. Candidates: proof photos before For verification, skip verification for small jobs, time on hold extends the due date (open on features 31 and 42). The spec picks two or three.
+- Note (2026-12-10, from spec 0049): "time on hold extends the due date" is settled and always on (the hold pauses the due clock). Drop it from the candidates; the spec picks from the rest.
 - [ ] Design it (spec): `/architect workflow rule switches`
 
 ### 77. Mechanic time log · in-progress · from spec 0035 child 0002

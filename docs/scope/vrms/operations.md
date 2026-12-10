@@ -48,6 +48,7 @@ WL-302 and WL-303, built on proposed defaults. A scheduled check flags tickets s
 - Note (2026-10-30): spec 0012 follow up. Add the stuck and stale thresholds as entries in the settings catalog, not code constants.
 - Note (2026-11-01, replan): from spec 0015. Measure time in status with `repair_tickets.status_changed_at`, not the audit log.
 - Note (2026-11-05, replan): from spec 0022. The Chief dashboard colours a For verification wait amber at 24 hours and red at 48, fixed in code. Decide here whether those limits become Admin thresholds beside the stuck one, so there is one set of waiting rules.
+- Note (2026-12-10, from spec 0049): the stuck and stale checks leave On hold tickets out. Held tickets have their own Admin limits, `tickets.hold_confirm_hours` and `tickets.hold_max_days`, plus "Parts late" from each hold's expected date. Put the For verification 24/48 h limits in the same thresholds group so there is one set of waiting rules.
 - [ ] Design it (spec): `/architect stuck and stale ticket alerts`
 - [ ] Polish it (optional, ask first): `web-design-guidelines`
 
