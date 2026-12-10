@@ -11,18 +11,17 @@ For building: four new read routes, a better deliveries list, one small migratio
 
 ## Requirements
 
-> **Note (2026-12-10)**: the locked board is now round 3, board A (`AuditLog-R3-A-FollowsPicker.html`), which brings the page up to garages for everyone (spec 0046) and the December style picks. What changed from round 2: the page follows the top bar garage picker, so Garage leaves More filters, the chips, the address and `choices.garages` (AC-9 to AC-11, new AC-26 to AC-29). The Truck cell shows the garage under All garages. A Chief with one garage sees the picker as plain text and no Deliveries tab. A moved ticket's panel says the garage shown is today's (`movedFrom`). `PERSON_GARAGES_CHANGED` joins the wording, and the summaries for `GARAGE_CHANGE` and `MECHANIC_GARAGE_CHANGED` change. Dates are ISO everywhere, and the override and unlock pills use the red tint.
+> **Note (2026-12-10)**: the locked board is now round 3, board A (`AuditLog-R3-A-FollowsPicker.html`), which brings the page up to garages for everyone (spec 0046) and the December style picks. What changed from round 2: the page follows the top bar garage picker, so Garage leaves More filters, the chips, the address and `choices.garages` (AC-9 to AC-11, new AC-26 to AC-29). The Truck cell shows the garage under All garages. The page stays an Admin tool: `audit.view` is one of the Admin only permissions (suite spec 0024), so there is no Chief view. A moved ticket's panel says the garage shown is today's (`movedFrom`). `PERSON_GARAGES_CHANGED` joins the wording, and the summaries for `GARAGE_CHANGE` and `MECHANIC_GARAGE_CHANGED` change. Dates are ISO everywhere, and the override and unlock pills use the red tint.
 
 **User stories**:
 - As an Admin, I want to find who changed what on a truck, and why, without scrolling through step ticks.
 - As an Admin, I want to send someone a link or a file of exactly what I'm looking at.
-- As a Chief mechanic who may read the audit log, I want to see only my garage's changes, the same way my other lists work.
 - As an Admin, I want to see which messages to VMMS and BMS need me.
 
 **Acceptance criteria**:
 
 *Page*
-- **AC-1**: `/audit-logs` follows the locked board (see Layout). From 768px up, only the table and the panel scroll, never the page. The header holds the title "Audit log" and two tabs, **Timeline** and **Deliveries**. Deliveries carries the failed count in red when it is above 0. Without `garages.all` the Deliveries tab is gone, and so is the tab row (AC-28).
+- **AC-1**: `/audit-logs` follows the locked board (see Layout). From 768px up, only the table and the panel scroll, never the page. The header holds the title "Audit log" and two tabs, **Timeline** and **Deliveries**. Deliveries carries the failed count in red when it is above 0.
 - **AC-2**: Timeline rows sit under day headings ("Today, 2026-12-08", "Yesterday, 2026-12-07", "Thu, 2026-12-03"), newest first, with the columns Time, Person, What changed, Truck and Reason. Under All garages the Truck cell is the plate and its garage ("NCV 3390  Marikina"); with one garage picked it is the plate and model. A row about no ticket leaves Truck empty. The first 50 rows load, and older ones load as you near the end.
 - **AC-3**: Runs of busy rows show as one row, such as "9 steps ticked" or "3 photos added", in quiet text (Run rule). No filter ever cuts a run in half. The count beside Export counts the rows you see, so a run is 1.
 - **AC-4**: "Status overridden" and "Ticket unlocked" show as red tint pills (the bad outcome tint in STYLE-2026-12, section 4), so they never look like the Pending status pill. A new status shows as its status pill. Money shows as `₱4,850.00`. In every cell, money, codes, plates and plain text sit on the same text baseline.
@@ -49,7 +48,7 @@ For building: four new read routes, a better deliveries list, one small migratio
 *Garages (spec 0046)*
 - **AC-26**: The page follows the top bar garage picker (spec 0046 AC-11, AC-12). The list, count, export, choices and Deliveries all use the picked garage, and changing the pick closes the panel. Under All garages (or All my garages) everything in the viewer's scope shows.
 - **AC-27**: With one garage picked, rows about no ticket are left out, except a "Garages changed" row that added or removed that garage. The end of the list adds "Only changes on Marikina tickets. Changes not about a ticket show under All garages." Nothing found adds "Only Pulilan is shown." and a **Show all garages** button that sets the picker back to its default. Deliveries left out with no ticket show only under All garages.
-- **AC-28**: Someone with `audit.view` but not `garages.all`, such as a Chief mechanic, sees only their garages' rows and never rows about no ticket (spec 0046). With one garage the picker is plain text and there is no Deliveries tab, because deliveries need `garages.all`.
+- **AC-28**: The page is for Admins: `audit.view` is Admin only (suite spec 0024), and Admins hold `garages.all`. As a safety net the server still scopes any caller without `garages.all` to their garages, with no rows about no ticket and 403 on Deliveries (spec 0046); the web draws no special view for it.
 - **AC-29**: On a ticket that was moved, the panel's Garage line is today's garage with the note "Moved here from Pulilan on 2026-12-08 10:05. Rows on this ticket show today’s garage." It uses the newest move.
 
 *Deliveries*
@@ -361,7 +360,7 @@ Rebuild `src/features/audit-logs/`. Keep `lib/auditEvents.ts` and `AuditEventIte
 
 **Address**: `view=deliveries`, `period` (`today`, `yesterday`, `7d` is the default and left out, `30d`, `custom` with `from` and `to`), the filter names above, and `row` (a change or a delivery). `change` holds a category code when the whole category is picked. Filter changes replace the history entry. Opening a row on a phone pushes one, so Back closes it. The page turns the period into `from` and `to`. The custom date picker shows the last included day.
 
-**Layout**. The board is `/Users/sam/Documents/welinc-worktrees/design/audit-log/AuditLog-R3-A-FollowsPicker.html`, with shots in `shots-r3/` beside it (`#g=Marikina` picks a garage, `#as=chief` shows a Chief with one garage). Round 2 (`AuditLog-R2.html`, `shots-r2/`) stays as history. If you can't open it, these values are enough. Use the app's existing tokens, `StatusBadge`, `BadgePill` and `PlateText`, never the board's hex codes.
+**Layout**. The board is `/Users/sam/Documents/welinc-worktrees/design/audit-log/AuditLog-R3-A-FollowsPicker.html`, with shots in `shots-r3/` beside it (`#g=Marikina` picks a garage; its `#as=chief` view is not built, see AC-28). Round 2 (`AuditLog-R2.html`, `shots-r2/`) stays as history. If you can't open it, these values are enough. Use the app's existing tokens, `StatusBadge`, `BadgePill` and `PlateText`, never the board's hex codes.
 
 - Page: `flex flex-col md:h-below-topbar`. Title and tabs share one line with a rule under it. The toolbar is one 40px row: search (264px, 220px below 1400px wide), Dates, Person, Change, More filters, then at the right the count, the link button and Export. The chip row (32px chips) sits under it.
 - Timeline columns: 44px, 164px, 1fr, 196px, 1fr, gap 14px, rows 46px. Header row 40px. Day headings stick to the top. One line per cell, cut with an ellipsis and a tooltip.
@@ -384,7 +383,7 @@ Rebuild `src/features/audit-logs/`. Keep `lib/auditEvents.ts` and `AuditEventIte
 | Place | Text |
 |---|---|
 | Count | "41 changes", "1 change" |
-| End of the list | Today, Yesterday, Last 7 days: "Older changes:" and the link "show the last 30 days". Otherwise "That is everything for these dates". With one garage picked (not a one garage Chief), first "Only changes on Marikina tickets. Changes not about a ticket show under All garages." |
+| End of the list | Today, Yesterday, Last 7 days: "Older changes:" and the link "show the last 30 days". Otherwise "That is everything for these dates". With one garage picked, first "Only changes on Marikina tickets. Changes not about a ticket show under All garages." |
 | Nothing found | "No changes match these filters". Today, Yesterday, Last 7 days: "Remove a filter above, or look further back." with **Search the last 30 days**. Otherwise "Remove a filter to see more." with **Clear all**. With one garage picked, the text starts "Only Pulilan is shown." and **Show all garages** follows |
 | Error | "The audit log didn’t load", "Your filters are kept. Check your connection, then try again.", **Try again** |
 | Older page failed | "Older changes didn’t load." **Try again** |
@@ -453,7 +452,7 @@ Facade first (the UI refresh rule): the page is built on a typed fixture in its 
 
 **Milestone 1: the page on a fixture** (welinc-web-vrms, not merged yet)
 1. The answer types in `lib/api/auditApi.ts` and `deliveriesApi.ts`, one fixture, and `lib/auditQuery.ts` with its tests (no garage in the address). Satisfies **AC-6**, **AC-10**, **AC-11**.
-2. Page shell, tabs, toolbar, menus, chips and the Timeline table with `ValueText`; the garage from `useGaragePicker`, the Truck cell by pick, and the one garage Chief view. Satisfies **AC-1** to **AC-10**, **AC-26** to **AC-28**.
+2. Page shell, tabs, toolbar, menus, chips and the Timeline table with `ValueText`; the garage from `useGaragePicker`, and the Truck cell by pick. Satisfies **AC-1** to **AC-10**, **AC-26** to **AC-28**.
 3. The change panel: fields, run items, About, the moved note, What it means, On this ticket, Show only this, keys. Satisfies **AC-12** to **AC-14**, **AC-23**, **AC-29**.
 4. Deliveries table and panel. Satisfies **AC-18** to **AC-20**.
 5. Every state, then the phone rows, filter sheet and full screen panel. Satisfies **AC-21**, **AC-22**.
@@ -487,7 +486,7 @@ Facade first (the UI refresh rule): the page is built on a typed fixture in its 
 
 **Positive**:
 - One question ("who changed this truck, and why") takes one search.
-- The garage works the same here as on every other list, and a Chief's view is the same page.
+- The garage works the same here as on every other list. The page stays an Admin tool (suite spec 0024).
 - The screen and the file can't word a change differently.
 - Deleting a person's account data works again for people who exported reports.
 
