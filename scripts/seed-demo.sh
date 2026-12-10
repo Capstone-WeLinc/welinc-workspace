@@ -49,6 +49,8 @@ WIPES_LINK_DRY="nothing: prints the plan and stops if two VRMS rows claim one VM
 WIPES_LINK="links VRMS trucks and garages to VMMS by plate and name, archives the ones VMMS lacks"
 WIPES_VRMS="wipes every ticket and what hangs off it (photos too), drivers, mechanics, knowledge and notifications; keeps trucks and garages"
 WIPES_BMS="whatever that BMS service's own seed resets"
+# Staging only: booking, dispatch and completion start over (BMS spec 0078)
+WIPES_BMS_RESET="empties that BMS service's data (keeps price lists and crew) and seeds it again"
 
 # ── Staging: one Container Apps job per step (AC-3, AC-3a, AC-4) ─────────────
 # name | job | the migrate job whose image it runs | the command, as a JSON list | what it wipes
@@ -61,16 +63,18 @@ STAGING_STEPS=(
   "Link (dry run)|vrms-seed-staging|vrms-migrate-staging|[\"npm\",\"run\",\"fleet:link\"]|$WIPES_LINK_DRY"
   "Link|vrms-seed-staging|vrms-migrate-staging|[\"npm\",\"run\",\"fleet:link\",\"--\",\"--confirm\"]|$WIPES_LINK"
   "VRMS|vrms-seed-staging|vrms-migrate-staging|[\"sh\",\"-c\",\"GEMINI_API_KEY= npm run seed && (npm run ai:embed-all; true)\"]|$WIPES_VRMS"
-  "BMS booking|bms-booking-seed-staging|bms-booking-migrate-staging|[\"npm\",\"run\",\"seed\"]|$WIPES_BMS"
-  "BMS dispatch|bms-dispatch-seed-staging|bms-dispatch-migrate-staging|[\"npm\",\"run\",\"seed\"]|$WIPES_BMS"
-  "BMS completion|bms-completion-seed-staging|bms-completion-migrate-staging|[\"npm\",\"run\",\"seed\"]|$WIPES_BMS"
+  "BMS booking|bms-booking-seed-staging|bms-booking-migrate-staging|[\"npm\",\"run\",\"seed:reset\"]|$WIPES_BMS_RESET"
+  "BMS dispatch|bms-dispatch-seed-staging|bms-dispatch-migrate-staging|[\"npm\",\"run\",\"seed:reset\"]|$WIPES_BMS_RESET"
+  "BMS completion|bms-completion-seed-staging|bms-completion-migrate-staging|[\"npm\",\"run\",\"seed:reset\"]|$WIPES_BMS_RESET"
   "BMS analytics|bms-analytics-seed-staging|bms-analytics-migrate-staging|[\"npm\",\"run\",\"seed\"]|$WIPES_BMS"
 )
 # These two run more than one command over a reseed, so they go back to a harmless one at the end,
 # even after a failure, and a start by hand never reseeds by surprise. The group seed jobs keep
-# npm run seed, their only command (infra/env.bicep).
+# npm run seed, their only command (infra/env.bicep). The BMS jobs that run seed:reset go back to
+# npm run seed, which only adds, so a start by hand never wipes.
 RESET_JOBS="auth-seed-staging vrms-seed-staging"
 RESET_COMMAND='["npm","run","env:check"]'
+ADD_ONLY_JOBS="bms-booking-seed-staging bms-dispatch-seed-staging bms-completion-seed-staging"
 POLL_SECONDS=10
 POLL_LIMIT=210 # 35 minutes per step; the jobs themselves stop at 30
 
@@ -123,6 +127,16 @@ run_job() {
 reset_jobs() {
   local job image
   for job in $TOUCHED; do
+    case " $ADD_ONLY_JOBS " in
+      *" $job "*)
+        if set_job "$job" "$(job_image "$job")" '["npm","run","seed"]'; then
+          echo "Reset $job to npm run seed."
+        else
+          echo "Could not reset $job: set its command back to npm run seed by hand." >&2
+        fi
+        continue
+        ;;
+    esac
     case " $RESET_JOBS " in *" $job "*) ;; *) continue ;; esac
     image=$(job_image "$job")
     if set_job "$job" "$image" "$RESET_COMMAND"; then
