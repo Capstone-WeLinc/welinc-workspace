@@ -2,6 +2,7 @@
 
 **Date**: 2026-12-11
 **Status**: In Progress
+**Amended**: 2026-12-12: AC-31, no temporary role badge, and the Manage account link follows the admin split.
 
 ## Summary
 
@@ -67,6 +68,8 @@ Board: `design/users/Users-R4-Dialog.html` (round 4) in the team design folder, 
 *Phone and sweep*
 - **AC-29**: Below 768px the page stays usable until the phone round: no horizontal page scroll, search visible with the other filters folded into one "Filters" button with a count (the VRMS phone filter rule), the dialog opens as today's bottom sheet, and the keyboard hint is hidden. The phone look itself is a later design round.
 - **AC-30**: The old parts this replaces are removed (status tiles, the no garage line component, the separate Reassign modal, the old dialog layout); lint, typecheck, build and the unit tests for the pure list and dialog logic pass in both repos.
+
+- **AC-31** (added 2026-12-12): Temporary access is removed (suite spec 0013 AC-35), so the "Temporary role" summary flag (AC-12) and its list badge are gone and `temporaryRoles` is read as empty. A deleted person shows a "Deleted account" tag (spec 0036 AC-16). The **Manage account** link opens the portal person page, where a system admin runs their system's people and a suite admin acts only on admin accounts (suite spec 0013 AC-37, AC-38).
 
 ## Decision
 
