@@ -1,7 +1,7 @@
 # System overview
 
 > Source: workspace suite architecture, VMMS scope, and current repositories;
-> checked 2026-11-22. The code is the source of truth for current service
+> checked 2026-12-11. The code is the source of truth for current service
 > boundaries; the VMMS scope records requirement and acceptance status.
 
 ## What VMMS does
@@ -26,6 +26,10 @@ is at port 8000 and shared auth is at port 3001. See the [suite overview](../sui
 and workspace README for shared-service details.
 
 ## Architecture
+
+See the [VMMS diagram catalog](diagrams/README.md), including the editable
+[system context source](diagrams/4.2.1-context.drawio) and the component
+[PlantUML source](diagrams/4.4.1-component.puml).
 
 - VMMS is a modular monolith in the core service, with a separate analytics
   service and independent frontend/mobile clients.

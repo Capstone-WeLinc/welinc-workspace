@@ -5,8 +5,9 @@ Checks derive from [index.md](index.md). Mark only evidence actually run.
 ## Code-level checks
 
 - [ ] Stable event codes and unique dedupe keys cover every listed producer.
-- [ ] Routine work-order alerts reach only the active, permanent VMMS Mechanic specifically assigned to the work order; fuel and BMS notices remain Admin/Operations only.
-- [ ] The assigned Mechanic can list and mark schedule notifications read; a different assigned role cannot read those mechanic-only alerts.
+- [ ] Person-triggered schedule notifications exclude the acting user; actorless cron and integration events keep their listed recipients.
+- [ ] Routine work-order alerts reach the active, permanent VMMS Mechanic specifically assigned to the work order and its assigned Chief Mechanic; overdue escalation uses schedule assignee IDs or a unique active Chief match for legacy name-only assignments, even if the person-role snapshot is stale; fuel and BMS notices remain Admin/Operations only.
+- [ ] The assigned Mechanic and Chief Mechanic can each list and mark their own schedule notifications read; an unrelated assigned role cannot read them.
 - [ ] Fuel anomaly/escalation notifications never include Chief Mechanic or Mechanic recipients.
 - [ ] VRMS referral accepted/rejected, repair completed, and repair cancelled transitions create the corresponding event notification once.
 - [ ] BMS odometer/defect events notify only after durable intake; messages clearly say pending review.

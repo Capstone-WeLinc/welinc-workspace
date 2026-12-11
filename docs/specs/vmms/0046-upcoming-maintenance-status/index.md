@@ -13,6 +13,7 @@ The backend database enum and API value, web and analytics status handling, and 
 - The API returns `UPCOMING` for this lifecycle state, and web/mobile show “Upcoming”.
 - Analytics sync, status breakdowns, and work-order analytics classify the status as Upcoming.
 - Counts, filters, start eligibility, due/overdue transitions, and vehicle status synchronization continue to treat Upcoming as the not-yet-due schedule state.
+- VMMS mobile derives date-triggered status using the Asia/Manila calendar date and derives odometer-triggered status using the synced vehicle odometer and canonical due odometer, so cached work orders do not remain Upcoming after their trigger is reached.
 - `DUE` remains a distinct status and remains labeled “Due”. Other Pending workflows are unchanged.
 
 ## Status

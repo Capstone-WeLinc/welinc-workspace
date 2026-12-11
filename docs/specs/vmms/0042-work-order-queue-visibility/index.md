@@ -32,6 +32,9 @@ separating active execution from due and overdue work.
   The UI derives a waiting message when another active order exists for the
   same truck. It does not change the due date, start the order, or add a new
   lifecycle status.
+- Cancelled work orders are excluded from Mechanic and Chief Mechanic lists
+  and counts, including the mobile assigned and supervised views. Admin and
+  Operations retain their cancellation history and review access.
 - The mobile detail screen shows the blocker and disables Start when an active
   same-truck order is present in the local cache. The server remains
   authoritative; if the blocker is absent from the cache, the existing start
@@ -65,6 +68,9 @@ separating active execution from due and overdue work.
    direct API request. The user sees the current and due readings when known.
    At or above the due odometer, the existing date, checklist, and active-order
    guards still apply.
+9. Cancelled work orders do not appear in Mechanic or Chief Mechanic lists,
+   filters, or counts, including when the mobile list is showing cached data.
+   Admin and Operations can still review cancellation history.
 
 ## Verification status
 

@@ -6,9 +6,11 @@ VMMS vehicle details need a consistent return date for maintenance work and BMS 
 
 ## Decision
 
-Use one date source for the VMMS return estimate: `targetDueDate` for time-based maintenance, or the existing history-based `estimatedDueDate` for odometer-based maintenance. Persist the resolved date on the work order so the vehicle detail and BMS hold use the same value. Keep it as work-order history after completion, but remove it from the vehicle's current availability summary after the work ends.
+Use one date source for the VMMS return estimate: `targetDueDate` for time-based and manual maintenance, or the existing history-based `estimatedDueDate` for odometer-based maintenance. A manual schedule uses the planned service date but does not repeat. Persist the resolved date on the work order so the vehicle detail and BMS hold use the same value. Keep it as work-order history after completion, but remove it from the vehicle's current availability summary after the work ends.
 
-An odometer prediction can disappear after the threshold is reached. Keep the last saved estimate when an edit with the same vehicle and due odometer cannot refresh it, so moving through Due, Overdue, or In Progress does not erase the date already used by the work order and BMS hold. A changed vehicle or threshold must not inherit an unrelated estimate.
+An odometer prediction can disappear after the threshold is reached or when the recent reading history is insufficient. Prefer a current history-based prediction in the scheduling table and calendar because it reflects the latest available readings. If there is no current prediction, keep the saved estimate when the vehicle and due odometer are unchanged so status transitions do not erase the last date used by the work order and BMS hold. Label that fallback as the last estimate; do not let a changed vehicle or threshold inherit an unrelated estimate.
+
+The calendar uses the same date precedence as the scheduling table: current prediction first, saved last estimate second. Odometer-based dates are forecasts, not due-date triggers, so show an explicit estimate label and do not infer or create a date when neither source has one.
 
 For multiple active work orders, a truck is not expected back until all blocking work is expected to finish. Therefore use the latest date only if every active order has an estimate; if any lacks one, report **Not estimated** rather than a misleading earlier date.
 
