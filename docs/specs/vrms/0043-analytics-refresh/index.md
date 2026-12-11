@@ -2,6 +2,7 @@
 
 **Date**: 2026-12-08
 **Status**: In Progress
+**Amended**: 2026-12-12: AC-29, the garage filter replaces the top bar picker on this page.
 
 ## Summary
 
@@ -49,6 +50,8 @@ For building: one small change in welinc-auth, three new read routes and two rep
 
 *Old parts*
 - **AC-21**: The old tabs, charts, vehicle risk table, Refresh button, the "Lists and exports moved to Reports" link and the nine old `/vrms/analytics/*` routes are gone. `GET /vrms/ai/outcomes` stays.
+
+- **AC-29** (added 2026-12-12): Analytics has its own garage filter (already `garageId` in the address, AC-4) and the top bar garage picker is not shown on this page. A person without `ticket.view_all` sees their garage as read only text in the top bar. Same rule as the Audit log (spec 0045 AC-31) and Reports (spec 0041 AC-50).
 
 ## Decision
 
