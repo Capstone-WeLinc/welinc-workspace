@@ -40,6 +40,7 @@ Planned leave only takes effect after Admin approves it. Emergency leave takes e
 - **AC-15 — Existing workflows retained:** Keep existing auth, booking assignment, leave approval, vehicle management, and page design behavior except for the changes required above. Reuse existing APIs/components where appropriate; do not rebuild either page.
 - **AC-16 — Data-change justification:** Any new table, column, migration, or API relationship is described with its reason and its compatibility impact before implementation. Existing identifiers and established relationships are not renamed or replaced.
 - **AC-17 — Mobile leave-request status:** After filing a leave or emergency request, the mobile app preserves its details in My Leave Requests and shows `Pending`, `Approved`, or `Rejected` from the server. An offline submission is shown as `Waiting to sync`, not as a server-confirmed status.
+- **AC-18 — Admin decision notes:** Admin can add an optional note of up to 500 characters when approving a crew leave or emergency request. Rejection continues to require a reason of up to 500 characters. Both are saved with the decision and audit event and are visible in Approval History.
 
 ## Feature design
 
@@ -69,6 +70,12 @@ Planned leave only takes effect after Admin approves it. Emergency leave takes e
 - Conflict data refreshes periodically and when the page regains focus; a successful reassignment triggers an immediate refresh.
 - These leave-specific behaviors are part of the unpushed 0050 implementation; this spec is the single source for the changes and does not amend earlier spec contracts.
 - The mobile leave form retains each submitted request's details and server status (`Pending`, `Approved`, or `Rejected`) in My Leave Requests. Offline submissions are marked `Waiting to sync` until confirmed by Dispatch.
+
+### Admin leave-decision notes (implemented 2026-12-11)
+
+- The Admin Approvals panel accepts an optional note when approving crew leave or an emergency; rejection still requires a reason. Both inputs are limited to 500 characters.
+- The booking-service approvals API forwards the approval note to Dispatch. Dispatch stores it in the existing decision-reason and leave-event audit fields, which are shown as a Decision note in Approval History.
+- No database migration or leave-status change is required.
 
 ### Data and integration discovery gate
 
@@ -103,10 +110,12 @@ The Dispatch migration adds `crew_weekly_availability` rows keyed by the existin
 | Repository | Area | Implemented change |
 |---|---|---|
 | `welinc-mobile-bms` | Set Availability and existing File a Leave integration | Read/write weekly schedules, retain queued offline changes, and show submitted leave details/status |
-| `welinc-web-bms` | Vehicle & Team Availability, shared Scheduling, and Job Order | Show saved weekdays and date-based statuses; display crew-leave conflicts and reassignment actions |
-| `welinc-backend-bms` | Dispatch schema, crew/leave, assignment, and gateway APIs | Persist schedules using existing personnel IDs; enforce weekday/leave eligibility and report affected assignments |
+| `welinc-web-bms` | Vehicle & Team Availability, shared Scheduling, Job Order, and Admin Approvals | Show saved weekdays and date-based statuses; display crew-leave conflicts and reassignment actions; allow Admin decision notes |
+| `welinc-backend-bms` | Dispatch schema, crew/leave, assignment, and booking approvals APIs | Persist schedules using existing personnel IDs; enforce weekday/leave eligibility and report affected assignments; forward Admin approval notes to existing Dispatch decision fields |
 | BMS repositories | Tests | Cover availability persistence/status, leave precedence, assignment validation, and conflict notifications |
 
 ## Deploy notes
 
 Apply the Dispatch availability migration before relying on server-backed schedules. Seeded demo schedules are persisted rows and are created only when a demo crew member has no saved schedule; rerunning the seed preserves existing choices. Deploy Dispatch/gateway support before the clients. After deployment, verify mobile saves reach Dispatch and the Web reads the same schedule. Existing confirmed assignments remain intact; leave conflicts require an Operations reassignment rather than automatic removal.
+
+The Admin decision-note follow-up needs the updated booking service and web app. Dispatch already persists decision reasons and audit notes, so it requires no migration for this follow-up.

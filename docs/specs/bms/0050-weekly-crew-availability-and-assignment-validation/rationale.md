@@ -81,3 +81,7 @@ Submitting a leave request must not strand the crew member on an empty form with
 The existing mobile `weekly_availability` table is a local cache, not a server source of truth, and Dispatch had no weekly schedule table. Shared Auth links its user id to Driver and Helper records through the existing unique `userId`; the leave model already associates either personnel type using `crewType` and `crewId` without a foreign key.
 
 The implementation adds one Dispatch row per crew member and weekday, using the established leave relationship convention and a unique constraint on `crewType`, `crewId`, and `weekday`. This is necessary for web reads and authoritative booking checks to see mobile changes. It adds no new `userId`/`employeeId` column and does not change existing personnel, leave, booking, or vehicle relationships. The service date is the weekday-validation input; existing timing and vehicle-conflict behavior remains in place.
+
+## Decision 10: record Admin notes on leave decisions
+
+Admin can include an optional note when approving leave or emergency requests; rejection continues to require a reason. These notes explain the decision and belong in the request's history. Reuse Dispatch's existing `decisionReason` and leave-event `reason` fields, which already support both decisions, rather than adding a migration or changing the leave workflow. Keep this note behavior scoped to crew approvals; other approval types retain their existing behavior.

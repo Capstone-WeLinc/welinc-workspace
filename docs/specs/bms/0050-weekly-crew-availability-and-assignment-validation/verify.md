@@ -37,3 +37,10 @@ Steps derived from [spec 0050 acceptance criteria](index.md). Tick only what was
 - [ ] Existing authentication and personnel identifiers/relationships are unchanged.
 - [ ] Existing booking, leave, and vehicle workflows continue to work.
 - [ ] No existing confirmed booking is cancelled or modified as a side effect of a weekly schedule change.
+
+## Admin leave decision notes (checked locally)
+
+- [x] Web typecheck and targeted ESLint pass.
+- [x] Booking service `approvals.crew.spec.ts`: 7 tests pass, including forwarding an Admin approval note to Dispatch.
+- [x] Dispatch service `crew-leave.spec.ts`: 33 tests pass, including saving a decision note and audit reason.
+- [x] Visual verification in a browser.
