@@ -153,7 +153,7 @@ The existing post-service or pre-trip screens need no Flow E status unless they 
 - **AC-3 — Stable identity:** One vehicle-period has a stable `summaryId`; revisions use positive higher revision numbers.
 - **AC-4 — Monthly period:** Period boundaries are full Manila calendar months and use inclusive `periodEnd` semantics; completed-trip inclusion uses the proposed Driver-submitted completion time.
 - **AC-5 — Distance estimate:** The implementation persists and reuses a per-trip route estimate and records missing/invalid route data explicitly. The estimate is not represented as measured distance driven.
-- **AC-6 — Payload bounds:** BMS rejects malformed UUIDs, invalid periods, negative trip counts, invalid distance values, unexpected fields, more than 1,000 trips per generated period, distance totals above `9,999,999,999.999` km, excessive precision, or unsafe limits.
+- **AC-6 — Payload bounds:** BMS rejects malformed UUIDs, invalid periods, negative trip counts, invalid distance values, unexpected fields, more than 1,000 trips per generated period, distance totals above `2,147,483,647` km (the current VMMS receiver DTO maximum), excessive precision, or unsafe limits.
 - **AC-7 — Durable outbox:** The producer and outbox write are transactional or otherwise guaranteed not to lose a generated summary revision.
 - **AC-8 — Delivery gate:** No VMMS request is made when the feature flag is off or the summary is blocked.
 - **AC-9 — Idempotency:** Same-ID/same-body retries are safe; same-ID/changed-body delivery conflicts and does not mutate the accepted event.

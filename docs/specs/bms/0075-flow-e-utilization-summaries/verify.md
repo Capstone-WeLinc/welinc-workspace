@@ -21,6 +21,7 @@ Checklist derived from [spec 0075 acceptance criteria](index.md). Delivery is di
 - [x] Generate summaries only for finalized `COMPLETED` trips associated with the submitted VMMS vehicle and Driver-submitted completion time in the requested period.
 - [ ] Exclude cancelled, pending, returned, uncompleted, and deduplicated trips.
 - [x] Reject invalid monthly periods, invalid route distances, and periods exceeding 1,000 eligible trips.
+- [x] Enforce the current VMMS DTO maximum of 2,147,483,647 km; boundary tests accept the maximum and reject a higher value.
 - [x] Use one stable `summaryId` for a vehicle and period.
 - [ ] Revision 1 is the initial accepted revision; higher revisions remain ordered and immutable.
 - [ ] Recomputing the same source data produces the same revision/payload and does not create an unintended duplicate.
