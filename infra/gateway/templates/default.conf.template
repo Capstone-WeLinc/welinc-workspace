@@ -47,8 +47,9 @@ map $cors_origin $cors_methods {
     "" "";
 }
 # sentry-trace and baggage link a browser crash to the API error behind it (VRMS spec 0025, AC-9)
+# X-VRMS-Background marks a timer refresh so it does not count as activity (VRMS spec 0050, AC-27)
 map $cors_origin $cors_request_headers {
-    default "Authorization, Content-Type, X-Request-Id, sentry-trace, baggage";
+    default "Authorization, Content-Type, X-Request-Id, sentry-trace, baggage, X-VRMS-Background";
     "" "";
 }
 # Content-Disposition lets the web read an export's file name (VRMS spec 0041, AC-23)
