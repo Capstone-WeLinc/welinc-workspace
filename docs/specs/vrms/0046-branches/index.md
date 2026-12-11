@@ -59,7 +59,7 @@ For building: two new permission keys, one small table, one garage rule inside t
 - **AC-25**: The migration gives each lead (`mechanics.is_lead`) their home garage as their garage. Anyone still without one falls under AC-6 and AC-8.
 - **AC-26**: Until `garages.all` has synced from welinc-auth, nobody is limited.
 - **AC-27**: The phone app in use today keeps working, with the lock applied by the server. An update adds the picker for people with several garages, the picker order and the "from Pulilan" label.
-- **AC-28**: The demo data shows all of it: three Chiefs with one garage each, borrowed mechanics, trucks repaired away from home, and moved tickets. No seeded sign off breaks the lock.
+- **AC-28**: The demo data shows all of it: three Chiefs with one garage each, borrowed mechanics, trucks repaired away from home, and moved tickets. No seeded sign off breaks the lock. (2026-12-11, spec 0032 AC-8c) Lent mechanics no longer get a ticket of their own: each lend adds one hand from the next garage to that garage's Assigned showcase ticket (its late job), and only one moved ticket is kept (Marikina to Pulilan, On hold); the other two moves are dropped.
 
 ## Decision
 

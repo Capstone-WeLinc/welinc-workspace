@@ -15,6 +15,7 @@ VMMS owns the trucks and garages. VRMS keeps a copy so its tickets, lists and an
 4. Without `--confirm`, exit 0 there. With `--confirm`, in one transaction:
    - set `vmmsGarageId` and `vmmsVehicleId` on the matches and copy their fields as the sync would
    - set the unmatched rows `isActive` false, leaving the VMMS id null; their tickets, history and audit rows stay untouched
+   - set rows already linked to a VMMS id that VMMS no longer lists (deleted in VMMS) `isActive` false as well, unless that VMMS list came back empty (added 2026-12-11, backend #166)
    - insert every VMMS garage and truck VRMS doesn't have yet
 5. It refuses to run with `--confirm` when `SENTRY_ENVIRONMENT=production`.
 
