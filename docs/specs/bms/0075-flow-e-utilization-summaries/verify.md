@@ -51,19 +51,19 @@ Checklist derived from [spec 0075 acceptance criteria](index.md). Delivery is di
 - [x] 2xx marks `DELIVERED` and retains the VMMS accepted response.
 - [x] 401/403/408/429/5xx/network/timeout follows transient retry handling.
 - [x] Other 4xx marks `FAILED` and does not retry indefinitely.
-- [x] Retry stops after 24 hours and resets on Admin retry.
+- [x] Retry stops after 24 hours and resets on Operations retry.
 - [x] Locking prevents two workers from sending the same revision concurrently.
 - [ ] Identical event ID/body retries reuse the same immutable payload.
 - [ ] Same event ID with changed payload is never mutated or silently retried.
 - [ ] Higher-summary revision behavior does not overwrite prior revisions locally.
 
-## BMS Admin
+## BMS Operations and Admin visibility
 
-- [x] Admin-only status/list, generation, and retry API endpoints exist.
-- [x] Build the Admin-only BMS web screen for manual generation and summary ID, revision, vehicle, period, count, distance, status, block reason, attempt count, last error/status, retry time, and delivery time.
-- [x] Admin can retry only `FAILED` events while delivery is enabled.
-- [x] Admin cannot retry `BLOCKED` events.
-- [x] The Admin surface does not display customer, route, booking, or driver details.
+- [x] Admin and Operations can read the status/list API; only Operations can generate summaries or retry failed events.
+- [x] Build the BMS web screen for Operations generation/retry and Admin read-only monitoring, including revision, vehicle, period, count, distance, status, block reason, attempt count, last error/status, retry time, and delivery time.
+- [x] Operations can retry only `FAILED` events while delivery is enabled; Admin has no generate/retry controls.
+- [x] Neither role can retry `BLOCKED` events.
+- [x] The BMS screen does not display customer, route, booking, or driver details.
 - [x] A `DELIVERED` state is shown as VMMS acceptance only, not suggestion approval or schedule change.
 
 ## VMMS acceptance and privacy
@@ -78,14 +78,15 @@ Checklist derived from [spec 0075 acceptance criteria](index.md). Delivery is di
 - [ ] Dismissing/snoozing a suggestion leaves schedules and work orders unchanged.
 - [ ] No individual trip, customer, booking, route, address, or driver data is copied.
 
-## Local Admin UI smoke test
+## Local Flow E role smoke test
 
-1. Start the shared Auth stack and BMS Compose services, then sign in to BMS as an Admin.
-2. Open **Vehicle & Team Availability → Vehicles**, open a vehicle's details, then select **Utilization Summary**. Confirm the page opens with that vehicle selected by name or plate, along with the current delivery state and outbox records.
-3. With delivery disabled, generate a complete Manila calendar month for the selected vehicle with at least one eligible completed trip. Confirm the result appears in the outbox as `BLOCKED` with `FLOW_E_DELIVERY_DISABLED` when distance lookup succeeds.
-4. Repeat generation with unchanged inputs. Confirm the existing revision and event ID are returned rather than creating a duplicate.
-5. Confirm the screen does not show primary keys or UUIDs, or individual booking, customer, route, address, or driver data. Do not enable delivery for this smoke test.
-6. Use the outbox pagination controls to change pages and row counts; confirm they only affect the displayed rows.
+1. Start the shared Auth stack and BMS Compose services. Sign in as Operations and open **Utilization Summaries** or select **Utilization Summary** from a vehicle's details.
+2. With delivery disabled, generate a complete Manila calendar month for the selected vehicle with at least one eligible completed trip. Confirm the result appears in the outbox as `BLOCKED` with `FLOW_E_DELIVERY_DISABLED` when distance lookup succeeds.
+3. Repeat generation with unchanged inputs. Confirm the existing revision and event ID are returned rather than creating a duplicate.
+4. Confirm Operations can retry only `FAILED` events, never `BLOCKED` events.
+5. Sign in as Admin and confirm the same summary and delivery state are visible, but generation and retry controls are absent.
+6. Confirm the screen does not show primary keys or UUIDs, or individual booking, customer, route, address, or driver data. Do not enable delivery for this smoke test.
+7. Use the outbox pagination controls to change pages and row counts; confirm they only affect the displayed rows.
 
 ## Regression and delivery gates
 
