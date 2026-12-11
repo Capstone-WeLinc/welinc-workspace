@@ -656,10 +656,12 @@ Every welinc-auth route this contract promises, one row per method, from section
 | POST | `/auth/login` | none | 7, 10 | |
 | POST | `/auth/login/verify-email` | none | 7, 10 | |
 | POST | `/auth/login/verify-email/resend` | none | 7, 10 | |
+| POST | `/auth/login/set-password` | none | 7, 10 | |
 | GET | `/auth/sso` | `ssoCookie` | 7, 10 | |
 | POST | `/auth/mobile/login` | none | 8, 10 | yes |
 | POST | `/auth/mobile/login/verify-email` | none | 8, 10 | yes |
 | POST | `/auth/mobile/login/verify-email/resend` | none | 8, 10 | |
+| POST | `/auth/mobile/login/set-password` | none | 8, 10 | |
 | POST | `/auth/logout` | `ssoCookie`, `clientAssertion` | 8, 10 | |
 | GET | `/auth/directory/users` | `serviceToken` | 9 | yes |
 | POST | `/auth/directory/users/lookup` | `serviceToken` | 9 | yes |
@@ -684,6 +686,7 @@ Every welinc-auth route this contract promises, one row per method, from section
 | POST | `/auth/profile/deletion-request` | `userToken` | 10 | |
 | GET | `/auth/profile/deletion-request` | `userToken` | 10 | |
 | DELETE | `/auth/profile/deletion-request` | `userToken` | 10 | |
+| POST | `/auth/profile/delete-account` | `userToken` | 10 | |
 | GET | `/auth/users` | `userToken` | 10 | |
 | POST | `/auth/users` | `userToken` | 10 | |
 | GET | `/auth/users/lookup` | `userToken` | 10, 12 | |
@@ -697,9 +700,6 @@ Every welinc-auth route this contract promises, one row per method, from section
 | POST | `/auth/users/:id/restore` | `userToken` | 10 | |
 | GET | `/auth/activity` | `userToken` | 10 | |
 | GET | `/auth/activity/catalog` | none | 10 | |
-| GET | `/auth/deletion-requests` | `userToken` | 10 | |
-| POST | `/auth/deletion-requests/:id/approve` | `userToken` | 10 | |
-| POST | `/auth/deletion-requests/:id/reject` | `userToken` | 10 | |
 | GET | `/auth/admin/me` | `ssoCookie` | 10a | |
 | POST | `/auth/admin/code` | `ssoCookie` | 10a | |
 | POST | `/auth/admin/code/verify` | `ssoCookie` | 10a | |
@@ -720,16 +720,11 @@ Every welinc-auth route this contract promises, one row per method, from section
 | GET | `/auth/admin/users/:id/activity` | `ssoCookie` | 10a | |
 | DELETE | `/auth/admin/users/:id` | `ssoCookie` | 10a | |
 | POST | `/auth/admin/users/:id/restore` | `ssoCookie` | 10a | |
+| POST | `/auth/admin/users/:id/remove-access` | `ssoCookie` | 10a | |
 | GET | `/auth/admin/activity` | `ssoCookie` | 10a | |
-| GET | `/auth/admin/deletion-requests` | `ssoCookie` | 10a | |
-| POST | `/auth/admin/deletion-requests/:id/approve` | `ssoCookie` | 10a | |
-| POST | `/auth/admin/deletion-requests/:id/reject` | `ssoCookie` | 10a | |
 | GET | `/auth/admin/suite-admins` | `ssoCookie` | 10a | |
 | POST | `/auth/admin/suite-admins` | `ssoCookie` | 10a | |
 | POST | `/auth/admin/suite-admins/:userId/remove` | `ssoCookie` | 10a | |
-| GET | `/auth/admin/temporary-grants` | `ssoCookie` | 10a | |
-| POST | `/auth/admin/temporary-grants` | `ssoCookie` | 10a | |
-| DELETE | `/auth/admin/temporary-grants/:id` | `ssoCookie` | 10a | |
 | GET | `/auth/admin/report` | `ssoCookie` | 10a | |
 | GET | `/auth/admin/permissions/:system` | `ssoCookie` | 10a | |
 | PATCH | `/auth/admin/permissions/:system` | `ssoCookie` | 10a | |
