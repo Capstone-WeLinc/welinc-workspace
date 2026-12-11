@@ -2,6 +2,7 @@
 
 **Date**: 2026-12-08
 **Status**: Accepted
+**Amended**: 2026-12-12: AC-30 and AC-31, CSV or PDF export, and a garage filter on the page instead of the top bar picker (AC-15 and AC-26 read as changed there).
 
 ## Summary
 
@@ -41,12 +42,12 @@ For building: four new read routes, a better deliveries list, one small migratio
 - **AC-14**: A link to a row inside a run opens the run. A link to a row that is missing, or hidden from the viewer, reads "This change isn’t available."
 
 *Export and rights*
-- **AC-15**: Export downloads a CSV of everything matching the filters, with one line per stored event, so a run of 9 ticks gives 9 lines. It needs `audit.view` and `reports.export`; without the second the button is gone. Every attempt that passes those checks and the rate limit writes an "Audit log exported" row, failed ones included.
+- **AC-15** (changed 2026-12-12, AC-30: CSV or PDF): Export downloads a CSV of everything matching the filters, with one line per stored event, so a run of 9 ticks gives 9 lines. It needs `audit.view` and `reports.export`; without the second the button is gone. Every attempt that passes those checks and the rate limit writes an "Audit log exported" row, failed ones included.
 - **AC-16**: Without `ticket.costs.view`, cost rows and document rows are missing from the list, count, search, field filter, panel, On this ticket and file. The Costs category and the Cost field are not offered, and a typed address with them finds nothing. A delivery's payload leaves out its peso amount.
 - **AC-17**: Reading needs `audit.view`. Retry and Dismiss need `integration.respond`, and without it they are not shown.
 
 *Garages (spec 0046)*
-- **AC-26**: The page follows the top bar garage picker (spec 0046 AC-11, AC-12). The list, count, export, choices and Deliveries all use the picked garage, and changing the pick closes the panel. Under All garages (or All my garages) everything in the viewer's scope shows.
+- **AC-26** (replaced 2026-12-12, AC-31): The page follows the top bar garage picker (spec 0046 AC-11, AC-12). The list, count, export, choices and Deliveries all use the picked garage, and changing the pick closes the panel. Under All garages (or All my garages) everything in the viewer's scope shows.
 - **AC-27**: With one garage picked, rows about no ticket are left out, except a "Garages changed" row that added or removed that garage. The end of the list adds "Only changes on Marikina tickets. Changes not about a ticket show under All garages." Nothing found adds "Only Pulilan is shown." and a **Show all garages** button that sets the picker back to its default. Deliveries left out with no ticket show only under All garages.
 - **AC-28**: The page is for Admins: `audit.view` is Admin only (suite spec 0024), and Admins hold `garages.all`. As a safety net the server still scopes any caller without `garages.all` to their garages, with no rows about no ticket and 403 on Deliveries (spec 0046); the web draws no special view for it.
 - **AC-29**: On a ticket that was moved, the panel's Garage line is today's garage with the note "Moved here from Pulilan on 2026-12-08 10:05. Rows on this ticket show today’s garage." It uses the newest move.
@@ -64,6 +65,9 @@ For building: four new read routes, a better deliveries list, one small migratio
 *Data safety*
 - **AC-24**: `audit_logs` stays append only. Nothing here updates or deletes a row. Erasing a deleted person also works for audit rows about no ticket (today the trigger refuses it).
 - **AC-25**: The three old `/vrms/repairs/audit-logs*` routes are removed once the new page is live. The ticket page's timeline (spec 0036) keeps working unchanged.
+
+- **AC-30** (added 2026-12-12): **Export as CSV or PDF.** The Export menu offers CSV or PDF and, for each, "Only what's filtered" or "Everything in this date range", with the row count shown (the date range count comes from `GET /vrms/audit-log?limit=1`). `GET /vrms/audit-log/export?format=csv|pdf` (`AuditExportQueryDto`; `csv` is the default). The PDF reuses the report PDF builder (spec 0041 AC-21) with fewer columns, is built in full before it is sent, and holds at most 2,000 rows: more answers 422 `PDF_TOO_MANY_ROWS` and the button is off with "Narrow the filters: a PDF holds up to 2,000 rows." The CSV keeps the 100,000 row limit (`EXPORT_TOO_LARGE`). Both need `audit.view` and `reports.export`, write one "Audit log exported" row per attempt (AC-15), and keep the same rate limits and hidden rows rules. The page also gets a labelled **Copy link** button, and Deliveries a one line description.
+- **AC-31** (added 2026-12-12): **Garage filter.** The page has its own garage filter in the header, for both tabs (Changes and Deliveries). It is in the address as `garageId`, and the list, count, export, choices and Deliveries all use it. The top bar garage picker is not shown on this page (nor on Analytics and Reports); a person without `ticket.view_all` sees their garage as read only text in the top bar. Under All garages (or All my garages) everything in the viewer's scope shows, and changing the filter closes the panel. The filter named "Change" is now **Type of change**, with a help line. The Truck, Field changed and Deliveries message filters become searchable once the list has more than 8 options.
 
 ## Decision
 
