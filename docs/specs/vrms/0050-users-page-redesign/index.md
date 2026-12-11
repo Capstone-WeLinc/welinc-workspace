@@ -1,7 +1,7 @@
 # 0050. Users page redesign: one list, a person dialog about the work
 
 **Date**: 2026-12-11
-**Status**: Proposed
+**Status**: In Progress
 
 ## Summary
 
