@@ -9,6 +9,9 @@ yet. Checked results below predate this change.
 
 ## Backend
 
+- [x] Implementation review: cancellation approval/rejection notifies the Operations requester; approved schedule cancellation also notifies the assigned Mechanic that the work order was cancelled.
+- [x] Implementation review: assigned Chief Mechanics are included in schedule/work-order lifecycle notifications, overdue events use the schedule's assignee ID (or a unique active Chief match for legacy name-only assignments) so stale person-role snapshots cannot omit them, and they can access their own maintenance inbox notifications.
+- [x] Implementation review: user-triggered schedule/work-order notifications filter out the acting user; job and system-originated events remain actorless.
 - [x] Unit tests cover stable ordering across timestamp ties, per-source keyset continuation, and a page dominated by one source → AC-2–3.
 - [x] DTO/service tests reject malformed cursors, limits, categories, read filters, sources, and UUIDs → AC-3–4.
 - [x] Unit tests verify user-scoped list/count/read operations and require current maintenance assignment and a non-deleted schedule → AC-1, AC-4.

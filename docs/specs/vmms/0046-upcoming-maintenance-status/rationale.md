@@ -10,6 +10,8 @@ Use `UPCOMING` as the lifecycle value and “Upcoming” as the user-facing labe
 
 Keep `DUE` and `OVERDUE` distinct. Upcoming indicates the trigger is still in the future; Due indicates the planned trigger has been reached; Overdue indicates the due schedule was not started within its allowed threshold. Approval states, checklist states, BMS handoff states, and other queues keep their existing Pending status.
 
+Mobile work orders are loaded from an offline cache, so a cached `UPCOMING` value can outlive its date or odometer threshold. Derive the displayed status from the same canonical due date and vehicle odometer used by VMMS when the cache is read, using the Asia/Manila calendar date for date-based triggers. This keeps the mechanic's status accurate while retaining the offline-first list.
+
 ## Consequences
 
 - Core and analytics backends, web, and VMMS mobile must deploy against the enum migration as one coordinated VMMS release.

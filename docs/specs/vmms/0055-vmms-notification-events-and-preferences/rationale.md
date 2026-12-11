@@ -12,6 +12,8 @@ Cross-system flows carry operational events rather than generic integration heal
 
 Use stable event codes and explicit audience rules. Assignment and role must both identify the specific active VMMS Mechanic for routine work-order alerts; an unrelated role assigned to the same work order is not sufficient. Preserve the existing staged escalation recipients and keep system-wide fuel and BMS audiences Admin/Operations. Put every event in the in-app inbox and add email and registered-device push delivery with locked mandatory settings for actionable maintenance, fuel, and cross-system events, plus user-controlled settings for odometer reminders, reports, and announcements.
 
+Apply the relevant VRMS notification safeguards: define the allowed business events and their audiences explicitly, suppress notifications to the person whose action caused the event, keep writes within the transaction that records the action, and deduplicate recipients per event. Do not copy VRMS permission keys or its role matrix; VMMS uses its own role and work-order assignments. Scheduled jobs and system-originated integrations have no human actor to suppress.
+
 Do not mirror another system's user preferences. Do not notify on generic integration health, retries, malformed input, or every partner status update. Notify only on the listed event transitions with a recipient action.
 
 This decision extends spec 0029's VMMS in-app inbox and replaces its in-app-only channel choice for this implementation. It does not change the inbox's system ownership, authenticated-user scoping, or typed action-target constraints.

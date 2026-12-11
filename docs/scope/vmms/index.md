@@ -129,6 +129,7 @@ Requirements: BR-07 to BR-11; FR-07.* to FR-11.*; SC-05 to SC-07, SC-18, SC-19, 
 - Mobile Maintenance status tabs are recorded in [spec 0052](../../specs/vmms/0052-maintenance-work-order-status-tabs/index.md).
 - Inspection outcomes and return cycles are recorded in [spec 0053](../../specs/vmms/0053-work-order-inspection-return/index.md).
 - Extension cancellation and canonical mobile due values are recorded in [spec 0054](../../specs/vmms/0054-extension-request-cancellation-and-mobile-due-odometer/index.md).
+- Work-order start timestamp persistence and Maintenance Logs/web/mobile details are recorded in [spec 0056](../../specs/vmms/0056-work-order-start-timestamp/index.md).
 
 Support assigned work, checklist completion, parts and labor details, mechanic submission, Chief Mechanic review, and searchable per-vehicle maintenance history.
 
