@@ -40,7 +40,7 @@ B1 to B6 are superseded by it. BMS keeps them until holds already made are settl
 
 ### What BMS does
 
-- Every minute, reads every page of `GET /vmms/integrations/bms/maintenance-schedules` with a `maintenance.schedule.read` token. A failed page changes nothing.
+- Every minute, reads every page of `GET /vmms/integrations/bms/maintenance-schedules` with a `fleet.read` token (the grant BMS already has on VMMS; VMMS replaced `maintenance.schedule.read` with it, 2026-12-12). A failed page changes nothing.
 - A new or moved schedule blocks the truck on its `serviceDate` at once, as **pending**: assignment is refused (409 `VEHICLE_MAINTENANCE_PENDING`), booked trips are not touched yet, and Operations is notified.
 - Admin or Operations review it on the Scheduling page ("Maintenance to review").
   - **Approve:** a confirmed block, as in B4: booked trips are flagged, and staff and customers are told.
@@ -52,7 +52,7 @@ B1 to B6 are superseded by it. BMS keeps them until holds already made are settl
 
 ### Needed before switching on
 
-1. `maintenance.schedule.read` for client `bms` on audience `VMMS`, added by the shared auth owner.
+1. ~~A new `maintenance.schedule.read` grant~~ is no longer needed: BMS reads the feed with its existing `fleet.read` grant for client `bms` on audience `VMMS` (code switched 2026-12-12).
 2. VMMS's feed verified and deployed.
 3. Dispatch migration `20261211120000_vmms_schedule_review`; rebuild dispatch, booking (new notification category, spec 0077) and web.
 4. `BMS_VMMS_SCHEDULE_FEED_ENABLED=true` on dispatch.

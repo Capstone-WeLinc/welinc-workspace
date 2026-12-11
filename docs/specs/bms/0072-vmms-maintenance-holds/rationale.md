@@ -28,4 +28,5 @@ Clashing trips use the same flag list as unavailable trucks, so Operations has o
 - **Rejecting keeps the block.** Maintenance has priority, and VMMS may still service the truck.
 - **Warn, don't stop, when the feed is out of date.** Refusing all assignments would let a VMMS outage halt dispatch.
 - **Reuses the hold table and confirm path.** A missing schedule is not a cancellation, so a faulty answer cannot free a truck.
-- **Feature flag, off by default,** until the grant and VMMS's feed are in place.
+- **Feature flag, off by default,** until VMMS's feed is deployed and verified.
+- **`fleet.read` instead of `maintenance.schedule.read` (2026-12-12).** VMMS told us Flow B uses its existing `fleet.read` grant, so no new grant is needed; the feed route still checks that the caller is client `bms`. BMS now uses one token client for the whole VMMS read path.
