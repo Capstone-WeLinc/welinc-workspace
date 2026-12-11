@@ -509,13 +509,13 @@ var groupDefs = {
     web: 'bms'
     apps: [
       { group: 'bms', name: 'bms-gateway', port: 3020, healthPath: '/bms/health', database: '', timed: false, maxReplicas: 1, edge: true, ingress: true }
-      // timed: booking flushes its approvals outbox every 5 s; dispatch syncs erased trucks from VMMS daily
+      // timed: booking and completion flush durable outboxes; dispatch syncs erased trucks from VMMS daily
       // A year of demo data (VRMS spec 0032) left these three at their 0.25 CPU limit and 2
       // connections; requests queued past BMS's 1.9 s pool timeout (2026-12-01). 5 each keeps the
       // server at about 35 of its 50 connections.
       { group: 'bms', name: 'bms-booking', port: 3021, healthPath: '/health/ready', database: 'bms_booking', timed: true, maxReplicas: 1, edge: false, ingress: true, cpu: '0.5', memory: '1Gi', poolMax: '5' }
       { group: 'bms', name: 'bms-dispatch', port: 3022, healthPath: '/health/ready', database: 'bms_dispatch', timed: true, maxReplicas: 1, edge: false, ingress: true, cpu: '0.5', memory: '1Gi', poolMax: '5' }
-      { group: 'bms', name: 'bms-completion', port: 3023, healthPath: '/health/ready', database: 'bms_completion', timed: false, maxReplicas: 1, edge: false, ingress: true, cpu: '0.5', memory: '1Gi', poolMax: '5' }
+      { group: 'bms', name: 'bms-completion', port: 3023, healthPath: '/health/ready', database: 'bms_completion', timed: true, maxReplicas: 1, edge: false, ingress: true, cpu: '0.5', memory: '1Gi', poolMax: '5' }
       { group: 'bms', name: 'bms-analytics-projection', port: 3024, healthPath: '', database: 'bms_analytics', timed: true, maxReplicas: 1, edge: false, ingress: false }
       { group: 'bms', name: 'bms-analytics', port: 3025, healthPath: '/health/ready', database: 'bms_analytics', timed: false, maxReplicas: 1, edge: false, ingress: true }
     ]
