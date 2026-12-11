@@ -111,7 +111,7 @@ Defaults: ✓ allowed, ✗ not allowed, 🔒 locked. Every key the code has toda
 | Tickets | `ticket.work` | Work your assigned tickets (status, steps, knowledge link) | ✗ | ✓ | ✓ | `isMechanic` branch of `updateStatus`, `assertCanWork` |
 | Tickets | `ticket.administer` | Move any ticket to any valid status, including close and cancel | ✓ | ✗ | ✗ | `!isMechanic` branch of the same |
 | Tickets | `ticket.costs.view` | See costs | ✓ | ✓ (spec 0015 AC-1) | ✗ | `formatTicket(t, isMechanic)`, summary `spend` |
-| Tickets | `ticket.costs.edit` | Encode costs | ✓ | ✗ | ✗ | `PATCH :id/costs`, cost fields on status |
+| Tickets | `ticket.costs.edit` | Encode costs | ✓ | ✓ (spec 0015 AC-21) | ✗ | `PATCH :id/costs`, cost fields on status |
 | Tickets | `ticket.unlock` | Unlock closed tickets | ✓ | ✗ | ✗ | `PATCH :id/unlock` |
 | Records | `audit.view` | See the audit log | ✓ | ✗ | ✗ | `GET audit-logs`, `audit-logs/actors` |
 | Records | `analytics.view` | See the Analytics page | ✓ | ✗ | ✗ | `RequireRole role="ADMIN"` on `/analytics`, `analytics` flag in `navItems.ts` |
