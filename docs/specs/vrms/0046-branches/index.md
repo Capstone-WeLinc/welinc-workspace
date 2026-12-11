@@ -62,7 +62,7 @@ For building: two new permission keys, one small table, one garage rule inside t
 - **AC-27**: The phone app in use today keeps working, with the lock applied by the server. An update adds the picker for people with several garages, the picker order and the "from Pulilan" label.
 - **AC-28**: The demo data shows all of it: three Chiefs with one garage each, borrowed mechanics, trucks repaired away from home, and moved tickets. No seeded sign off breaks the lock. (2026-12-11, spec 0032 AC-8c) Lent mechanics no longer get a ticket of their own: each lend adds one hand from the next garage to that garage's Assigned showcase ticket (its late job), and only one moved ticket is kept (Marikina to Pulilan, On hold); the other two moves are dropped.
 
-- **AC-29** (added 2026-12-12): The top bar garage picker is not shown on `/audit-logs`, `/analytics` and `/reports` (each has its own garage filter: specs 0045 AC-31, 0043 AC-29, 0041 AC-50). People without `ticket.view_all` see their garage as read only text in the top bar on every page.
+- **AC-29** (added 2026-12-12): The top bar garage picker is not shown on `/audit-logs`, `/analytics` and `/reports` (each has its own garage filter: specs 0045 AC-31, 0043 AC-22, 0041 AC-50). People without `ticket.view_all` see their garage as read only text in the top bar on every page.
 
 ## Decision
 
