@@ -14,7 +14,7 @@ This is a BMS spec. It defines changes to BMS Mobile, backend, and CS surfaces p
 
 ## Decision 1: capture the reading in the existing post-service workflow
 
-The Driver enters the closing odometer as part of the existing post-service record instead of using a separate VMMS form or an unrelated BMS screen.
+The Driver may enter the closing odometer as part of the existing post-service record instead of using a separate VMMS form or an unrelated BMS screen. The field is optional because some trucks have inoperative odometers; the missing reading remains null in BMS and does not prevent CS finalization.
 
 This keeps the reading associated with the trip and the Driver's post-service submission that CS already reviews. It avoids introducing a second capture workflow or allowing an unlinked reading to be mistaken for completed-trip evidence.
 
@@ -61,11 +61,15 @@ The user accepted these recommendations for the BMS feature. The exact BMS-facin
 | Vehicle identifier | Reuse the VMMS-sourced vehicle ID already used by BMS availability and dispatch; do not add a separate mapping |
 | Reading correction after delivery | Do not mutate an accepted event or reuse its event ID with a changed body; handle later corrections only through a separately agreed contract |
 | Downstream decision visibility | Track delivery acceptance/failure in BMS only; do not infer or mirror a downstream review outcome in this spec |
-| Field requiredness | Require the value for new post-service submissions with a VMMS-sourced vehicle; if no VMMS vehicle is assigned, preserve the existing BMS flow and do not enqueue Flow D |
+| Field requiredness | Keep the value optional, including when a VMMS-sourced vehicle is assigned, to allow post-service submissions when an odometer is inoperative; a missing value blocks only the Flow D candidate and does not prevent BMS submission or CS finalization |
 | Flow D precision | Preserve existing BMS acceptance of zero and up to two decimals. The handoff requires positive whole kilometres; invalid values remain saved in BMS and block only Flow D, without rounding or preventing CS finalization. |
 | `completedAt` | Use the mobile Driver's `submittedAt`; separately save BMS `reportedOdometerReceivedAt`. Offline synchronization can delay receipt, so `completedAt` is driver-reported submission time, not server-observed trip completion. |
 | Trip and vehicle identity | Reuse the pre-trip inspection's existing `tripId` via the recorded `PreTripStart.inspectionId`; use the vehicle snapshot from trip start and block if it differs from the Driver-submission vehicle snapshot. |
 | Delivery gate | Keep `BMS_VMMS_FLOW_D_ENABLED=false` until route, payload, scope, response, and shared-auth grants are approved and deployed. |
+
+## UAT update (2026-12-11)
+
+Drivers reported that some trucks have inoperative odometers. Keep the closing odometer optional for BMS post-service submissions, even when a VMMS vehicle is assigned. An omitted reading remains null in BMS and does not prevent Driver submission or CS finalization. Since Flow D accepts only positive whole-kilometre readings, the finalized candidate is blocked with `INVALID_ODOMETER_READING` when no reading was provided.
 
 ## Alternatives not chosen
 

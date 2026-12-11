@@ -103,3 +103,9 @@ A booking whose record CS has not checked could carry wrong add-ons or amounts, 
 - **Phone add-on keys stay.** Records saved on phones store the built-in keys (`BOX_20`, …). Catalog items the app already knew keep those keys, and only a new catalog item uses its name. Nothing stored on a phone has to be rewritten.
 - **Admin's view reuses the CS record view.** Admin sees the same record, including what the driver submitted, without a second copy of the layout.
 - **Seed data.** The migration turns every record seeded before into a finalized one, so a database seeded earlier has nothing waiting for CS. The completion seed now leaves the last two days' unpaid jobs open, so a fresh seed has records to verify.
+
+## Decision 10: add-on quantities
+
+The existing mobile request and local storage use add-on names/keys, and completion limits submissions to 50 add-on entries. Keep that contract: the mobile app stores one repeated key per unit and sends one repeated catalog name per unit. The CS picker also loads and edits quantities, then sends one repeated catalog name per unit. Completion aggregates the names into `{ name, price, quantity }`, preserving a single priced catalog item per add-on. This avoids a phone database migration and keeps old records (which have no quantity) at one unit. Completion retries keep saved quantities because they resend the unique material names without an editable quantity.
+
+The mobile total, backend add-on total, and CS amount preview calculate in integer cents. CS sees the saved quantity and line total, can change the quantity, and sees the updated total before saving.
