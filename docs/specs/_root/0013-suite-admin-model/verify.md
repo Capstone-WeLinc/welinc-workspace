@@ -72,7 +72,7 @@ _Steps for build plan tasks 8 to 11. Sign in as `vrms.admin@` (VRMS Admin) or `m
 - [x] Edit a mechanic's name → saved with no password asked → AC-16
 - [x] Edit a mechanic's role to Admin → password asked once, then saved; VRMS admins get an alert email → AC-14a, AC-13
 - [x] On another VRMS admin's page: Send reset code, Unlock (lock them first), End all sessions, an email edit → each asks your password and sends an alert email to the VRMS admins → AC-14b, AC-13
-- [x] The same actions on a mechanic → no password asked, no alert → AC-14b
+- [x] The same actions on a mechanic → no password asked, no alert → AC-14b (alert part replaced 2026-12-12: now the VRMS admins get one, AC-41; see the AC-41 section at the end)
 - [x] Your own page: no Deactivate, Delete or End all sessions in the menu; the email edit is locked with "Change your own email from your profile" → AC-16
 - [ ] Deactivate the last active VRMS Admin from another admin's account (deactivate the others first) → the server's last admin message shows → AC-16
 - [x] Delete a VRMS only mechanic → back on People, they are gone; Deletion requests, Deleted, can restore lists them; Restore brings them back inactive → AC-16, AC-23
@@ -238,3 +238,20 @@ _Steps for build plan task 25 (AC-34). Docs only: no app needs to run._
 
 ## Acceptance-criteria coverage
 - AC-34: the four steps above
+
+# Verify: alert recipients follow the person (AC-41) · spec 0013 · updated 2026-12-12
+_Local SMTP (Mailpit) shows every email. Seed people: `vrms.admin@`, `vrms.admin2@`, a VRMS mechanic, `multi.admin@` (VRMS and VMMS admin), `suite.admin@`, a second suite admin._
+
+## Steps
+- [ ] As `vrms.admin@`, change a mechanic's role (not to Admin) → `vrms.admin2@` and `vrms.admin@` (actor copy) get one email; no suite admin, no VMMS admin → AC-41
+- [ ] As `vrms.admin@`, send the mechanic a temporary password, unlock them, end their sessions → VRMS admins get the alert; no suite admin; no password recheck → AC-41, AC-14b
+- [ ] Give the mechanic VRMS Admin → VRMS admins and every suite admin get it → AC-41
+- [ ] Lock a VRMS mechanic with wrong passwords → VRMS admins get one email with actor "WeLinc (automatic)", only on the attempt that locks → AC-41
+- [ ] Take a person shared with VMMS off VRMS (AC-39) → VRMS admins only; VMMS admins get nothing → AC-41
+- [ ] As a suite admin, add then remove the second suite admin → suite admins only (the removed one gets their own), no system admin → AC-41, AC-4
+- [ ] Run `npm run admin:recover -- --email <suite admin> --reason test` → suite admins only → AC-41, AC-12
+- [ ] Edit the VRMS matrix → VRMS admins and every suite admin → AC-41, AC-27
+- [ ] Delete your own account as a mechanic → spec 0012's notice to VRMS admins; the deleted person gets no actor copy → AC-41
+
+## Acceptance-criteria coverage
+- AC-41: every step above
