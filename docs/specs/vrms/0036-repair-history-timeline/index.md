@@ -2,6 +2,7 @@
 
 **Date**: 2026-12-01
 **Status**: In Progress
+**Amended**: 2026-12-12: AC-16, the Deleted account tag.
 
 ## Summary
 
@@ -41,6 +42,8 @@ Every ticket gets a full timeline of what happened to it, open to everyone who c
 
 *States*
 - **AC-15**: Both views have a loading skeleton, an error state with Retry that keeps already loaded entries, and an empty state ("No events yet" for a ticket; "No repairs recorded for this truck" for a truck with none).
+
+- **AC-16** (added 2026-12-12): A mechanic or person whose welinc-auth account was deleted by themselves or by an admin shows a **Deleted account** tag beside their name in the ticket history and the Audit log, until erasure turns the name into "Deleted user" (suite spec 0012 AC-27). The server sends `deleted: true` on mechanic and person reads. Their past work stays in the history.
 
 ## Decision
 
