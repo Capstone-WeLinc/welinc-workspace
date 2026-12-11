@@ -139,7 +139,7 @@ CostSnapshot = { partsCost: number | null; laborCost: number | null; total: numb
 | History row | `closedAt` | `repair_tickets.completed_at` (backfilled for old rows) |
 | History row | Duration | Derived on the client: `closedAt` minus `createdAt`, whole days, completed tickets only |
 | History row | Cancellation reason | `repair_tickets.cancellation_reason` (already returned) |
-| History row | Locked / Unlocked | Closed status and `isUnlocked` (today admin only; the history response now sends it to every role) |
+| History row | Locked / Unlocked | Closed status and `isUnlocked` (today admin only; the history response now sends it to every role). Amended 2026-12-12 (spec 0004 AC-31): shown only to holders of `ticket.unlock`, `ticket.edit`, `ticket.assign`, `ticket.costs.edit` or `ticket.time.manage` |
 | History row | Cost | `totalCost` (already returned to admins only) |
 | History filters | Garage options | `GET /vrms/config/garages` (`getGarages()`) |
 | History filters | `from`, `to` | Browser local time, per *Text and formatting rules* |
