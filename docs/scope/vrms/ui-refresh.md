@@ -124,12 +124,12 @@ spec [0006](../../specs/vrms/0006-user-management-refresh/index.md) · spec [005
 - [ ] Polish it (optional, ask first): `impeccable` or `emil-design-eng` (one taste skill per change; motion: create, edit and account action dialogs) · `web-design-guidelines` · `break-ui` (long names, unbreakable emails, many users). Feature 52's milestone 3 has landed (the permissions section now lives in Settings), so this is no longer blocked
 - Note (2026-12-11): spec 0050 decided the redesign on board Users-R4 (round 4; R3's list kept, dialog reworked). Picks: a busy Chief's dialog scrolls, Reassign all suggests free mechanics first, a crew row opens the mechanic with a back link, the phone version comes after the build. Backend adds read fields only (overdue, ticket work, truck and due, current job start, last job done, last active in VRMS, status dates) with one nullable migration.
 - [x] Design it (redesign spec): `/architect users page redesign`
-- [ ] Build it (redesign): `/develop users page redesign`
-  - [ ] Backend: migration, last active, status dates, workload overdue and lead, open tickets work, due, current job and last job done (AC-25 to AC-28)
-  - [ ] Web: list on a fixture: tabs, combined filters in the address, sort, keyboard, states (AC-1 to AC-11, AC-29)
-  - [ ] Web: person dialog on a fixture: summary line, open tickets, Reassign step, Garages with Undo (AC-12 to AC-17, AC-22 to AC-24)
-  - [ ] Web: Chief crew and Reassign all (AC-18 to AC-21)
-  - [ ] Web: connect the new fields, remove the old parts, sweep (AC-28, AC-30)
+- [x] Build it (redesign): `/develop users page redesign` (shipped: be #163, web #147, gateway CORS workspace #292)
+  - [x] Backend: migration, last active, status dates, workload overdue and lead, open tickets work, due, current job and last job done (AC-25 to AC-28)
+  - [x] Web: list on a fixture: tabs, combined filters in the address, sort, keyboard, states (AC-1 to AC-11, AC-29)
+  - [x] Web: person dialog on a fixture: summary line, open tickets, Reassign step, Garages with Undo (AC-12 to AC-17, AC-22 to AC-24)
+  - [x] Web: Chief crew and Reassign all (AC-18 to AC-21)
+  - [x] Web: connect the new fields, remove the old parts, sweep (AC-28, AC-30)
 - [ ] Phone version: design round at 375px after the build, then build it
 - [ ] Verify it (redesign): `/check verify users page redesign` (waits for lock-in)
 - [ ] Test it: covers the redesign too (waits for lock-in)
