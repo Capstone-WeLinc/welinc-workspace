@@ -8,7 +8,8 @@ Checklist derived from [spec 0053 acceptance criteria](index.md). BMS-local beha
 
 - [ ] Confirm the BMS-facing API contract, service identity, audience, scope, payload, response, and CS verification gate before enabling outbound delivery.
 - [ ] Confirm implementation uses the accepted BMS decisions: kilometres, CS verification before delivery, and no automatic historical backfill.
-- [ ] Confirm positive whole-kilometre bounds for Flow D while preserving BMS's existing acceptance of zero and up to two decimals.
+- [x] Enforce the VMMS receiver's current integer bound of 1 through 2,147,483,647 km; boundary tests accept the maximum and block the next value.
+- [ ] Obtain joint owner approval for that bound and preserve BMS's existing acceptance of zero and up to two decimals outside the Flow D handoff.
 - [ ] Confirm `completedAt` means mobile Driver `submittedAt`; BMS receipt time remains separately stored and neither is presented as server-observed trip completion.
 - [ ] Confirm the Flow D contract accepts the existing pre-trip inspection `tripId`, linked through `PreTripStart`, and the vehicle snapshot taken at trip start.
 - [ ] Confirm the approved service client, audience, route, scope, gateway path, rate limits, payload limits, and response schema are available to BMS.
@@ -56,7 +57,7 @@ Checklist derived from [spec 0053 acceptance criteria](index.md). BMS-local beha
 
 - Passed: BMS mobile `tsc --noEmit`.
 - Passed: `team-submission.spec.ts` (36 tests).
-- Passed: `trip-odometer-vmms-outbox.spec.ts` (7 tests).
+- Passed: `trip-odometer-vmms-outbox.spec.ts` (8 tests).
 - Pending: device acceptance for blank odometer submission and CS finalization.
 
 ## Regression and boundaries

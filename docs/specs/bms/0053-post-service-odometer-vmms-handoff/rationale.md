@@ -62,14 +62,14 @@ The user accepted these recommendations for the BMS feature. The exact BMS-facin
 | Reading correction after delivery | Do not mutate an accepted event or reuse its event ID with a changed body; handle later corrections only through a separately agreed contract |
 | Downstream decision visibility | Track delivery acceptance/failure in BMS only; do not infer or mirror a downstream review outcome in this spec |
 | Field requiredness | Keep the value optional, including when a VMMS-sourced vehicle is assigned, to allow post-service submissions when an odometer is inoperative; a missing value blocks only the Flow D candidate and does not prevent BMS submission or CS finalization |
-| Flow D precision | Preserve existing BMS acceptance of zero and up to two decimals. The handoff requires positive whole kilometres; invalid values remain saved in BMS and block only Flow D, without rounding or preventing CS finalization. |
+| Flow D precision | Preserve existing BMS acceptance of zero and up to two decimals. The handoff requires an integer from 1 through 2,147,483,647 km, matching the current VMMS receiver DTO; invalid values remain saved in BMS and block only Flow D, without rounding or preventing CS finalization. |
 | `completedAt` | Use the mobile Driver's `submittedAt`; separately save BMS `reportedOdometerReceivedAt`. Offline synchronization can delay receipt, so `completedAt` is driver-reported submission time, not server-observed trip completion. |
 | Trip and vehicle identity | Reuse the pre-trip inspection's existing `tripId` via the recorded `PreTripStart.inspectionId`; use the vehicle snapshot from trip start and block if it differs from the Driver-submission vehicle snapshot. |
 | Delivery gate | Keep `BMS_VMMS_FLOW_D_ENABLED=false` until route, payload, scope, response, and shared-auth grants are approved and deployed. |
 
 ## UAT update (2026-12-11)
 
-Drivers reported that some trucks have inoperative odometers. Keep the closing odometer optional for BMS post-service submissions, even when a VMMS vehicle is assigned. An omitted reading remains null in BMS and does not prevent Driver submission or CS finalization. Since Flow D accepts only positive whole-kilometre readings, the finalized candidate is blocked with `INVALID_ODOMETER_READING` when no reading was provided.
+Drivers reported that some trucks have inoperative odometers. Keep the closing odometer optional for BMS post-service submissions, even when a VMMS vehicle is assigned. An omitted reading remains null in BMS and does not prevent Driver submission or CS finalization. Since Flow D accepts only whole-kilometre readings from 1 through 2,147,483,647, the finalized candidate is blocked with `INVALID_ODOMETER_READING` when the reading is missing or outside that range.
 
 ## Alternatives not chosen
 
