@@ -1,6 +1,6 @@
 # BMS–VMMS operational handoffs
 
-BMS owns trips, dispatch, and driver activity; VMMS owns vehicle master odometers and maintenance plans. These one-way workflows let BMS provide operational evidence without writing VMMS data directly. The VMMS-owned design contract is [spec 0031](../specs/vmms/0031-bms-vmms-operational-handoffs/index.md). This document records candidate contract details, TODOs, and current implementation status. BMS-local Flow D capture, CS gating, immutable outbox, sender, monitoring surface, and Admin retry are implemented behind a default-off flag; VMMS receiver/review code exists locally. Flow E now shows a review-only projection from the summary period average, current VMMS odometer, and open odometer schedule thresholds. Flow F's severity mapping is approved and its local outbox has been exercised. Shared-auth grants, authorized deployment, and joint runtime acceptance remain open.
+BMS owns trips, dispatch, and driver activity; VMMS owns vehicle master odometers and maintenance plans. These one-way workflows let BMS provide operational evidence without writing VMMS data directly. The VMMS-owned design contract is [spec 0031](../specs/vmms/0031-bms-vmms-operational-handoffs/index.md). This document records candidate contract details, TODOs, and current implementation status. BMS-local Flow D capture, CS gating, immutable outbox, sender, monitoring surface, and Admin retry are implemented behind a default-off flag; VMMS receiver/review code exists locally. Flow E now shows a review-only projection from the summary period average, current VMMS odometer, and open odometer schedule thresholds. Flow F's severity mapping is approved and its local outbox has been exercised. The Auth seed now includes the candidate D/E/F scopes for client `bms`, and staging parameters set the three delivery flags to true. The staging Auth seed and BMS settings still need to be applied in order; staging activation and joint runtime acceptance are not yet verified.
 
 Three flows are covered:
 
@@ -52,7 +52,8 @@ These are API integrations, not shared-database access. All three are BMS-to-VMM
 ## Shared-auth/gateway checklist
 
 - [ ] Approve candidate client `bms`, audience `VMMS`, and the flow-specific scopes below with both system owners and shared-auth owner. VMMS receiver source checks are not a grant.
-- [ ] Add the scopes and route through the suite gateway only after both system owners agree payloads and security requirements.
+- [x] Add the candidate D/E/F VMMS scopes to the Auth seed for client `bms`; the staging parameters enable the D/E/F senders. These source changes do not activate staging by themselves.
+- [ ] Apply the Auth client seed in staging before applying the BMS staging settings; then verify the exact gateway route and scopes in the authorized environment.
 - [ ] Verify wrong client, audience, token use, or missing scope is denied in the authorized integrated environment.
 
 ## How calls and retries work

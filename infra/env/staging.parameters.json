@@ -52,7 +52,8 @@
             "AUTH_CLIENT_ID": "bms",
             "CORS_ORIGINS": "https://staging-bms.welinc.app,https://staging-portal.welinc.app",
             "BOOKING_API_URL": "https://bms-booking-staging.internal.mangocliff-6bf65d8d.southeastasia.azurecontainerapps.io",
-            "VMMS_INTERNAL_URL": "https://vmms-backend-staging.internal.mangocliff-6bf65d8d.southeastasia.azurecontainerapps.io"
+            "VMMS_INTERNAL_URL": "https://vmms-backend-staging.internal.mangocliff-6bf65d8d.southeastasia.azurecontainerapps.io",
+            "BMS_VMMS_FLOW_F_ENABLED": "true"
           }
         },
         "bms-completion": {
@@ -60,7 +61,9 @@
             "AUTH_CLIENT_ID": "bms",
             "CORS_ORIGINS": "https://staging-bms.welinc.app,https://staging-portal.welinc.app",
             "BOOKING_API_URL": "https://bms-booking-staging.internal.mangocliff-6bf65d8d.southeastasia.azurecontainerapps.io",
-            "DISPATCH_API_URL": "https://bms-dispatch-staging.internal.mangocliff-6bf65d8d.southeastasia.azurecontainerapps.io"
+            "DISPATCH_API_URL": "https://bms-dispatch-staging.internal.mangocliff-6bf65d8d.southeastasia.azurecontainerapps.io",
+            "BMS_VMMS_FLOW_D_ENABLED": "true",
+            "BMS_VMMS_FLOW_E_ENABLED": "true"
           }
         },
         "bms-analytics-projection": {
