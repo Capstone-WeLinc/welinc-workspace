@@ -2,6 +2,7 @@
 
 **Date**: 2026-11-01
 **Status**: Accepted
+**Amended**: 2026-12-12: AC-21 and AC-22, the Chief gets `ticket.costs.edit` by default (AC-1, AC-3 and the routes table read as changed there).
 **Updated**: 2026-11-05. For the Chief view, AC-13 (tiles), AC-14's table form, AC-18 (Needs attention and pipeline) and AC-19's history fetch are replaced by [spec 0022](../0022-chief-mechanic-mechanics-view/index.md). The view choice, the sign off queue rules and costs are unchanged.
 
 ## Summary
@@ -21,7 +22,7 @@ The Chief Mechanic gets their own dashboard. It opens with the tickets waiting f
 *Cost visibility*
 - **AC-1**: In `catalog.ts`, `ticket.costs.view` defaults to on for `CHIEF_MECHANIC`. A database with no row for it gets the row on through the existing startup backfill. `ticket.costs.edit` and `analytics.view` stay off for the Chief.
 - **AC-2**: A one off data migration turns the Chief's existing `ticket.costs.view` row on only when it is off and no person ever changed it (no `permission_changes` row for that role and key with a non null `actor_user_id`). When it flips the row, it writes one `permission_changes` row (`before` false, `after` true, actor fields null so the history shows System, `note` = `Spec 0015: new Chief Mechanic default`) and bumps `permission_matrix.version`, in one statement serialised with the matrix editor. A row a person changed is left as it is. Running it again changes nothing.
-- **AC-3**: With `ticket.costs.view` on and `ticket.costs.edit` off, a Chief Mechanic sees costs wherever the key already shows them (ticket detail, repair list rows, Repair history rows and its spend summary, AI part cost estimates). They get no cost editing control, and `PATCH /vrms/repairs/:id/costs` returns 403 for them. When an Admin turns the key off in Settings, every cost field disappears again on the next request (spec 0011 behavior, unchanged).
+- **AC-3** (changed 2026-12-12, AC-21: the Chief now also edits costs): With `ticket.costs.view` on and `ticket.costs.edit` off, a Chief Mechanic sees costs wherever the key already shows them (ticket detail, repair list rows, Repair history rows and its spend summary, AI part cost estimates). They get no cost editing control, and `PATCH /vrms/repairs/:id/costs` returns 403 for them. When an Admin turns the key off in Settings, every cost field disappears again on the next request (spec 0011 behavior, unchanged).
 
 *Closing without costs*
 - **AC-4**: A new setting `tickets.require_costs_to_close` (group `Tickets`, label "Require costs before closing", yes or no, default **off**) appears on the Settings page as a switch, editable with `settings.manage`, and its change is logged like other settings (spec 0012).
@@ -49,6 +50,9 @@ The Chief Mechanic gets their own dashboard. It opens with the tickets waiting f
 
 *Navigation*
 - **AC-20**: No new page and no new sidebar or tab bar item. The sidebar is unchanged for the Chief (Dashboard, Repair tickets, Repair history, Knowledge base, Profile).
+
+- **AC-21** (added 2026-12-12): In `catalog.ts`, `ticket.costs.edit` defaults to on for `CHIEF_MECHANIC` as well as the Admin. A migration (`20261211000000_chief_costs_edit`) turns the Chief's row on only when it is off and no person ever changed it (the same test as AC-2); a row an Admin set stays as set. The Chief then sees the cost editing controls on the ticket (costs, parts lines, labour) and `PATCH /vrms/repairs/:id/costs` works for them, in the same states as for the Admin (spec 0014 AC-22). `analytics.view` stays off. When an Admin turns the key off in Settings, the controls disappear on the next request.
+- **AC-22** (added 2026-12-12): The Chief's cost edits write the same audit rows as the Admin's, with the Chief as the actor, and show in the Audit log and the ticket history like any other cost change. A mechanic still never sees or edits costs.
 
 ## Decision
 
@@ -96,7 +100,7 @@ UPDATE repair_tickets t SET status_changed_at = COALESCE(
 | `/vrms/repairs` | GET | with `status=FOR_VERIFICATION`, order `statusChangedAt asc, id asc` | rows gain `statusChangedAt` | unchanged | unchanged |
 | `/vrms/repairs/:id` | GET | `moves` entry for `CLOSED` may carry `needs: 'costs'` | gains `statusChangedAt` | unchanged | unchanged |
 | `/vrms/repairs/:id/status` | PATCH | close refused without costs when the setting is on | | unchanged (`ticket.verify` for close) | 422 `COSTS_REQUIRED` |
-| `/vrms/repairs/:id/costs` | PATCH | none | | `ticket.costs.edit` (Chief: off) | 403 for the Chief |
+| `/vrms/repairs/:id/costs` | PATCH | none | | `ticket.costs.edit` (Chief: on, spec 0015 AC-21) | 403 only when an Admin turned the key off for the Chief |
 | settings endpoints (spec 0012) | GET, PATCH | new key `tickets.require_costs_to_close` | boolean value | `settings.manage` to change | unchanged |
 
 No new endpoint. The Chief view reuses `useDashboardData({ includeHistory: true })`.

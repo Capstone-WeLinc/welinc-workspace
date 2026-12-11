@@ -40,6 +40,7 @@ WL-104. A role that sees all tickets and owns verification, following the permis
 - [x] Verify it: `/check verify chief mechanic role`
 - [x] Test it: `/test chief mechanic role` (2026-11-01: added two AC-16 edge cases to `nextAction.test.ts`; web 141 tests green)
 - [x] Polish it (optional, ask first): `impeccable` · `web-design-guidelines` · `break-ui` (empty and long queues, long names, clock skew) (2026-11-01: ran `break-ui` only, fixes applied; the other two skipped)
+- Note (2026-12-12): the Chief Mechanic holds `ticket.costs.edit` by default (welinc-auth #113, migration `20261211000000_chief_costs_edit`) and may edit costs while a ticket is In progress, on the web (web-vrms #149) and the phone (backend-vrms #170, mobile #54).
 
 ### 18. New repair ticket & assignment · done
 WL-201, WL-202, and the ordering half of WL-401. Create a ticket with pickers and auto-filled vehicle and reporter details, then assign in house mechanics first, showing each one's open ticket count. Spec: [0016](../../specs/vrms/0016-new-ticket-assignment/index.md)

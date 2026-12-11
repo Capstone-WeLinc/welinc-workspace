@@ -2,6 +2,7 @@
 
 **Date**: 2026-11-28
 **Status**: Accepted
+**Amended**: 2026-12-12: AC-32, the `person.account_deleted` event.
 **Amended**: 2026-11-30 (`/architect`, in place): VRMS email stays on welinc-auth's Brevo account, which the lead manages for both (BMS and VMMS each get their own, so the suite has 3 accounts), carries no links because Brevo's click tracking can't be turned off on our plan (AC-24), and on staging a seed `@welinc.com` recipient is redirected to the team inbox with the same tag rule as welinc-auth (AC-24a). New tasks 24 to 27.
 
 ## Summary
@@ -63,6 +64,8 @@ VRMS gets its own notification system. Every change that needs someone's attenti
 - **AC-29**: `npm run seed` creates realistic notifications for 10 of the 12 types (`ticket.assigned`, `ticket.unassigned`, `ticket.sent_back`, `ticket.verify_requested`, `ticket.verified`, `ticket.cancelled`, `ticket.priority_changed`, `ticket.due_changed`, `ticket.due_soon` and `ticket.overdue`), for the seed people who would really receive them, matching the seeded tickets and their audit history. Each of the 10 has at least one read and one unread item. It writes the rows directly, queues no email, and stamps the alert markers of seeded Due soon and overdue tickets, so the job's first run doesn't email seed people. The two integration types come with feature 72's linked suite seed (amended 2026-11-29, see Follow-up).
 - **AC-30**: Every new route is in VRMS's OpenAPI (spec 0026) with its errors, and answers `Cache-Control: no-store`.
 
+- **AC-32** (added 2026-12-12): When a person deletes their own account, VRMS releases their tickets (spec 0014's leaver release) and in the same transaction sends one `person.account_deleted` notification per garage concerned to the Chief and Admin there: "`<name>` deleted their account, `N` tickets unassigned" (no count when none were released). The Chief's "needs you" count includes any released ticket left with no mechanic, In progress ones too.
+
 ## Decision
 
 **Chosen option**: Option 3: one VRMS notification service, with an outbox written in the same transaction, a server sent events stream fanned out by Postgres LISTEN/NOTIFY, and email through the existing delivery worker.
@@ -94,6 +97,7 @@ Reasoning, options, the industry comparison and references: see [rationale.md](r
 | `ticket.due_soon` | Job: now is inside spec 0030's Due soon window | Assigned mechanics | `DEADLINE` | `WARNING` | No | Off | ticket |
 | `ticket.overdue` | Job: now is past `dueAt` | Assigned mechanics, `ticket.verify` holders | `DEADLINE` | `CRITICAL` | For assigned mechanics | On | ticket |
 | `referral.received` | VMMS referral stored `WAITING` (not a duplicate) | `integration.respond` holders | `INTEGRATION` | `INFO` | No | Off | referral |
+| `person.account_deleted` | A person deleted their own account (the directory feed says `deleted`, suite spec 0012 AC-28) | `ticket.assign` holders of the garages concerned (the tickets' garages and the person's home garage) | `REPAIR` | `WARNING` when tickets were released, else `INFO` | No | Off | ticket |
 | `expedite.received` | BMS expedite request stored `WAITING` | `integration.respond` holders | `INTEGRATION` | `WARNING` | No | Off | ticket |
 
 ### Wording

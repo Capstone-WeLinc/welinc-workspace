@@ -3,6 +3,7 @@
 **Date**: 2026-10-31
 **Updated**: 2026-11-01 (spec 0016 switches on M1 and restores a Disabled truck on release); 2026-11-11 (staleness sweep: "Send back" reads "Return to mechanic" and the banner "Returned by {name}", per spec 0018 AC-15; AC-5's key count grew with later specs, the catalog now holds 28 keys; `applyStatusMove` lives in its own file, `src/modules/vrms/apply-status-move.ts`)
 **Status**: Accepted
+**Amended**: 2026-12-12: AC-22, costs and parts can be edited from In progress.
 
 ## Summary
 
@@ -55,6 +56,8 @@ Decision history (context, options, rationale): [rationale.md](rationale.md).
 
 *Existing data*
 - **AC-20**: No schema migration. The verify run shows every ticket's status is one of the nine and every open ticket has a move out under the table (Jira: existing tickets survive without loss).
+
+- **AC-22** (added 2026-12-12): **When costs can be edited.** Holders of `ticket.costs.edit` (the Admin and, by default, the Chief, spec 0015 AC-21) can encode and edit costs and parts lines while a ticket is **In progress**, For verification, at a shop, or finished and unlocked, not only from For verification as before. `PATCH :id/costs` and the parts add route of spec 0049 AC-18 use the same rule, and the ticket's `nextAction` offers the cost step in In progress. A locked ticket, a lump sum ticket's missing lines and `lastUpdatedAt` (AC-12) behave as before. The phone app shows the same cost step to the Chief.
 
 ## Decision
 

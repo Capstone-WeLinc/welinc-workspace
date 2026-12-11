@@ -2,6 +2,7 @@
 
 **Date**: 2026-12-10
 **Status**: Proposed
+**Amended**: 2026-12-12: AC-27, mechanic pickers show email.
 **Supersedes**: [0005](../0005-repair-form-refresh/index.md) (the form layout; 0016's create rules and 0030's due date rules stay)
 **Design source**: the locked board `NewTicket-R8.html` and its `NOTES.md` (rounds 1 to 8, the gap list), in `/Users/sam/Documents/welinc-worktrees/design/new-ticket/`, locked 2026-12-10. Shots `shots/R8-*.png` at 1280x800.
 
@@ -53,6 +54,8 @@ Server
 - **AC-24**: A create with a non empty `mechanics` list needs `ticket.assign` (403 otherwise), closing today's gap where `ticket.create` alone could assign. Each mechanic must be assignable and belong to the ticket's garage (400 `MECHANIC_NOT_ASSIGNABLE`).
 - **AC-25**: The manual due date cap (`MAX_MANUAL_DAYS`, 90) is removed from create, `changeDueDate` and `previewDueAt` (and any web copy), so every path allows any time after now. A far date is an accepted risk; the audit row and the due date edit correct it.
 - **AC-26**: The four read routes below answer within one garage's scope for a limited person (spec 0046) and never leak another garage's mechanics.
+
+- **AC-27** (added 2026-12-12): Every mechanic picker shows the person's email under their name and searches it: new ticket, Assign, transfer and Reassign. The new ticket assignees list returns `email`. Two people with the same name can now be told apart.
 
 ## Decision
 

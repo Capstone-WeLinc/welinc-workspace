@@ -2,6 +2,7 @@
 
 **Date**: 2026-11-10
 **Status**: Accepted
+**Amended**: 2026-12-12: AC-35 to AC-39, a new account gets a 12 character temporary password instead of a 6 digit setup code, and the person sets their own password on first sign in. AC-1, AC-3 and AC-15 read as changed there for `PASSWORD_SETUP`.
 **Amended**: 2026-11-19 (`/architect`, in place): AC-32, mail to seed addresses goes to the log on staging too, behind a staging only `SEED_MAIL_TO_LOG` setting, so seed admins can finish the sign in code step there and no code is mailed to `welinc.com`, a domain we don't own.
 **Amended**: 2026-11-20 (`/architect`, in place): AC-33, on staging mail to seed addresses goes to one team Gmail inbox by plus addressing (`SEED_MAIL_REDIRECT`), so the defense demo signs in by an emailed code the panel can watch arrive. The seed addresses themselves don't change anywhere, so no group's seed or manifest changes.
 **Amended**: 2026-11-20 (`/architect`, in place): AC-34, no email from welinc-auth carries a link, because Brevo rewrites every link through its click tracking domain (`sendibt*.com`), which some Philippine networks can't reach; the emails name the portal address and the place to go in plain words instead. Also the unblock step for Brevo's unsubscribe header. An interim fix: a full redesign of the emails comes later.
@@ -93,6 +94,12 @@ Reasoning and options: see [rationale.md](rationale.md).
   - Admin alert: "See it in the portal at {portalHost}, under Admin." in place of `See it in the portal` (the per alert path, People or Permissions, is dropped with the link).
   - Deletion request to admins: "Review it on the Users page of your system." with the URL dropped; `requestForAdminsEmail` loses its `reviewLink` input.
   Nothing else in the emails changes (subjects, wording, layout). A mail client may still turn the plain host into a link on its own; that link goes straight to the portal because Brevo rewrites only links in the message it is given.
+
+- **AC-35** (added 2026-12-12): **Temporary password.** A new account (`POST /auth/users`, `POST /auth/admin/users`) is issued a `PASSWORD_SETUP` secret that is a 12 character temporary password, shown as `K7PM-RX4Q-9TDA` (letters and digits with no look alikes, dashes only for reading; the dashes and the case are ignored when it is typed). It replaces the 6 digit setup code: AC-1's 6 digits and AC-3's 60 minutes no longer apply to `PASSWORD_SETUP`. It lives 24 hours and works once. Only its hash is stored. `PASSWORD_RESET` is unchanged. Codes stay readable for 48 hours so an expired one can still show as "Expired".
+- **AC-36** (added 2026-12-12): **First sign in.** `POST /auth/login` and `POST /auth/mobile/login` with `passwordSet` false and the temporary password answer 200 `{ status: "SET_PASSWORD_REQUIRED", email }` with no session, cookie or token, so nothing else is reachable. Wrong tries count on the code (5 retire it) and on the sign in lockout. `POST /auth/login/set-password` and `POST /auth/mobile/login/set-password` take `{ email, temporaryPassword, newPassword }`, use the code up, set the password (`passwordSet` and `emailVerified` become true) and then sign in exactly as a normal login (cookie for web, the mobile login body for the phone). Errors: 400 `WRONG_CODE` with `attemptsLeft`, 400 `CODE_EXPIRED` ("Ask your admin for a new one"), 400 `WEAK_PASSWORD`.
+- **AC-37** (added 2026-12-12): **The email.** "Your temporary password" with the password, "It works once, for 24 hours. Sign in at `{portalHost}`." (plain host, AC-34). There is no code entry step and no Forgot password step on the way in.
+- **AC-38** (added 2026-12-12): **The admin never sees it.** The portal shows only its state beside the person: **Sent** (with when it expires), **Expired**, and **Send new one** (the existing reset route, which retires the old one and sends a fresh one). A new temporary password can be sent only while `passwordSet` is false. Who may send it is in spec 0013 AC-37.
+- **AC-39** (added 2026-12-12): Seeds keep `passwordSet` true, so the demo logins are unchanged. A 6 digit setup code issued before this change still works until it expires.
 
 ## Decision
 

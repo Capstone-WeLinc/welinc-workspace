@@ -27,6 +27,7 @@ WL-603. The specific reports management asks for (outsourced cost, mechanic work
 **Done when:** each confirmed report type has its own view and export.
 - Note (2026-12-05, `/architect`): designed and built with row 45 in spec [0041](../../specs/vrms/0041-reports/index.md). Eight reports: Repair tickets, Active repairs (FR-001), Overdue tickets (FR-002), Completed repairs (monthly), Repair costs (by month or year, FR-004), Repairs per vehicle, Mechanic workload, Outsourced repairs. Their boxes live on row 45.
 - [x] Build it: tracked on row 45 (`/develop reports`, milestone 3) (shipped with row 45)
+- Note (2026-12-12): report schedules pick their days of the week (migration `20261216000000_report_schedule_days`), and the audit log exports as a weekly PDF. Built and merged: backend-vrms #171, web-vrms #150.
 
 ### 47. AI repair suggestions · in-progress
 Jira WL-E7 says optional local AI (Ollama); the code uses Gemini. Decide the provider and what the suggestion feature must do, building on feature G.
