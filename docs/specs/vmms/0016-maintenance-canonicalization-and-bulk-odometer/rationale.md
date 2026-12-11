@@ -36,6 +36,7 @@ Option 3. Implement in order: (a) spec + navigation/deep-link alignment, (b) cor
 
 - **Deep-link identifier:** prefer front-end business identifiers (`workOrderNumber`, `title`, `plate`) when available; allow schedule id as a search value only as a compatibility fallback because existing page search can match it.
 - **TIME due precedence:** `targetDueDate` takes precedence; computed `startReferenceDate + interval` is fallback. This matches existing backend helpers and the frontend fix already applied.
+- **Manual due status:** the manually selected `targetDueDate` is a one-time planned service date. It drives Upcoming/Due/Overdue presentation by Manila calendar date, but does not create a recurrence.
 - **Bulk endpoint semantics:** partial success with per-item outcomes (not transactional all-or-nothing) to align with current UX and avoid rejecting whole batches for one bad row; clients must display failures clearly.
 - **No DB migration by default:** prefer derived/serialized response fields and existing columns; introduce schema changes only if strictly necessary and justified.
 - **Analytics follow-up:** treat `welinc-backend-vmms-analytics-ai` as out of scope for this slice unless direct contract breakage is found; record follow-up if sync/derived status needs alignment.

@@ -30,7 +30,8 @@ Key decisions for this slice:
 - Maintenance Scheduling/Work Orders continue to resolve records by front-end-visible identifiers/fields already supported.
 
 ### 2) Canonical status and due dates
-- TIME schedules: due date is `targetDueDate` when set; otherwise computed from schedule start/reference + interval per existing backend rules.
+- TIME schedules: due date is `targetDueDate` when set; otherwise computed from schedule start/reference + interval per existing backend rules. Manual schedules use their planned `targetDueDate` without deriving or repeating an interval.
+- TIME and manual calendar schedules derive `UPCOMING`, `DUE`, and `OVERDUE` from that due date using the Manila calendar date; a schedule due today is `DUE`.
 - Overdue/derived status: computed consistently with Manila date boundary rules used by backend overdue evaluation for calendar due comparisons; odometer-derived states follow existing mileage/buffer rules. Workflow/approval states are not collapsed incorrectly.
 - API responses expose canonical/computed fields so web/mobile clients do not need divergent recomputation for common cases.
 
@@ -50,7 +51,7 @@ Key decisions for this slice:
 ## Acceptance criteria
 
 - **AC1 (navigation):** Maintenance-related in-app deep-links (including notifications) open the correct VMMS page with `search`/`q` prefill and resolve via front-end lookup without requiring unsupported `scheduleId` URL params.
-- **AC2 (canonical due/status):** For TIME schedules with `targetDueDate`, backend-derived due date/status and frontend display agree; for computed TIME schedules and odometer schedules, derived PENDING/DUE/OVERDUE presentation aligns with backend rules while workflow states remain intact.
+- **AC2 (canonical due/status):** For TIME and manual schedules with `targetDueDate`, backend-derived due date/status and frontend display agree, including `DUE` when the Manila date is the target date; for computed TIME schedules and odometer schedules, derived PENDING/DUE/OVERDUE presentation aligns with backend rules while workflow states remain intact.
 - **AC3 (API consistency):** Schedule/work-order responses include canonical/computed due/status fields sufficient for clients to avoid divergent TIME-due interpretation in common cases.
 - **AC4 (bulk odometer):** Bulk manual vehicle odometer submission via JSON endpoint updates valid entries, rejects invalid entries with per-item errors, and returns aggregate/per-item results; existing single and import odometer flows continue to work.
 - **AC5 (frontend wiring):** Vehicles bulk manual update uses the bulk endpoint and reports partial successes/failures clearly.

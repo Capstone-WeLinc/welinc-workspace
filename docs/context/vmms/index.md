@@ -5,6 +5,8 @@ and feature contracts are maintained separately.
 
 - [Project background](project-background.md)
 - [System overview](system-overview.md)
+- [VMMS diagram catalog and regeneration guide](diagrams/README.md)
+- [System context diagram source](diagrams/4.2.1-context.drawio)
 - [Roles and users](roles-and-users.md)
 - [Glossary](glossary.md)
 - [Local setup](setup.md)

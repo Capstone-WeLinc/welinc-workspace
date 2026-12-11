@@ -1,16 +1,23 @@
 # Verification: VMMS maintenance schedule feed for BMS
 
-Status is tracked separately from implementation. No new-flow item below is marked complete until its source and observable behavior are verified.
+Implementation status and verification evidence are separate. VMMS source implementation is present; runtime acceptance and the BMS-owned consumer remain pending. The user reported a backend CI failure; CI was not rerun for this documentation-only update, so no passing result is claimed here.
 
-## VMMS implementation
+## VMMS source implementation
 
-- [ ] VMMS schedule create, edit, completion, and cancellation do not call BMS and still save when BMS is unavailable.
-- [ ] The create-schedule UI has no BMS preview, availability warning, or save-anyway branch.
-- [ ] The authenticated BMS-only feed returns ID-ordered pages capped at 100, includes current active and inactive schedule snapshots, and omits costs and mechanic/checklist data.
-- [ ] Per-schedule feed version increments on vehicle, maintenance-date, status, work-order number, and deletion changes.
-- [ ] Repeated pagination and a schedule update between pages converge on the newest version without losing the schedule.
-- [ ] Only service client `bms`, with audience `VMMS` and scope `maintenance.schedule.read`, can read the feed.
-- [ ] Automated API, schedule workflow, authorization, migration, and pagination checks pass.
+- [x] Read-only paginated route is implemented in `src/modules/vmms/integrations/bms/bms-maintenance-schedule-feed.controller.ts` and its feed service. It requires `maintenance.schedule.read`, checks service client `bms`, disables caching, and caps pages at 100.
+- [x] Feed snapshots select only the work order, vehicle, planned service date, status, deletion state, update time, and per-schedule version. No mechanic, checklist, cost, booking, customer, or credential fields are returned.
+- [x] Migration `20261211000200_vmms_bms_schedule_feed` adds a per-schedule version and increments it when vehicle, work order, schedule dates, status, or deletion state changes.
+- [x] VMMS schedule create/update/complete/cancel paths do not call BMS preview, hold, confirm, release, or cancellation routes; the schedule-create UI has no BMS availability gate.
+
+## VMMS verification still required
+
+- [ ] Verify schedule create, edit, completion, and cancellation succeed with BMS unavailable.
+- [ ] Verify feed ordering, page limit, active and inactive snapshots, and sensitive-field omission against a database with the migration applied.
+- [ ] Verify case-insensitive plate matching resolves the VMMS vehicle UUID; an active schedule with no match or multiple matches returns `503 VMMS_SCHEDULE_VEHICLE_UNRESOLVED` and no partial page, while terminal snapshots remain readable with a null vehicle UUID.
+- [ ] Verify feed version changes for vehicle, planned date, status, work order, and deletion; verify unchanged fields do not increment it.
+- [ ] Verify repeated pagination converges when a schedule changes during a multi-page read.
+- [ ] Verify authorization rejects user tokens, other service clients, wrong audiences, and missing scopes; the shared-auth grant is still pending.
+- [ ] Rerun backend CI and record its actual result. The prior backend CI failure was reported by the user and is unresolved in this checklist.
 
 ## BMS-owned consumer and joint acceptance
 

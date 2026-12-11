@@ -4,6 +4,10 @@ Local-only procedure: [VMMS local verification](../LOCAL-VERIFICATION.md).
 
 Steps derived from the acceptance criteria in [index.md](index.md).
 
+- [ ] Verify cancelled work orders are excluded from the backend Mechanic/Chief
+      list response and from mobile assigned/supervised lists, counts, and
+      status filter options, including with cached rows; Admin/Operations still
+      retain history access.
 - [x] Unit-check active classification for `IN_PROGRESS`, `DONE`, overdue
       progress, and overdue queued work.
 - [x] Verify a queued order shows the blocking order number/status and opens
