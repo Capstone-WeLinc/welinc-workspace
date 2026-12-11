@@ -2,6 +2,7 @@
 
 **Date**: 2026-12-08
 **Status**: Proposed
+**Amended**: 2026-12-12: AC-29, the picker is hidden on Audit log, Analytics and Reports.
 **Scope row**: [78](../../../scope/vrms/operations.md). Also finishes row 59 (its own permission key, phone pickers).
 
 ## Summary
@@ -34,7 +35,7 @@ For building: two new permission keys, one small table, one garage rule inside t
 - **AC-10**: Both changes are recorded with who, before and after.
 
 *Viewing one garage*
-- **AC-11**: The top bar has a garage picker for people with `ticket.view_all`. One garage: plain text, no menu. Several: "All my garages" (default) and each one. Admin: "All garages" (default) and each one. It is remembered per person on that device.
+- **AC-11** (changed 2026-12-12, AC-29): The top bar has a garage picker for people with `ticket.view_all`. One garage: plain text, no menu. Several: "All my garages" (default) and each one. Admin: "All garages" (default) and each one. It is remembered per person on that device.
 - **AC-12**: The picker drives the dashboard, Repairs (except the assigned to you views), History, the sidebar counts, transfer requests, referrals, expedites, and the outside shop and Team sections. It replaces the Garage filter on Repairs and History. Opening a ticket never changes it.
 - **AC-13**: The counts for All open and Waiting for sign off follow the picker, and each equals its list's total. "Assigned to me" and its count show the person's repairs at every garage.
 - **AC-14**: With one garage picked, rows don't repeat the garage. Otherwise each row shows it.
@@ -60,6 +61,8 @@ For building: two new permission keys, one small table, one garage rule inside t
 - **AC-26**: Until `garages.all` has synced from welinc-auth, nobody is limited.
 - **AC-27**: The phone app in use today keeps working, with the lock applied by the server. An update adds the picker for people with several garages, the picker order and the "from Pulilan" label.
 - **AC-28**: The demo data shows all of it: three Chiefs with one garage each, borrowed mechanics, trucks repaired away from home, and moved tickets. No seeded sign off breaks the lock. (2026-12-11, spec 0032 AC-8c) Lent mechanics no longer get a ticket of their own: each lend adds one hand from the next garage to that garage's Assigned showcase ticket (its late job), and only one moved ticket is kept (Marikina to Pulilan, On hold); the other two moves are dropped.
+
+- **AC-29** (added 2026-12-12): The top bar garage picker is not shown on `/audit-logs`, `/analytics` and `/reports` (each has its own garage filter: specs 0045 AC-31, 0043 AC-29, 0041 AC-50). People without `ticket.view_all` see their garage as read only text in the top bar on every page.
 
 ## Decision
 
