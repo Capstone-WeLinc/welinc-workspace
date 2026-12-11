@@ -51,6 +51,7 @@ People name a truck by its plate ("the Isuzu with NDG 5821"), not by its ticket 
 - **Order:** plate, then make and model, then the status pill. The ticket ID (`REP-20261030-5EBC`, in mono) goes on a smaller `muted-foreground` line below, with the garage.
 - **Ticket title** on the detail page: the plate and the main issue; the ID sits alone under the title (the garage shows in Details, not the header).
 - **IDs never break mid ID.** Use `whitespace-nowrap` on the ID, and let the line wrap before it.
+- **One exception, the Users page person dialog (spec 0050):** its open ticket rows lead with the work (the first issue), then plate, make and model and the ID on the muted line below, because the dialog answers "what is this person doing". A ticket with no issue yet falls back to plate first. Every other ticket list keeps the plate first.
 
 ## List rows
 
