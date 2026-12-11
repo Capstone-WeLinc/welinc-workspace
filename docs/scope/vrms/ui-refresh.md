@@ -107,8 +107,8 @@ spec [0003](../../specs/vrms/0003-history-audit-log-refresh/index.md) · code in
 
 ### 14. User management page · in-progress · Facade
 User table and its create, edit, deactivate and reset modals.
-**Done when:** every modal uses the shared dialog, destructive actions ask to confirm, and success and failure show a toast.
-spec [0006](../../specs/vrms/0006-user-management-refresh/index.md) · code in `welinc-web-vrms/src/features/user-management/`, `welinc-web-vrms/src/components/shared/`, `welinc-backend-vrms/src/modules/vrms/config/`
+**Done when:** the page and person dialog match board Users-R4: tabs, combined filters in the address, sortable keyboard list, a summary line, open tickets by due date with the work shown, Reassign all, a Chief's crew, Garages with Undo; and the page stays usable at 375px until its phone round.
+spec [0006](../../specs/vrms/0006-user-management-refresh/index.md) · spec [0050](../../specs/vrms/0050-users-page-redesign/index.md) · code in `welinc-web-vrms/src/features/user-management/`, `welinc-web-vrms/src/components/shared/`, `welinc-backend-vrms/src/modules/vrms/config/`, `welinc-backend-vrms/src/modules/vrms/mechanic-work.service.ts`, `welinc-backend-vrms/src/modules/vrms/directory/`, `welinc-backend-vrms/src/auth/`
 - Note (2026-10-25): the list sorts what needs attention first, reset emails a code instead of the shared `Password123!`, and deactivating a mechanic with open tickets is blocked. Like features 11 and 13, this breaks Facade on purpose: spec 0006 adds an `email` field (no migration) to `GET /vrms/mechanics/available` in welinc-backend-vrms. welinc-auth is not changed; its gaps are in the spec's Follow-up.
 - [x] Design it (spec): `/architect user management refresh`
 - [x] Build it: `/develop user management refresh`
@@ -122,6 +122,17 @@ spec [0006](../../specs/vrms/0006-user-management-refresh/index.md) · code in `
 - [x] Verify it: `/check verify user management refresh` (2026-10-28: passed; the repair form mechanic picker and most value sourcing steps not run; the Antonio step now uses Juan; backend lint ran as `lint:ci`, not the `--fix` script)
 - [ ] Test it: `/test user management refresh` (deferred 2026-11-02: the UI may be redone, so tests wait until it settles)
 - [ ] Polish it (optional, ask first): `impeccable` or `emil-design-eng` (one taste skill per change; motion: create, edit and account action dialogs) · `web-design-guidelines` · `break-ui` (long names, unbreakable emails, many users). Feature 52's milestone 3 has landed (the permissions section now lives in Settings), so this is no longer blocked
+- Note (2026-12-11): spec 0050 decided the redesign on board Users-R4 (round 4; R3's list kept, dialog reworked). Picks: a busy Chief's dialog scrolls, Reassign all suggests free mechanics first, a crew row opens the mechanic with a back link, the phone version comes after the build. Backend adds read fields only (overdue, ticket work, truck and due, current job start, last job done, last active in VRMS, status dates) with one nullable migration.
+- [x] Design it (redesign spec): `/architect users page redesign`
+- [ ] Build it (redesign): `/develop users page redesign`
+  - [ ] Backend: migration, last active, status dates, workload overdue and lead, open tickets work, due, current job and last job done (AC-25 to AC-28)
+  - [ ] Web: list on a fixture: tabs, combined filters in the address, sort, keyboard, states (AC-1 to AC-11, AC-29)
+  - [ ] Web: person dialog on a fixture: summary line, open tickets, Reassign step, Garages with Undo (AC-12 to AC-17, AC-22 to AC-24)
+  - [ ] Web: Chief crew and Reassign all (AC-18 to AC-21)
+  - [ ] Web: connect the new fields, remove the old parts, sweep (AC-28, AC-30)
+- [ ] Phone version: design round at 375px after the build, then build it
+- [ ] Verify it (redesign): `/check verify users page redesign` (waits for lock-in)
+- [ ] Test it: covers the redesign too (waits for lock-in)
 
 ### 15. Known fixes · in-progress · Facade
 The knowledge base becomes Known fixes: a checked fix library with symptom search, truck models and pinned trucks, versions, one "fixed first time" number, usage signals and one To review list.
