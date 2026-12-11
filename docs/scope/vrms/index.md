@@ -19,7 +19,7 @@ _These are recommendations to keep your build orderly, not requirements. Skip an
 |---|---|---|
 | Foundations | [foundations.md](foundations.md) | 8 existing, 7 done, 1 planned |
 | UI refresh | [ui-refresh.md](ui-refresh.md) | 5 done, 9 in-progress, 1 dropped |
-| Repair workflow | [repair-workflow.md](repair-workflow.md) | 14 done, 6 in-progress, 5 planned, 1 dropped |
+| Repair workflow | [repair-workflow.md](repair-workflow.md) | 14 done, 7 in-progress, 4 planned, 1 dropped |
 | Platform | [platform.md](platform.md) | 2 done, 7 in-progress, 1 planned, 3 dropped |
 | Outsourcing | [outsourcing.md](outsourcing.md) | 4 in-progress |
 | Operations | [operations.md](operations.md) | 1 done, 2 in-progress, 4 planned, 1 dropped |
@@ -88,7 +88,7 @@ _These are recommendations to keep your build orderly, not requirements. Skip an
 | 28 | In-app notifications | Slice 2 | in-progress |
 | 29 | Notification badge & queue counts | Slice 2 | done |
 | 30 | Transfer requests | Slice 2 | in-progress |
-| 31 | On hold for parts | Slice 2 | planned |
+| 31 | On hold for parts | Slice 2 | in-progress |
 | 32 | Repair history timeline | Slice 2 | in-progress |
 | 33 | Admin status override | Slice 2 | done |
 | 62 | Costs after close | Slice 2 | planned |
