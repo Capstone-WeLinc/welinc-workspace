@@ -21,7 +21,9 @@ Checklist derived from [spec 0053 acceptance criteria](index.md). BMS-local beha
 - [ ] Confirm BMS stores the server-received timestamp separately from the mobile `submittedAt`.
 - [ ] Submit a malformed, negative, or out-of-range reading; confirm existing BMS validation still responds clearly and never reports an unsaved submission as successful.
 - [ ] Submit a zero or decimal reading that passes existing BMS validation; confirm it remains stored unchanged and the Flow D handoff is blocked with `INVALID_ODOMETER_READING` without preventing CS finalization.
-- [ ] Confirm the odometer is required for a new post-service submission with a VMMS-sourced vehicle, while a record without an assigned VMMS vehicle retains the existing BMS flow and creates no Flow D event.
+- [ ] Confirm the odometer is optional for a new post-service submission, including with a VMMS-sourced vehicle; an omitted value is persisted as null and does not prevent submission.
+- [ ] Finalize a record with an omitted odometer; confirm BMS finalization succeeds and Flow D is blocked with `INVALID_ODOMETER_READING`.
+- [ ] Confirm a record without an assigned VMMS vehicle retains the existing BMS flow and creates no Flow D event.
 - [ ] As CS, open the submission and confirm the Driver-entered odometer, mobile submission time, and BMS receipt time are visible.
 - [ ] Verify a valid record and confirm the verification decision is audited.
 - [ ] Return a record with a reason; confirm it remains unfinalized and the Driver sees the reason, can correct the odometer, and resubmit.
@@ -49,6 +51,13 @@ Checklist derived from [spec 0053 acceptance criteria](index.md). BMS-local beha
 - [ ] On timeout, network, rate-limit, or server error, retain the outbox event and retry according to the approved policy.
 - [ ] On authentication, validation, stale-reading, or conflict errors, surface the explicit response and do not report success.
 - [ ] Confirm BMS does not issue direct database writes/reads to determine downstream review or master-odometer state.
+
+## Automated checks run for optional odometer submission
+
+- Passed: BMS mobile `tsc --noEmit`.
+- Passed: `team-submission.spec.ts` (36 tests).
+- Passed: `trip-odometer-vmms-outbox.spec.ts` (7 tests).
+- Pending: device acceptance for blank odometer submission and CS finalization.
 
 ## Regression and boundaries
 

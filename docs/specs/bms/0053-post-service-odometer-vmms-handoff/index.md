@@ -8,9 +8,9 @@ Decision history: [rationale.md](rationale.md). Review checklist: [verify.md](ve
 
 ## Summary
 
-Use the existing BMS post-service workflow so a Driver can submit the closing odometer for CS verification. After CS finalizes the record, BMS creates one immutable Flow D candidate event in the same transaction. The sender and retry worker are implemented behind `BMS_VMMS_FLOW_D_ENABLED`, which defaults to `false`; they must remain disabled until the Flow D contract, gateway route, and service scope are approved. BMS records a successful response as delivery acceptance only; it does not infer that the VMMS master odometer was changed.
+Use the existing BMS post-service workflow so a Driver can optionally submit the closing odometer for CS verification. After CS finalizes the record, BMS creates one immutable Flow D candidate event in the same transaction. The sender and retry worker are implemented behind `BMS_VMMS_FLOW_D_ENABLED`, which defaults to `false`; they must remain disabled until the Flow D contract, gateway route, and service scope are approved. BMS records a successful response as delivery acceptance only; it does not infer that the VMMS master odometer was changed.
 
-CS verifies the BMS post-service submission. That verification does not represent a VMMS decision, and BMS does not write to the VMMS master odometer. Flow D requires a positive whole-kilometre reading, but this constraint applies only to the handoff: existing BMS readings (including zero and decimal values) remain accepted, unchanged, and do not prevent CS finalization.
+CS verifies the BMS post-service submission. That verification does not represent a VMMS decision, and BMS does not write to the VMMS master odometer. The closing odometer may be left blank, including when a truck's odometer is inoperative. Flow D requires a positive whole-kilometre reading, but this constraint applies only to the handoff: a missing, zero, or decimal reading remains unchanged in BMS and blocks only Flow D, without preventing BMS submission or CS finalization.
 
 This spec documents BMS behavior only. The Flow D endpoint and payload remain subject to the applicable integration agreement; this spec does not define implementation work in another system.
 
@@ -20,7 +20,7 @@ The requirements cover BMS Mobile post-service entry, BMS persistence/API and ou
 
 ## Proposed end-to-end flow
 
-1. The Driver enters the closing odometer on the existing post-service form in Mobile. BMS persists the value, mobile `submittedAt`, assigned VMMS vehicle ID, and a separate BMS server-received timestamp with the post-service record.
+1. The Driver may enter the closing odometer on the existing post-service form in Mobile. BMS persists the value when provided (or `null` when omitted), mobile `submittedAt`, assigned VMMS vehicle ID, and a separate BMS server-received timestamp with the post-service record.
 2. BMS resolves the trip ID from the pre-trip inspection linked through the recorded trip start; it uses the vehicle snapshot from that trip start, not a later mutable assignment.
 3. CS reviews the submitted value and finalizes or returns the record for Driver correction. A returned or still-pending record has no Flow D outbox event.
 4. On CS finalization, BMS creates one durable, immutable outbox event for a new eligible Driver submission in the same database transaction. Invalid Flow D values or unavailable/mismatched context are recorded as `BLOCKED` with an explicit reason; they do not prevent BMS finalization or alter the saved reading.
@@ -29,7 +29,7 @@ The requirements cover BMS Mobile post-service entry, BMS persistence/API and ou
 
 ## Acceptance criteria
 
-- **AC-1 — Driver entry:** The existing post-service create/edit workflow provides an odometer field for the Driver to enter the trip's closing reading in kilometres (`km`).
+- **AC-1 — Driver entry:** The existing post-service create/edit workflow provides an optional odometer field for the Driver to enter the trip's closing reading in kilometres (`km`).
 - **AC-2 — Persistence:** The submitted value is persisted by BMS with the existing post-service record and trip. It is not stored only in client state or inferred from the VMMS master.
 - **AC-3 — CS review:** CS can view the Driver-submitted odometer alongside the post-service information before deciding the record. CS verification is recorded using the existing post-service review workflow.
 - **AC-4 — Return for correction:** If CS does not verify the value, CS can return the post-service record with a reason. The Driver can correct and resubmit it through the existing workflow. No VMMS event is emitted while the record is pending or returned.
@@ -54,7 +54,7 @@ The requirements cover BMS Mobile post-service entry, BMS persistence/API and ou
 - Add Driver-submitted odometer value, vehicle snapshot, BMS receipt timestamp, and Flow D eligibility to the existing post-service record.
 - The stored value remains BMS post-service data; it is not the VMMS master reading.
 - The CS review surface displays the submitted value, mobile submission time, and BMS receipt time.
-- Require the value for new post-service submissions when a VMMS-sourced vehicle is assigned. If no VMMS vehicle is assigned, preserve the existing BMS flow and do not enqueue a Flow D event.
+- The value is optional for new post-service submissions, including when a VMMS-sourced vehicle is assigned. If omitted, preserve `null` in BMS; CS may finalize, and the Flow D candidate is blocked with `INVALID_ODOMETER_READING`. If no VMMS vehicle is assigned, preserve the existing BMS flow and do not enqueue a Flow D event.
 - Preserve existing BMS odometer validation (zero and up to two decimals remain allowed). Flow D validation blocks values that are not positive whole kilometres; it does not round, reject the BMS submission, or stop CS finalization.
 
 ### Flow D event
@@ -81,7 +81,7 @@ The proposed successful response is `202 Accepted` with a VMMS review identifier
 ## Implementation status
 
 - Implemented locally: BMS Mobile capture/offline persistence; backend submission snapshot, receipt timestamp, and Flow D eligibility; Dispatch lookup of the trip-start inspection ID and vehicle snapshot; CS finalization transaction with immutable outbox creation; default-off sender/retry worker; Admin-visible status/reason and retry for `FAILED` events.
-- Verified locally: BMS continues to accept the existing decimal reading and CS finalization succeeds; Flow D blocks it with `INVALID_ODOMETER_READING`. Focused backend tests cover these behaviors and the trip-context association.
+- Verified locally: BMS accepts an omitted reading and CS finalization succeeds; Flow D blocks the missing value with `INVALID_ODOMETER_READING`. BMS continues to accept existing decimal readings unchanged, and Flow D blocks those as well. Focused backend tests cover these behaviors and the trip-context association.
 - Pending: approve the route, payload semantics, scope, response and correction contract; apply migrations in authorized environments; obtain service grants; deploy; then run joint runtime acceptance. Do not enable the flag before those gates.
 
 ## Not in this change

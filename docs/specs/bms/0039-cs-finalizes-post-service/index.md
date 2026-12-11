@@ -38,11 +38,11 @@ This replaces the earlier rules from spec 0022, where any CS save made that user
 - **AC-9**: The CS record view shows what the driver submitted, as reference:
   - when it was submitted;
   - the payment method and add-ons payment the driver reported;
-  - the add-ons with their prices;
+  - the add-ons with their unit quantities, unit prices and line totals;
   - the total service amount including add-ons, the down payment and the remaining balance;
   - completion notes and issue details.
-- **AC-10**: Add-on prices come from the booking service's protective materials catalog. The prices are saved on the record when it is submitted or edited, so a later catalog change does not change past records. An add-on name the catalog doesn't have is refused with 400.
-- **AC-11**: The amount due for a booking is the booking amount plus the record's add-on total. It is used for:
+- **AC-10**: Add-on unit prices come from the booking service's protective materials catalog. The prices and quantities are saved on the record when it is submitted or edited, so a later catalog change does not change past records. An add-on name the catalog doesn't have is refused with 400.
+- **AC-11**: The add-on total is the sum of each saved unit price multiplied by its quantity, calculated in integer cents. The amount due for a booking is the booking amount plus the record's add-on total. It is used for:
   - the Post-Service payment status and remaining balance;
   - the Daily Sales draft amount;
   - the balance check when a collection is recorded.
@@ -103,7 +103,8 @@ The web page asks for confirmation first: "Finalize this record? It can no longe
 ### Add-on prices
 
 - The booking service adds an internal `GET /internal/booking/protective-materials` for completion. `GET /bms/config/protective-materials` also allows the `DRIVER` role, so the app can read the list.
-- When the driver submits, or CS saves, completion reads the catalog. It stores `addOnItems` (`[{ name, price }]`) and `addOnTotal` on the work record. If an add-on is unchanged from the stored list, it keeps the stored price, so re-saving does not re-price earlier add-ons.
+- When the driver submits, or CS saves, completion reads the catalog. It stores `addOnItems` (`[{ name, price, quantity }]`) and `addOnTotal` on the work record. If an add-on is unchanged from the stored list, it keeps the stored unit price, so re-saving does not re-price earlier add-ons.
+- Each selected mobile add-on has a quantity stepper. Quantity starts at one, decrementing from one removes the add-on, and the 50-unit request limit applies across all add-ons. The phone stores repeated keys (one per unit) and sends repeated catalog names; completion stores one `addOnItems` entry with `quantity`, and computes its line total and `addOnTotal` using integer cents. Older entries without a quantity mean one.
 - Names are matched to the catalog ignoring case, spaces and "×" versus "x", so the current app's "20×20×20 Box" matches the catalog's "20x20x20 Box".
 - Amount due = `booking.amount + addOnTotal`. The remaining balance = amount due − down payment − verified collections.
 
@@ -116,7 +117,7 @@ The web page asks for confirmation first: "Finalize this record? It can no longe
 
 ### Web pages
 
-- **CS Post-Service:** an open record's action is **Review and finalize**. Its dialog has **Save** and **Finalize**, plus a "Submitted from the mobile app" panel with the fields in AC-9. Finalized records have only View. If the record was changed or finalized meanwhile (409), the page says so and reloads the list.
+- **CS Post-Service:** an open record's action is **Review and finalize**. Its dialog has **Save** and **Finalize**, plus a "Submitted from the mobile app" panel with the fields in AC-9. The add-on picker loads saved quantities, allows CS to adjust them, and shows each line total and the selected add-ons total. Finalized records have only View. If the record was changed or finalized meanwhile (409), the page says so and reloads the list.
 - **Admin Post-Service:** the unused edit dialog and its Finalize Booking button are removed. View (the same record view as CS, with the driver's report) and export stay.
 - **Both pages:** the tabs and KPI cards follow AC-8. `GET /bms/post-service/page` takes `tab=All|Pending Review|Completed|Issue Reported` and returns the counts `total`, `pendingReview`, `completed`, `issues`. The `rules=admin|cs` split from spec 0038 remains only for the search (Admin as typed, CS trimmed), since both pages now read the status the same way.
 - **Dashboards:** the server's counts (spec 0033) read open records as `finalized = false`. "To verify" is every open record without an issue: the driver's submission already marks the booking Completed, so the booking status no longer tells them apart.
@@ -124,7 +125,8 @@ The web page asks for confirmation first: "Finalize this record? It can no longe
 ### Mobile app
 
 - The form locks when `finalized` is true, instead of when `postServiceStatus === 'Finalized'`. Its notice reads "This record is finalized and can no longer be changed."
-- The add-on list comes from `GET /bms/config/protective-materials` on every driver sync, saved in a new `add_ons` table and loaded at start-up for offline use. Until the first read, the built-in list is used; its "20×20×20 Box" is now "20x20x20 Box", as in the catalog. Items the app already knew keep their keys, so records saved on a phone before keep their ticks. Add-ons are sent by catalog name.
+- The add-on list comes from `GET /bms/config/protective-materials` on every driver sync, saved in a new `add_ons` table and loaded at start-up for offline use. Until the first read, the built-in list is used; its "20×20×20 Box" is now "20x20x20 Box", as in the catalog. Items the app already knew keep their keys, so records saved on a phone before keep their ticks. Add-ons are sent by catalog name, repeated once per unit.
+- The form has quantity controls and a quantity-aware total; the existing 50-unit request limit applies across all selected add-ons. Repeated local keys and repeated names sent to completion represent quantities without changing the saved phone-record schema.
 - Whether the service was done comes from the record's new `serviceCompleted` field, since an open record shows Pending Review either way.
 - The job order card says "Finalized" for a finalized record.
 - Failures the app already handles (offline, server down, a retry later) are logged as info with a short reason (`offline`, `HTTP 403`), not as on-screen warnings. `console.warn` stays for problems someone has to act on.
@@ -137,8 +139,8 @@ The web page asks for confirmation first: "Finalize this record? It can no longe
 | Column | Type | Notes |
 |---|---|---|
 | `finalized` | boolean, not null, default false | the finalized state |
-| `add_on_items` | jsonb, not null, default `[]` | `[{ name, price }]` priced at save time |
-| `add_on_total` | numeric(12,2), not null, default 0 | sum of `add_on_items` |
+| `add_on_items` | jsonb, not null, default `[]` | `[{ name, price, quantity }]`; `price` is the unit price saved at submission time and old entries without `quantity` mean one |
+| `add_on_total` | numeric(12,2), not null, default 0 | sum of unit price × quantity |
 
 The data migration follows AC-15. Records saved before add-ons were priced only have their names. A one-time backfill, `npm run backfill:add-on-prices` in completion, prices them from the catalog. It touches only records without prices, leaves names the catalog doesn't have unpriced (they show as "Not priced"), and leaves `updated_at` alone, so a driver's saved version on the phone stays valid.
 
@@ -146,7 +148,7 @@ The data migration follows AC-15. Records saved before add-ons were priced only 
 
 | Route | Change |
 |---|---|
-| `PUT /bms/post-service/:id` | `CUSTOMER_SUPPORT` only; never finalizes; 409 when finalized |
+| `PUT /bms/post-service/:id` | `CUSTOMER_SUPPORT` only; repeated add-on names encode quantity (up to 50 total units); never finalizes; 409 when finalized |
 | `POST /bms/post-service/:id/finalize` | new, `CUSTOMER_SUPPORT` only |
 | `PUT /bms/post-service/mine/:bookingUuid` | status `Pending Review` / `Issue Reported`; refused when `finalized` |
 | `GET /bms/post-service/mine` | `finalized` read from the flag |
@@ -154,7 +156,7 @@ The data migration follows AC-15. Records saved before add-ons were priced only 
 | `GET /bms/config/protective-materials` | adds `DRIVER` |
 | `GET /internal/booking/protective-materials` | new, internal |
 
-**Phone database**: `DATABASE_VERSION` 5 to 6, with a new `add_ons` table (key, label, price, sortOrder) for the saved list. It is not cleared when another person signs in.
+**Phone database**: `DATABASE_VERSION` 5 to 6, with a new `add_ons` table (key, label, price, sortOrder) for the saved list. Selected quantities reuse repeated keys in the existing post-service JSON field; no schema migration is needed for quantities. The catalog cache is not cleared when another person signs in.
 
 **Audit log**: the finalize route is logged as "Finalized post-service"; a web save as "Updated post-service details" or "Reported issue on post-service".
 
@@ -184,7 +186,7 @@ The data migration follows AC-15. Records saved before add-ons were priced only 
 | backend | completion `scripts/backfill-add-on-prices.mjs` (new), `package.json` | price add-ons saved before this change |
 | backend | booking `src/catalog/catalog.controller.ts`, `src/booking/booking.service.ts`, `internal-booking.controller.ts` | `DRIVER` read, internal catalog route |
 | backend | tests: completion `team-submission.spec.ts`, `post-service-page.spec.ts`, `completion-dashboard.spec.ts`, `refunds.spec.ts`, new `post-service-roles.spec.ts`; booking new `protective-materials.spec.ts` | |
-| web | `src/pages/customerservice/CsPostService.tsx` | Review and finalize, Save / Finalize, driver panel, tabs |
+| web | `src/pages/customerservice/CsPostService.tsx` | Review and finalize, Save / Finalize, quantity-aware driver panel and amount preview, tabs |
 | web | `src/pages/admin/PostService.tsx` | view only, tabs, shared record view |
 | web | `src/lib/post-service-page.ts` | tabs and counts |
 | mobile | `services/AddOnCatalog.ts` (new), `services/SyncService.ts`, `database/`, `seeders/addOns.ts`, `App.tsx` | catalog add-ons, `serviceCompleted`, DB version 6 |

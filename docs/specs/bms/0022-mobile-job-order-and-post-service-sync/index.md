@@ -110,7 +110,7 @@ Nothing is sent while the app is fully closed. A waiting form is sent the next t
 |---|---|
 | `serviceCompleted` | `status: 'Completed'` when true (AC-4) |
 | `arrivalTime` (HH:mm) | `arrivalTime` |
-| `addOns` (names) | `additionalMaterials` |
+| `addOns` (names; repeated once per unit) | `additionalMaterials` (unique names; completion stores each item's quantity in `addOnItems`) |
 | `completionNotes`, `issueReported`, `issueDetails` | Same names |
 | `paymentMethod` | `reportedPaymentMethod` (mapping below) |
 | `addOnPayment` | `reportedAddOnPayment` (mapping below) |
