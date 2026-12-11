@@ -1,6 +1,6 @@
 # 0075. BMS utilization summaries and VMMS maintenance suggestions
 
-**Status**: BMS local implementation is present for manually triggered bounded summary generation, per-trip route-distance snapshots, revision/outbox persistence, default-off sender/retry tracking, Admin API status/retry, and an Admin web screen for manual generation and outbox monitoring. No scheduled summary job exists. BMS proposes monthly Asia/Manila periods based on Driver-submitted completion time and a route-estimated distance metric. VMMS contract approval, route/grant deployment, and joint acceptance remain pending. VMMS suggestion policy and presentation remain pending.
+**Status**: BMS local implementation is present for manually triggered bounded summary generation, per-trip route-distance snapshots, revision/outbox persistence, default-off sender/retry tracking, and Flow E APIs. Operations generates summaries and retries failed deliveries; Admin has read-only outbox visibility. No scheduled summary job exists. BMS proposes monthly Asia/Manila periods based on Driver-submitted completion time and a route-estimated distance metric. VMMS contract approval, route/grant deployment, and joint acceptance remain pending. VMMS suggestion policy and presentation remain pending.
 **Scope**: BMS-side implementation plan for proposed Flow E utilization summaries sent to VMMS.
 
 Decision history: [rationale.md](rationale.md). Review and implementation checklist: [verify.md](verify.md). Related proposal: [BMS–VMMS operational handoffs](../../../integration/bms-vmms-operational-handoffs.md), Flow E, and [VMMS spec 0031](../../vmms/0031-bms-vmms-operational-handoffs/index.md).
@@ -124,16 +124,16 @@ Use the shared operational handoff retry policy:
 
 - 2xx: mark `DELIVERED` and retain the VMMS result.
 - 401, 403, 408, 429, 5xx, network error, or 5-second timeout: retry after 30 seconds, with exponential backoff capped at one hour, stopping after 24 hours.
-- Other 4xx: mark `FAILED`; surface the HTTP status/error to a BMS Admin; do not retry indefinitely.
-- Retry by Admin restarts the 24-hour window.
+- Other 4xx: mark `FAILED`; surface the HTTP status/error to BMS Operations and Admin; do not retry indefinitely.
+- Retry by Operations restarts the 24-hour window.
 
 The sender requires `BMS_VMMS_FLOW_E_ENABLED=true`. The flag defaults to `false`. `BLOCKED` due to disabled delivery, invalid period, invalid vehicle, invalid aggregate, or payload validation must not trigger outbound delivery.
 
 No new sender behavior should be enabled merely because VMMS local receiver code exists.
 
-## BMS Admin visibility
+## Operations workflow and Admin visibility
 
-The local implementation provides an Admin-only web screen backed by Admin-only API endpoints. Admins open it from **Vehicle & Team Availability → Vehicles → Vehicle details → Utilization Summary**; the selected vehicle is carried into the screen without exposing its identifier. It supports manual generation and shows:
+The local implementation provides a web screen backed by role-protected APIs. Operations can manually generate summaries and retry failed deliveries. Admin can view summary and delivery status, but cannot generate or retry. Operations can open the screen from its navigation item or from **Vehicle & Team Availability → Vehicles → Vehicle details → Utilization Summary**; the selected vehicle is carried into the screen without exposing its identifier. The screen shows:
 
 - Summary revision without exposing internal identifiers.
 - Vehicle name or plate number, selected through a searchable vehicle list.
@@ -142,7 +142,7 @@ The local implementation provides an Admin-only web screen backed by Admin-only 
 - Outbox status and block reason.
 - Attempt count, next attempt time, last HTTP status/error, and delivered time.
 
-The Admin surface must not expose primary keys or UUIDs, or customer, route, booking, or driver data that is not part of the delivery payload. Admin may retry only a `FAILED` event while Flow E delivery is enabled. Blocked events are not retry candidates.
+Neither role's surface may expose primary keys or UUIDs, or customer, route, booking, or driver data that is not part of the delivery payload. Operations may retry only a `FAILED` event while Flow E delivery is enabled. Admin is read-only. Blocked events are not retry candidates.
 
 The existing post-service or pre-trip screens need no Flow E status unless they are intentionally extended by a later approved change.
 
@@ -159,7 +159,7 @@ The existing post-service or pre-trip screens need no Flow E status unless they 
 - **AC-9 — Idempotency:** Same-ID/same-body retries are safe; same-ID/changed-body delivery conflicts and does not mutate the accepted event.
 - **AC-10 — Revision correction:** Corrections use the agreed summary revision flow rather than changing an already accepted revision.
 - **AC-11 — Delivery semantics:** BMS records 2xx as accepted only, not as Operations approval or schedule/vehicle change.
-- **AC-12 — Admin monitoring:** Admin can view delivery state and retry only eligible `FAILED` events.
+- **AC-12 — Operations handling and Admin visibility:** Operations can generate summaries and retry only eligible `FAILED` events; Admin can view summary and delivery state but cannot generate or retry.
 - **AC-13 — Review-only VMMS state:** Delivery or a later suggestion display never updates the master odometer, schedules, work orders, or vehicle status automatically.
 - **AC-14 — API boundary:** BMS and VMMS communicate only through the approved authenticated route/gateway; no shared-database access or user-JWT impersonation is allowed.
 - **AC-15 — No automatic backfill:** Existing completed trips are not automatically sent without the approved producer activation and operator/migration decision.
@@ -169,7 +169,7 @@ The existing post-service or pre-trip screens need no Flow E status unless they 
 1. Present the BMS proposal for monthly periods, `submittedAt`, route-estimated distance, distance snapshots, and revisions to VMMS and shared-auth owners for approval.
 2. Apply the Flow E outbox and distance-snapshot migrations in local/staging BMS environments.
 3. Verify deterministic summary computation, Manila-month boundaries, and snapshot reuse with local tests.
-4. The BMS Admin web screen supports manual generation and outbox monitoring; assess optional scheduled month-close generation separately if operational automation is required.
+4. The BMS web screen supports Operations generation and retry, with Admin read-only monitoring; assess optional scheduled month-close generation separately if operational automation is required.
 5. Finalize revision/retention/payload bounds, VMMS suggestion lifecycle, and response semantics with VMMS.
 6. Deploy both sides and the approved grant/route in an authorized environment; run joint acceptance.
 7. Enable `BMS_VMMS_FLOW_E_ENABLED=true` only after all implementation gates pass.
@@ -181,7 +181,7 @@ The existing post-service or pre-trip screens need no Flow E status unless they 
 - Owners approve completed-trip, period, distance, revision, retention, and suggestion-policy rules.
 - VMMS defines whether lower/out-of-order revisions are retained or rejected and how conflict states are surfaced.
 - VMMS defines the suggestion thresholds, evidence presentation, and Operations lifecycle before implementation is exposed.
-- BMS migration, deployment, sender flag, and Admin surface are independently verified.
+- BMS migration, deployment, sender flag, Operations actions, and Admin read-only access are independently verified.
 - Joint runtime acceptance confirms idempotency, corrections, privacy boundaries, and no automatic state changes.
 
 ## Not in this change

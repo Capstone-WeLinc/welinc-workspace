@@ -50,7 +50,7 @@ The route estimate is first captured when a summary is generated, using the then
 
 ### Mirror D/F operational patterns
 
-Flow E should use the established durable-outbox, separate feature flag, authenticated sender, retry, idempotency, and Admin monitoring patterns. It should not share mutable D/F event data or bypass those controls with a direct request.
+Flow E should use the established durable-outbox, separate feature flag, authenticated sender, retry, idempotency, and Operations handling with Admin read-only monitoring. It should not share mutable D/F event data or bypass those controls with a direct request.
 
 ## Alternatives not chosen
 
