@@ -1,10 +1,10 @@
 # UI consistency pass and crew join date removal
 
-Status: pushed, not yet in a pull request. Web branch: `BMS/ui-consistency-and-crew-join-date` (into `development`); backend branch: `BMS/ui-consistency-and-crew-join-date` (into `development`); workspace branch: `docs/bms-ui-consistency-and-crew-join-date` (into `main`).
+Status: merged. Items 1–8 as first built; items 9–17 (added 2026-12-14) on backend and web branch `BMS/ui-tabs-badges-filters` and spec branch `docs/bms-ui-tabs-badges-filters`.
 
 Decision history: [rationale.md](rationale.md). Review checklist: [verify.md](verify.md).
 
-Touches `welinc-web-bms` (items 1–8) and, for item 5 only, `welinc-backend-bms/bms-dispatch-service` and its database. The eight requests share this one spec.
+Touches `welinc-web-bms` (items 1–8) and, for item 5 only, `welinc-backend-bms/bms-dispatch-service` and its database. All requests share this one spec.
 
 ## 1. No icon beside modal titles
 
@@ -85,11 +85,69 @@ Applies to every table in Admin, Operations and Customer Service. Set once in sh
 
 **What it does:** it now uses the same style as the Scheduling and Bookings action icons: 36px square, rounded, grey (`text-slate-600`) 16px icon, light-grey hover (`hover:bg-slate-100`), navy focus ring, centred in the Actions cell. Behaviour is unchanged.
 
+## 9. Vehicle details: sub-tabs
+
+**Problem:** the modal stacked every section in two long columns.
+
+**What it does:** header, summary card and footer stay on every tab. Below the card are three equal-width tabs (active: navy text, gold underline, no dots):
+
+- **Vehicle & Crew** (default): Vehicle information and Assigned crew, side by side.
+- **Status & Repair:** Status details (or Current assignment) and Repair, side by side.
+- **Upcoming Schedule:** full width, with no extra space above "No upcoming bookings".
+
+Cards fit their content, and the modal (now up to 760px wide) scrolls only when taller than the screen. Cards stack below 640px. Arrow keys move between tabs, and each vehicle opens on the first one. All panels stay mounted, so API calls are the same as before.
+
+## 10. Approvals History: Refunded filter
+
+**What it does:** the decision filter has a **Refunded** option showing only refunds whose money has been returned. **Approved** still includes them, and also approved refunds that are still finishing. Booking service: `GET /approvals?status=history&decision=refunded`.
+
+## 11. Modal status badges match the tables
+
+- **Schedule details:** shows the badge of the page that opened it (Admin Scheduling: including "Needs reschedule"; Operations Scheduling: its table badge), instead of its own amber/green one.
+- **Vehicle, driver and helper details:** the same pill as the availability cards and Team Management.
+- **Post-service record:** Status and Payment use the table's badge.
+- **Possible duplicate:** each matching booking uses the booking status colours, not always amber.
+- Already matching: booking details, approvals, job order, My Submissions.
+
+## 12. No icons on two tab bars
+
+Approvals (Needs action, History) and Team Management (Drivers, Helpers) tabs show their label only.
+
+## 13. Post-Service: a single action shows directly
+
+Admin rows, and finalized Customer Service rows, show the View (eye) button instead of a three-dot menu. Unfinalized Customer Service rows keep the menu (View, Review and finalize).
+
+## 14. Navy weekly charts
+
+The line in "Booking this week" (Customer Service) and "Weekly Job Volume" (Operations) is navy `#1a1f6e` instead of cyan.
+
+## 15. Driver and helper details: sub-tabs
+
+The header, summary card (avatar, name, role, status badge), leave notice and Close footer stay on every tab. Equal-width tabs, styled as the vehicle ones (item 9):
+
+- **Contact** (default): Contact details and Emergency contact, side by side.
+- **Availability:** Weekly availability.
+- **License:** drivers only.
+- **Assigned Truck:** the same truck details and "No truck assigned" state as before.
+
+**Removed:** the three info boxes in the summary card (assigned truck, license or contact number, contact number or email) and the license type beside "Driver". The license box was the only place the modal showed Valid / Expiring soon / Expired; the expiry date stays on the License tab.
+
+One `DetailTabs` component serves the driver, helper and vehicle modals. Arrow keys move between tabs, each person opens on Contact, cards fit their content and stack below 640px. No API or logic change.
+
+## 16. No icons on the availability tabs
+
+The Vehicles, Drivers and Helpers tabs of Vehicle & Team Availability (Admin and Operations) show their label only.
+
+## 17. Deploy for items 9–16
+
+Items 9–16 need `welinc-web-bms`; item 10 also needs the booking service. No migration. Deploy the booking service first: an older one returns nothing for the Refunded filter.
+
 ## Removed
 
 - The gold icon tile in `ModalHeader` and its `icon` option; the warning icon in `DeleteConfirmModal`.
 - The "Show more" button and its batch loading on Vehicle & Team Availability.
 - The "Edit" text on the Team Management edit button.
+- Items 9–14: the two modal-only status badge styles and the Schedule details amber/green badge, the tab icons, and the one-item action menus.
 - Join date: the edit-modal field, the Crew Management column, the details-modal and card entries, the API field, and the `drivers.join_date` / `helpers.join_date` columns.
 
 ## Testing
