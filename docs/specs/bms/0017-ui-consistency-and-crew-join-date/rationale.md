@@ -57,3 +57,12 @@ Seven requests recorded in one spec, as the team asked. The first three are UI-o
 - Shared components and global styles were changed first, as the request asks, so new tables and modals follow the design without extra work.
 - Twelve cards is four full rows of the three-column grid, and also divides evenly into the one- and two-column layouts.
 - The page is clamped after the one-minute refresh so a shrinking list never leaves an empty page.
+
+## Added 2026-12-14 (items 9–14)
+
+The team asked for these to go into this spec.
+
+- **Vehicle tabs:** Radix Tabs (already a dependency) for keyboard support; panels stay mounted so no request moves or repeats.
+- **Refunded filter:** its own exact match. Leaving Approved as it was keeps existing results unchanged; the other option, removing refunded records from Approved, would hide approved refunds from the people used to finding them there.
+- **Badges:** "match the table" means each modal reuses its page's badge component, not a new shared palette. So Schedule details can differ slightly between Admin and Operations, as their tables do.
+- **Driver and helper tabs (items 15–16):** one tab component, also used by the vehicle modal, so the three can't drift apart. The license status box was removed as asked; it was not moved to the License tab because that was not asked.

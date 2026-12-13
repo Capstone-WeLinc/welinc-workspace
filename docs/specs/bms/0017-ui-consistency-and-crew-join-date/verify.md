@@ -56,6 +56,26 @@ Checklist derived from [index.md](index.md). Tick only what was actually checked
 - [ ] Crew Management drivers and helpers tables: no Join date column.
 - [ ] Driver and helper details modals: no Join date; helper cards: no "Joined" line.
 
+## Items 9–14 (2026-12-14)
+
+- [x] Vehicle details: three equal tabs, arrow keys move between them, header, card and footer stay, stacked at 420px (Admin).
+- [ ] Vehicle details: reopening or opening another vehicle starts on Vehicle & Crew.
+- [x] Approvals History: Refunded filter lists refunded records only; no tab icons.
+- [x] Team Management: Drivers and Helpers tabs have no icons.
+- [x] Post-Service: Admin shows the eye; CS shows the eye when finalized, the menu otherwise.
+- [x] Schedule details (Admin) and Post-service record badges match their tables.
+- [ ] Schedule details (Operations), driver, helper and Possible duplicate badges match.
+- [x] Customer Service chart line is navy.
+- [ ] Operations Weekly Job Volume line is navy.
+- [x] Web `typecheck`, `lint`, `test`, `build:prod`; booking `approvals` tests; backend `typecheck`, `lint:ci`.
+
+## Items 15–16 (2026-12-14)
+
+- [x] Driver details: Contact, Availability, License, Assigned Truck; helper: the same without License; no info boxes; role is just "Driver".
+- [x] Arrow keys move between tabs; reopening starts on Contact; cards stack at 420px.
+- [x] Vehicle & Team Availability tabs have no icons (Admin).
+- [ ] Same on Operations.
+
 ## Database
 
 - [x] Local: join dates exported to CSV before the drop (32 rows).
