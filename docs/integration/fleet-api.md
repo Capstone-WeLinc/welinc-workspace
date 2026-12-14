@@ -27,15 +27,20 @@ type FleetVehicle = {
   model: string;
   year: number | null;
   truckSizeCategory: string | null;
+  dimensions: string | null; // VMMS vehicle dimensions, length x width x height with units
   capacity: number;
   odometer: number;
   status: 'AVAILABLE' | 'UNDER_REPAIR' | 'UNDER_MAINTENANCE'; // VMMS VehicleStatus
+  statusReason: string | null; // active VMMS maintenance work-order title/number
+  statusSince: string | null;  // ISO 8601 work-order startedAt
+  expectedBackAt: string | null;
+  statusRemarks: string | null; // active work-order maintenanceRemarks
   garageId: string | null;
   updatedAt: string;     // ISO 8601
 };
 ```
 
-Each field is the VMMS `vehicles` column of the same name. `engineType` is not served. Every answer carries `Cache-Control: no-store`: the caller owns its cache.
+`dimensions` is stored on the VMMS vehicle record. For an active maintenance work order, `statusReason` is its title (falling back to its work-order number), `statusSince` is its `startedAt`, `expectedBackAt` uses the existing estimate rule, and `statusRemarks` is its `workOrderProgress.maintenanceRemarks`. Those status fields are null without an active maintenance work order. `engineType` is not served. Every answer carries `Cache-Control: no-store`: the caller owns its cache.
 
 ## Auth answers
 
@@ -61,7 +66,7 @@ Each field is the VMMS `vehicles` column of the same name. `engineType` is not s
 | BMS reconciles the uncached A1 active fleet on startup, every 30 seconds, and daily at 02:00 Asia/Manila; it records changed statuses and missing assigned vehicles | Missed A2 events are corrected without a VMMS code change |
 | Two assignments racing for one truck keep dispatch's existing guard | Unchanged |
 
-Dispatch only fields (required helpers, truck type, status remarks, the usual driver) live in BMS's own `vehicle_dispatch_profiles`, keyed by the VMMS `vehicle_id` with no foreign key. A vehicle with no profile row has `required_helpers` 0 and the rest null.
+Dispatch-only fields (required helpers, truck type and the usual driver) live in BMS's own `vehicle_dispatch_profiles`, keyed by the VMMS `vehicle_id` with no foreign key. VMMS owns physical dimensions and active-maintenance reason, since and remarks. A vehicle with no profile row has `required_helpers` 0 and the rest null.
 
 ## Proving it
 

@@ -1,0 +1,78 @@
+@startuml 4.4.2-class-services
+!include _style.iuml
+title VMMS service architecture
+skinparam linetype polyline
+
+package "HTTP and authorization" {
+  class MaintenanceSchedulesController
+  class WorkOrdersController
+  class FuelController
+  class NotificationsController
+  class IntegrationsController
+  class VmmsRoleGuard
+}
+package "VMMS modules" {
+  class MaintenanceSchedulesService
+  class FleetService
+  class FuelService
+  class NotificationsService
+  class NotificationDeliveryService
+  class BmsMaintenanceScheduleFeedService
+  class BmsAvailabilityService
+  class BmsFleetChangesService
+  class VrmsRepairReferralsService
+  class VrmsRepairEventsService
+}
+package "Infrastructure" {
+  class PrismaService
+  class BlobStorageService
+  class MailService
+}
+class "VMMS PostgreSQL" as db <<database>>
+class "Private Azure Blob" as blob <<storage>>
+class "welinc-auth" as auth <<external service>>
+class "VRMS APIs" as vrms <<external service>>
+class "BMS APIs" as bms <<external service>>
+class "Brevo / SMTP and Expo Push" as delivery <<delivery>>
+
+MaintenanceSchedulesController --> VmmsRoleGuard
+WorkOrdersController --> VmmsRoleGuard
+FuelController --> VmmsRoleGuard
+NotificationsController --> VmmsRoleGuard
+IntegrationsController --> VmmsRoleGuard
+MaintenanceSchedulesController --> MaintenanceSchedulesService
+WorkOrdersController --> MaintenanceSchedulesService
+FuelController --> FuelService
+NotificationsController --> NotificationsService
+IntegrationsController --> BmsMaintenanceScheduleFeedService
+IntegrationsController --> BmsAvailabilityService
+IntegrationsController --> BmsFleetChangesService
+IntegrationsController --> VrmsRepairReferralsService
+IntegrationsController --> VrmsRepairEventsService
+MaintenanceSchedulesService --> FleetService
+MaintenanceSchedulesService --> NotificationsService
+FuelService --> NotificationsService
+MaintenanceSchedulesService --> PrismaService
+FleetService --> PrismaService
+FuelService --> PrismaService
+BmsMaintenanceScheduleFeedService --> PrismaService
+BmsAvailabilityService --> PrismaService
+BmsFleetChangesService --> PrismaService
+VrmsRepairReferralsService --> PrismaService
+VrmsRepairEventsService --> PrismaService
+NotificationsService --> PrismaService
+NotificationDeliveryService --> PrismaService
+VmmsRoleGuard --> auth : validates session and VMMS role
+PrismaService --> db
+BlobStorageService --> blob
+MaintenanceSchedulesService --> BlobStorageService
+FuelService --> BlobStorageService
+VrmsRepairReferralsService --> vrms
+VrmsRepairEventsService --> vrms
+BmsAvailabilityService --> bms
+BmsFleetChangesService --> bms
+BmsMaintenanceScheduleFeedService --> bms : serves versioned read-only schedule feed
+NotificationDeliveryService --> MailService
+MailService --> delivery : email, when configured
+NotificationDeliveryService --> delivery : Expo push delivery
+@enduml

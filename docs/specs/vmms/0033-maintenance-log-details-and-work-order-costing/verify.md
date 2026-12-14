@@ -29,13 +29,13 @@ Steps derived from [index.md](index.md). Build/type checks are recorded below; b
 - [ ] Use a local router/history test to verify Back restores search, filter,
       sort, and pagination state.
 - [ ] Verify all available log sections, optional/empty values, role-based actions, attachments, and decision/audit context.
-- [ ] Verify Work Orders web displays quantity and unit price, the calculated line total, and labor/material/overall summary while preserving current web role permissions.
+- [ ] Verify Work Orders web displays quantity and unit price, the calculated line total, and labor/material/overall summary; the assigned Chief Mechanic can enter required part details for returned Checked items.
 - [ ] Verify completed records are read-only unless the existing unlock flow authorizes an edit.
 - [ ] Compare list, details, Maintenance Logs, reports, PDF, and spreadsheet totals for the same completed work order.
 
 ## Mobile
 
-- [ ] Verify Mechanics retain the Photos flow but have no editable part name, quantity, or price fields; the assigned Chief Mechanic records those parts details during inspection and sees mechanic-uploaded photos, line totals, and the cost summary.
+- [ ] Verify Mechanics retain the Photos flow but have no editable part name, quantity, or price fields; the assigned Chief Mechanic records those details for changed or returned items, including Checked returns, and sees mechanic-uploaded photos, line totals, and the cost summary.
 - [ ] Verify submit validation and backend reconciliation on a work order with quantity greater than one.
 - [ ] Verify completed VMMS work order details and exported PDF use the same line totals and aggregate totals.
 - [ ] Confirm VRMS mobile screens and behavior are unchanged.

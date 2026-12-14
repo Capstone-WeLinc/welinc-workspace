@@ -1,0 +1,81 @@
+@startuml
+!include _style.iuml
+title VMMS logical ERD: Fuel
+hide circle
+hide empty members
+skinparam linetype ortho
+entity "fuel_stations" as fuel_stations {
+  * <<PK>> id : uuid
+  name : varchar(100)
+  is_active : boolean
+}
+entity "fuel_anomaly_settings" as fuel_anomaly_settings {
+  * <<PK>> id : varchar(40)
+  threshold_percent : decimal(5,2)
+}
+entity "fuel_anomaly_threshold_audits" as fuel_anomaly_threshold_audits {
+  * <<PK>> id : uuid
+  previous_threshold : decimal(5,2)
+  new_threshold : decimal(5,2)
+  changed_at : timestamptz
+}
+entity "fuel_import_drafts" as fuel_import_drafts {
+  * <<PK>> id : uuid
+  owner_auth_user_id : varchar(255)
+  source_name : varchar(255)
+  rows : jsonb
+}
+entity "fuel_fill_ups" as fuel_fill_ups {
+  * <<PK>> id : uuid
+  vehicle_id : uuid <<FK>>
+  station_id : uuid <<FK>>
+  station_name_snapshot : varchar(100)
+  filled_by : varchar(100)
+  entered_by_id : uuid
+  entry_date : date
+  liters : decimal(10,2)
+}
+entity "fuel_anomalies" as fuel_anomalies {
+  * <<PK>> id : uuid
+  fill_up_id : uuid <<FK>>
+  vehicle_id : uuid <<FK>>
+  efficiency : decimal(10,2)
+  rolling_average : decimal(10,2)
+  threshold_percent : decimal(5,2)
+  baseline_samples : integer
+  status : varchar(20)
+}
+entity "fuel_anomaly_attachments" as fuel_anomaly_attachments {
+  * <<PK>> id : uuid
+  anomaly_id : uuid <<FK>>
+  name : varchar(255)
+  storage_name : varchar(255)
+  content_type : varchar(100)
+  uploaded_by_id : uuid
+}
+entity "fuel_receipt_attachments" as fuel_receipt_attachments {
+  * <<PK>> id : uuid
+  fill_up_id : uuid <<FK>>
+  name : varchar(255)
+  storage_name : varchar(255)
+  content_type : varchar(100)
+  uploaded_by_id : uuid
+}
+entity "fuel_audit_logs" as fuel_audit_logs {
+  * <<PK>> id : uuid
+  fill_up_id : uuid <<FK>>
+  action : varchar(40)
+  reason : text
+  details : jsonb
+}
+entity "vehicles" as vehicles #EEEEEE {
+  * <<PK>> id
+}
+vehicles ||--o{ fuel_fill_ups
+fuel_stations ||--o{ fuel_fill_ups
+fuel_fill_ups ||--o{ fuel_anomalies
+vehicles ||--o{ fuel_anomalies
+fuel_anomalies ||--o{ fuel_anomaly_attachments
+fuel_fill_ups ||--o{ fuel_receipt_attachments
+fuel_fill_ups |o--o{ fuel_audit_logs
+@enduml

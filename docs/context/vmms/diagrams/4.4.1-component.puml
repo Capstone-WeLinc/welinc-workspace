@@ -1,0 +1,100 @@
+@startuml 4.4.1-component
+!include _style.iuml
+title VMMS component architecture and ownership boundaries
+left to right direction
+skinparam linetype ortho
+skinparam nodesep 35
+skinparam ranksep 55
+skinparam BackgroundColor #F4F7FA
+skinparam ArrowColor #178B8D
+skinparam ArrowFontColor #31546A
+skinparam ArrowFontSize 10
+skinparam component {
+  BackgroundColor #EAF3FA
+  BorderColor #397F9D
+  FontColor #173B57
+}
+skinparam package {
+  BackgroundColor #F7FAFC
+  BorderColor #9AB1C1
+  FontColor #173B57
+}
+skinparam database {
+  BackgroundColor #E1F3E8
+  BorderColor #3E9A70
+  FontColor #174B38
+}
+skinparam note {
+  BackgroundColor #FFF3C4
+  BorderColor #E0AD36
+}
+
+actor "Admin / Operations" as ops
+actor "Mechanic / Chief Mechanic" as field
+rectangle "Client applications" as clients #EDF5FC {
+  component "VMMS Web\nReact • Admin / Operations" as web #DCEEFF
+  component "Shared VRMS / VMMS Mobile\nExpo • VMMS field workflows" as mobile #DCEEFF
+  component "WeLinc Portal\nSSO navigation" as portal #EAF6F4
+}
+component "Suite API Gateway\nNginx • public entry" as gateway #BFE8E4
+
+rectangle "VMMS Core API • NestJS modular monolith • port 3010" as core #EAF3FA {
+  component "JWT validation and\nVMMS role / permission guards" as guard
+  package "Operational modules" as modules {
+    component "Fleet and garages\nvehicle status" as fleet
+    component "Maintenance\nschedules • assignment • work orders\nchecklists • extensions • review" as maintenance
+    component "Fuel\ntransactions • receipts • anomalies\ncosting" as fuel
+    component "Notifications\ninbox • required-alert policy\noptional preferences • delivery" as notifications
+    component "Integrations\nVRMS API • BMS schedule feed" as integrations
+    component "Attachments\nprivate upload / download mediation" as attachments
+  }
+  component "Prisma repositories\nand transaction boundary" as data
+  component "Scheduled synchronization\nand background workers" as workers
+}
+
+rectangle "VMMS Analytics / AI • separate API • port 3011" as analytics #EAF8F2 {
+  component "Analytics endpoints\nreports / metrics / AI" as analyticsApi
+  component "Refresh and embedding\npipeline" as pipeline
+  database "DuckDB reporting mart\nrebuilt from VMMS data" as mart
+}
+
+rectangle "VMMS-owned persistence" as stores #E7F5EC {
+  database "VMMS PostgreSQL\noperational source of truth" as postgres
+  cloud "Private Blob container\nvmms-attachments" as blob
+}
+rectangle "Shared and peer services" as peers #F3EEFB {
+  component "welinc-auth\nissuer / JWKS / VMMS roles" as auth
+  component "VRMS APIs\nvehicle / repair referral contracts" as vrms
+  component "BMS consumer\nread-only schedule snapshots" as bms
+  cloud "Brevo / Expo Push" as delivery
+  cloud "Azure AI Document Intelligence\noptional receipt scan" as docai
+}
+
+ops --> web : schedule, fleet, fuel, reports
+field --> mobile : assigned work and inspection
+portal --> gateway : SSO entry
+web --> gateway : HTTPS /vmms
+mobile --> gateway : HTTPS /vmms
+gateway --> guard : route request
+guard --> auth : validate JWT / load system roles
+guard --> modules : authorize role and permission
+modules --> data : read / write owned records
+workers --> data : sync and background updates
+data --> postgres : Prisma
+attachments --> blob : private object operations
+integrations --> vrms : authenticated API calls
+bms --> gateway : scoped service token / read feed
+gateway --> integrations : schedule snapshot endpoint
+notifications --> delivery : email / push requests
+fuel --> docai : optional receipt extraction
+analyticsApi --> pipeline : analytics query / refresh
+pipeline --> postgres : read VMMS operational data
+pipeline --> mart : rebuild reporting mart
+analyticsApi --> gateway : authenticated analytics API
+
+note bottom of peers
+  VMMS owns its operational records and database.
+  Peer systems integrate through APIs; they do not read VMMS tables.
+  BMS feed contract and consumer rollout status are tracked separately.
+end note
+@enduml

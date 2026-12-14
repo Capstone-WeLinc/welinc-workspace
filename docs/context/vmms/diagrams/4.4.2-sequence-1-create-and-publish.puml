@@ -1,0 +1,23 @@
+@startuml 4.4.2-sequence-1-create-and-publish
+!include _style.iuml
+title Create schedule and publish BMS snapshot
+actor Operations
+participant "VMMS Web" as Web
+participant "VMMS Core API" as API
+database "VMMS PostgreSQL" as DB
+participant "Read-only BMS Feed" as Feed
+participant BMS
+Operations -> Web : Enter vehicle, trigger, date and assignment
+Web -> API : Create schedule
+API -> API : Validate VMMS-owned rules
+API -> DB : Save schedule and version
+DB --> API : Commit
+API --> Web : Return saved schedule
+Web --> Operations : Show schedule and status
+API -> Feed : Expose current versioned snapshot
+BMS -> Feed : Read all pages with fleet.read
+note over BMS, Feed
+VMMS serves the latest versioned schedule snapshots.
+BMS reviews them and owns its dispatch blocks.
+end note
+@enduml

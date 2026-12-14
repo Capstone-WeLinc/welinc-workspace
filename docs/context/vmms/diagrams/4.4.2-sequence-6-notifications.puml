@@ -1,0 +1,76 @@
+@startuml 4.4.2-sequence-6-notifications
+!include _style.iuml
+title Notification settings, inbox and delivery
+actor User
+participant "VMMS Web / Mobile" as Client
+participant "Notifications API" as API
+participant NotificationsService as Service
+database "VMMS PostgreSQL" as DB
+participant "Delivery Worker" as Worker
+participant "Brevo Email" as Email
+participant "Expo Push" as Push
+
+User -> Client : Open notification settings
+Client -> API : GET /notifications/preferences
+API -> Service : Load user's preferences and channel availability
+Service -> DB : Read preference row and registered device count
+Service --> API : Return optional values and channel availability
+API --> Client : Required policy; inbox always on
+note over Client, Service
+Optional settings are role-aware: odometer reminders for assigned
+Mechanics / Chief Mechanics; scheduled reports for management;
+system announcements when published. Email controls require
+configured email; push controls require a registered device.
+end note
+
+opt User changes an optional email or push setting
+  User -> Client : Enable or disable an available channel
+  Client -> API : PATCH /notifications/preferences
+  API -> Service : Validate preference fields
+  Service -> DB : Upsert the user's preference row
+  DB --> Service : Saved values
+  Service --> API : Return current preferences and channel availability
+  API --> Client : Updated settings
+end
+
+User -> Client : Open inbox
+Client -> API : GET /notifications/inbox
+API -> Service : Read authenticated user's unified inbox
+Service -> DB : Read general and maintenance notifications
+DB --> Service : Items, read state and counts
+Service --> API : Ordered items, continuation and unread counts
+API --> Client : Inbox data and allow-listed action targets
+Client --> User : Show alerts; inbox remains enabled
+
+alt Required-channel event
+  Worker -> DB : Queue required email and push delivery rows
+  alt Email is configured
+    Worker -> Email : Send required alert
+    Email --> Worker : Provider result
+    Worker -> DB : Record email delivery state
+  else Email is unavailable
+    Worker -> DB : Mark email delivery skipped
+  end
+  alt Push device is registered
+    Worker -> Push : Send required alert
+    Push --> Worker : Provider result
+    Worker -> DB : Record push delivery state
+  else No push device is registered
+    Worker -> DB : Mark push delivery skipped
+  end
+else Optional event
+  Worker -> DB : Read event preference and queue enabled channels
+  opt Email enabled and configured
+    Worker -> Email : Send optional alert
+    Email --> Worker : Provider result
+    Worker -> DB : Record email delivery state
+  end
+  opt Push enabled and device registered
+    Worker -> Push : Send optional alert
+    Push --> Worker : Provider result
+    Worker -> DB : Record push delivery state
+  end
+else Inbox-only workflow update
+  note over Worker, DB : Keep request / review update in the inbox; no email or push delivery is queued.
+end
+@enduml

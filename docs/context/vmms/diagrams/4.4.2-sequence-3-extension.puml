@@ -1,0 +1,20 @@
+@startuml 4.4.2-sequence-3-extension
+!include _style.iuml
+title Mechanic requests extension; Operations chooses date
+actor Mechanic
+actor Operations
+participant "Shared Mobile App" as Mobile
+participant "VMMS Web" as Web
+participant "VMMS Core API" as API
+database "VMMS PostgreSQL" as DB
+participant Notifications
+Mechanic -> Mobile : Submit extension reason only
+Mobile -> API : Create extension request
+API -> DB : Save pending extension
+API -> Notifications : Notify eligible Operations reviewers
+Operations -> Web : Review request and choose valid new due date
+Web -> API : Approve or reject with decision
+API -> DB : Save decision, date and audit event
+API -> Notifications : Notify requester and assigned Chief Mechanic
+API --> Mobile : Return reviewed request and updated schedule
+@enduml

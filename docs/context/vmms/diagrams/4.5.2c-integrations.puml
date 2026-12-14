@@ -1,0 +1,237 @@
+@startuml
+!include _style.iuml
+title VMMS physical schema: Integrations
+hide circle
+hide empty members
+skinparam linetype ortho
+entity "vrms_repair_integration_states" as vrms_repair_integration_states {
+  * <<PK>> * repair_ticket_id : uuid
+  * vehicle_id : uuid <<FK>>
+  repair_ticket_number : varchar(32)
+  repair_status : varchar(32)
+  outside_shop_name : varchar(150)
+  * status : VrmsRepairIntegrationStatus
+  * last_event_version : integer
+  * maintenance_schedule_ids : jsonb
+  * accepted_referral_ids : jsonb
+  * last_occurred_at : timestamptz
+  * created_at : timestamptz
+  * updated_at : timestamptz
+}
+entity "vrms_repair_event_receipts" as vrms_repair_event_receipts {
+  * <<PK>> * event_id : uuid
+  * repair_ticket_id : uuid <<FK>>
+  * event_version : integer
+  * event_type : VrmsRepairEventType
+  * vmms_vehicle_id : uuid
+  * maintenance_schedule_ids : jsonb
+  * occurred_at : timestamptz
+  service_odometer_reading : integer
+  repair_ticket_number : varchar(32)
+  repair_status : varchar(32)
+  outside_shop_name : varchar(150)
+  * accepted_referral_ids : jsonb
+  * received_at : timestamptz
+}
+entity "vrms_repair_odometer_reviews" as vrms_repair_odometer_reviews {
+  * <<PK>> * id : uuid
+  * event_id : uuid <<FK>>
+  * vehicle_id : uuid <<FK>>
+  * service_odometer_reading : integer
+  * occurred_at : timestamptz
+  * status : VrmsRepairOdometerReviewStatus
+  reviewed_at : timestamptz
+  reviewed_by_id : uuid
+  * created_at : timestamptz
+  * updated_at : timestamptz
+}
+entity "vmms_repair_referrals" as vmms_repair_referrals {
+  * <<PK>> * id : uuid
+  * vehicle_id : uuid <<FK>>
+  * source : VmmsRepairReferralSource
+  maintenance_schedule_id : uuid <<FK>>
+  work_order_number : varchar(32)
+  fuel_transaction_id : uuid <<FK>>
+  * status : VmmsRepairReferralStatus
+  * request_payload : jsonb
+  repair_ticket_id : uuid
+  repair_ticket_number : varchar(32)
+  repair_status : varchar(32)
+  outside_shop_name : varchar(150)
+  outcome_reason : text
+  outcome_event_id : uuid
+  outcome_occurred_at : timestamptz
+  * attempt_window_started_at : timestamptz
+  next_attempt_at : timestamptz
+  last_attempt_at : timestamptz
+  * attempts : integer
+  * manual_retry_count : integer
+  last_error_code : varchar(80)
+  failed_at : timestamptz
+  delivered_at : timestamptz
+  * created_at : timestamptz
+  * updated_at : timestamptz
+}
+entity "vrms_retirement_requests" as vrms_retirement_requests {
+  * event_id : uuid
+  * <<PK>> * request_id : uuid
+  * vehicle_id : uuid <<FK>>
+  * repair_ticket_id : uuid <<FK>>
+  * repair_ticket_number : varchar(32)
+  * reason : text
+  estimated_repair_cost : decimal(14,2)
+  * occurred_at : timestamptz
+  * status : VrmsRetirementRequestStatus
+  decision_reason : text
+  decided_by_id : uuid
+  decided_at : timestamptz
+  * created_at : timestamptz
+}
+entity "vrms_retirement_decision_outbox" as vrms_retirement_decision_outbox {
+  * <<PK>> * event_id : uuid
+  * request_id : uuid <<FK>>
+  * decision : VrmsRetirementDecision
+  reason : text
+  * occurred_at : timestamptz
+  * next_attempt_at : timestamptz
+  last_attempt_at : timestamptz
+  * attempts : integer
+  last_error_code : varchar(80)
+  failed_at : timestamptz
+  sent_at : timestamptz
+  * created_at : timestamptz
+}
+entity "vrms_vehicle_register_requests" as vrms_vehicle_register_requests {
+  * event_id : uuid
+  * <<PK>> * request_id : uuid
+  * plate_number : varchar(20)
+  * normalized_plate : varchar(20)
+  * model : varchar(100)
+  garage_id : uuid
+  note : text
+  * requested_by_name : varchar(150)
+  * occurred_at : timestamptz
+  * status : VrmsVehicleRegisterRequestStatus
+  vehicle_id : uuid <<FK>>
+  * created_at : timestamptz
+}
+entity "vrms_repeat_repair_alerts" as vrms_repeat_repair_alerts {
+  * <<PK>> * event_id : uuid
+  * vehicle_id : uuid <<FK>>
+  * category : varchar(120)
+  * repair_ticket_numbers : jsonb
+  * window_days : integer
+  * count : integer
+  * occurred_at : timestamptz
+  * received_at : timestamptz
+}
+entity "vrms_repair_referral_event_receipts" as vrms_repair_referral_event_receipts {
+  * <<PK>> * event_id : uuid
+  * referral_id : uuid <<FK>>
+  * event_type : VrmsRepairReferralEventType
+  * reason : text
+  * occurred_at : timestamptz
+  * received_at : timestamptz
+}
+entity "bms_vehicle_availability_events" as bms_vehicle_availability_events {
+  * <<PK>> * event_id : uuid
+  * vehicle_id : uuid <<FK>>
+  * event_version : integer
+  * status : VehicleStatus
+  * occurred_at : timestamptz
+  * next_attempt_at : timestamptz
+  last_attempt_at : timestamptz
+  * attempts : integer
+  last_error_code : varchar(80)
+  sent_at : timestamptz
+  * created_at : timestamptz
+}
+entity "bms_fleet_change_events" as bms_fleet_change_events {
+  * <<PK>> * event_id : uuid
+  * entity_type : varchar(16)
+  * entity_id : uuid
+  * change_type : varchar(32)
+  * occurred_at : timestamptz
+  * next_attempt_at : timestamptz
+  last_attempt_at : timestamptz
+  * attempts : integer
+  last_error_code : varchar(80)
+  sent_at : timestamptz
+  * created_at : timestamptz
+}
+entity "bms_operational_handoffs" as bms_operational_handoffs {
+  * <<PK>> * id : uuid
+  * event_id : uuid
+  * handoff_type : varchar(32)
+  * vehicle_id : uuid <<FK>>
+  summary_id : varchar(120)
+  revision : integer
+  * payload : jsonb
+  * payload_hash : char(64)
+  * status : varchar(24)
+  decision_reason : varchar(1000)
+  reviewed_by_id : uuid
+  reviewed_at : timestamptz
+  * received_at : timestamptz
+  * updated_at : timestamptz
+}
+entity "bms_maintenance_holds" as bms_maintenance_holds {
+  * <<PK>> * id : uuid
+  * hold_request_id : uuid
+  hold_id : uuid
+  * schedule_id : uuid
+  * vehicle_id : uuid <<FK>>
+  * start_date : date
+  * end_date : date
+  * status : varchar(24)
+  * conflicts : jsonb
+  conflict_hash : char(64)
+  last_error_code : varchar(80)
+  confirmed_at : timestamptz
+  released_at : timestamptz
+  * created_at : timestamptz
+  * updated_at : timestamptz
+}
+entity "bms_maintenance_events" as bms_maintenance_events {
+  * <<PK>> * id : uuid
+  * event_id : uuid
+  * schedule_id : uuid
+  hold_id : uuid <<FK>>
+  * event_version : integer
+  * event_type : varchar(24)
+  * payload : jsonb
+  * status : varchar(24)
+  * attempts : integer
+  * next_attempt_at : timestamptz
+  last_attempt_at : timestamptz
+  last_error_code : varchar(80)
+  sent_at : timestamptz
+  * created_at : timestamptz
+}
+entity "vehicles" as vehicles #EEEEEE {
+  * <<PK>> id
+}
+entity "maintenance_schedules" as maintenance_schedules #EEEEEE {
+  * <<PK>> id
+}
+entity "fuel_fill_ups" as fuel_fill_ups #EEEEEE {
+  * <<PK>> id
+}
+vehicles ||--o{ vrms_repair_integration_states
+vrms_repair_integration_states ||--o{ vrms_repair_event_receipts
+vrms_repair_event_receipts ||--o{ vrms_repair_odometer_reviews
+vehicles ||--o{ vrms_repair_odometer_reviews
+vehicles ||--o{ vmms_repair_referrals
+maintenance_schedules |o--o{ vmms_repair_referrals
+fuel_fill_ups |o--o{ vmms_repair_referrals
+vehicles ||--o{ vrms_retirement_requests
+vrms_repair_integration_states ||--o{ vrms_retirement_requests
+vrms_retirement_requests ||--o{ vrms_retirement_decision_outbox
+vehicles |o--o{ vrms_vehicle_register_requests
+vehicles ||--o{ vrms_repeat_repair_alerts
+vmms_repair_referrals ||--o{ vrms_repair_referral_event_receipts
+vehicles ||--o{ bms_vehicle_availability_events
+vehicles ||--o{ bms_operational_handoffs
+vehicles ||--o{ bms_maintenance_holds
+bms_maintenance_holds |o--o{ bms_maintenance_events
+@enduml

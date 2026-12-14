@@ -12,7 +12,8 @@ VMMS mobile captures a quantity and a material cost for each part. The completed
 
 - Use a dedicated Maintenance Log detail route and follow the full-page Work Order pattern. A route makes the record linkable and allows browser navigation; list state must be restored on return.
 - Treat each part amount as a unit price and compute an extended line total from quantity. The assigned Chief Mechanic records part names, quantities, and prices during inspection. Mechanics continue to upload checklist photos and attachments.
-- Keep part-name, quantity, and price writes restricted to the assigned Chief Mechanic in the backend. Mechanic submissions may omit parts details, but retain their attachment writes; approval requires complete valid parts details and required photos for changed items.
+- Keep part-name, quantity, and price writes restricted to the assigned Chief Mechanic in the backend. Mechanic submissions may omit parts details, but retain their attachment writes; approval requires complete valid parts details and required photos for changed items and all returned items, including returned items resubmitted as Checked.
+- Include returned item IDs in the Chief Mechanic's cost review and subtotal. The return reason, rather than the mechanic's Checked/Changed selection, determines whether a returned item needs parts and cost details.
 - Keep the backend as the source of persisted totals. Client previews improve feedback but do not authorize clients to set aggregate parts or total costs.
 - Include Work Orders UX improvements in the same slice so web and mobile entry, completed details, Maintenance Logs, exports, and cost reporting use one visible breakdown.
 - Keep demo records trustworthy at creation time: validate seeded material subtotals against quantity multiplied by unit price, persist the matching total, and provide completed checklist execution and inspection data.

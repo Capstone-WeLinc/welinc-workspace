@@ -28,7 +28,8 @@ and workspace README for shared-service details.
 ## Architecture
 
 See the [VMMS diagram catalog](diagrams/README.md), including the editable
-[system context source](diagrams/4.2.1-context.drawio) and the component
+[1.1 system architecture](diagrams/1.1-system-architecture.drawio), the
+[system context source](diagrams/4.2.1-context.drawio), and the component
 [PlantUML source](diagrams/4.4.1-component.puml).
 
 - VMMS is a modular monolith in the core service, with a separate analytics

@@ -1,0 +1,57 @@
+@startuml
+!include _style.iuml
+title VMMS physical schema: Maintenance costing
+hide circle
+hide empty members
+skinparam linetype ortho
+entity "maintenance_costing_settings" as maintenance_costing_settings {
+  * <<PK>> * id : varchar(40)
+  threshold : decimal(12,2)
+  updated_by_id : uuid
+  updated_by_email : varchar(255)
+  * updated_at : timestamptz
+}
+entity "maintenance_costing_vehicle_thresholds" as maintenance_costing_vehicle_thresholds {
+  * <<PK>> * vehicle_id : uuid <<FK>>
+  * threshold : decimal(12,2)
+  updated_by_id : uuid
+  updated_by_email : varchar(255)
+  * updated_at : timestamptz
+}
+entity "maintenance_costing_threshold_audit" as maintenance_costing_threshold_audit {
+  * <<PK>> * id : uuid
+  * actor_id : uuid
+  * actor_email : varchar(255)
+  previous_threshold : decimal(12,2)
+  * new_threshold : decimal(12,2)
+  * changed_at : timestamptz
+}
+entity "maintenance_costing_vehicle_threshold_audit" as maintenance_costing_vehicle_threshold_audit {
+  * <<PK>> * id : uuid
+  * vehicle_id : uuid
+  * vehicle_plate : varchar(20)
+  * action : varchar(10)
+  * actor_id : uuid
+  * actor_email : varchar(255)
+  previous_threshold : decimal(12,2)
+  new_threshold : decimal(12,2)
+  * changed_at : timestamptz
+}
+entity "maintenance_costing_export_audit" as maintenance_costing_export_audit {
+  * <<PK>> * id : uuid
+  * actor_id : uuid
+  * actor_email : varchar(255)
+  * format : varchar(10)
+  * report_view : varchar(30)
+  filters : jsonb
+  * from_date : date
+  * to_date : date
+  selected_truck_id : uuid
+  selected_truck_plate : varchar(20)
+  * created_at : timestamptz
+}
+entity "vehicles" as vehicles #EEEEEE {
+  * <<PK>> id
+}
+vehicles ||--o{ maintenance_costing_vehicle_thresholds
+@enduml

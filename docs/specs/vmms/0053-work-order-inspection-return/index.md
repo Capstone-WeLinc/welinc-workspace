@@ -28,7 +28,12 @@ and mobile.
 - A return exposes only the execution checklist items that caused the return
   (Failed items for repair, Not Checked items for unfinished work). Those items
   restart as Pending with their previous notes and part details cleared; other
-  checklist items are hidden from the mechanic for that return cycle.
+  checklist items are hidden from both the mechanic and assigned Chief Mechanic
+  for that return cycle.
+- Before approval after resubmission, the Chief Mechanic records a part name,
+  quantity, and non-negative unit price for every returned item, even when the
+  mechanic marks that item Checked rather than Changed. Returned items remain
+  included in the parts subtotal.
 - Each review is appended to inspection history with its item results, remarks,
   actor, and timestamp. Existing inspection fields remain the current review
   for compatible clients.
@@ -55,10 +60,13 @@ and mobile.
    unfinished work to be completed and resubmitted.
 6. Repeated Failed and Not Checked cycles retain every earlier result and
    remarks, and every resubmission returns to Chief Mechanic review.
-7. Each return shows only the triggering items to the mechanic, resets them to
-   Pending, and requires only those returned items to be completed and
-   resubmitted.
-8. Vehicle, assigned mechanic, role authorization, and existing unrelated
+7. Each return shows only the triggering items to the mechanic and assigned
+   Chief Mechanic, resets them to Pending, and requires only those returned
+   items to be completed and resubmitted.
+8. Chief approval requires complete part name, quantity, and unit price details
+   for every returned item, including items resubmitted as Checked; its line
+   total is included in the work-order material subtotal.
+9. Vehicle, assigned mechanic, role authorization, and existing unrelated
    work-order transitions remain intact.
 
 ## Affected repositories
