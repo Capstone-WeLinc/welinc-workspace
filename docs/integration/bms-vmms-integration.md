@@ -1,6 +1,6 @@
 # BMS with VMMS (trucks and maintenance)
 
-How BMS works with the trucks system. VMMS owns the trucks and plans maintenance. BMS plans bookings and Job Orders around them. Two flows: **A**, the fleet list and truck availability (VMMS > BMS); and **B**, VMMS's versioned maintenance-schedule feed, which BMS reads and reviews while maintaining its own dispatch blocks. The checklist distinguishes source implementation from runtime acceptance. Flow B is defined in [VMMS spec 0045](../specs/vmms/0045-bms-maintenance-hold-caller/index.md); the old synchronous B1-B6 hold flow is superseded for this workflow.
+How BMS works with the trucks system. VMMS owns the trucks, their status, and vehicle availability rules. BMS plans bookings and Job Orders around them. Two flows are implemented or proposed: **A**, the fleet list and truck availability (VMMS > BMS); and **B**, VMMS's versioned maintenance-schedule feed, which BMS reads and reviews while maintaining its own dispatch blocks. The proposed number-coding check extends Flow A: VMMS owns and evaluates the vehicle restriction, and BMS supplies context for the selected trip and enforces the result. The checklist distinguishes source implementation from runtime acceptance. Flow B is defined in [VMMS spec 0045](../specs/vmms/0045-bms-maintenance-hold-caller/index.md); the old synchronous B1-B6 hold flow is superseded for this workflow.
 
 The rules every call follows (tokens, duplicates, the retry rule) are in [how every call works](#how-every-call-works) below. Repairs with VRMS are in [bms-vrms-integration.md](bms-vrms-integration.md).
 
@@ -22,6 +22,31 @@ Flow A's VMMS fleet reads and outbound availability/fleet-change events are impl
 - [x] **Filter by garage and truck type**, next to the status filter. For example: "Available trucks in the Valenzuela garage". Built ([BMS spec 0026](../specs/bms/0026-fleet-page-filters-and-offline-list/index.md)).
 - [x] **Show "Managed in VMMS"** on the truck page instead of edit buttons. Built (spec 0026): a note in the truck details window.
 - [x] **Keep the last fleet list** and show it with "VMMS offline, last updated Nov 21, 9:40 AM" when VMMS can't be reached. Assigning still reads fresh and refuses with 503 ([fleet-api.md](fleet-api.md#bms-rules)): showing an old copy is fine, acting on one isn't. Built (spec 0026): the copy is kept in memory, so a dispatch restart while VMMS is down loses it.
+
+**Flow A extension, VMMS trip-specific number-coding eligibility (proposed; no source implementation claimed):**
+
+VMMS owns the truck, plate, number-coding policy, and trip-specific eligibility decision. BMS sends the selected trip context (service date, dispatch time, estimated driving minutes, and whether the route includes Makati) with the VMMS vehicle ID; it sends no customer details or addresses. VMMS returns whether that truck is eligible for that trip and the reason. BMS displays a coding conflict as **Unavailable for this trip — Number Coding**, then blocks assignment and trip start. This is a computed trip result, not a persistent VMMS vehicle status and does not alter Flow A's repair/maintenance status. It adds a read-only VMMS API call, but no shared database or status write-back. See [root spec 0025](../specs/_root/0025-bms-trip-number-coding-eligibility/index.md).
+
+**Why VMMS owns the rule:** Number coding is a vehicle restriction based on the plate, while eligibility is specific to BMS's selected trip. VMMS maintains the vehicle and owns the restriction policy; BMS supplies the booking context it owns. Even though BMS is currently the only consumer, VMMS is the source of vehicle eligibility. A general fleet status cannot represent this safely because one truck may be eligible for one trip and restricted for another on the same date.
+
+**BMS checklist:**
+
+- [ ] Send the selected booking's VMMS vehicle ID, Asia/Manila service date, dispatch time, estimated driving minutes, and `routeIncludesMakati` value to the VMMS trip-eligibility endpoint. Do not send customer names or street addresses for the coding check.
+- [ ] Request an eligibility preview when the selected vehicle or trip context changes; treat it as advisory until the assignment check succeeds.
+- [ ] Recheck eligibility on the BMS server when assigning/updating a booking and before trip start. Block both actions if VMMS returns a coding restriction or the eligibility service cannot be verified.
+- [ ] Show a coding conflict as `Unavailable for this trip` with `Number Coding`, the returned restricted window, and a clear next action. Preserve existing Flow A repair/maintenance reasons.
+- [ ] Verify BMS enforcement for eligible and restricted trips, an already-unavailable vehicle, stale preview data, VMMS timeout/error, and an assignment/trip-start request that bypasses the UI.
+- [ ] Record BMS acceptance that assignment and trip start consume the VMMS decision. No BMS source implementation or runtime acceptance is claimed by this document update.
+
+**VMMS checklist:**
+
+- [ ] Approve and maintain the number-coding policy, effective hours, Makati rule, and an auditable holiday/suspension calendar using authoritative notices. Treat MyLTOTracker as a reference only.
+- [ ] Add a read-only, authenticated trip-eligibility endpoint for client `bms` / audience `VMMS`, protected by an approved dedicated scope. Candidate contract: `POST /vmms/fleet/vehicles/{vehicleId}/trip-eligibility` with `serviceDate`, `dispatchTime`, `estimatedDrivingMinutes`, and `routeIncludesMakati`.
+- [ ] Derive the plate from the VMMS vehicle record; validate date/time and vehicle eligibility; return `eligible`, a stable reason code, restricted window, policy version, and evaluation time. Do not persist a number-coding vehicle status.
+- [ ] Preserve existing Flow A status behavior. Number coding must not override repair/maintenance status or mutate vehicle, maintenance schedule, work order, or repair records.
+- [ ] Return a clear unavailable/error response when the vehicle or policy data cannot be evaluated. Do not report `eligible` when the result is unknown.
+- [ ] Verify plate-day mapping, standard/Makati windows, Manila time handling, weekends, official suspensions/holidays, invalid inputs, unknown vehicles, and repeated read-only requests.
+- [ ] Record VMMS owner acceptance and deployment readiness. No VMMS source implementation or runtime acceptance is claimed by this document update.
 
 **Flow B, versioned maintenance-schedule feed (source implementation status):**
 
@@ -106,10 +131,11 @@ BMS keeps one flag per booking with its cause, shared with repairs ([bms-vrms-in
 | Client | Audience | Scopes | For | Granted in welinc-auth today |
 |---|---|---|---|---|
 | bms | VMMS | fleet.read | route A1, fleet and garage reads | yes; existing grant |
+| bms | VMMS | fleet.trip-eligibility.read | proposed route A4, trip-specific number-coding check | pending owner approval and Auth grant |
 | bms | VMMS | maintenance.schedule.read | route B7, versioned maintenance-schedule feed | pending Auth seed/application |
 | vmms | BMS | fleet.availability.write, fleet.change.write | routes A2, A3 | yes (since 2026-11-27, VRMS spec 0029) |
 
-Route B7 requires the dedicated `maintenance.schedule.read` grant for client `bms` with audience `VMMS`, and additionally checks the exact service client. Flow A continues to use `fleet.read`. The old `vmms-to-BMS` `schedule.read` and `maintenance.write` grants are not part of Flow B.
+Route B7 requires the dedicated `maintenance.schedule.read` grant for client `bms` with audience `VMMS`, and additionally checks the exact service client. Proposed route A4 requires a separately approved `fleet.trip-eligibility.read` grant for client `bms` with audience `VMMS`. Flow A1 continues to use `fleet.read`. The old `vmms-to-BMS` `schedule.read` and `maintenance.write` grants are not part of Flow B.
 ### Today's VMMS senders
 
 VMMS senders A2 and A3 retry transient failures from 30 seconds up to one hour, without the shared rule's 24-hour limit or an Admin retry surface. A2 preserves per-vehicle delivery order; A3 sends each combined BMS/VRMS invalidation and can deliver later events before an earlier transiently failing one. A2 now treats HTTP 400 as terminal and lets later versions proceed. A3 now treats HTTP 400 from either target as terminal and retains the target-specific error. BMS reads the canonical fleet record after A3, so the event remains an invalidation rather than a snapshot.
@@ -119,11 +145,12 @@ VMMS senders A2 and A3 retry transient failures from 30 seconds up to one hour, 
 | # | Caller to served by | Route | Scope | Built |
 |---|---|---|---|---|
 | A1 | BMS to VMMS | GET /vmms/fleet/vehicles, /vehicles/:id, /garages | fleet.read | yes, both |
+| A4 (proposed) | BMS to VMMS | POST /vmms/fleet/vehicles/:vehicleId/trip-eligibility | fleet.trip-eligibility.read | proposed; API, dedicated grant, and joint acceptance pending |
 | A2 | VMMS to BMS | POST /bms/integrations/vmms/vehicle-availability | fleet.availability.write | BMS yes; grant yes; VMMS sender implemented and focused-unit-tested; post-fix joint runtime pending |
 | A3 | VMMS to BMS | POST /bms/integrations/vmms/fleet-changes | fleet.change.write | yes, both; grant yes |
 | B7 | BMS to VMMS | GET /vmms/integrations/bms/maintenance-schedules?cursor=...&limit=... | maintenance.schedule.read | VMMS source present; dedicated Auth grant pending; BMS consumer feature flag off; CI/runtime verification pending |
 
-Route A1 is called on the internal network at VMMS_INTERNAL_URL (fleet-api.md). Other routes go through the suite gateway.
+Route A1 is called on the internal network at VMMS_INTERNAL_URL (fleet-api.md). Proposed route A4 and the other integration routes go through the suite gateway.
 ## Flow A: fleet list and availability (VMMS > BMS)
 
 BMS shows VMMS's garages and trucks with their live status, so Admin and Operations see which trucks can be assigned. BMS never edits fleet records.
