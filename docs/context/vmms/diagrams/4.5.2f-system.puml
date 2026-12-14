@@ -1,0 +1,28 @@
+@startuml
+!include _style.iuml
+title VMMS physical schema: Directory and system support
+hide circle
+hide empty members
+skinparam linetype ortho
+entity "directory_sync_state" as directory_sync_state {
+  * <<PK>> * id : text
+  cursor : text
+  lease_until : timestamptz
+  lease_owner : uuid
+  failing_since : timestamptz
+  * updated_at : timestamptz
+}
+entity "vmms_people" as vmms_people {
+  * <<PK>> * auth_user_id : uuid
+  * name : varchar(255)
+  * email : varchar(255)
+  picture : text
+  * roles : text[]
+  * temporary_roles : text[]
+  * is_active : boolean
+  * deleted : boolean
+  * erased : boolean
+  * updated_at : timestamptz
+}
+
+@enduml

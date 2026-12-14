@@ -1,0 +1,18 @@
+@startuml 4.4.2-sequence-5-vrms-referral
+!include _style.iuml
+title Maintenance repair referral to VRMS
+actor "Chief Mechanic" as Chief
+participant "Shared Mobile App" as Mobile
+participant "VMMS Core API" as VMMS
+database "VMMS PostgreSQL" as DB
+participant "VRMS API" as VRMS
+Chief -> Mobile : Refer work for repair with evidence
+Mobile -> VMMS : Submit referral
+VMMS -> DB : Persist referral and delivery state
+VMMS -> VRMS : POST repair referral with VMMS service identity
+VRMS --> VMMS : Accept referral or return validation result
+VMMS -> DB : Persist delivery outcome
+VRMS --> VMMS : Send ticket lifecycle event later
+VMMS -> DB : Update linked VMMS work-order state
+VMMS --> Mobile : Show referral outcome and next action
+@enduml

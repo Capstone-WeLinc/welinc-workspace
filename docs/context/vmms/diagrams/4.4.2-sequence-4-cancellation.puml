@@ -1,0 +1,23 @@
+@startuml 4.4.2-sequence-4-cancellation
+!include _style.iuml
+title Schedule cancellation request and decision
+actor Operations
+actor Admin
+participant "VMMS Web" as Web
+participant "VMMS Core API" as API
+database "VMMS PostgreSQL" as DB
+participant Notifications
+Operations -> Web : Request cancellation with reason
+Web -> API : Submit cancellation request
+API -> DB : Save pending request; keep schedule active
+API -> Notifications : Notify eligible Admins
+Admin -> Web : Review; rejection includes reason
+Web -> API : Approve or reject
+API -> DB : Save decision and audit event
+alt Approved
+  API -> DB : Mark schedule cancelled
+  API -> Notifications : Notify requester, assigned Mechanic and Chief Mechanic
+else Rejected
+  API -> Notifications : Notify requester and assigned Chief Mechanic
+end
+@enduml

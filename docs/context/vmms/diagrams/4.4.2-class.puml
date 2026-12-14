@@ -1,0 +1,73 @@
+@startuml 4.4.2-class
+!include _style.iuml
+title VMMS domain class diagram
+hide empty members
+skinparam linetype ortho
+
+class Vehicle {
+  id: UUID
+  plateNumber: String
+  status: VehicleStatus
+  odometer: Int
+}
+class Garage {
+  id: UUID
+  name: String
+}
+class MaintenanceSchedule {
+  id: UUID
+  workOrderNumber: String
+  triggerType: MaintenanceTriggerType
+  status: MaintenanceStatus
+  targetDueDate: DateTime?
+  workOrderProgress: Json?
+}
+class ChecklistTemplate {
+  id: UUID
+  name: String
+}
+class ChecklistItem {
+  id: UUID
+  text: String
+  requiresPhoto: Boolean
+  requiresNote: Boolean
+}
+class MaintenanceScheduleExtension {
+  id: UUID
+  reviewStatus: MaintenanceScheduleExtensionReviewStatus
+  requestedDueDate: DateTime?
+  approvedDueDate: DateTime?
+}
+class MaintenanceLogEditUnlock {
+  id: UUID
+  reviewStatus: MaintenanceCancellationReviewStatus
+  activatedAt: DateTime?
+  consumedAt: DateTime?
+}
+class FuelFillUp {
+  id: UUID
+  filledAt: DateTime
+  liters: Decimal
+  totalCost: Decimal
+}
+class FuelAnomaly {
+  id: UUID
+  status: String
+  operationsNote: String?
+}
+class VmmsRepairReferral {
+  id: UUID
+  status: VmmsRepairReferralStatus
+  repairTicketId: UUID?
+}
+
+Garage "0..1" -- "0..*" Vehicle : assigned garage
+Vehicle "1" -- "0..*" MaintenanceSchedule : receives
+ChecklistTemplate "0..1" -- "0..*" MaintenanceSchedule : selected template
+ChecklistTemplate "1" -- "0..*" ChecklistItem : contains
+MaintenanceSchedule "1" -- "0..*" MaintenanceScheduleExtension : has requests
+MaintenanceSchedule "1" -- "0..*" MaintenanceLogEditUnlock : authorizes audited edit
+Vehicle "1" -- "0..*" FuelFillUp : records
+FuelFillUp "1" -- "0..1" FuelAnomaly : may produce
+MaintenanceSchedule "0..1" -- "0..*" VmmsRepairReferral : may refer
+@enduml

@@ -1,0 +1,78 @@
+@startuml
+!include _style.iuml
+title VMMS physical schema: Notifications and reports
+hide circle
+hide empty members
+skinparam linetype ortho
+entity "notifications" as notifications {
+  * <<PK>> * id : uuid
+  * user_id : uuid
+  * title : varchar(200)
+  * message : text
+  * type : varchar(30)
+  * category : varchar(30)
+  event_code : varchar(60)
+  action_type : varchar(40)
+  action_target_id : uuid
+  dedupe_key : varchar(255)
+  maintenance_schedule_id : uuid <<FK>>
+  channels_queued_at : timestamptz
+  * is_read : boolean
+  * created_at : timestamptz
+  * updated_at : timestamptz
+}
+entity "vmms_notification_preferences" as vmms_notification_preferences {
+  * <<PK>> * user_id : uuid
+  * odometer_reminder_email : boolean
+  * odometer_reminder_push : boolean
+  * scheduled_report_email : boolean
+  * scheduled_report_push : boolean
+  * system_announcement_email : boolean
+  * system_announcement_push : boolean
+  * updated_at : timestamptz
+}
+entity "vmms_push_devices" as vmms_push_devices {
+  * <<PK>> * id : uuid
+  * user_id : uuid
+  * expo_token : varchar(255)
+  * platform : varchar(10)
+  * updated_at : timestamptz
+  * created_at : timestamptz
+}
+entity "notification_deliveries" as notification_deliveries {
+  * <<PK>> * id : uuid
+  notification_id : uuid <<FK>>
+  maintenance_notification_id : uuid <<FK>>
+  * channel : varchar(10)
+  * status : varchar(12)
+  * attempts : integer
+  * next_attempt_at : timestamptz
+  last_error : varchar(100)
+  delivered_at : timestamptz
+  * created_at : timestamptz
+}
+entity "scheduled_fleet_reports" as scheduled_fleet_reports {
+  * <<PK>> * id : uuid
+  * report_type : varchar(20)
+  * period_key : varchar(10)
+  * data : jsonb
+  * generated_at : timestamptz
+}
+entity "maintenance_notifications" as maintenance_notifications {
+  * <<PK>> * id : uuid
+  * user_id : uuid
+  * schedule_id : uuid <<FK>>
+  * kind : varchar(20)
+  * message : text
+  * created_at : timestamptz
+  read_at : timestamptz
+  channels_queued_at : timestamptz
+}
+entity "maintenance_schedules" as maintenance_schedules #EEEEEE {
+  * <<PK>> id
+}
+maintenance_schedules |o--o{ notifications
+notifications |o--o{ notification_deliveries
+maintenance_notifications |o--o{ notification_deliveries
+maintenance_schedules ||--o{ maintenance_notifications
+@enduml

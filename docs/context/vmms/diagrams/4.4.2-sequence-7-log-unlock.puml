@@ -1,0 +1,23 @@
+@startuml 4.4.2-sequence-7-log-unlock
+!include _style.iuml
+title Closed-log unlock request and audited correction
+actor Operations
+actor Admin
+participant "VMMS Web" as Web
+participant "VMMS Core API" as API
+database "VMMS PostgreSQL" as DB
+Operations -> Web : Request unlock and provide correction reason
+Web -> API : Create unlock request
+API -> DB : Save pending request
+Admin -> Web : Review requester, time and reason
+Web -> API : Approve or reject; rejection includes reason
+API -> DB : Save reviewer and decision time
+alt Approved
+  note over API, DB : One-time 15-minute edit window begins at approval
+  Operations -> Web : Submit one correction
+  Web -> API : Save correction
+  API -> DB : Audit changed fields and consume unlock
+else Rejected
+  API -> DB : Retain rejection reason in history
+end
+@enduml

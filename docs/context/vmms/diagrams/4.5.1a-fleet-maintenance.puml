@@ -1,0 +1,159 @@
+@startuml
+!include _style.iuml
+title VMMS logical ERD: Fleet and maintenance
+hide circle
+hide empty members
+skinparam linetype ortho
+entity "vehicles" as vehicles {
+  * <<PK>> id : uuid
+  plate_number : varchar(20)
+  make : varchar(80)
+  model : varchar(100)
+  year : integer
+  engine_type : varchar(50)
+  truck_size_category : varchar(50)
+  capacity : integer
+}
+entity "garages" as garages {
+  * <<PK>> id : uuid
+  name : varchar(50)
+  is_active : boolean
+}
+entity "outsourced_providers" as outsourced_providers {
+  * <<PK>> id : uuid
+  name : varchar(150)
+  contact_person : varchar(150)
+  phone : varchar(50)
+  address : varchar(500)
+  is_active : boolean
+}
+entity "mechanics" as mechanics {
+  * <<PK>> id : uuid
+  user_id : uuid
+  email : varchar(255)
+  role : varchar(30)
+  temporary_roles : text[]
+  name : varchar(100)
+  is_outsourced : boolean
+  shop_name : varchar(100)
+}
+entity "vehicle_audit_logs" as vehicle_audit_logs {
+  * <<PK>> id : uuid
+  vehicle_id : uuid <<FK>>
+  user_id : uuid
+  email : varchar(100)
+  action : varchar(100)
+  field_name : varchar(50)
+  previous_value : text
+  new_value : text
+}
+entity "checklist_templates" as checklist_templates {
+  * <<PK>> id : uuid
+  type : varchar(100)
+  version : integer
+  is_active : boolean
+  active_type : varchar(100)
+}
+entity "checklist_items" as checklist_items {
+  * <<PK>> id : uuid
+  checklist_template_id : uuid <<FK>>
+  text : text
+  instruction : text
+  expected_result : text
+  requires_note : boolean
+  requires_photo : boolean
+  order : integer
+}
+entity "vehicle_maintenance_defaults" as vehicle_maintenance_defaults {
+  * <<PK>> vehicle_id : uuid <<FK>>
+  * <<PK>> checklist_template_id : uuid <<FK>>
+  interval_km : integer
+  buffer_distance_km : integer
+}
+entity "maintenance_schedules" as maintenance_schedules {
+  * <<PK>> id : uuid
+  work_order_number : varchar(32)
+  log_number : varchar(32)
+  vehicleId : varchar(50)
+  title : varchar(100)
+  garage_id : varchar(50)
+  status : MaintenanceStatus
+  priority : MaintenancePriority
+}
+entity "maintenance_schedule_cancellations" as maintenance_schedule_cancellations {
+  * <<PK>> id : uuid
+  schedule_id : uuid <<FK>>
+  reason : text
+  previous_status : MaintenanceStatus
+  review_status : MaintenanceCancellationReviewStatus
+  reviewed_by_id : uuid
+  review_reason : text
+  reviewed_at : timestamptz
+}
+entity "maintenance_schedule_extensions" as maintenance_schedule_extensions {
+  * <<PK>> id : uuid
+  schedule_id : uuid <<FK>>
+  requested_due_date : date
+  approved_due_date : date
+  reason : text
+  review_status : MaintenanceScheduleExtensionReviewStatus
+  reviewed_by_id : uuid
+  review_reason : text
+}
+entity "maintenance_schedule_extension_audits" as maintenance_schedule_extension_audits {
+  * <<PK>> id : uuid
+  schedule_id : uuid <<FK>>
+  extension_id : uuid <<FK>>
+  event_type : MaintenanceScheduleExtensionAuditEventType
+  previous_due_date : date
+  requested_due_date : date
+  approved_due_date : date
+  reason : text
+}
+entity "maintenance_schedule_reschedule_audits" as maintenance_schedule_reschedule_audits {
+  * <<PK>> id : uuid
+  schedule_id : uuid <<FK>>
+  extension_id : uuid <<FK>>
+  source : MaintenanceScheduleRescheduleSource
+  previous_start_date : date
+  new_start_date : date
+  previous_target_due_date : date
+  new_target_due_date : date
+}
+entity "maintenance_log_edit_unlocks" as maintenance_log_edit_unlocks {
+  * <<PK>> id : uuid
+  schedule_id : uuid <<FK>>
+  reason : text
+  review_status : MaintenanceCancellationReviewStatus
+  reviewed_by_id : uuid
+  review_reason : text
+  reviewed_at : timestamptz
+  activated_at : timestamptz
+}
+entity "maintenance_log_edit_audits" as maintenance_log_edit_audits {
+  * <<PK>> id : uuid
+  schedule_id : uuid <<FK>>
+  unlock_id : uuid <<FK>>
+  unlock_reason : text
+  field_name : varchar(80)
+  previous_value : text
+  new_value : text
+  changed_at : timestamptz
+}
+garages |o--o{ vehicles
+vehicles ||--o{ vehicle_audit_logs
+checklist_templates ||--o{ checklist_items
+vehicles ||--o{ vehicle_maintenance_defaults
+checklist_templates ||--o{ vehicle_maintenance_defaults
+checklist_templates |o--o{ maintenance_schedules
+maintenance_schedules |o--o{ maintenance_schedules
+maintenance_schedules ||--o{ maintenance_schedule_cancellations
+maintenance_schedules ||--o{ maintenance_schedule_extensions
+maintenance_schedules ||--o{ maintenance_schedule_extension_audits
+maintenance_schedule_extensions ||--o{ maintenance_schedule_extension_audits
+maintenance_schedules ||--o{ maintenance_schedule_reschedule_audits
+maintenance_schedule_extensions |o--o{ maintenance_schedule_reschedule_audits
+maintenance_schedules ||--o{ maintenance_log_edit_unlocks
+maintenance_schedules ||--o{ maintenance_log_edit_audits
+maintenance_log_edit_unlocks ||--o{ maintenance_log_edit_audits
+@enduml

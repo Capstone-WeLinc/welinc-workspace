@@ -31,6 +31,10 @@ Failed and Not Checked retain different meanings and UI feedback.
 - The user requested separate Failed and Not Checked behavior, preserved
   history, and repeated cycles across frontend, backend, API, and database as
   necessary.
+- Returned items must stay isolated for both Mechanic and Chief Mechanic
+  during the return cycle. The Chief Mechanic must enter part name, quantity,
+  and unit price for each returned item before approval, including when the
+  mechanic marks the item Checked.
 - Existing VMMS architecture provides an assigned-mechanic return path and a
   Returned queue; the slice extends that path to incomplete work without
   changing role assignments or the schedule enum.

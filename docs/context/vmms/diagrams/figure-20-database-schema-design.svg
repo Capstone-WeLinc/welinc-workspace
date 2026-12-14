@@ -1,0 +1,279 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1260" viewBox="0 0 1800 1260" role="img" aria-labelledby="title desc">
+  <title id="title">Figure 20. Database Schema Design</title>
+  <desc id="desc">High-level view of the VMMS PostgreSQL schema, with Vehicle and Maintenance Schedule as central operational records and related fleet, fuel, integration, notification, costing, and identity tables.</desc>
+  <defs>
+    <style>
+      text { font-family: Inter, Segoe UI, Arial, sans-serif; fill: #172033; }
+      .canvas { fill: #f6f8fb; }
+      .header { fill: #15243b; }
+      .headerTitle { fill: #fff; font-size: 31px; font-weight: 700; }
+      .headerSub { fill: #d9e2ef; font-size: 15px; }
+      .gold { fill: #e6aa2b; }
+      .panel { fill: #fff; stroke: #c8d1df; stroke-width: 1.5; }
+      .panelTitle { font-size: 17px; font-weight: 700; }
+      .table { fill: #fff; stroke: #6c7a90; stroke-width: 1.4; }
+      .tableCore { fill: #fff8e8; stroke: #c48a18; stroke-width: 2; }
+      .tableHead { fill: #eaf0f7; }
+      .tableHeadCore { fill: #f3dba8; }
+      .tableName { font-size: 14px; font-weight: 700; }
+      .tableDetail { font-size: 11.5px; fill: #46546a; }
+      .label { font-size: 12px; fill: #43516a; }
+      .foot { font-size: 12px; fill: #526078; }
+      .rel { fill: none; stroke: #718096; stroke-width: 1.7; }
+      .relCore { fill: none; stroke: #c48a18; stroke-width: 2.4; }
+      .dashed { stroke-dasharray: 6 5; }
+      .tag { fill: #e9eef5; }
+      .tagText { font-size: 10.5px; font-weight: 700; fill: #46546a; }
+    </style>
+    <marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#718096"/></marker>
+    <marker id="arrowGold" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#c48a18"/></marker>
+  </defs>
+
+  <rect class="canvas" width="1800" height="1260"/>
+  <rect class="header" width="1800" height="112"/>
+  <rect class="gold" x="0" y="108" width="1800" height="4"/>
+  <text class="headerTitle" x="58" y="53">Figure 20. Database Schema Design</text>
+  <text class="headerSub" x="60" y="82">VMMS PostgreSQL · Core operational records and supporting domain tables</text>
+  <rect x="1536" y="36" width="206" height="35" rx="17" fill="#243650" stroke="#60728d"/>
+  <text x="1639" y="59" text-anchor="middle" font-size="12" font-weight="700" fill="#fff">PRISMA · POSTGRESQL</text>
+
+  <!-- domain panels -->
+  <rect class="panel" x="48" y="145" width="520" height="395" rx="14"/>
+  <text class="panelTitle" x="72" y="180">1 · Fleet and maintenance</text>
+  <rect class="panel" x="1232" y="145" width="520" height="395" rx="14"/>
+  <text class="panelTitle" x="1256" y="180">2 · Fuel management</text>
+  <rect class="panel" x="48" y="565" width="825" height="400" rx="14"/>
+  <text class="panelTitle" x="72" y="600">3 · Cross-system integrations</text>
+  <rect class="panel" x="903" y="565" width="849" height="400" rx="14"/>
+  <text class="panelTitle" x="927" y="600">4 · Notifications, costing, and identity</text>
+
+  <!-- core nodes: positioned first so connectors sit behind them -->
+  <g>
+    <rect class="table" x="676" y="228" width="196" height="70" rx="8"/>
+    <rect class="tableHead" x="677" y="229" width="194" height="30" rx="7"/>
+    <text class="tableName" x="774" y="249" text-anchor="middle">garages</text>
+    <text class="tableDetail" x="691" y="278">PK id · unique name</text>
+  </g>
+  <g>
+    <rect class="tableCore" x="895" y="205" width="270" height="130" rx="9"/>
+    <rect class="tableHeadCore" x="896" y="206" width="268" height="32" rx="8"/>
+    <text class="tableName" x="1030" y="228" text-anchor="middle">vehicles</text>
+    <text class="tableDetail" x="912" y="260">PK id · unique plate_number</text>
+    <text class="tableDetail" x="912" y="279">status · odometer · capacity</text>
+    <text class="tableDetail" x="912" y="298">FK garage_id · active / deleted</text>
+    <text class="tableDetail" x="912" y="317">fleet record shared by VMMS modules</text>
+  </g>
+  <g>
+    <rect class="tableCore" x="895" y="365" width="270" height="132" rx="9"/>
+    <rect class="tableHeadCore" x="896" y="366" width="268" height="32" rx="8"/>
+    <text class="tableName" x="1030" y="388" text-anchor="middle">maintenance_schedules</text>
+    <text class="tableDetail" x="912" y="420">PK id · unique work_order_number</text>
+    <text class="tableDetail" x="912" y="439">status · priority · approval_status</text>
+    <text class="tableDetail" x="912" y="458">dates · mechanic references · costs</text>
+    <text class="tableDetail" x="912" y="477">FK checklist_template_id · recurrence</text>
+  </g>
+
+  <!-- relationships behind domain cards -->
+  <path class="relCore" d="M872 263 H895" marker-end="url(#arrowGold)"/>
+  <text class="label" x="875" y="251" text-anchor="middle">1 : N</text>
+  <path class="rel dashed" d="M1030 335 V365" marker-end="url(#arrow)"/>
+  <text class="label" x="1080" y="354">vehicle reference*</text>
+  <path class="rel" d="M895 300 H880 V550 H30 V618 H193 V632" marker-end="url(#arrow)"/>
+  <path class="rel" d="M1165 262 H1203 V294 H1232" marker-end="url(#arrow)"/>
+
+  <!-- fleet and maintenance domain -->
+  <g>
+    <rect class="table" x="76" y="218" width="205" height="75" rx="8"/>
+    <rect class="tableHead" x="77" y="219" width="203" height="30" rx="7"/>
+    <text class="tableName" x="178" y="239" text-anchor="middle">checklist_templates</text>
+    <text class="tableDetail" x="91" y="269">PK id · version · active_type</text>
+    <text class="tableDetail" x="91" y="285">reusable maintenance procedures</text>
+  </g>
+  <g>
+    <rect class="table" x="330" y="218" width="205" height="75" rx="8"/>
+    <rect class="tableHead" x="331" y="219" width="203" height="30" rx="7"/>
+    <text class="tableName" x="432" y="239" text-anchor="middle">checklist_items</text>
+    <text class="tableDetail" x="345" y="269">PK id · FK checklist_template_id</text>
+    <text class="tableDetail" x="345" y="285">instructions · expected result</text>
+  </g>
+  <path class="rel" d="M281 255 H330" marker-end="url(#arrow)"/>
+  <text class="label" x="305" y="244" text-anchor="middle">1 : N</text>
+  <path class="rel" d="M281 280 H306 V332 H1020 V365" marker-end="url(#arrow)"/>
+  <text class="label" x="552" y="322">template used by schedule</text>
+  <g>
+    <rect class="table" x="76" y="370" width="205" height="82" rx="8"/>
+    <rect class="tableHead" x="77" y="371" width="203" height="30" rx="7"/>
+    <text class="tableName" x="178" y="391" text-anchor="middle">vehicle_maintenance_defaults</text>
+    <text class="tableDetail" x="91" y="421">composite PK/FKs: vehicle + template</text>
+    <text class="tableDetail" x="91" y="439">interval and buffer settings</text>
+  </g>
+  <path class="rel" d="M281 412 H303 V352 H894" marker-end="url(#arrow)"/>
+  <text class="label" x="572" y="346">vehicle maintenance defaults</text>
+  <g>
+    <rect class="table" x="330" y="370" width="205" height="82" rx="8"/>
+    <rect class="tableHead" x="331" y="371" width="203" height="30" rx="7"/>
+    <text class="tableName" x="432" y="391" text-anchor="middle">schedule history</text>
+    <text class="tableDetail" x="345" y="421">extensions · cancellations</text>
+    <text class="tableDetail" x="345" y="439">reschedule and edit audits</text>
+  </g>
+  <path class="rel" d="M535 411 H562 V475 H894" marker-end="url(#arrow)"/>
+  <text class="label" x="700" y="467" text-anchor="middle">schedule_id FK</text>
+
+  <!-- fuel domain -->
+  <g>
+    <rect class="table" x="1260" y="218" width="205" height="75" rx="8"/>
+    <rect class="tableHead" x="1261" y="219" width="203" height="30" rx="7"/>
+    <text class="tableName" x="1362" y="239" text-anchor="middle">fuel_stations</text>
+    <text class="tableDetail" x="1275" y="269">PK id · unique name · active</text>
+    <text class="tableDetail" x="1275" y="285">station catalog</text>
+  </g>
+  <g>
+    <rect class="table" x="1510" y="218" width="205" height="75" rx="8"/>
+    <rect class="tableHead" x="1511" y="219" width="203" height="30" rx="7"/>
+    <text class="tableName" x="1612" y="239" text-anchor="middle">fuel_fill_ups</text>
+    <text class="tableDetail" x="1525" y="269">PK id · FKs vehicle, station</text>
+    <text class="tableDetail" x="1525" y="285">odometer · quantity · cost · date</text>
+  </g>
+  <path class="rel" d="M1465 255 H1510" marker-end="url(#arrow)"/>
+  <text class="label" x="1488" y="244" text-anchor="middle">1 : N</text>
+  <path class="rel" d="M1612 293 V340" marker-end="url(#arrow)"/>
+  <g>
+    <rect class="table" x="1510" y="340" width="205" height="75" rx="8"/>
+    <rect class="tableHead" x="1511" y="341" width="203" height="30" rx="7"/>
+    <text class="tableName" x="1612" y="361" text-anchor="middle">fuel_anomalies</text>
+    <text class="tableDetail" x="1525" y="391">unique FK fill_up_id · FK vehicle_id</text>
+    <text class="tableDetail" x="1525" y="407">review, resolution, and alert state</text>
+  </g>
+  <path class="rel" d="M1612 415 V452 H1502" marker-end="url(#arrow)"/>
+  <g>
+    <rect class="table" x="1260" y="432" width="205" height="75" rx="8"/>
+    <rect class="tableHead" x="1261" y="433" width="203" height="30" rx="7"/>
+    <text class="tableName" x="1362" y="453" text-anchor="middle">fuel audit / attachments</text>
+    <text class="tableDetail" x="1275" y="483">receipt, anomaly evidence, history</text>
+    <text class="tableDetail" x="1275" y="499">linked to fill-up or anomaly records</text>
+  </g>
+  <path class="rel" d="M1165 280 H1195 V470 H1260" marker-end="url(#arrow)"/>
+
+  <!-- integrations -->
+  <g>
+    <rect class="table" x="76" y="632" width="235" height="100" rx="8"/>
+    <rect class="tableHead" x="77" y="633" width="233" height="30" rx="7"/>
+    <text class="tableName" x="193" y="653" text-anchor="middle">vrms_repair_integration_states</text>
+    <text class="tableDetail" x="91" y="683">PK repair_ticket_id · FK vehicle_id</text>
+    <text class="tableDetail" x="91" y="701">current external repair state</text>
+    <text class="tableDetail" x="91" y="719">deduplicated event version</text>
+  </g>
+  <g>
+    <rect class="table" x="355" y="632" width="220" height="100" rx="8"/>
+    <rect class="tableHead" x="356" y="633" width="218" height="30" rx="7"/>
+    <text class="tableName" x="465" y="653" text-anchor="middle">vrms_repair_event_receipts</text>
+    <text class="tableDetail" x="370" y="683">PK event_id · FK repair_ticket_id</text>
+    <text class="tableDetail" x="370" y="701">immutable inbound event history</text>
+    <text class="tableDetail" x="370" y="719">one-to-one odometer review</text>
+  </g>
+  <path class="rel" d="M311 681 H355" marker-end="url(#arrow)"/>
+  <text class="label" x="333" y="670" text-anchor="middle">1 : N</text>
+  <g>
+    <rect class="table" x="610" y="632" width="225" height="100" rx="8"/>
+    <rect class="tableHead" x="611" y="633" width="223" height="30" rx="7"/>
+    <text class="tableName" x="722" y="653" text-anchor="middle">vmms_repair_referrals</text>
+    <text class="tableDetail" x="625" y="683">FK vehicle · optional schedule/fuel</text>
+    <text class="tableDetail" x="625" y="701">retry state and ticket outcome</text>
+    <text class="tableDetail" x="625" y="719">referral event receipts</text>
+  </g>
+  <path class="rel" d="M835 681 H860" marker-end="url(#arrow)"/>
+  <g>
+    <rect class="table" x="76" y="770" width="235" height="100" rx="8"/>
+    <rect class="tableHead" x="77" y="771" width="233" height="30" rx="7"/>
+    <text class="tableName" x="193" y="791" text-anchor="middle">vrms_retirement_requests</text>
+    <text class="tableDetail" x="91" y="821">FK vehicle and repair state</text>
+    <text class="tableDetail" x="91" y="839">decision and review history</text>
+    <text class="tableDetail" x="91" y="857">decision outbox for delivery</text>
+  </g>
+  <g>
+    <rect class="table" x="355" y="770" width="220" height="100" rx="8"/>
+    <rect class="tableHead" x="356" y="771" width="218" height="30" rx="7"/>
+    <text class="tableName" x="465" y="791" text-anchor="middle">bms operational records</text>
+    <text class="tableDetail" x="370" y="821">availability and fleet events</text>
+    <text class="tableDetail" x="370" y="839">handoffs · maintenance holds</text>
+    <text class="tableDetail" x="370" y="857">event receipts and retry state</text>
+  </g>
+  <g>
+    <rect class="table" x="610" y="770" width="225" height="100" rx="8"/>
+    <rect class="tableHead" x="611" y="771" width="223" height="30" rx="7"/>
+    <text class="tableName" x="722" y="791" text-anchor="middle">vrms register / repeat alerts</text>
+    <text class="tableDetail" x="625" y="821">vehicle registration requests</text>
+    <text class="tableDetail" x="625" y="839">repeat repair alert records</text>
+    <text class="tableDetail" x="625" y="857">keyed by external event IDs</text>
+  </g>
+
+  <!-- notification / costing / identity -->
+  <g>
+    <rect class="table" x="930" y="632" width="245" height="100" rx="8"/>
+    <rect class="tableHead" x="931" y="633" width="243" height="30" rx="7"/>
+    <text class="tableName" x="1052" y="653" text-anchor="middle">maintenance_notifications</text>
+    <text class="tableDetail" x="945" y="683">FK schedule_id · user_id reference</text>
+    <text class="tableDetail" x="945" y="701">read state and delivery queue</text>
+    <text class="tableDetail" x="945" y="719">notification_deliveries by channel</text>
+  </g>
+  <g>
+    <rect class="table" x="1215" y="632" width="245" height="100" rx="8"/>
+    <rect class="tableHead" x="1216" y="633" width="243" height="30" rx="7"/>
+    <text class="tableName" x="1337" y="653" text-anchor="middle">notifications</text>
+    <text class="tableDetail" x="1230" y="683">in-app inbox and action target</text>
+    <text class="tableDetail" x="1230" y="701">user_id reference · read state</text>
+    <text class="tableDetail" x="1230" y="719">optional FK maintenance_schedule_id</text>
+  </g>
+  <path class="rel" d="M1175 681 H1215" marker-end="url(#arrow)"/>
+  <text class="label" x="1195" y="670" text-anchor="middle">delivery</text>
+  <g>
+    <rect class="table" x="1495" y="632" width="230" height="100" rx="8"/>
+    <rect class="tableHead" x="1496" y="633" width="228" height="30" rx="7"/>
+    <text class="tableName" x="1610" y="653" text-anchor="middle">notification preferences</text>
+    <text class="tableDetail" x="1510" y="683">user_id PK reference</text>
+    <text class="tableDetail" x="1510" y="701">email and push channel choices</text>
+    <text class="tableDetail" x="1510" y="719">push devices stored separately</text>
+  </g>
+  <g>
+    <rect class="table" x="930" y="770" width="245" height="100" rx="8"/>
+    <rect class="tableHead" x="931" y="771" width="243" height="30" rx="7"/>
+    <text class="tableName" x="1052" y="791" text-anchor="middle">maintenance costing</text>
+    <text class="tableDetail" x="945" y="821">global and per-vehicle thresholds</text>
+    <text class="tableDetail" x="945" y="839">threshold change and export audits</text>
+    <text class="tableDetail" x="945" y="857">vehicle threshold references vehicle</text>
+  </g>
+  <g>
+    <rect class="table" x="1215" y="770" width="245" height="100" rx="8"/>
+    <rect class="tableHead" x="1216" y="771" width="243" height="30" rx="7"/>
+    <text class="tableName" x="1337" y="791" text-anchor="middle">vmms_people / mechanics</text>
+    <text class="tableDetail" x="1230" y="821">local directory projection and roles</text>
+    <text class="tableDetail" x="1230" y="839">mechanic assignment references</text>
+    <text class="tableDetail" x="1230" y="857">auth user IDs remain external</text>
+  </g>
+  <g>
+    <rect class="table" x="1495" y="770" width="230" height="100" rx="8"/>
+    <rect class="tableHead" x="1496" y="771" width="228" height="30" rx="7"/>
+    <text class="tableName" x="1610" y="791" text-anchor="middle">system support tables</text>
+    <text class="tableDetail" x="1510" y="821">audit trails · report snapshots</text>
+    <text class="tableDetail" x="1510" y="839">directory sync cursor and lease</text>
+    <text class="tableDetail" x="1510" y="857">fuel import draft staging</text>
+  </g>
+
+  <!-- schema notes -->
+  <rect x="48" y="990" width="1704" height="208" rx="14" fill="#edf2f8" stroke="#c8d1df"/>
+  <text x="76" y="1027" font-size="16" font-weight="700">Schema notes</text>
+  <circle cx="83" cy="1060" r="4" fill="#c48a18"/>
+  <text class="foot" x="98" y="1064">Solid connectors represent declared PostgreSQL foreign-key relations in the Prisma schema.</text>
+  <circle cx="83" cy="1093" r="4" fill="#c48a18"/>
+  <text class="foot" x="98" y="1097">* MaintenanceSchedule.vehicleId stores the vehicle plate as a string and is not a declared foreign key.</text>
+  <circle cx="83" cy="1126" r="4" fill="#c48a18"/>
+  <text class="foot" x="98" y="1130">User, actor, reviewer, and mechanic IDs may refer to welinc-auth identities; these are intentionally not cross-database foreign keys.</text>
+  <circle cx="83" cy="1159" r="4" fill="#c48a18"/>
+  <text class="foot" x="98" y="1163">This overview summarizes the schema; detailed logical and physical entity diagrams list fields and keys by domain.</text>
+  <g transform="translate(1310,1020)">
+    <path class="relCore" d="M0 0 H50" marker-end="url(#arrowGold)"/><text class="foot" x="62" y="4">core relationship</text>
+    <path class="rel dashed" d="M0 34 H50" marker-end="url(#arrow)"/><text class="foot" x="62" y="38">reference without FK</text>
+    <rect class="tableCore" x="0" y="61" width="17" height="17" rx="3"/><text class="foot" x="27" y="74">central operational table</text>
+  </g>
+  <text x="1740" y="1230" text-anchor="end" font-size="10" fill="#718096">Source: welinc-backend-vmms/prisma/schema.prisma</text>
+</svg>

@@ -1,0 +1,112 @@
+@startuml 4.4.2-use-case
+!include _style.iuml
+title VMMS role-based use cases
+left to right direction
+skinparam packageStyle rectangle
+skinparam nodesep 28
+skinparam ranksep 42
+skinparam BackgroundColor #F4F7FA
+skinparam ArrowColor #478299
+skinparam ArrowFontColor #31546A
+skinparam package {
+  BackgroundColor #F7FAFC
+  BorderColor #9AB1C1
+  FontColor #173B57
+}
+skinparam usecase {
+  BackgroundColor #E7F2FB
+  BorderColor #397F9D
+  FontColor #173B57
+}
+skinparam actor {
+  BackgroundColor #FFF3D4
+  BorderColor #C99330
+  FontColor #5C4616
+}
+skinparam note {
+  BackgroundColor #FFF3C4
+  BorderColor #E0AD36
+}
+
+actor Admin
+actor Operations
+actor "Chief Mechanic" as Chief
+actor Mechanic
+actor "VRMS system" as VRMS
+actor "BMS service client" as BMS
+
+rectangle "VMMS" {
+  package "Fleet and configuration" {
+    usecase "Manage vehicles, garages\nand maintenance configuration" as Fleet
+    usecase "View fleet availability\nand maintenance history" as History
+  }
+  package "Maintenance operations" {
+    usecase "Create and publish\nmaintenance schedule" as Schedule
+    usecase "Assign mechanic and\nmonitor scheduled work" as Assign
+    usecase "Perform assigned work; record\nservice reading and checklist" as Execute
+    usecase "Submit work for inspection" as Submit
+    usecase "Inspect work and parts" as Inspect
+    usecase "Approve completed work" as Approve
+    usecase "Return failed / unfinished work\nwith required remarks" as Return
+    usecase "Refer repair work to VRMS" as Refer
+    usecase "Request extension with reason" as Extend
+    usecase "Review request and choose\nnew due date" as ReviewExtend
+    usecase "Cancel own pending extension\n(assigned request creator only)" as CancelExtend
+  }
+  package "Fuel, records and insights" {
+    usecase "Record fuel transaction\nand attach receipt" as Fuel
+    usecase "Review fuel anomalies\nand fuel records" as Anomaly
+    usecase "View maintenance / fuel\nreports and analytics" as Reports
+  }
+  package "System support" {
+    usecase "Review void, unlock and\nother authorized requests" as Requests
+    usecase "View inbox and manage\noptional notification preferences" as Inbox
+  }
+  usecase "Read versioned maintenance\nschedule snapshots" as Feed
+}
+
+Admin --> Fleet
+Admin --> History
+Admin --> Requests
+Admin --> Reports
+Admin --> Inbox
+Operations --> Fleet
+Operations --> History
+Operations --> Schedule
+Operations --> Assign
+Operations --> ReviewExtend
+Operations --> Fuel
+Operations --> Anomaly
+Operations --> Reports
+Operations --> Requests
+Operations --> Inbox
+Mechanic --> History
+Mechanic --> Execute
+Mechanic --> Submit
+Mechanic --> Extend
+Mechanic --> CancelExtend
+Mechanic --> Inbox
+Chief --> History
+Chief --> Inspect
+Chief --> Approve
+Chief --> Return
+Chief --> Refer
+Chief --> Inbox
+VRMS --> Refer
+BMS --> Feed
+
+Approve ..> Inspect : <<include>>
+Return ..> Inspect : <<include>>
+Submit ..> Execute : <<include>>
+CancelExtend ..> Extend : <<extend>>
+ReviewExtend ..> Extend : <<extend>>
+note right of Feed
+  Read-only contract. VMMS remains the
+  schedule source of truth; BMS decisions
+  do not gate VMMS schedule writes.
+end note
+note bottom of Execute
+  Every checklist item must be addressed
+  as Checked or Changed before submission.
+end note
+@enduml

@@ -1,0 +1,85 @@
+@startuml 4.4.2-sequence-2-work-and-review
+!include _style.iuml
+title Assigned work, checklist submission, and Chief Mechanic inspection
+skinparam BackgroundColor #F4F7FA
+skinparam sequence {
+  LifeLineBorderColor #7A91A3
+  ParticipantBackgroundColor #E7F2FB
+  ParticipantBorderColor #397F9D
+  ActorBackgroundColor #FFF3D4
+  ActorBorderColor #C99330
+  GroupBackgroundColor #EAF8F2
+  GroupBorderColor #3E9A70
+  ArrowColor #178B8D
+}
+skinparam note {
+  BackgroundColor #FFF3C4
+  BorderColor #E0AD36
+}
+autonumber 1
+actor Mechanic
+actor "Chief Mechanic" as Chief
+participant "Shared Mobile App" as Mobile
+participant "VMMS Core API" as API
+database "VMMS PostgreSQL" as DB
+participant Notifications
+
+Mechanic -> Mobile : Open assigned work order
+Mobile -> API : Load work order and allowed actions
+API -> DB : Read assignment, lifecycle state and progress
+DB --> API : Assignment, schedule, checklist, work history
+API --> Mobile : Render current work and available actions
+
+Mechanic -> Mobile : Start work; record service reading
+Mechanic -> Mobile : Mark each checklist item Checked or Changed
+opt Attach work evidence
+  Mechanic -> Mobile : Add work photos / evidence
+  Mobile -> API : Upload attachment through core API
+  API -> DB : Save private attachment metadata
+end
+Mobile -> API : Save work progress
+API -> DB : Persist progress and audit event
+API --> Mobile : Updated work state
+
+Mechanic -> Mobile : Submit work for review
+Mobile -> API : Submit completed checklist and work details
+API -> API : Validate assignment and every required item addressed
+alt Validation fails
+  API --> Mobile : Return actionable validation errors
+else Submission accepted
+  API -> DB : Persist submitted state and history
+  API -> Notifications : Notify assigned Chief Mechanic
+  Notifications -> DB : Record inbox / delivery state
+  API --> Mobile : Work submitted for inspection
+end
+
+Chief -> Mobile : Open submitted work for inspection
+Mobile -> API : Load work, evidence and inspection actions
+API -> DB : Read submitted work and prior inspection history
+DB --> API : Work details and append-only prior findings
+API --> Mobile : Display review, parts and inspection state
+
+Chief -> Mobile : Record inspection result, remarks and parts review
+alt Pass
+  Mobile -> API : Approve work
+  API -> DB : Append inspection result and approval; update lifecycle
+  API -> Notifications : Notify Mechanic of approval
+else Failed
+  Mobile -> API : Return with remarks (required)
+  API -> DB : Append Failed result; reset triggered items only
+  API -> Notifications : Notify Mechanic to correct and resubmit
+  API --> Mobile : Returned to assigned Mechanic
+else Not Checked
+  Mobile -> API : Return with remarks (required)
+  API -> DB : Append Not Checked result; reset triggered items only
+  API -> Notifications : Notify Mechanic to complete and resubmit
+  API --> Mobile : Returned to assigned Mechanic
+end
+note over API, DB
+  Repeated inspections append a new result, remarks,
+  actor and timestamp. A return preserves vehicle and
+  mechanic assignment; prior inspection history remains.
+  Parts remain Chief Mechanic review data, separate from
+  Mechanic work photos.
+end note
+@enduml

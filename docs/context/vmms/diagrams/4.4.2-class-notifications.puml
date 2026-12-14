@@ -1,0 +1,76 @@
+@startuml 4.4.2-class-notifications
+!include _style.iuml
+title VMMS notification preferences and delivery model
+hide empty members
+skinparam linetype ortho
+
+class Notification {
+  id: UUID
+  userId: UUID
+  eventCode: String?
+  category: String
+  actionType: String?
+  actionTargetId: UUID?
+  dedupeKey: String?
+  isRead: Boolean
+}
+class MaintenanceNotification {
+  id: UUID
+  userId: UUID
+  scheduleId: UUID
+  kind: String
+  readAt: DateTime?
+  channelsQueuedAt: DateTime?
+}
+class VmmsNotificationPreference {
+  userId: UUID
+  odometerReminderEmail: Boolean
+  odometerReminderPush: Boolean
+  scheduledReportEmail: Boolean
+  scheduledReportPush: Boolean
+  systemAnnouncementEmail: Boolean
+  systemAnnouncementPush: Boolean
+}
+class VmmsPushDevice {
+  id: UUID
+  userId: UUID
+  expoToken: String
+  platform: String
+}
+class NotificationDelivery {
+  id: UUID
+  notificationId: UUID?
+  maintenanceNotificationId: UUID?
+  channel: String
+  status: String
+  attempts: Int
+  nextAttemptAt: DateTime
+}
+class MaintenanceSchedule {
+  id: UUID
+  workOrderNumber: String
+  status: MaintenanceStatus
+}
+class "Required event policy\n(not a user preference)" as Policy <<policy>>
+
+Notification "0..1" -- "0..*" NotificationDelivery : external channel attempts
+MaintenanceNotification "0..1" -- "0..*" NotificationDelivery : external channel attempts
+MaintenanceSchedule "1" -- "0..*" MaintenanceNotification : work-order alerts
+Notification "0..*" -- "0..1" MaintenanceSchedule : optional action target
+Policy ..> NotificationDelivery : required events cannot be disabled
+VmmsNotificationPreference ..> NotificationDelivery : optional event channel choice
+VmmsPushDevice ..> NotificationDelivery : recipient device lookup
+
+note right of VmmsNotificationPreference
+The preference row stores optional channel choices only.
+Inbox alerts stay enabled. Odometer reminders are exposed
+to assigned Mechanics and Chief Mechanics; scheduled reports
+to management; system announcements when published.
+end note
+
+note bottom of NotificationDelivery
+Request and review workflow updates without a delivery event code
+remain inbox-only. Email controls require configured delivery;
+push controls require a registered device.
+end note
+@enduml
