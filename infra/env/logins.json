@@ -4,16 +4,16 @@
   "subscriptionId": "fd4b571d-cba6-4714-8b4a-13a7a285e38a",
   "staging": {
     "ours": {
-      "clientId": "",
-      "principalId": ""
+      "clientId": "f5952a6f-f63c-4f82-961f-8a8da39ecc2c",
+      "principalId": "f5c94044-c1d3-4aa6-9765-8ea5a28b1825"
     },
     "vmms": {
-      "clientId": "",
-      "principalId": ""
+      "clientId": "cb20745b-e514-46e7-8f18-85a5b34097d1",
+      "principalId": "2aad41d9-bfb7-4571-b9de-60a776198ad9"
     },
     "bms": {
-      "clientId": "",
-      "principalId": ""
+      "clientId": "0882b3c9-8aea-404d-97f7-287112561729",
+      "principalId": "bb2f57b7-293c-4a31-8121-21898378b3c9"
     }
   },
   "prod": {
@@ -31,7 +31,7 @@
     }
   },
   "purge": {
-    "clientId": "",
-    "principalId": ""
+    "clientId": "8b5d9f08-6c3b-4749-94c9-2e0fb87ed985",
+    "principalId": "17881de7-8d63-4cb2-9472-4a4c475551ce"
   }
 }
