@@ -148,7 +148,7 @@ case "$target" in
 
     deploy group welinc-env -g "$rg" -f "$INFRA/env.bicep" \
       -p @"$INFRA/env/$env.parameters.json" \
-      -p location="$location" postgresLocation="$(env_postgres_location "$env")" registryName="$acr" \
+      -p location="$location" postgresLocation="$(env_postgres_location "$env")" postgresServerName="$(pg_server "$env")" registryName="$acr" \
       -p environmentName="$CAE_NAME" environmentResourceGroup="$CAE_RG" \
       -p bindDomains="$domains" gatewayCertExists="$certExists" \
       -p images=@"$TMP/images.json" -p logins=@"$TMP/logins.json" -p secrets=@"$secrets"

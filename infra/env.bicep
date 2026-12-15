@@ -10,6 +10,9 @@ param location string = resourceGroup().location
 @description('PostgreSQL B1ms is not offered to trial accounts in every region; may differ from location.')
 param postgresLocation string = location
 
+@description('The PostgreSQL server name (global). apply.sh passes lib.sh pg_server.')
+param postgresServerName string = 'psql-welinc-${envName}'
+
 @description('Static Web Apps regions are limited; East Asia is the closest to the users.')
 param swaLocation string = 'eastasia'
 
@@ -128,7 +131,7 @@ module pullRole 'modules/acr-pull.bicep' = {
 module postgres 'modules/postgres.bicep' = {
   name: 'postgres'
   params: {
-    name: 'psql-welinc-${envName}'
+    name: postgresServerName
     location: postgresLocation
     adminLogin: 'welincadmin'
     adminPassword: secrets.postgresAdminPassword
@@ -136,7 +139,7 @@ module postgres 'modules/postgres.bicep' = {
   }
 }
 
-var dbHost = 'psql-welinc-${envName}.postgres.database.azure.com'
+var dbHost = '${postgresServerName}.postgres.database.azure.com'
 var internal = 'internal.${platform.outputs.defaultDomain}'
 
 // Base names (contract 0001 section 2); the deployed names add nameSuffix

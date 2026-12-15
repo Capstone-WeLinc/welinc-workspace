@@ -19,6 +19,9 @@ need() { command -v "$1" >/dev/null 2>&1 || die "$1 is not installed"; }
 
 env_rg() { echo "rg-welinc-$1"; }
 
+# One environment's PostgreSQL server: pg_server staging -> psql-welinc-staging-ea (region.env)
+pg_server() { echo "psql-welinc-$1${POSTGRES_SERVER_SUFFIX:-}"; }
+
 # The one Container Apps environment both WeLinc environments run in (the trial allows one):
 # staging's apply makes it, production joins it (spec 0008 AC-23)
 CAE_NAME=cae-welinc-staging
@@ -84,8 +87,8 @@ open_firewall() {
   local env="$1" ip
   ip="$(curl -fsS https://api.ipify.org)" || die "could not find this machine's public address"
   FIREWALL_ENV="$env"
-  note "opening psql-welinc-$env to $ip for this run"
-  az postgres flexible-server firewall-rule create -g "$(env_rg "$env")" --server-name "psql-welinc-$env" \
+  note "opening $(pg_server "$env") to $ip for this run"
+  az postgres flexible-server firewall-rule create -g "$(env_rg "$env")" --server-name "$(pg_server "$env")" \
     --name laptop-temporary --start-ip-address "$ip" --end-ip-address "$ip" -o none
   trap close_firewall EXIT
 }
@@ -93,6 +96,6 @@ open_firewall() {
 close_firewall() {
   [ -n "${FIREWALL_ENV:-}" ] || return 0
   note "closing the temporary firewall rule"
-  az postgres flexible-server firewall-rule delete -g "$(env_rg "$FIREWALL_ENV")" --server-name "psql-welinc-$FIREWALL_ENV" \
+  az postgres flexible-server firewall-rule delete -g "$(env_rg "$FIREWALL_ENV")" --server-name "$(pg_server "$FIREWALL_ENV")" \
     --name laptop-temporary --yes -o none || echo "warning: remove rule laptop-temporary by hand" >&2
 }
