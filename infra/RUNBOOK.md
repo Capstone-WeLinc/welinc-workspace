@@ -6,8 +6,9 @@ How to run, recover and shut down the hosted WeLinc suite. **Only staging is hos
 
 | What | Value |
 |---|---|
-| Subscription | the Azure free trial ($200 credit, 30 days from signup) |
-| Credit end date | **Dec 18, 2026** (from the subscription's Overview, recorded Nov 20). The shutdown copy must happen before it |
+| Subscription | **Azure for Students** (a teammate's school account, $100 credit; tenant `pup.edu.ph`) since 2026-12-15. Before that the Azure free trial ($200 credit, 30 days from signup, ended Dec 18) |
+| Credit end date | Student credit lasts 12 months or until the $100 is spent (about $6 a day with every app warm). The old trial ended **Dec 18, 2026** |
+| Region | **East Asia**: the student subscription's policy allows only `eastasia`, `japaneast`, `indiasouthcentral`, `indonesiacentral`, `koreacentral` (`infra/env/region.env`) |
 | Resource groups | `rg-welinc-shared` (registry), `rg-welinc-staging` (everything else) |
 | Database server | `psql-welinc-staging`, admin `welincadmin`, password in `infra/private/staging.json` (1Password) |
 | Budget alerts | $50, $100, $150, $180 (Cost Management, Budgets) |
@@ -119,8 +120,10 @@ What it needs and what to know:
 1. Take the copies in *Shutdown copy* below.
 2. Bootstrap the new subscription (above), which recreates everything empty.
 3. Restore each database: open the new server to your laptop, then `docker run --rm -i -e PGPASSWORD postgres:16 pg_restore -h <new server> -U welincadmin -d <db> --no-owner --role=<db>_owner < <db>.dump`.
-4. Upload the blob container and the file share copies (`az storage blob upload-batch`, `az storage file upload-batch`).
-5. Point the DNS records at the new addresses (`dns-records.sh staging` prints them), then `apply.sh staging --domains`.
+4. Upload the blob containers (`vrms-attachments` and `vmms-attachments`) and the file share copies (`az storage blob upload-batch`, `az storage file upload-batch`). The blob account has shared keys off, so give yourself Storage Blob Data Reader (old account) or Contributor (new account) first, and remove it after.
+5. Fill the new tenant, subscription and login ids in `env/logins.json`, and the new environment's internal domain in `env/staging.parameters.json` (`groupApps` URLs), then `apply.sh shared` and `apply.sh staging` again and `set-repo-variables.sh staging` (plus the VMMS and BMS repos' variables, `docs/integration/hosting.md`).
+6. Point the DNS records at the new addresses (`dns-records.sh staging` prints them), then `apply.sh staging --domains`.
+7. Redeploy each repo (an empty commit or a workflow rerun) so the new registry gets its images, then reseed or check the restored data.
 
 ## Bringing production up later
 
@@ -136,8 +139,8 @@ Production is code only because the trial refused its B1ms database server (`Sku
      docker run --rm -e PGPASSWORD postgres:16 pg_dump -Fc \
        -h psql-welinc-staging.postgres.database.azure.com -U welincadmin -d $db > $db.dump; done
    ```
-3. Copy the VRMS blob container and the auth file share with `az storage blob download-batch` and `az storage file download-batch`.
-4. Keep the copies on your machine and one teammate's. Record the date here: ________
+3. Copy both blob containers (`vrms-attachments`, `vmms-attachments`) and the auth file share with `az storage blob download-batch` and `az storage file download-batch`.
+4. Keep the copies on your machine and one teammate's. Record the date here: 2026-12-15 (before the move to the student subscription; `backups/staging-2026-12-15` on the lead's Mac)
 5. Close the firewall rule, then set `warmAll` to `false` in `infra/env/staging.parameters.json` and apply, or stop staging (above).
 
 ## Restore drill (VRMS spec 0008 AC-8, task 20)
