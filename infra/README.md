@@ -8,7 +8,7 @@ The WeLinc suite's setup as code: the gateway image, the Azure resources for sta
 |---|---|
 | `gateway/` | The nginx gateway image (suite spec 0008), the same locally and hosted |
 | `shared.bicep` | `rg-welinc-shared`: the one container registry, its weekly purge (keeps 15 tags per image; on the trial a workspace workflow does it), AcrPush for every deploy login, Reader and AcrDelete for the purge login |
-| `subscription.bicep` | The budget alerts at $50, $100, $150 and $180 |
+| `subscription.bicep` | The budget alerts at $25, $50, $75 and $90 |
 | `env.bicep` | One environment in `rg-welinc-<env>`: PostgreSQL with its seven databases, storage, every app and job of every group (each name ending in `-staging` or `-prod`), the four Static Web Apps, custom domains, roles. Staging also makes the one Container Apps environment and its logs; production joins it |
 | `modules/` | The pieces `env.bicep` repeats: one Container App, one job, the platform, PostgreSQL, a Static Web App, the gateway certificate, the environment storage, production's joiner role and delete locks (`env-guard.bicep`), the access rules |
 | `env/<env>.parameters.json` | Settings per environment that are not secret: the domain, which groups are on, their extra settings |

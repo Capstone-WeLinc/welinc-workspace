@@ -10,8 +10,8 @@ How to run, recover and shut down the hosted WeLinc suite. **Only staging is hos
 | Credit end date | Student credit lasts 12 months or until the $100 is spent (about $6 a day with every app warm). The old trial ended **Dec 18, 2026** |
 | Region | **East Asia**: the student subscription's policy allows only `eastasia`, `japaneast`, `indiasouthcentral`, `indonesiacentral`, `koreacentral` (`infra/env/region.env`) |
 | Resource groups | `rg-welinc-shared` (registry), `rg-welinc-staging` (everything else) |
-| Database server | `psql-welinc-staging`, admin `welincadmin`, password in `infra/private/staging.json` (1Password) |
-| Budget alerts | $50, $100, $150, $180 (Cost Management, Budgets) |
+| Database server | `psql-welinc-staging-ea`, admin `welincadmin`, password in `infra/private/staging.json` (1Password) |
+| Budget alerts | $25, $50, $75, $90 of the $100 credit (Cost Management, Budgets) |
 | Defense days | Moving (since 2026-11-22): the final defense is by Dec 20 at the latest; exact dates to come. A final after Dec 17 falls past the credit end date |
 
 ## The defense freeze
@@ -25,10 +25,10 @@ The server only accepts Azure services. For `psql`, `pg_dump` or a restore check
 ```bash
 IP=$(curl -s https://api.ipify.org)
 ~/.local/bin/az postgres flexible-server firewall-rule create -g rg-welinc-staging \
-  --server-name psql-welinc-staging --name laptop --start-ip-address $IP --end-ip-address $IP
+  --server-name psql-welinc-staging-ea --name laptop --start-ip-address $IP --end-ip-address $IP
 # ... work ...
 ~/.local/bin/az postgres flexible-server firewall-rule delete -g rg-welinc-staging \
-  --server-name psql-welinc-staging --name laptop --yes
+  --server-name psql-welinc-staging-ea --name laptop --yes
 ```
 
 `apply.sh` opens and closes its own rule. The local `psql` is 14; for `pg_dump` against the version 16 server use the container: `docker run --rm -e PGPASSWORD postgres:16 pg_dump ...`.
@@ -63,7 +63,7 @@ for app in $($AZ containerapp list -g $RG --query "[].name" -o tsv); do
 $AZ postgres flexible-server stop -g $RG -n psql-welinc-staging
 ```
 
-Start again with `az postgres flexible-server start -g rg-welinc-staging -n psql-welinc-staging`, then `PATH="$HOME/.local/bin:$PATH" bash infra/scripts/apply.sh staging --domains` (it puts the replica rule back). Azure starts a stopped server by itself after 7 days.
+Start again with `az postgres flexible-server start -g rg-welinc-staging -n psql-welinc-staging-ea`, then `PATH="$HOME/.local/bin:$PATH" bash infra/scripts/apply.sh staging --domains` (it puts the replica rule back). Azure starts a stopped server by itself after 7 days.
 
 ## Applying staging
 
@@ -137,7 +137,7 @@ Production is code only because the trial refused its B1ms database server (`Sku
    export PGPASSWORD=$(jq -r .postgresAdminPassword infra/private/staging.json)
    for db in auth vrms vmms bms_booking bms_dispatch bms_completion bms_analytics; do
      docker run --rm -e PGPASSWORD postgres:16 pg_dump -Fc \
-       -h psql-welinc-staging.postgres.database.azure.com -U welincadmin -d $db > $db.dump; done
+       -h psql-welinc-staging-ea.postgres.database.azure.com -U welincadmin -d $db > $db.dump; done
    ```
 3. Copy both blob containers (`vrms-attachments`, `vmms-attachments`) and the auth file share with `az storage blob download-batch` and `az storage file download-batch`.
 4. Keep the copies on your machine and one teammate's. Record the date here: 2026-12-15 (before the move to the student subscription; `backups/staging-2026-12-15` on the lead's Mac)
