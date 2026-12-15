@@ -81,6 +81,9 @@ current_images() {
   names="$( {
     printf '%s\n' api-gateway auth-service vrms-backend auth-migrate auth-seed vrms-migrate vrms-seed
     jq -r 'flatten | .[]' <<<"${last:-[]}"
+    # A failed deployment has no outputs: read the names from the resource group too, or a retry resets the group apps to the placeholder
+    az containerapp list -g "$rg" --query '[].name' -o tsv 2>/dev/null || true
+    az containerapp job list -g "$rg" --query '[].name' -o tsv 2>/dev/null || true
   } | while read -r n; do echo "$(base_name "$n")$suffix"; done | sort -u)"
   for n in $names; do
     img="$(running_image "$rg" "$n")"
@@ -148,7 +151,7 @@ case "$target" in
 
     deploy group welinc-env -g "$rg" -f "$INFRA/env.bicep" \
       -p @"$INFRA/env/$env.parameters.json" \
-      -p location="$location" postgresLocation="$(env_postgres_location "$env")" registryName="$acr" \
+      -p location="$location" postgresLocation="$(env_postgres_location "$env")" postgresServerName="$(pg_server "$env")" registryName="$acr" \
       -p environmentName="$CAE_NAME" environmentResourceGroup="$CAE_RG" \
       -p bindDomains="$domains" gatewayCertExists="$certExists" \
       -p images=@"$TMP/images.json" -p logins=@"$TMP/logins.json" -p secrets=@"$secrets"

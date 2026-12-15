@@ -12,7 +12,7 @@ need psql
 env="${1:-}"
 check_env "$env"
 secrets="$(private_file "$env")"
-host="psql-welinc-$env.postgres.database.azure.com"
+host="$(pg_server "$env").postgres.database.azure.com"
 admin_pw="$(jq -r .postgresAdminPassword "$secrets")"
 
 open_firewall "$env"

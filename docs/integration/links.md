@@ -84,7 +84,7 @@ Full check of a system on your local stack: `node scripts/check-system.mjs <vrms
 ## Looking inside the databases
 
 - **Locally:** the VS Code PostgreSQL extension (or any Postgres client) on the ports above. The passwords are in each `docker-compose.*.yml`; they are local test values only.
-- **Hosted:** one PostgreSQL 16 server, `psql-welinc-staging` (host `psql-welinc-staging.postgres.database.azure.com`). Each database has an `<db>_owner` login (migrations) and an `<db>_app` login (the service). Their passwords are in `infra/private/staging.json` and the password manager. Add your IP to the server's firewall in the Azure portal before you connect.
+- **Hosted:** one PostgreSQL 16 server, `psql-welinc-staging-ea` in East Asia (host `psql-welinc-staging-ea.postgres.database.azure.com`; since 2026-12-15, before that `psql-welinc-staging`). Each database has an `<db>_owner` login (migrations) and an `<db>_app` login (the service). Their passwords are in `infra/private/staging.json` and the password manager. Add your IP to the server's firewall in the Azure portal before you connect.
 
 ## Azure
 
@@ -99,7 +99,7 @@ Inside `rg-welinc-staging`:
 
 - **Container Apps** (backends, the gateway, migrate and seed jobs): environment `cae-welinc-staging`; every app and job name ends in `-staging`. Each app's *Log stream* shows live logs, and *Revisions* lets you roll back.
 - **Logs and queries:** Log Analytics workspace `log-welinc-staging`.
-- **Database:** `psql-welinc-staging`.
+- **Database:** `psql-welinc-staging-ea`.
 - **Static Web Apps:** `swa-welinc-staging-portal`, `-vrms`, `-vmms`, `-bms`.
 - **Storage:** the account ending in `blob` (VRMS files).
 - **Budget alerts** at $50, $100, $150 and $180: *Cost Management*, then *Budgets*.

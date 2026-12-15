@@ -105,10 +105,21 @@ resource attachments 'Microsoft.Storage/storageAccounts/blobServices/containers@
   }
 }]
 
-resource cae 'Microsoft.App/managedEnvironments@2024-03-01' = if (createEnvironment) {
+// environmentMode needs a preview API: without it, new subscriptions (the student one, 2026-12-15)
+// get an Express environment, which has no jobs, no environment storage and no custom domains.
+// WorkloadProfiles with only the Consumption profile is what the trial's environment was.
+resource cae 'Microsoft.App/managedEnvironments@2025-10-02-preview' = if (createEnvironment) {
   name: environmentName
   location: location
   properties: {
+    #disable-next-line BCP037 // missing from Bicep's types; the API accepts it
+    environmentMode: 'WorkloadProfiles'
+    workloadProfiles: [
+      {
+        name: 'Consumption'
+        workloadProfileType: 'Consumption'
+      }
+    ]
     appLogsConfiguration: {
       destination: 'log-analytics'
       logAnalyticsConfiguration: {
@@ -134,7 +145,8 @@ resource pull 'Microsoft.ManagedIdentity/userAssignedIdentities@2023-01-31' = {
 output environmentId string = createEnvironment ? cae.id : sharedCae.id
 output environmentName string = environmentName
 output defaultDomain string = createEnvironment ? cae!.properties.defaultDomain : sharedCae!.properties.defaultDomain
-output staticIp string = createEnvironment ? cae!.properties.staticIp : sharedCae!.properties.staticIp
+// Empty on a new workload profiles environment (the student subscription's, 2026-12-15); nothing reads it
+output staticIp string = (createEnvironment ? cae!.properties.?staticIp : sharedCae!.properties.?staticIp) ?? ''
 output customDomainVerificationId string = createEnvironment
   ? cae!.properties.customDomainConfiguration.customDomainVerificationId
   : sharedCae!.properties.customDomainConfiguration.customDomainVerificationId

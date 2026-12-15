@@ -27,10 +27,10 @@
             "AUTH_CLIENT_ID": "bms",
             "BMS_SESSION_HOST": "true",
             "CORS_ORIGINS": "https://staging-bms.welinc.app,https://staging-portal.welinc.app",
-            "BOOKING_API_URL": "https://bms-booking-staging.internal.mangocliff-6bf65d8d.southeastasia.azurecontainerapps.io",
-            "DISPATCH_API_URL": "https://bms-dispatch-staging.internal.mangocliff-6bf65d8d.southeastasia.azurecontainerapps.io",
-            "COMPLETION_API_URL": "https://bms-completion-staging.internal.mangocliff-6bf65d8d.southeastasia.azurecontainerapps.io",
-            "ANALYTICS_API_URL": "https://bms-analytics-staging.internal.mangocliff-6bf65d8d.southeastasia.azurecontainerapps.io"
+            "BOOKING_API_URL": "https://bms-booking-staging.internal.politepond-d521a4af.eastasia.azurecontainerapps.io",
+            "DISPATCH_API_URL": "https://bms-dispatch-staging.internal.politepond-d521a4af.eastasia.azurecontainerapps.io",
+            "COMPLETION_API_URL": "https://bms-completion-staging.internal.politepond-d521a4af.eastasia.azurecontainerapps.io",
+            "ANALYTICS_API_URL": "https://bms-analytics-staging.internal.politepond-d521a4af.eastasia.azurecontainerapps.io"
           }
         },
         "bms-booking": {
@@ -38,8 +38,8 @@
             "AUTH_CLIENT_ID": "bms",
             "BMS_BOOKING_HOST": "true",
             "CORS_ORIGINS": "https://staging-bms.welinc.app,https://staging-portal.welinc.app",
-            "DISPATCH_API_URL": "https://bms-dispatch-staging.internal.mangocliff-6bf65d8d.southeastasia.azurecontainerapps.io",
-            "COMPLETION_API_URL": "https://bms-completion-staging.internal.mangocliff-6bf65d8d.southeastasia.azurecontainerapps.io",
+            "DISPATCH_API_URL": "https://bms-dispatch-staging.internal.politepond-d521a4af.eastasia.azurecontainerapps.io",
+            "COMPLETION_API_URL": "https://bms-completion-staging.internal.politepond-d521a4af.eastasia.azurecontainerapps.io",
             "SMTP_HOST": "smtp-relay.brevo.com",
             "SMTP_PORT": "587",
             "SMTP_USER": "c5c53b001@smtp-brevo.com",
@@ -51,8 +51,8 @@
           "settings": {
             "AUTH_CLIENT_ID": "bms",
             "CORS_ORIGINS": "https://staging-bms.welinc.app,https://staging-portal.welinc.app",
-            "BOOKING_API_URL": "https://bms-booking-staging.internal.mangocliff-6bf65d8d.southeastasia.azurecontainerapps.io",
-            "VMMS_INTERNAL_URL": "https://vmms-backend-staging.internal.mangocliff-6bf65d8d.southeastasia.azurecontainerapps.io",
+            "BOOKING_API_URL": "https://bms-booking-staging.internal.politepond-d521a4af.eastasia.azurecontainerapps.io",
+            "VMMS_INTERNAL_URL": "https://vmms-backend-staging.internal.politepond-d521a4af.eastasia.azurecontainerapps.io",
             "BMS_VMMS_FLOW_F_ENABLED": "true"
           }
         },
@@ -60,26 +60,26 @@
           "settings": {
             "AUTH_CLIENT_ID": "bms",
             "CORS_ORIGINS": "https://staging-bms.welinc.app,https://staging-portal.welinc.app",
-            "BOOKING_API_URL": "https://bms-booking-staging.internal.mangocliff-6bf65d8d.southeastasia.azurecontainerapps.io",
-            "DISPATCH_API_URL": "https://bms-dispatch-staging.internal.mangocliff-6bf65d8d.southeastasia.azurecontainerapps.io",
+            "BOOKING_API_URL": "https://bms-booking-staging.internal.politepond-d521a4af.eastasia.azurecontainerapps.io",
+            "DISPATCH_API_URL": "https://bms-dispatch-staging.internal.politepond-d521a4af.eastasia.azurecontainerapps.io",
             "BMS_VMMS_FLOW_D_ENABLED": "true",
             "BMS_VMMS_FLOW_E_ENABLED": "true"
           }
         },
         "bms-analytics-projection": {
           "settings": {
-            "BOOKING_API_URL": "https://bms-booking-staging.internal.mangocliff-6bf65d8d.southeastasia.azurecontainerapps.io",
-            "DISPATCH_API_URL": "https://bms-dispatch-staging.internal.mangocliff-6bf65d8d.southeastasia.azurecontainerapps.io",
-            "COMPLETION_API_URL": "https://bms-completion-staging.internal.mangocliff-6bf65d8d.southeastasia.azurecontainerapps.io"
+            "BOOKING_API_URL": "https://bms-booking-staging.internal.politepond-d521a4af.eastasia.azurecontainerapps.io",
+            "DISPATCH_API_URL": "https://bms-dispatch-staging.internal.politepond-d521a4af.eastasia.azurecontainerapps.io",
+            "COMPLETION_API_URL": "https://bms-completion-staging.internal.politepond-d521a4af.eastasia.azurecontainerapps.io"
           }
         },
         "bms-analytics": {
           "settings": {
             "AUTH_CLIENT_ID": "bms-analytics",
             "CORS_ORIGINS": "https://staging-bms.welinc.app,https://staging-portal.welinc.app",
-            "BOOKING_API_URL": "https://bms-booking-staging.internal.mangocliff-6bf65d8d.southeastasia.azurecontainerapps.io",
-            "DISPATCH_API_URL": "https://bms-dispatch-staging.internal.mangocliff-6bf65d8d.southeastasia.azurecontainerapps.io",
-            "COMPLETION_API_URL": "https://bms-completion-staging.internal.mangocliff-6bf65d8d.southeastasia.azurecontainerapps.io"
+            "BOOKING_API_URL": "https://bms-booking-staging.internal.politepond-d521a4af.eastasia.azurecontainerapps.io",
+            "DISPATCH_API_URL": "https://bms-dispatch-staging.internal.politepond-d521a4af.eastasia.azurecontainerapps.io",
+            "COMPLETION_API_URL": "https://bms-completion-staging.internal.politepond-d521a4af.eastasia.azurecontainerapps.io"
           }
         },
         "vmms-backend": {
@@ -94,7 +94,7 @@
         },
         "vmms-analytics": {
           "settings": {
-            "VMMS_API_BASE_URL": "https://vmms-backend-staging.internal.mangocliff-6bf65d8d.southeastasia.azurecontainerapps.io/vmms",
+            "VMMS_API_BASE_URL": "https://vmms-backend-staging.internal.politepond-d521a4af.eastasia.azurecontainerapps.io/vmms",
             "DUCKDB_PATH": "/tmp/vmms_datamart.duckdb"
           }
         }

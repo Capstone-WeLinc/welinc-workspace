@@ -1,4 +1,4 @@
-// Subscription level: the budget that emails at $50, $100, $150 and $180 of spend (AC-12).
+// Subscription level: the budget that emails at $25, $50, $75 and $90 of spend ($100 Azure for Students credit) (AC-12).
 // Apply: infra/scripts/apply.sh budget
 
 targetScope = 'subscription'
@@ -9,7 +9,7 @@ param alertEmail string
 @description('First day of the current month; budgets must start on one.')
 param startDate string = utcNow('yyyy-MM-01')
 
-param amount int = 200
+param amount int = 100
 
 resource budget 'Microsoft.Consumption/budgets@2023-05-01' = {
   name: 'welinc-credit'
