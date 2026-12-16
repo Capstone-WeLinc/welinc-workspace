@@ -12,6 +12,7 @@ WL-203. Replace free text with Admin managed pickers (issue types, parts, reason
 - Note (2026-10-30): spec 0012 built the Lookup lists section of the hub with issue categories on `lookups.manage`. Add parts, reasons and locations there.
 - Note (2026-11-01, replan): from spec 0016. Generic `LookupValue` lists already exist (vehicle types, corporations). Move root causes and other plain lists into them.
 - Note (2026-11-27, from spec 0030): the due date dialog's reason becomes a picker plus an optional note once the reasons list exists.
+- Note (2026-12-16, from spec 0051): a new Parts lookup list (free text still allowed, exact names link). Built under row 80.
 - [ ] Design it (spec): `/architect lookup lists`
 - [ ] Polish it (optional, ask first): `impeccable` · `web-design-guidelines` · `break-ui` (long list items, empty lists, many items)
 
@@ -55,6 +56,7 @@ WL-302 and WL-303, built on proposed defaults. A scheduled check flags tickets s
 ### 44. Driver role · planned · needs a decision
 WL-105. Jira has no proposed rules yet: decide whether drivers log in or are just names on a ticket.
 **Done when:** the decision is recorded and, if a role is needed, drivers can record drop off and pick up at outsourced shops.
+- Note (2026-12-16, from spec 0052): drivers are still names on a ticket, but every new ticket now prefills the truck's newest known driver from BMS's last finished trip (or VRMS's last ticket). A BMS driver missing from VRMS is added on save by the person saving the ticket, with a `DRIVER_ADDED` row in the ticket's Activity. Built under row 79.
 - [ ] Design it (spec): `/architect driver role`
 - [ ] Polish it (optional, ask first): `web-design-guidelines`
 
