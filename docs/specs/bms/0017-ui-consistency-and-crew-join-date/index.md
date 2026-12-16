@@ -92,7 +92,7 @@ Applies to every table in Admin, Operations and Customer Service. Set once in sh
 **What it does:** header, summary card and footer stay on every tab. Below the card are three equal-width tabs (active: navy text, gold underline, no dots):
 
 - **Vehicle & Crew** (default): Vehicle information and Assigned crew, side by side.
-- **Status & Repair:** Status details (or Current assignment) and Repair, side by side.
+- **Maintenance & Repair Status** (named "Status & Repair" until 2026-12-16): Maintenance (named "Status details" until 2026-12-16; or Current assignment) and Repair, side by side.
 - **Upcoming Schedule:** full width, with no extra space above "No upcoming bookings".
 
 Cards fit their content, and the modal (now up to 760px wide) scrolls only when taller than the screen. Cards stack below 640px. Arrow keys move between tabs, and each vehicle opens on the first one. All panels stay mounted, so API calls are the same as before.

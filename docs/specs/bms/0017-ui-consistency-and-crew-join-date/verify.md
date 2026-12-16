@@ -95,3 +95,7 @@ Checklist derived from [index.md](index.md). Tick only what was actually checked
 
 - [x] Web `lint`, `typecheck`, `test`, `build:prod` with the CI's `VITE_*` values pass locally.
 - [x] Backend `prisma validate`, `lint:ci`, `typecheck`, `build`, `test` pass locally.
+
+## Tab rename, 2026-12-16
+
+- [x] The vehicle panel tab reads "Maintenance & Repair Status" (local browser, 2026-12-16)

@@ -23,7 +23,7 @@
 - [x] Local, test schedules: Operations refused a truck on a pending date (409, nothing saved)
 - [x] Local: Admin approved a schedule clashing with a booked trip; trip flagged, booking `Needs Reschedule`, Operations and Customer Support notified
 - [x] Local: Operations rejected a schedule; it stayed pending with the reason shown
-- [x] BMS consumer requests `maintenance.schedule.read` for the VMMS schedule feed (`vmms-fleet.provider.ts`)
-- [ ] Read VMMS's real feed, including all pages, with the `maintenance.schedule.read` token
+- [x] BMS consumer requests `maintenance.schedule.read` for the VMMS schedule feed (`vmms-fleet.provider.ts`, restored 2026-12-16; unit test)
+- [x] Read VMMS's real feed, including all pages, with the `maintenance.schedule.read` token (2026-12-16, local: 245 schedules over 3 pages; `fleet.read` gets 403. Read by script; the BMS poll itself is still switched off)
 - [ ] Out-of-date warning on the Scheduling page
 - [ ] Customer email on approval
