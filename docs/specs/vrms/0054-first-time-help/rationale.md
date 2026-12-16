@@ -26,7 +26,7 @@
 
 The panel asked for help for people who have never used VRMS. The most useful moment is the first sign in (where do I start?) and the first visit to a busy page (what is this?). A checklist of at most four places answers the first: it is short enough to read, picked by the person's own keys so a mechanic never sees Reports and an Admin never sees "Work a ticket", and the ticks give a sense of progress without forcing a tour. A small help button with a popover answers the second, and opening it once by itself is what makes it discoverable; after that it stays quiet.
 
-Steps tick by visit because VRMS cannot cheaply tell "did the task" for every step, and a visit is true and easy to explain. Picking steps by keys, never by role names, follows suite spec 0018 child 0002 and makes custom roles and the new Operations role (spec 0053) work with no extra code.
+Steps tick by visit because VRMS cannot cheaply tell "did the task" for every step, and a visit is true and easy to explain. Picking steps by keys, never by role names, follows suite spec 0018 child 0002 and makes custom roles work with no extra code.
 
 Storage goes in the backend because "has this person seen it" is a fact about the person, like their notice settings. It costs one tiny table, and it lets the phone app reuse the same row later.
 
