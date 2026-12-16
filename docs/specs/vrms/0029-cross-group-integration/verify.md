@@ -47,7 +47,7 @@ _Steps derived from spec 0029 acceptance criteria. `/check verify` runs these; `
 - [ ] No token answers 401 with `Cache-Control: no-store`; a `bms` token answers 403 `FORBIDDEN`; a person's token answers 403 `WRONG_TOKEN_USE` → AC-24
 
 ### UI
-- [ ] As `vrms.admin@`, Repair tickets shows Tickets and Referrals with the waiting count; `/repairs?view=referrals` lists the referral (plate chip, WO, findings, received) → AC-7
+- [ ] As `vrms.admin@`, the sidebar shows Repair tickets and Referrals with the waiting count; `/repairs/referrals` lists the referral (plate chip, WO, findings, received) under Waiting, its tab counts match the lists (Accepted holds opened and added referrals), and a row opens a popup, not a side panel → AC-7
 - [ ] As `vrms.chief@` (no `integration.respond`), there is no Referrals switch, and `GET /vrms/referrals` answers 403 → AC-11
 - [ ] The dashboard shows "Referrals waiting" linking to the tab → AC-7
 - [ ] A row opens the side sheet with the findings, remarks, odometer and WO, and "Open a ticket" → AC-7
@@ -110,14 +110,14 @@ _Steps derived from spec 0029 acceptance criteria. `/check verify` runs these; `
 - [ ] `audit_logs.repair_ticket_id` is nullable after `prisma migrate deploy` (`20261127180000_audit_without_ticket`) → AC-10, AC-22
 - [ ] In welinc-web-vrms: `npm run lint`, `npm run typecheck`, `npm run build:local`, `npx vitest run` all pass
 
-### Referral decisions (as `vrms.admin@`, Repairs, Referrals tab)
+### Referral decisions (as `vrms.admin@`, Referrals page)
 - [ ] A waiting referral for a truck with an open ticket shows "Add to REP-…", "Open REP-…" and "Reject"; one with no open ticket shows "Open a ticket" and "Reject" → AC-9
 - [ ] "Add to REP-…" lists one line per finding, text "label: note" prefilled, system empty and required; saving adds the issues as `[System] text`, sets the referral `ADDED_TO_TICKET`, and writes `REFERRAL_ADDED` then one `ISSUE_ADDED` per line, 1 ms apart → AC-9
 - [ ] The same Add, with the ticket changed in another tab first, answers 409 `STALE` in the dialog and changes nothing → AC-9
 - [ ] Add queues `LINKS_UPDATED` with the new schedule and referral ids; a second referral for a schedule already on the ticket queues `STATUS_UPDATED` instead (ask 5) → AC-13
 - [ ] "Reject" needs 5 to 500 characters; saving sets `REJECTED`, writes `REFERRAL_REJECTED` with no ticket, and queues a `REFERRAL_REJECTED` delivery with `{ eventId, referralId, eventType: 'REJECTED', reason, occurredAt }` → AC-10
 - [ ] Two Admins deciding one referral at once: the second gets 409 `REFERRAL_ALREADY_DECIDED` → AC-8, AC-10
-- [ ] A Chief Mechanic (no `integration.respond`) gets 403 on add and reject, and sees no Referrals tab → AC-11
+- [ ] A Chief Mechanic (no `integration.respond`) gets 403 on add and reject, and sees no Referrals page → AC-11
 
 ### Repair events (one per change, ticket row locked)
 - [ ] Start work, Send for verification, Return to mechanic, Close, Cancel, and the mechanic add (M1) and last remove (M2) each queue one `REPAIR_EVENT` in the same transaction: `STATUS_UPDATED`, `COMPLETED` on Close, `CANCELLED` on Cancel → AC-13

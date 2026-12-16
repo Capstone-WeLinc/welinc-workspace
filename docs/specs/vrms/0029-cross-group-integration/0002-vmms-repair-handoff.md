@@ -41,7 +41,7 @@ Steps, in one transaction:
 
 | Route | Method | Inputs | Output | Auth | Errors |
 |---|---|---|---|---|---|
-| `/vrms/referrals?status&cursor&limit` | GET | status filter (default `WAITING`), limit 1 to 100 (default 25) | `{ items, nextCursor, waitingCount }` | `integration.respond` | 403 |
+| `/vrms/referrals?status&cursor&limit` | GET | status filter, one value or a comma list (default `WAITING`; amended 2026-12-12), limit 1 to 100 (default 25) | `{ items, nextCursor, waitingCount, counts: { waiting, accepted, declined } }` (`counts` ignores the filter and follows the same garage scope as the list; `accepted` is `OPENED_TICKET` plus `ADDED_TO_TICKET`, `declined` is `REJECTED`; `waitingCount` stays as `counts.waiting`) | `integration.respond` | 403 |
 | `/vrms/referrals/:id` | GET | | the referral, its truck (plate, garage, open ticket number if any) | `integration.respond` | 404 `REFERRAL_NOT_FOUND` |
 | `/vrms/repairs` | POST | the existing create body plus `referralId` uuid (opt); `driver` becomes optional when `referralId` is set | the ticket | `ticket.create` and `integration.respond` when `referralId` is set | 409 `REFERRAL_ALREADY_DECIDED`, 409 `OPEN_TICKET_EXISTS`, 422 `REFERRAL_VEHICLE_MISMATCH` (body truck differs from the referral's) |
 | `/vrms/referrals/:id/add-to-ticket` | POST | `issues: { description, categoryId }[]` (1 to 100), `updatedAt` of the open ticket | the ticket | `integration.respond` | 409 `REFERRAL_ALREADY_DECIDED`, 409 `NO_OPEN_TICKET`, 409 `STALE` (ticket changed), spec 0019's issue edit refusals for the ticket's status |
@@ -53,7 +53,7 @@ Every decision locks the referral row (`FOR UPDATE`) and checks `status = WAITIN
 
 **Prefill** (web, from `GET /vrms/referrals/:id`): truck = referral's truck; garage = truck's `garageId`, and when that is null the garage field is empty and required as usual; odometer = `odometerReading`; one issue line per finding, with description `label` plus `": " + note` when there's a note, and category left for the Admin. The form shows a "From VMMS WO-…" header with the remarks.
 
-**UI**: the Repairs page tabs are Tickets and Referrals (`?view=referrals`), with the waiting count on the Referrals tab. Rows open a side panel with the findings, remarks, odometer and WO number. Its buttons are "Open a ticket" or "Add to REP-…" (picked by whether the truck has an open ticket), and "Reject". Admin dashboard card: "Referrals waiting (n)", linking to the tab. Ticket detail and list: a "From VMMS WO-…" chip on tickets whose referral status is `OPENED_TICKET`.
+**UI** (amended 2026-12-12): Referrals is its own sidebar page under Repair tickets (`/repairs/referrals`, count bubble beside it; an old `/repairs?view=referrals` link redirects there). It has underline tabs Waiting, Accepted and Declined (`?status=`, Waiting by default) each show their `counts` value; only a Waiting count above 0 is red. Accepted lists both accepted statuses in one call. Rows open a popup (a bottom sheet on phones) with the findings, remarks, odometer and WO number. Its buttons are "Open a ticket" or "Add to REP-…" (picked by whether the truck has an open ticket), and "Decline". Admin dashboard card: "Referrals waiting (n)", linking to the tab. Ticket detail and list: a "From VMMS WO-…" chip on tickets whose referral status is `OPENED_TICKET`.
 
 ## Repair events to VMMS
 

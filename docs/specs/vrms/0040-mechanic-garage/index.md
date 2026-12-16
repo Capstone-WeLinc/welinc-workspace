@@ -22,7 +22,7 @@ Each mechanic can have a home garage. Mechanic, known fix and outside shop picke
 - **AC-3**: `mechanics.garage_id` is a nullable foreign key to `garages` (migration `20261207000000_mechanic_garage`). The roster sync never writes it.
 - **AC-4**: Someone with `team.manage` sets or clears a mechanic's garage on the Users page. The change is recorded with who, before and after.
 - **AC-5**: `GET /vrms/mechanics/available` carries the garage (id and name, or null) for every caller; load and contact details stay as limited as before.
-- **AC-6**: New ticket, Assign, Reassign and both transfer dialogs list the ticket garage's mechanics first, then "Other garages"; mechanics with none show under "No garage set". The repair list's mechanic filter is unchanged.
+- **AC-6**: New ticket, Assign, Reassign and both transfer dialogs list the ticket garage's mechanics first, then "Other garages"; mechanics with none show under "No garage set". The repair list's mechanic filter is searchable and follows the same order (amended 2026-12-12): with a garage picked in the top bar its mechanics come first under the garage's name, then "Other garages"; with All garages it is one A to Z list (spec 0004, AC-4).
 - **AC-7**: Seeds give each seeded mechanic the garage of their crew.
 - **AC-8**: The web works against a backend without these fields: the lists show as before.
 
