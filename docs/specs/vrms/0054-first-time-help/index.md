@@ -1,7 +1,7 @@
 # 0054. First time help: a short welcome checklist and "About this page" tips
 
 **Date**: 2026-12-16
-**Status**: Proposed
+**Status**: Accepted (2026-12-16)
 
 ## Summary
 
@@ -15,7 +15,7 @@ Panel ask 4 (final defense, Dec 12): "help for first time users". Today VRMS has
 
 **User stories**:
 - As a new mechanic, I want to know where my work is and what to do on a ticket, without someone sitting next to me.
-- As a new Admin, Chief Mechanic or Operations user, I want to know which pages matter for my job and what each busy page is for.
+- As a new Admin or Chief Mechanic, I want to know which pages matter for my job and what each busy page is for.
 - As anyone, I want the help to get out of my way once I know the system, and to find it again when I need it.
 
 **Acceptance criteria**:
@@ -74,7 +74,7 @@ In this order. "Path" is the pathname that marks the step done (query ignored). 
 | `knowledge` | `knowledge.view` | Knowledge base | Known fixes for the trouble in front of you. | `/knowledge-base` | `/knowledge-base` and below |
 | `users` | `team.manage` | Users | Who works where, and who has too much on. | `/users` | `/users` |
 
-With the default roles: Admin gets Repair tickets, New repair, Referrals, Reports. Chief Mechanic gets Repair tickets, Work a ticket, Referrals, Reports. Mechanic gets My repairs, Work a ticket, Knowledge base. Operations (spec 0053) gets Repair tickets, Referrals, Reports, Analytics. Parts clerk and Garage supervisor get what their keys give. `/repairs/new` and `/repairs/referrals` do not count as a ticket for `ticket`.
+With the default roles: Admin gets Repair tickets, New repair, Referrals, Reports. Chief Mechanic gets Repair tickets, Work a ticket, Referrals, Reports. Mechanic gets My repairs, Work a ticket, Knowledge base. Parts clerk and Garage supervisor get what their keys give. `/repairs/new` and `/repairs/referrals` do not count as a ticket for `ticket`.
 
 ### Intro lines (AC-4)
 
@@ -142,10 +142,10 @@ Prisma model `HelpProgress`, `@@map("help_progress")`. A separate table, not col
 ### Critical test scenarios
 
 - Backend unit: GET with no row answers empty; PATCH dismiss sets the date once; PATCH step twice stores it once; two parallel PATCHes for different steps keep both; an unknown id answers 400 `UNKNOWN_HELP_ID`; a body with two actions answers 400; the seed empties the table. Verifies **AC-11**, **AC-12**, **AC-14**.
-- Web unit: `stepsFor` with each default role's keys (Admin, Chief Mechanic, Mechanic, Operations) gives the lists above, caps at four, respects an off module; `introFor` first match; `tipFor` variants. Verifies **AC-3**, **AC-4**, **AC-10**.
+- Web unit: `stepsFor` with each default role's keys (Admin, Chief Mechanic, Mechanic) gives the lists above, caps at four, respects an off module; `introFor` first match; `tipFor` variants. Verifies **AC-3**, **AC-4**, **AC-10**.
 - Web unit: the auto open rule (dismissed, all done, already opened this session, another dialog open, page not loaded) and the tip wait rule after the dialog. Verifies **AC-1**, **AC-6**, **AC-9**.
 - Web unit: step matching by path (`/repairs/abc` is `ticket`, `/repairs/new` is not; `/reports/x` is `reports`). Verifies **AC-5**.
-- Manual (no Playwright until lock in): sign in as a demo Mechanic and as Operations after a reseed, see the dialog, open a step, sign in on a second browser and see the tick and no dialog after Got it. Verifies **AC-1**, **AC-5** to **AC-7**.
+- Manual (no Playwright until lock in): sign in as a demo Mechanic and as a Chief Mechanic after a reseed, see the dialog, open a step, sign in on a second browser and see the tick and no dialog after Got it. Verifies **AC-1**, **AC-5** to **AC-7**.
 
 ## Build plan
 

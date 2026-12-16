@@ -46,4 +46,4 @@ Defaults decided here that you can overturn: the step list and its order, at mos
 - welinc-backend-vrms: `prisma/schema.prisma` (`NotificationPreference`, `VrmsPerson`), `src/auth/permissions/permissions.controller.ts` (`GET /vrms/permissions/me`), `prisma/seed.ts` (table cleanup), `src/modules/vrms/directory/erasure-rewrite.ts`
 - welinc-mobile-vrms_vmms: no first open screen today
 - Suite `design.md` (Feedback, Every screen has four states, Banned), `docs/context/vrms/design.md`
-- Suite spec 0018 child 0002 (keys, never role codes); VRMS spec 0053 (Operations steps)
+- Suite spec 0018 child 0002 (keys, never role codes)
