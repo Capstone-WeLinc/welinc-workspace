@@ -18,6 +18,9 @@
 - [ ] Assignment refusal seen on the Operations assign screen
 
 ## Schedule feed and review (2026-12-11)
+
+Records of the Approve and Reject build. The approve and reject items are superseded by the section below.
+
 - [x] Backend `lint:ci`, `typecheck`, `build`, `test`; web `lint`, `typecheck`, `test`, `build:prod`
 - [x] Unit tests: pending block, approve, reject keeps the block, move, cancel, old version, failed read, VMMS item mapping (`schedule-feed.spec.ts`)
 - [x] Local, test schedules: Operations refused a truck on a pending date (409, nothing saved)
@@ -27,3 +30,19 @@
 - [x] Read VMMS's real feed, including all pages, with the `maintenance.schedule.read` token (2026-12-16, local: 245 schedules over 3 pages; `fleet.read` gets 403. Read by script; the BMS poll itself is still switched off)
 - [ ] Out-of-date warning on the Scheduling page
 - [ ] Customer email on approval
+
+## Acknowledge and resolution (2026-12-16, not yet built)
+
+- [ ] Ingest blocks the truck and flags every overlapping trip with no user action
+- [ ] Operations and Customer Support notified; with no overlap, the schedule still blocks and shows no trips
+- [ ] Only Acknowledge is offered; approve and reject routes are gone; Admin can't acknowledge
+- [ ] Acknowledge records user, time and version; block, booking, Job Order and conflict unchanged; nothing sent to VMMS
+- [ ] An acknowledged schedule with an open trip stays listed
+- [ ] Reassigning to another truck resolves the trip and keeps the block
+- [ ] With no replacement truck, the trip waits for Customer Support; after the new date, assigning resolves it
+- [ ] A moved schedule moves the block, re-checks both dates and needs a new acknowledgment
+- [ ] Cancelled, completed, deleted and `DONE` versions release the block and clear their conflicts
+- [ ] A repeated or older version changes nothing; a failed read keeps blocks and shows the out-of-date warning
+- [ ] Existing pending, approved and rejected schedules carry over as described
+- [ ] VMMS saves a schedule with BMS stopped
+- [ ] Backend and web checks pass
