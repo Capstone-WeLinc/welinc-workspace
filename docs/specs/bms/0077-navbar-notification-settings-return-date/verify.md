@@ -32,5 +32,9 @@ Browser test as `bms.admin2@`, `bms.cs2@` and `bms.ops2@`, with temporary notice
 - [x] Reset to defaults is greyed out when everything is on (checked as Admin)
 - [ ] A real operating system pop-up (the test recorded the browser call and simulated the hidden tab)
 
+## Maintenance details, 2026-12-16
+- [x] Unit test: reason, start day (Philippine date) and remarks come from VMMS
+
 ## Still to check
+- [x] The Vehicle & Team Availability panel shows Reason, Since, Expected back and Remarks for a truck under maintenance (CAK 9043, TGD 908; local browser, 2026-12-16)
 - [ ] A truck under maintenance in VMMS shows its date on the Operations dashboard

@@ -66,3 +66,5 @@ The team asked for these to go into this spec.
 - **Refunded filter:** its own exact match. Leaving Approved as it was keeps existing results unchanged; the other option, removing refunded records from Approved, would hide approved refunds from the people used to finding them there.
 - **Badges:** "match the table" means each modal reuses its page's badge component, not a new shared palette. So Schedule details can differ slightly between Admin and Operations, as their tables do.
 - **Driver and helper tabs (items 15–16):** one tab component, also used by the vehicle modal, so the three can't drift apart. The license status box was removed as asked; it was not moved to the License tab because that was not asked.
+
+- **Tab renamed (2026-12-16):** "Status & Repair" became "Maintenance & Repair Status", as the panel shows VMMS maintenance details as well as repairs.

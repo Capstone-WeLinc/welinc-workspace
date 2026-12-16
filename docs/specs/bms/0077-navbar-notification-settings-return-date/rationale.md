@@ -13,3 +13,6 @@ Muting filters on read, so nothing is lost and turning a category on restores it
 
 ## Return date
 Read from the list BMS already fetches. Copying it into the BMS truck profile would duplicate it and go stale, and the profile's date belongs to VRMS repairs. Using it to decide which bookings to flag would change statuses and customer emails, so it is left for a separate decision.
+
+## Reason, Since and Remarks (2026-12-16)
+The availability panel showed "-" for trucks under maintenance although VMMS sent the values: only the return date had been wired. Fixed in the fleet provider, next to the return date, so every page reading the fleet list gets the same values. The fallback to BMS's stored value follows spec _root/0020.

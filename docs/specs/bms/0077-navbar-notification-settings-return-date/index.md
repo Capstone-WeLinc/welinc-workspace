@@ -53,7 +53,7 @@ The list lives in `bms-booking-service/src/notifications/notification-categories
 
 New table `notification_mutes` (`user_id`, `category`). A row means off.
 
-## 3. Maintenance return date
+## 3. Maintenance details and return date
 
 `GET /vmms/fleet/vehicles` already sends `expectedBackAt` (`YYYY-MM-DD` or `null`) for trucks under maintenance. BMS now reads it:
 
@@ -61,6 +61,8 @@ New table `notification_mutes` (`user_id`, `category`). A row means off.
 - Under repair and otherwise: unchanged (the VRMS date).
 
 It shows wherever BMS already showed an expected return date, such as the Operations dashboard. No new field or endpoint, and nothing is stored.
+
+**Reason, Since and Remarks (2026-12-16).** VMMS also sends `statusReason`, `statusSince` and `statusRemarks`, as required by [spec _root/0020](../../_root/0020-bms-vmms-maintenance-vehicle-details/index.md). BMS had not been reading them. Under maintenance, BMS now shows the VMMS value, and uses its own stored value only when VMMS has none. `statusSince` is shown as the Philippine date. Under repair and otherwise: unchanged.
 
 **Not changed:** which bookings get flagged for maintenance. That still follows confirmed maintenance dates (spec 0072) and the existing fallback window, not this date.
 

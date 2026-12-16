@@ -1,6 +1,6 @@
 # 0072: VMMS maintenance holds (Flow B, routes B1 to B6)
 
-**Status:** B1 to B6 merged; the schedule feed (added 2026-12-11, branch `BMS/vmms-schedule-feed`) is merged and off until its permission and the VMMS feed are in place.
+**Status:** B1 to B6 merged; the schedule feed (added 2026-12-11, branch `BMS/vmms-schedule-feed`) is merged and switched off. It asks for `maintenance.schedule.read` (restored 2026-12-16); switching it on needs that grant applied in each environment and the VMMS feed verified.
 
 B1 to B6: Backend and web branch `BMS/vmms-maintenance-holds`; spec branch `docs/bms-vmms-maintenance-holds`.
 
@@ -52,7 +52,7 @@ B1 to B6 are superseded by it. BMS keeps them until holds already made are settl
 
 ### Needed before switching on
 
-1. Grant `maintenance.schedule.read` to client `bms` for audience `VMMS`; Flow A continues to use `fleet.read`.
+1. Apply the `maintenance.schedule.read` grant for client `bms`, audience `VMMS` (in welinc-auth's client seed since 2026-12-14) in each environment; Flow A continues to use `fleet.read`.
 2. VMMS's feed verified and deployed.
 3. Dispatch migration `20261211120000_vmms_schedule_review`; rebuild dispatch, booking (new notification category, spec 0077) and web.
 4. `BMS_VMMS_SCHEDULE_FEED_ENABLED=true` on dispatch.

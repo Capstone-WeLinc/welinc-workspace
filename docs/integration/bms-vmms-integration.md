@@ -132,7 +132,7 @@ BMS keeps one flag per booking with its cause, shared with repairs ([bms-vrms-in
 |---|---|---|---|---|
 | bms | VMMS | fleet.read | route A1, fleet and garage reads | yes; existing grant |
 | bms | VMMS | fleet.trip-eligibility.read | proposed route A4, trip-specific number-coding check | pending owner approval and Auth grant |
-| bms | VMMS | maintenance.schedule.read | route B7, versioned maintenance-schedule feed | pending Auth seed/application |
+| bms | VMMS | maintenance.schedule.read | route B7, versioned maintenance-schedule feed | in the Auth client seed; applying it per environment not verified |
 | vmms | BMS | fleet.availability.write, fleet.change.write | routes A2, A3 | yes (since 2026-11-27, VRMS spec 0029) |
 
 Route B7 requires the dedicated `maintenance.schedule.read` grant for client `bms` with audience `VMMS`, and additionally checks the exact service client. Proposed route A4 requires a separately approved `fleet.trip-eligibility.read` grant for client `bms` with audience `VMMS`. Flow A1 continues to use `fleet.read`. The old `vmms-to-BMS` `schedule.read` and `maintenance.write` grants are not part of Flow B.
@@ -148,7 +148,7 @@ VMMS senders A2 and A3 retry transient failures from 30 seconds up to one hour, 
 | A4 (proposed) | BMS to VMMS | POST /vmms/fleet/vehicles/:vehicleId/trip-eligibility | fleet.trip-eligibility.read | proposed; API, dedicated grant, and joint acceptance pending |
 | A2 | VMMS to BMS | POST /bms/integrations/vmms/vehicle-availability | fleet.availability.write | BMS yes; grant yes; VMMS sender implemented and focused-unit-tested; post-fix joint runtime pending |
 | A3 | VMMS to BMS | POST /bms/integrations/vmms/fleet-changes | fleet.change.write | yes, both; grant yes |
-| B7 | BMS to VMMS | GET /vmms/integrations/bms/maintenance-schedules?cursor=...&limit=... | maintenance.schedule.read | VMMS source present; dedicated Auth grant pending; BMS consumer feature flag off; CI/runtime verification pending |
+| B7 | BMS to VMMS | GET /vmms/integrations/bms/maintenance-schedules?cursor=...&limit=... | maintenance.schedule.read | VMMS source present; Auth grant seeded, not verified as applied; BMS consumer feature flag off; CI/runtime verification pending |
 
 Route A1 is called on the internal network at VMMS_INTERNAL_URL (fleet-api.md). Proposed route A4 and the other integration routes go through the suite gateway.
 ## Flow A: fleet list and availability (VMMS > BMS)
@@ -272,7 +272,7 @@ VMMS retains cancelled, completed, and deleted schedule rows in the feed as inac
 **Timing and dispatch safety:** BMS must apply each active snapshot as a provisional local block before its assignment path can allocate that vehicle/date. BMS's feed consumer must run continuously and show its last successful reconciliation time. A feed outage never blocks VMMS schedule saving; BMS retains known blocks and follows its stale-feed assignment policy until it has reconciled again.
 ## Open questions
 
-1. The BMS reader for B7 is implemented in source (BMS spec 0072) but switched off. The Auth seed must grant `maintenance.schedule.read` to BMS, then BMS can enable the consumer and verify the VMMS feed.
+1. The BMS reader for B7 is implemented in source (BMS spec 0072) but switched off. The Auth seed grants `maintenance.schedule.read` to BMS; once that is applied, BMS can enable the consumer and verify the VMMS feed.
 2. BMS owners and VMMS must agree the feed polling/freshness target and the precise assignment behavior while the feed is stale. BMS source polls every minute and warns after 5 minutes, keeps known blocks, and allows assignment. That policy still needs explicit approval against maintenance priority.
 3. BMS uses the dedicated `maintenance.schedule.read` grant for client `bms` on audience `VMMS`; Flow A retains `fleet.read`.
 4. VMMS and BMS must reconcile the terminal status mapping: VMMS publishes statuses including `DONE`, while BMS currently closes only `CANCELLED`, `COMPLETED`, or deleted snapshots.

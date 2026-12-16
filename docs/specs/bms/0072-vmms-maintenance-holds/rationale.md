@@ -29,4 +29,4 @@ Clashing trips use the same flag list as unavailable trucks, so Operations has o
 - **Warn, don't stop, when the feed is out of date.** Refusing all assignments would let a VMMS outage halt dispatch.
 - **Reuses the hold table and confirm path.** A missing schedule is not a cancellation, so a faulty answer cannot free a truck.
 - **Feature flag, off by default,** until VMMS's feed is deployed and verified.
-- **Dedicated schedule scope.** Flow B uses `maintenance.schedule.read`, while Flow A keeps `fleet.read`; the feed route also checks that the caller is client `bms`.
+- **Dedicated schedule scope.** Flow B uses `maintenance.schedule.read`, while Flow A keeps `fleet.read`; the feed route also checks that the caller is client `bms`. VMMS moved the feed to `fleet.read` on 2026-12-11 and BMS followed on 2026-12-12; VMMS moved it back on 2026-12-14, and BMS followed on 2026-12-16.
