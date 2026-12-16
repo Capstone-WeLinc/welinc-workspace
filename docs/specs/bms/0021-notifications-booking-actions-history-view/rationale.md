@@ -115,3 +115,12 @@ The user asked to remove the note above the decision buttons. It's removed for a
 ## Rationale
 
 Option 3 with polling gives one reliable source of truth with per-person read state, at the cost of a few seconds' delay that a bell doesn't need to beat. It reuses patterns the codebase already has (the approval outbox, the service key, the gateway routing), adds no new infrastructure or settings, and leaves a clean path to mobile and push later.
+
+## Follow-up: record links and reads (2026-12-16)
+
+- **Record in the address, not in router state.** The link can be refreshed or opened in a new tab, and each page reads it with one shared hook.
+- **Highlight, don't open.** Opening the record's details was built first; the user then asked for the row to be highlighted and nothing opened, so the person decides whether to open it.
+- **Search by booking number, not jumping to a page number.** Most lists are paged by the server, which can't say which page a record is on without a new route.
+- **Built by the bell from the fields it already gets** (`bookingUuid`, `bookingNo`), so notifications already stored open their record too.
+- **Mark all read did not reproduce** on the local stack: the server saved all 21 and the badge stayed at 0. What could go wrong is a 15 second check that started before the save and answered after it, putting the unread state back. That is now discarded. If it still happens on the hosted site, the next place to look is the response of `POST /notifications/read-all` there.
+- **CS gets its own notice** with its own key, so read state and muting stay separate from Admin's.

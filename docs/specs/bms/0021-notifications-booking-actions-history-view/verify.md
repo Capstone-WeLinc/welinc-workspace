@@ -75,3 +75,17 @@ Completion (through its outbox):
 
 - Bookings BN-20261127-00002 (cancelled), BN-20261127-00003 (completed and paid) and BN-20261127-00004 (WeLinc import, cancelled), all named "Spec 0020 check".
 - Rejected requests: a reschedule on BN-20261125-00001, a ₱1 refund on DEMO-BN-0140, and leave and emergency requests for Edgardo Santos and Allan Domingo.
+
+## Follow-up: record links, reads, CS WeLinc notice (2026-12-16, local stack)
+
+Each click below went to the table, highlighted the row and opened nothing.
+
+- [x] Admin: new booking (Admin Booking), approval request (Approvals History, already decided)
+- [x] CS: new WeLinc booking (Bookings), Post-Service record, truck repair (Bookings), approval decision (My Submissions)
+- [x] Operations: needs assignment (Scheduling), job order ready (Job Order)
+- [x] A test booking sent to the real webhook created the CS "New booking received from WeLinc" notification
+- [x] **Mark all read** leaves no unread badge for Admin, CS and Operations
+- [x] The reported unread bug did not reproduce before the change (21 unread marked, badge stayed 0); the fix covers the overlapping check
+- [ ] Hosted site: confirm **Mark all read** stays after a reload
+- [x] `welinc-web-bms`: lint 0 errors (28 warnings), typecheck, tests (25 and 67), `build:prod` pass
+- [x] `welinc-backend-bms`: `lint:ci`, `typecheck`, `build`, `test` pass (booking 182, dispatch 339, completion 203, gateway 115)
