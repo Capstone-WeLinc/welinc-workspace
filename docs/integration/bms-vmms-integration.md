@@ -1,6 +1,6 @@
 # BMS with VMMS (trucks and maintenance)
 
-How BMS works with the trucks system. VMMS owns the trucks, their status, and vehicle availability rules. BMS plans bookings and Job Orders around them. Two flows are implemented or proposed: **A**, the fleet list and truck availability (VMMS > BMS); and **B**, VMMS's versioned maintenance-schedule feed, which BMS reads and reviews while maintaining its own dispatch blocks. The proposed number-coding check extends Flow A: VMMS owns and evaluates the vehicle restriction, and BMS supplies context for the selected trip and enforces the result. The checklist distinguishes source implementation from runtime acceptance. Flow B is defined in [VMMS spec 0045](../specs/vmms/0045-bms-maintenance-hold-caller/index.md); the old synchronous B1-B6 hold flow is superseded for this workflow.
+How BMS works with the trucks system. VMMS owns the trucks, their status, and vehicle availability rules. BMS plans bookings and Job Orders around them. Two flows are implemented or proposed: **A**, the fleet list and truck availability (VMMS > BMS); and **B**, VMMS's versioned maintenance-schedule feed, which BMS reads, blocks dispatch from, and asks Operations to acknowledge and resolve. The proposed number-coding check extends Flow A: VMMS owns and evaluates the vehicle restriction, and BMS supplies context for the selected trip and enforces the result. The checklist distinguishes source implementation from runtime acceptance. Flow B is defined in [VMMS spec 0045](../specs/vmms/0045-bms-maintenance-hold-caller/index.md); the old synchronous B1-B6 hold flow is superseded for this workflow.
 
 The rules every call follows (tokens, duplicates, the retry rule) are in [how every call works](#how-every-call-works) below. Repairs with VRMS are in [bms-vrms-integration.md](bms-vrms-integration.md).
 
@@ -53,12 +53,15 @@ VMMS owns the truck, plate, number-coding policy, and trip-specific eligibility 
 - [x] **Expose a VMMS read-only feed** with schedule snapshots, per-schedule versions, pagination, and inactive snapshots. Source is present locally; verification, deployment, and complete status mapping remain pending. In particular, BMS currently treats VMMS `DONE` as active, so terminal-status mapping needs reconciliation (VMMS spec 0045).
 - [x] **Read every feed page from BMS** with a service token for audience VMMS and `maintenance.schedule.read`; store and apply the newest version per VMMS schedule. Consumer source requests this scope, but the feature flag is off. Runtime verification is pending (BMS spec 0072).
 - [x] **Block dispatch provisionally when a schedule is ingested, before BMS review.** Source creates a pending local block that the assignment path checks. The consumer is switched off and this behavior has not been verified against the live feed (BMS spec 0072).
-- [x] **On BMS confirmation,** retain the local block, flag affected Bookings for rescheduling, set related Job Orders pending with the maintenance work order as the reason, and notify Operations and Customer Support. Source is present; runtime behavior is unverified (BMS spec 0072).
+- [ ] **Flag overlapping trips as soon as an active schedule version is ingested**, without waiting for anyone: set affected Bookings to Needs Reschedule and their Job Orders to Pending, and notify Operations and Customer Support. Current source does this only on Approve.
+- [ ] **Replace Approve and Reject with one Acknowledge action** that records who acknowledged which schedule version and when, and changes nothing else. Current source still has Approve and Reject.
+- [ ] **Track conflict resolution separately from acknowledgment** ([acknowledgment and resolution](#acknowledgment-and-resolution)).
+- [ ] **Resolve each affected trip** by reassigning another available truck or rescheduling it; with no replacement truck, Customer Support reschedules the booking first.
 - [x] **On a newer inactive or moved VMMS version,** reconcile or release the BMS local block and leave booking resolution to BMS staff. Source is present, but terminal-status mapping and runtime behavior remain unverified (BMS spec 0072).
 - [ ] **When feed sync is stale or unavailable,** retain known blocks, show the stale-feed state, and apply the agreed assignment policy. BMS retains known blocks and shows a stale warning after 5 minutes, but assignment remains possible; the maintenance-priority requirement is not met (open question 2).
 - [ ] **Retire or reconcile the legacy B1-B6 synchronous handling** and any active holds from that contract before cutover. BMS still contains those routes; the new feed path does not remove or migrate them automatically.
 - [ ] **Flow A joint runtime acceptance:** re-run the end-to-end scenarios below after the current VMMS sender fixes. VMMS source and focused unit evidence are complete; this post-fix runtime check is not.
-- [ ] **Flow B joint runtime acceptance:** complete feed pagination, terminal-status reconciliation, BMS review, provisional blocking, stale-feed, and dispatch-race scenarios after VMMS, BMS, gateway, and shared-auth changes are ready.
+- [ ] **Flow B joint runtime acceptance:** complete feed pagination, terminal-status reconciliation, immediate blocking and trip flagging, acknowledgment, conflict resolution, stale-feed, and dispatch-race scenarios after VMMS, BMS, gateway, and shared-auth changes are ready.
 
 ## VMMS checklist
 
@@ -70,8 +73,8 @@ Flow A's VMMS source implementation and focused unit checks are complete. VMMS F
 - [x] **Flow B, save independently:** schedule mutations use VMMS persistence and do not require a synchronous BMS request in the updated source. Backend CI was reported failed and has not been rerun; runtime verification remains pending.
 - [x] **Flow B, publish changes:** VMMS source exposes an authenticated, paginated schedule feed with per-schedule versions and inactive status snapshots. CI, runtime, and terminal-status mapping verification remain pending.
 - [x] **Flow B, BMS consumer source:** BMS source polls every page, applies active versions as provisional local blocks before review, and deduplicates stale or repeated versions. It requests `maintenance.schedule.read`; the feature flag is off. Runtime verification is pending.
-- [ ] **Flow B, review and dispatch acceptance:** BMS confirmation handles affected bookings; rejection/outage keeps the VMMS schedule and known dispatch blocks intact. Source exists, but `DONE` status handling, stale-feed assignment behavior, and runtime acceptance remain unresolved.
-- [ ] **Flow B, integrated acceptance:** grant `maintenance.schedule.read` to client `bms` for audience VMMS, enable the consumer, deploy the feed and consumer, and complete the feed/review/dispatch-race scenarios. These integration gates are not complete.
+- [ ] **Flow B, acknowledgment and dispatch acceptance:** BMS blocks and flags on ingest, offers only Acknowledge, and resolves affected trips in BMS; no BMS action or outage changes the VMMS schedule or releases a known block. Current BMS source still has Approve and Reject, and `DONE` status handling, stale-feed assignment behavior, and runtime acceptance remain unresolved.
+- [ ] **Flow B, integrated acceptance:** grant `maintenance.schedule.read` to client `bms` for audience VMMS, enable the consumer, deploy the feed and consumer, and complete the feed/acknowledge/resolve/dispatch-race scenarios. These integration gates are not complete.
 ## When you can test
 
 **Flow A** (local source and focused unit checks are complete; run this joint runtime acceptance with shared, VMMS, and BMS up and migrated):
@@ -83,14 +86,19 @@ Flow A's VMMS source implementation and focused unit checks are complete. VMMS F
 6. **Deactivated truck:** retire a truck in VMMS. Every upcoming trip is flagged, and assigning it is refused with 409 `VEHICLE_UNAVAILABLE` and "This truck was retired in VMMS."
 7. **Catch-up:** change a truck's status in VMMS without delivering A2. BMS's next A1 catch-up within 30 seconds fixes the status and flags the trips.
 
-**Flow B:**
-1. Create a VMMS schedule while BMS is stopped. VMMS should save successfully without a BMS preview or hold call; this needs runtime acceptance after the reported CI failure is resolved.
-2. Enable the BMS consumer with the approved grant and read all feed pages. Verify version recording, deduplication, and a local provisional block before review.
-3. Try assigning the same truck on the maintenance date while review is pending. BMS should refuse assignment because of the provisional block.
-4. Confirm in BMS. Verify that the block becomes confirmed, affected Bookings and Job Orders are updated, and Operations and Customer Support are notified.
-5. Reject or flag an overlapping schedule in BMS. The VMMS schedule must remain saved and BMS must retain provisional coverage for review.
-6. Stop the feed consumer or make the feed unavailable. VMMS must still create, move, complete, or cancel schedules. Verify BMS stale-feed behavior; current source warns after 5 minutes but permits assignment, so the agreed safety policy is not yet met.
-7. Publish newer moved, cancelled, completed, deleted, and `DONE` VMMS snapshots. Verify BMS updates or releases only its local block for every terminal-state mapping.
+**Flow B** (the target behavior; BMS source does not yet implement steps 3 to 9):
+1. Create a VMMS schedule while BMS is stopped. VMMS saves successfully without a BMS preview, hold, approval or acknowledgment; this needs runtime acceptance after the reported CI failure is resolved.
+2. Enable the BMS consumer with the approved grant and read all feed pages. Verify version recording and deduplication.
+3. Publish a schedule that overlaps a booked trip. Before anyone does anything, the truck is blocked for that date, the Booking shows Needs Reschedule, its Job Order is Pending, the conflict lists the trip as open, and Operations and Customer Support are notified. Assigning the truck on that date is refused.
+4. As Operations, open the notification. The only schedule action is **Acknowledge**; there is no Accept, Approve or Reject.
+5. Acknowledge. The user and time are recorded. The VMMS schedule, the block, the Booking, the Job Order and the open conflict are unchanged.
+6. Reassign the trip to another available truck. Its conflict is resolved and the block stays.
+7. Publish an overlap for a trip with no available replacement truck. Operations cannot reassign it and sees that Customer Support must reschedule it first. After Customer Support's new date is in effect, Operations assigns a truck and the conflict is resolved.
+8. Publish a schedule with no overlapping trip. It blocks the date, can be acknowledged, and shows no trips to resolve.
+9. Publish a newer version that moves an acknowledged schedule. The block moves, the new date needs a new acknowledgment, and trips are checked for both dates.
+10. Stop the feed consumer or make the feed unavailable. VMMS must still create, move, complete, or cancel schedules. Verify BMS stale-feed behavior; current source warns after 5 minutes but permits assignment, so the agreed safety policy is not yet met.
+11. Publish newer cancelled, completed, deleted, and `DONE` VMMS snapshots. BMS releases only its own block and clears the open conflicts it caused, for every terminal-state mapping.
+
 ---
 
 # Reference
@@ -124,7 +132,7 @@ BMS keeps one flag per booking with its cause, shared with repairs ([bms-vrms-in
 | Cause | Label | Clears when |
 |---|---|---|
 | Truck unavailable or deactivated (A), only the trips in [the window](#which-trips-get-flagged) | Booking: "Needs Reschedule"; stored Job Order: "Pending" and hidden from Operations and driver/helper Job Order lists | impact flag clears when reassigned, rescheduled, or the truck is Available again; workflow statuses remain until staff resolve them. The Job Order returns after staff reschedule the Booking and confirm a complete assignment. |
-| Maintenance confirmed on a booked date (B) | Booking: "Needs Reschedule"; Job Order: "Pending"; "Clashes with maintenance WO-…" | reassigned, rescheduled, or the maintenance moves or is cancelled; workflow statuses remain until staff resolve them |
+| Active maintenance schedule on a booked date (B), from the moment BMS ingests it | Booking: "Needs Reschedule"; Job Order: "Pending"; "Clashes with maintenance WO-…" | the trip is reassigned or rescheduled, or a newer VMMS version moves or closes the maintenance; acknowledging never clears it; workflow statuses remain until staff resolve them |
 
 ### Auth grants
 
@@ -183,8 +191,8 @@ BMS reads the one truck fresh at every assignment and refuses for the first reas
 | VMMS doesn't answer in 3 s, or answers 5xx | 503 `FLEET_UNAVAILABLE` | "VMMS is offline. Try again in a moment." |
 | Deleted, deactivated or unknown truck (VMMS answers 404) | 409 `VEHICLE_UNAVAILABLE`, as built ([`vmms-fleet.provider.ts`](../../welinc-backend-bms/bms-dispatch-service/src/fleet/vmms-fleet.provider.ts)) | Specific deactivated/deleted reason when the A3 event was recorded; otherwise "Vehicle is no longer available in VMMS." |
 | Status isn't Available | 409 `VEHICLE_UNAVAILABLE` | "This truck is Under Repair" (or Under Maintenance) |
-| Maintenance date has a provisional local block from an ingested VMMS schedule | 409 `VEHICLE_MAINTENANCE_PENDING` | "Maintenance on this date (VMMS WO-…) is waiting for review." |
-| Maintenance date has a confirmed local block | 409 `VEHICLE_MAINTENANCE_BLOCKED` | Maintenance scheduled on this date (VMMS work order ...). |
+| Maintenance date has an active local block from an ingested VMMS schedule, acknowledged or not | 409 `VEHICLE_MAINTENANCE_PENDING` | "This truck is blocked for maintenance on this date (VMMS WO-…)." |
+| Maintenance date has a block confirmed earlier (legacy B4, or approved before Acknowledge replaced Approve) | 409 `VEHICLE_MAINTENANCE_BLOCKED` | Maintenance scheduled on this date (VMMS work order ...). |
 | Truck already taken on that date | dispatch's existing answer | unchanged |
 
 Deleted, deactivated or not-Available trucks all answer `VEHICLE_UNAVAILABLE`. The A1 active-fleet snapshot detects missing assigned trucks during catch-up; the A3 event store gives a specific lifecycle reason when such an event was received. Because VMMS's single-truck 404 does not distinguish deactivated, deleted and unknown IDs, a missing lifecycle event yields a generic safe reason.
@@ -246,17 +254,34 @@ As VMMS's sender builds it (`bms-fleet-changes.service.ts`); the change types ar
 
 ## Flow B: versioned maintenance-schedule feed (VMMS > BMS)
 
-Maintenance takes priority over bookings. VMMS owns schedules; BMS owns dispatch, its provisional and confirmed local blocks, Bookings, Job Orders, and the work to reschedule affected trips. This replaces the synchronous B1-B6 preview/hold/confirm/cancel contract described in the original BMS spec 0072. BMS has source for the new consumer, but it is feature-flagged off; BMS owners must coordinate the cutover and update their spec before enabling it.
+Maintenance takes priority over bookings. VMMS owns schedules; BMS owns dispatch, its local blocks, Bookings, Job Orders, and the reassignment or rescheduling of affected trips. This replaces the synchronous B1-B6 preview/hold/confirm/cancel contract described in the original BMS spec 0072. BMS has source for the new consumer, but it is feature-flagged off; BMS owners must coordinate the cutover and update their spec before enabling it.
 
-VMMS saves schedule changes using only its own validation and database. BMS reachability, preview responses, conflicts, or review decisions do not participate in or reverse a VMMS schedule write. During cutover, BMS owners must reconcile active holds created by the superseded B1-B6 contract before disabling their legacy handling; VMMS no longer retries or releases those holds through the old write API.
+VMMS saves schedule changes using only its own validation and database. BMS reachability, conflicts, or acknowledgment never gate, participate in, or reverse a VMMS schedule write. During cutover, BMS owners must reconcile active holds created by the superseded B1-B6 contract before disabling their legacy handling; VMMS no longer retries or releases those holds through the old write API.
 
 1. **VMMS saves or changes a schedule.** Its current snapshot appears in the read-only, versioned feed. `serviceDate` is the planned service date; it is not the VMMS schedule creation date.
 2. **BMS continuously reads every feed page** using its own service token (audience VMMS, scope `maintenance.schedule.read`). BMS stores the highest applied version per scheduleId and ignores duplicate or older versions.
-3. **BMS immediately applies a local provisional dispatch block** for each active schedule version it ingests, before staff review. The dispatch assignment path must see the provisional block and refuse a new trip for that truck and date.
-4. **BMS reviews the schedule.** Confirmation promotes the block and starts BMS-owned handling: affected Bookings become Needs Reschedule, related Job Orders become Pending with the maintenance work order as the reason, and Operations and Customer Support are notified. Staff arrange replacement dates; the maintenance block stays in place.
-5. **A BMS rejection or overlap stays in BMS review.** It never cancels, changes, or rejects the VMMS schedule. Because maintenance takes priority, BMS keeps provisional coverage until VMMS publishes a newer moved, cancelled, completed, or deleted version.
-6. **When BMS cannot read the feed,** VMMS continues normally and BMS retains the local blocks it already knows. Current BMS source displays stale-feed state but permits assignments; change/approve the stale-feed assignment policy before calling the maintenance-priority behavior complete.
-7. **When VMMS changes or closes a schedule,** the feed version advances. BMS applies the newer snapshot and adjusts or releases its own block and review state.
+3. **BMS immediately applies a local provisional dispatch block** for each active schedule version it ingests. The dispatch assignment path must see it and refuse a new trip for that truck and date. The block is called provisional because it is BMS's copy of VMMS's current version, not because it waits for approval.
+4. **BMS immediately finds the existing trips that overlap** and flags them: Booking to Needs Reschedule, Job Order to Pending with the maintenance work order as the reason, and notifies Operations and Customer Support. None of this waits for a person.
+5. **Operations acknowledges the notification.** It is the only action on the schedule itself. It confirms that BMS Operations has received and understood the conflict. It does not approve, reject, or change the VMMS schedule, the block, or any trip.
+6. **After acknowledging, Operations resolves each affected trip** by either:
+   - **reassigning** it to another available truck, which keeps its date; or
+   - **rescheduling** it through the existing BMS reschedule process.
+
+   If no replacement truck is available, **Customer Support reschedules the booking first**; Operations assigns a truck once the new date is in effect.
+7. **The block stays active until VMMS publishes a newer version** that moves, cancels, completes, or deletes the schedule. Acknowledging or resolving every trip does not release it.
+8. **When VMMS changes or closes a schedule,** the feed version advances. BMS applies the newer snapshot: a moved schedule moves the block, re-checks trips for both dates, and needs a new acknowledgment; a closed one releases the block and clears the open conflicts it caused. Statuses already set stay until staff resolve them.
+9. **When BMS cannot read the feed,** VMMS continues normally and BMS retains the local blocks it already knows. Current BMS source displays stale-feed state but permits assignments; change/approve the stale-feed assignment policy before calling the maintenance-priority behavior complete.
+
+### Acknowledgment and resolution
+
+BMS tracks the two separately. Neither is sent to VMMS.
+
+| Tracked | Per | States | Changes when |
+|---|---|---|---|
+| Acknowledgment | schedule, for its current truck and date | Not acknowledged, Acknowledged (with who and when) | Operations acknowledges; a new truck or date starts again at Not acknowledged |
+| Conflict resolution | affected trip | Open, Waiting for Customer Support (no replacement truck), Resolved | the trip is reassigned or rescheduled, or VMMS moves or closes the maintenance |
+
+A schedule's conflict is resolved only when none of its affected trips is open or waiting. An acknowledged conflict can still be open, and stays visible to Operations until it is resolved. A schedule with no overlapping trip has nothing to resolve.
 
 ### Route B7: current maintenance-schedule feed (BMS reads, VMMS serves)
 
@@ -276,13 +301,16 @@ VMMS retains cancelled, completed, and deleted schedule rows in the feed as inac
 2. BMS owners and VMMS must agree the feed polling/freshness target and the precise assignment behavior while the feed is stale. BMS source polls every minute and warns after 5 minutes, keeps known blocks, and allows assignment. That policy still needs explicit approval against maintenance priority.
 3. BMS uses the dedicated `maintenance.schedule.read` grant for client `bms` on audience `VMMS`; Flow A retains `fleet.read`.
 4. VMMS and BMS must reconcile the terminal status mapping: VMMS publishes statuses including `DONE`, while BMS currently closes only `CANCELLED`, `COMPLETED`, or deleted snapshots.
-5. Joint acceptance must verify page traversal, version deduplication, provisional blocks before review, stale-feed assignment behavior, and the schedule-save/dispatch race.
+5. Joint acceptance must verify page traversal, version deduplication, blocks and trip flags before any acknowledgment, stale-feed assignment behavior, and the schedule-save/dispatch race.
 6. Whether a job lasting several days should block every day. BMS blocks `serviceDate` only.
+7. When the customer's "needs reschedule" email is sent, now that trips are flagged on ingest. Proposed: only when a trip has to move to another date, not when another truck can take it.
+8. BMS spec 0072 and VMMS spec 0045 still describe BMS Approve/Reject or confirmation. Their owners need to align them with this document.
 
 Settled:
 
 - **The offline list** (agreed 2026-11-27): when VMMS is down, the list shows the last copy with "VMMS offline, last updated ...", and assignment keeps reading fresh and refusing with 503 FLEET_UNAVAILABLE. Showing an old copy is fine; acting on one isn't. See fleet-api.md.
 - **Flow B ownership and authority:** VMMS writes its own schedule without calling BMS. BMS reads the versioned feed and owns local dispatch blocks and booking handling. A BMS decision never writes back to or rejects the VMMS schedule.
+- **Acknowledge, not approve (BMS):** the only action on an ingested schedule is Acknowledge. Blocking and trip flagging happen on ingest, and resolution is tracked apart from acknowledgment. BMS never accepts or rejects a VMMS schedule.
 - **Flow B privacy:** only schedule identifiers, work-order number, vehicle identity, planned service date, status, deletion state, version, and update time are shared. No cost, mechanic, checklist, or booking/customer fields.
 - **Legacy contract:** B1-B6 preview/hold/confirm/cancel is superseded for the VMMS schedule workflow. BMS spec 0072 describes the BMS side.
 - **Flow B scope:** the earlier vmms-to-BMS `schedule.read` and `maintenance.write` grants are superseded. The feed uses `maintenance.schedule.read` for client `bms` on audience `VMMS`; Flow A uses `fleet.read`. Auth seed/application, BMS consumer activation and runtime acceptance remain pending.

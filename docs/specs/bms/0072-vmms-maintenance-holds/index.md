@@ -1,6 +1,6 @@
 # 0072: VMMS maintenance holds (Flow B, routes B1 to B6)
 
-**Status:** B1 to B6 merged; the schedule feed (added 2026-12-11, branch `BMS/vmms-schedule-feed`) is merged and switched off. It asks for `maintenance.schedule.read` (restored 2026-12-16); switching it on needs that grant applied in each environment and the VMMS feed verified.
+**Status:** B1 to B6 merged; the schedule feed (added 2026-12-11, branch `BMS/vmms-schedule-feed`) is merged and switched off. It asks for `maintenance.schedule.read` (restored 2026-12-16); switching it on needs that grant applied in each environment and the VMMS feed verified. **Acknowledge replaces Approve and Reject (2026-12-16): specified below, not yet built.** The merged source still has Approve and Reject.
 
 B1 to B6: Backend and web branch `BMS/vmms-maintenance-holds`; spec branch `docs/bms-vmms-maintenance-holds`.
 
@@ -32,7 +32,7 @@ See [verify.md](verify.md).
 - Run the dispatch migration `20261208120000_vmms_maintenance_holds`.
 - VMMS can't call these routes until welinc-auth grants client `vmms` the scopes `schedule.read` and `maintenance.write` on audience `BMS`.
 
-## Schedule feed and review (added 2026-12-11)
+## Schedule feed, acknowledgment and resolution (added 2026-12-11, revised 2026-12-16)
 
 VMMS saves and owns its schedules without calling BMS. BMS reads them and blocks its own dispatch. BMS never writes to VMMS. The contract is VMMS's ([vmms/0045](../../vmms/0045-bms-maintenance-hold-caller/index.md), route B7 in the [integration document](../../../integration/bms-vmms-integration.md)).
 
@@ -40,15 +40,55 @@ B1 to B6 are superseded by it. BMS keeps them until holds already made are settl
 
 ### What BMS does
 
+This is the target behaviour. It follows [the integration document](../../../integration/bms-vmms-integration.md#flow-b-versioned-maintenance-schedule-feed-vmms--bms).
+
+**Reading the feed (unchanged)**
+
 - Every minute, reads every page of `GET /vmms/integrations/bms/maintenance-schedules` with a `maintenance.schedule.read` token for audience `VMMS`. A failed page changes nothing.
-- A new or moved schedule blocks the truck on its `serviceDate` at once, as **pending**: assignment is refused (409 `VEHICLE_MAINTENANCE_PENDING`), booked trips are not touched yet, and Operations is notified.
-- Admin or Operations review it on the Scheduling page ("Maintenance to review").
-  - **Approve:** a confirmed block, as in B4: booked trips are flagged, and staff and customers are told.
-  - **Reject** (reason required): only the reason is saved. The truck stays blocked until VMMS changes the schedule. Staff tell VMMS themselves.
-- **Moved:** the new date is pending; an approved block on the old date stays until the new one is approved.
-- **Cancelled, completed or deleted:** the block is removed and trips are checked again.
 - An older or repeated version is ignored. A schedule missing from the feed is left as it is. A live schedule with no truck or date is skipped and logged.
 - **Out of date:** after 5 minutes without a successful read, the Scheduling page warns staff to check with VMMS. Known blocks stay and assignment stays allowed. The last read time is kept in memory.
+
+**On ingesting an active schedule, without waiting for anyone**
+
+- The truck is blocked on `serviceDate` with a local provisional block. Assigning it is refused (409 `VEHICLE_MAINTENANCE_PENDING`, "This truck is blocked for maintenance on this date (VMMS WO-…).").
+- Every existing trip that overlaps is found and flagged: Booking "Needs Reschedule", Job Order "Pending", "Clashes with maintenance WO-…".
+- Operations and Customer Support are notified, including when no trip overlaps (Operations only).
+
+**Acknowledge**
+
+- The only action on a schedule, in "Maintenance to review" on the Scheduling page, for Operations. There is no Approve, Accept or Reject.
+- Records who acknowledged which schedule version and when. It changes no block, booking, Job Order or conflict, and nothing is sent to VMMS.
+- Admin sees the schedule, its acknowledgment and its conflicts, but does not acknowledge.
+- A new truck or date starts again at Not acknowledged.
+
+**Resolving affected trips**
+
+- After acknowledging, Operations resolves each trip by assigning another available truck (the date stays) or by rescheduling it through the existing reschedule process.
+- With no replacement truck, the trip shows that Customer Support must reschedule the booking first ([0056](../0056-needs-reschedule-job-order-exclusion/index.md)). Operations assigns a truck once the new date is in effect.
+- Resolution is tracked per trip, apart from acknowledgment: **Open**, **Waiting for Customer Support**, **Resolved**. An acknowledged schedule with an open or waiting trip stays in the list. It leaves the list when it is acknowledged and no trip is open or waiting.
+
+**When VMMS publishes a newer version**
+
+- The block stays until a newer version moves, cancels, completes or deletes the schedule.
+- **Moved:** the block moves to the new truck and date at once, trips are checked for both, and the schedule needs a new acknowledgment.
+- **Cancelled, completed or deleted:** the block is removed, trips are checked again and the conflicts it caused are cleared. Statuses already set stay until staff resolve them.
+
+### Acceptance criteria
+
+1. A newly read active schedule blocks the truck and date, and flags every overlapping trip, before anyone acts.
+2. The only schedule action offered is Acknowledge; Approve and Reject are gone from the page and the API.
+3. Acknowledging records the user, time and version, and changes nothing else. Nothing is written to VMMS.
+4. Acknowledgment and resolution are stored and shown separately; an acknowledged, unresolved schedule stays visible.
+5. A trip is resolved by a replacement truck or a new date. With no replacement truck, only Customer Support can move it forward.
+6. Only a newer moved, cancelled, completed or deleted version releases a block.
+7. VMMS saves schedules with BMS stopped, unacknowledged or unavailable.
+
+### Changes needed in the current source
+
+- Dispatch: block and flag on ingest instead of on Approve; an acknowledge route in place of approve and reject; acknowledgment and per-trip resolution fields (a migration); release and re-check rules above.
+- Web: one Acknowledge button, the two states, and the affected trips with their resolution.
+- Schedules waiting for review when this ships are flagged once, and show as Not acknowledged. Blocks already approved keep their flags and count as acknowledged; rejected ones show as Not acknowledged.
+- The customer "needs reschedule" email: **open.** Proposed: send it only when a trip has to move to another date, not on ingest or acknowledgment.
 
 ### Needed before switching on
 
@@ -60,4 +100,6 @@ B1 to B6 are superseded by it. BMS keeps them until holds already made are settl
 ### Open with VMMS
 
 - Whether a job lasting several days should block every day (the feed also sends start and expected return dates).
+- When the customer email is sent (above).
+- Their spec 0045 still says BMS confirms or rejects; VMMS needs to align it.
 - Their document asks BMS to reconcile before accepting assignments while the feed is out of date; BMS only warns, so that a VMMS outage does not stop dispatch.
