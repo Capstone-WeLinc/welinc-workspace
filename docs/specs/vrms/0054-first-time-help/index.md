@@ -21,7 +21,7 @@ Panel ask 4 (final defense, Dec 12): "help for first time users". Today VRMS has
 **Acceptance criteria**:
 
 *Getting started dialog*
-- **AC-1**: After the first page of a VRMS web visit has loaded (not over a skeleton or error), the **Getting started** dialog opens by itself when the person has not dismissed it (`welcomeDismissedAt` null), at least one of their steps is not done, and it has not already opened by itself in this browser tab session (`sessionStorage`). It never opens by itself over another dialog, or on the sign in, not found or crash screens.
+- **AC-1**: After the first page of a VRMS web visit has loaded (not over a skeleton or error), the **Getting started** dialog opens by itself when the person has not dismissed it (`welcomeDismissedAt` null), at least one of their steps is not done, and it has not already opened by itself in this browser tab session (`sessionStorage`). It never opens by itself over another dialog, or on the sign in, not found or crash screens. **Page loaded rule** (also AC-9): a page counts as loaded when its `h1` shows and no skeleton, busy region (`aria-busy`) or error (`role="alert"`) is left in the main area; another dialog is open when a `role="dialog"` or `alertdialog` in the open state is on the page. The dialog and a tip open only once the page has loaded and no other dialog is open; the page itself is read, so no page reports in.
 - **AC-2**: The dialog (`ResponsiveDialog`: centered on desktop, a bottom sheet below 768px) shows the title **Getting started**, one intro line (AC-4), and the person's steps as `divider` rows: a 20px circle (an empty `border` ring, or a navy filled check when done), the step title in `text-body` 500, one line in `text-small` `muted-foreground`, and an **Open** link button on the right (Done steps keep the link). Under the rows, "[n] of [m] done" in `text-small` `tabular-nums`. Footer: **Got it** (`default` button). The close button (×) and Escape close it too.
 - **AC-3**: Steps come from one fixed list (Feature design, Steps), in its order, each shown only when the person holds its keys and its module is on; at most the first four that apply are shown. A person with none (for example a role with no pages) gets no dialog and no menu item.
 - **AC-4**: The intro line is picked by keys, first match wins (Feature design, Intro lines). It never names a role.
@@ -31,12 +31,12 @@ Panel ask 4 (final defense, Dec 12): "help for first time users". Today VRMS has
 
 *About this page tips*
 - **AC-8**: The pages in Feature design (Tips) show a 32px `ghost` icon button with a lucide `CircleHelp` icon (16px, `muted-foreground`) right after the page title, `aria-label="About this page"`, `aria-expanded` set. Pressing it opens a `Popover` (320px wide, at most the screen width minus 32px) under the button with the page name in `text-body` 600 and the tip text (one to three short sentences) in `text-small`. Closing: outside click, Escape, the button again, or a small **Got it** text button at the end of the popover.
-- **AC-9**: On the person's first visit to a tip page (its id not in `tipsSeen`), the popover opens by itself once the page content has loaded, without taking focus from the page (focus stays where it was; the popover is announced through `aria-live="polite"` on its body). Any close records the tip as seen. It does not open by itself while the Getting started dialog is open, or in the same page view in which that dialog opened by itself; it waits for the next visit.
+- **AC-9**: On the person's first visit to a tip page (its id not in `tipsSeen`), the popover opens by itself once the page content has loaded, without taking focus from the page (focus stays where it was; a visually hidden live region, `aria-live="polite"`, always mounted on the page, carries the tip's title and text when it opens by itself, so a screen reader announces it). Any close records the tip as seen. It does not open by itself while the Getting started dialog is open, or in the same page view in which that dialog opened by itself; it waits for the next visit.
 - **AC-10**: Tip text may differ by key (for example Repair tickets for someone with `ticket.view_all` against My repairs for someone without), never by role name. Text lives in one file in the web app.
 
 *Storage*
 - **AC-11**: The backend keeps one row per person in `help_progress` (Feature design, Data model): when they dismissed the dialog, the step ids done and the tip ids seen. A person with no row has seen nothing.
-- **AC-12**: `GET /vrms/help` answers the caller's own progress; `PATCH /vrms/help` adds to it (dismiss, one step done, one tip seen). Adding twice is a no op. Unknown step or tip ids answer 400 `UNKNOWN_HELP_ID`. Both need only a signed in VRMS person (no permission key) and only ever touch the caller's row.
+- **AC-12**: `GET /vrms/help` answers the caller's own progress; `PATCH /vrms/help` adds to it (dismiss, one step done, one tip seen). Adding twice is a no op. Unknown step or tip ids answer 400 `UNKNOWN_HELP_ID`. A PATCH body must hold exactly one change (`dismissWelcome`, `stepDone` or `tipSeen`); none, or more than one, answers 400 `ONE_HELP_CHANGE`. Both need only a signed in VRMS person (no permission key) and only ever touch the caller's row.
 - **AC-13**: If the help routes fail, VRMS works as before: the dialog and auto open tips stay closed for that visit (no error toast), the **About this page** buttons and the menu item still open their content, and a failed PATCH is not retried.
 - **AC-14**: The VRMS demo seed empties `help_progress`, so every demo login sees the help after a reseed.
 
@@ -66,7 +66,7 @@ In this order. "Path" is the pathname that marks the step done (query ignored). 
 |---|---|---|---|---|---|
 | `repairs` | `ticket.view_all` | Repair tickets | Every open repair, with filters for status, garage and due date. | `/repairs` | `/repairs` |
 | `my-repairs` | `ticket.view` and not `ticket.view_all` | My repairs | The trucks you are assigned to, most urgent first. | `/repairs` | `/repairs` |
-| `ticket` | `ticket.work` | Work a ticket | Start work, tick the steps, add photos and send it for checking. | the first ticket in My repairs, else `/repairs` | `/repairs/:id` |
+| `ticket` | `ticket.work` | Work a ticket | Start work, tick the steps, add photos and send it for checking. | the first ticket of the person's My repairs roster (`view=mine`, one row), else `/repairs` | `/repairs/:id` |
 | `new-repair` | `ticket.create` | New repair | Open a ticket for a truck and pick its mechanics. | `/repairs/new` | `/repairs/new` |
 | `referrals` | `integration.respond` | Referrals | Trucks VMMS sends for repair. Accept or reject them here. | `/repairs/referrals` | `/repairs/referrals` |
 | `reports` | `reports.view` | Reports | Ready made reports you can preview, save and download. | `/reports` | `/reports` and `/reports/:key` |
@@ -92,7 +92,7 @@ First match wins:
 | `dashboard` | Dashboard | With `ticket.view_all`: "What needs you today: late and due soon repairs, work waiting for sign off and each garage's load. Every number opens the list behind it." Otherwise: "What you are on now and what comes next. Start the clock here when you begin work." |
 | `repairs` | Repair tickets, My repairs | With `ticket.view_all`: "Every repair you can see. Filter by status, garage, priority or due date, and open a row for the whole ticket. Your filters stay in the address, so you can share the view." Otherwise: "The trucks assigned to you, most urgent first. Open one to start work." |
 | `ticket` | A repair ticket | "Everything about one repair: its issues and checklist, photos, people, due date and history. What you can change depends on your access; the main action sits at the top right (at the bottom on phones)." |
-| `new-repair` | New repair | "Pick the truck, describe each issue in your own words and choose the mechanics. Similar past fixes show up as you type." |
+| `new-repair` | New repair (`/repairs/new`; the popover title reads "New ticket") | "Pick the truck, describe each issue in your own words and choose the mechanics. Similar past fixes show up as you type." |
 | `referrals` | Referrals | "Trucks VMMS sends for repair. Accepting one opens a ticket in its garage; rejecting it sends your reason back to VMMS." |
 | `history` | Repair history | "Closed and cancelled repairs. Search by plate to see a truck's whole repair record." |
 | `reports` | Reports | "Ready made reports. Preview one, save it with your filters, download it or get it by email on a schedule." |
@@ -141,7 +141,7 @@ Prisma model `HelpProgress`, `@@map("help_progress")`. A separate table, not col
 
 ### Critical test scenarios
 
-- Backend unit: GET with no row answers empty; PATCH dismiss sets the date once; PATCH step twice stores it once; two parallel PATCHes for different steps keep both; an unknown id answers 400 `UNKNOWN_HELP_ID`; a body with two actions answers 400; the seed empties the table. Verifies **AC-11**, **AC-12**, **AC-14**.
+- Backend unit: GET with no row answers empty; PATCH dismiss sets the date once; PATCH step twice stores it once; two parallel PATCHes for different steps keep both; an unknown id answers 400 `UNKNOWN_HELP_ID`; a body with no action or with two answers 400 `ONE_HELP_CHANGE`; the seed empties the table. Verifies **AC-11**, **AC-12**, **AC-14**.
 - Web unit: `stepsFor` with each default role's keys (Admin, Chief Mechanic, Mechanic) gives the lists above, caps at four, respects an off module; `introFor` first match; `tipFor` variants. Verifies **AC-3**, **AC-4**, **AC-10**.
 - Web unit: the auto open rule (dismissed, all done, already opened this session, another dialog open, page not loaded) and the tip wait rule after the dialog. Verifies **AC-1**, **AC-6**, **AC-9**.
 - Web unit: step matching by path (`/repairs/abc` is `ticket`, `/repairs/new` is not; `/reports/x` is `reports`). Verifies **AC-5**.
@@ -149,15 +149,15 @@ Prisma model `HelpProgress`, `@@map("help_progress")`. A separate table, not col
 
 ## Build plan
 
-Backend and web run in parallel; the web builds on its hook with an in memory stub first. About one day for one builder, or half a day each for two. All of it fits before Dec 22 if picked by Dec 18.
+Backend and web run in parallel; the web builds on `HelpProvider` from the start, with no stub. About one day for one builder, or half a day each for two. All of it fits before Dec 22 if picked by Dec 18.
 
 **Backend** (branch `feat/first-time-help` in welinc-backend-vrms)
 - **B1**: migration, model, `HelpModule` with the two routes, id lists, seed cleanup, erase path, unit tests. Satisfies **AC-11** to **AC-14**.
 
 **Web** (branch `feat/first-time-help` in welinc-web-vrms)
-- **W1**: `helpContent.ts` with its unit tests, `useHelpProgress` on a stub, the dialog, the auto open rule, step visits, the account menu item. Satisfies **AC-1** to **AC-7**, **AC-15**.
+- **W1**: `helpContent.ts` with its unit tests, `HelpProvider` (owns the progress state and the dialog's open state; no stub, the hook reads it), the dialog, the auto open rule, step visits, the account menu item. Satisfies **AC-1** to **AC-7**, **AC-15**.
 - **W2**: the About this page button and popover, the `PageHeader` prop, the eight pages, the auto open and wait rule. Satisfies **AC-8** to **AC-10**, **AC-15**.
-- **W3** (after B1 merges): connect the hook to the routes, failure behaviour, sweep (lint, typecheck, `build:local`, unit tests). Satisfies **AC-13**.
+- **W3** (after B1 merges): the provider reads and writes the routes, failure behaviour, sweep (lint, typecheck, `build:local`, unit tests). Satisfies **AC-13**.
 
 If time runs short, ship in this order: B1 with W1 (the welcome is the visible answer to the panel), then W2.
 
