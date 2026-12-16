@@ -46,6 +46,7 @@ BMS's server side is built ([spec bms/0057](../specs/bms/0057-vrms-repair-integr
 - [x] **Show the active repair** ([route 13](#route-13-active-repair-vrms-serves)) on your booking and truck pages: status, issues done of total, expected back.
 - [x] **Receive VMMS's availability and fleet change events** (spec vmms/0026). Your grants come with this change. Built in [spec bms/0025](../specs/bms/0025-vmms-fleet-receivers/index.md).
 - [ ] **Test flow 3 with us** once both sides are in.
+- [ ] **Asked 2026-12-16: serve the truck's last finished trip** ([route 19](#route-19-last-finished-trip-bms-serves)) behind `schedule.read` for client `vrms` (no new grant). VRMS prefills a new ticket's driver from it and falls back to its own until you answer (VRMS spec [0052](../specs/vrms/0052-referral-photos/index.md)).
 
 ## VRMS checklist (ours, so you know when to test)
 
@@ -54,6 +55,7 @@ BMS's server side is built ([spec bms/0057](../specs/bms/0057-vrms-repair-integr
 - [x] **Status and history reads, the outside shop picker, the fleet copy** (routes 4 to 8). Until route 8 exists, VRMS shows four stand in shops.
 - [x] **Flow 3:** trips card, repair updates, expedite requests and answers, the active repair read (routes 9 to 13), against a stand in for BMS. Checked against BMS once your routes land.
 - [x] **Flows 7, 6, 5, 4**, in that order: the opening and closing odometer, fuel anomaly referrals, the "Repeat repair" mark, "Close as beyond repair" (routes 14 to 16), and the register request (route 17). Checked with unit tests; checked with VMMS once your receivers land.
+- [ ] **Driver prefill from BMS** (route 19, spec [0052](../specs/vrms/0052-referral-photos/index.md)): ships before BMS's route and uses VRMS's own last driver until it answers.
 - [ ] **On staging**: grants applied, fleet linked, all flows checked.
 
 ## When you can test
@@ -130,6 +132,7 @@ Flows 4 and 5 and the register request add `vrms` on `VMMS`: `vehicle.retire.wri
 | 15 | VRMS → VMMS | `POST /vmms/integrations/vrms/repeat-repairs` | `repair.repeat.write` | VRMS sender yes, VMMS no |
 | 16 | VMMS → VRMS | `POST /vrms/integrations/vmms/retirement-decisions` | `retirement.decision.write` | VRMS yes, VMMS sender no |
 | 17 | VRMS → VMMS | `POST /vmms/integrations/vrms/vehicle-register-requests` | `vehicle.register.write` | both |
+| 19 | VRMS → BMS | `GET /bms/integrations/vrms/vehicles/:vmmsVehicleId/last-trip` | `schedule.read` | asked (VRMS spec 0052; route 18 is that spec's VMMS photo route), neither |
 
 ## Flows 1 and 2: VMMS and VRMS
 
@@ -359,3 +362,18 @@ An accepted answer with a new date is followed by a route 10 update with that da
   openedAt: string;
 } }
 ```
+
+### Route 19: last finished trip (BMS serves, asked)
+
+Asked on 2026-12-16 (VRMS spec [0052](../specs/vrms/0052-referral-photos/index.md), AC-37 to AC-46). `GET …/last-trip?before=<ISO 8601 UTC>` (`before` optional, default now), `@ServiceRoute('schedule.read', 'vrms')`, `Cache-Control: no-store`:
+
+```ts
+{ trip: {
+  bookingNumber: string;          // BN-…
+  driverName: string;             // full name from Auth (Driver.userId)
+  licenseNumber: string | null;   // Driver.licenseNumber
+  endedAt: string;                // ISO 8601 UTC: WorkOutcome.submittedAt
+} | null }                        // no finished trip at or before `before`, or an unknown truck
+```
+
+The trip is the newest `CONFIRMED` `DispatchAssignment` for that `vehicleId` whose booking's `WorkOutcome.submittedAt` (the driver's post service submission, the same time sent to VMMS as `completedAt`) is set and at or before `before`. The driver is `PreTripStart.driverId` when the driver started that trip in the app, else the assignment's `driverId`. Not the regular driver (`VehicleDispatchProfile.driverId`), and no client, address or rate. If the completion time is hard to reach from dispatch, the newest `PreTripStart.startedAt` may stand in as `endedAt`; say which. VRMS waits 3 s at most and, on any failure (404 included), uses the driver of the truck's last VRMS ticket.
