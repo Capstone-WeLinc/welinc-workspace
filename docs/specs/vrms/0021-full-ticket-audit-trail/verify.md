@@ -30,7 +30,7 @@ _Steps derived from spec 0021 acceptance criteria. `/check verify` runs these; `
 ## Value sourcing
 - [x] COST_UPDATE before values match the ticket as loaded; after values are what the save wrote, with an unsent field keeping its stored value, and totalCost as the save computed it → AC-1
 - [x] A Chief without `ticket.costs.edit` saving an unlocked ticket with costs in the body → no COST_UPDATE (costs ignored), still LOCKED → AC-1
-- [x] Notes come from the ticket's stored `unlockReason`, not from anything in the save body → AC-1, AC-2
+- [x] Notes come from the ticket's stored `unlockReason`, not from anything in the save body → AC-1, AC-2. Exception (2026-12-12): removing an After photo added since the unlock carries its own reason from the DELETE body (spec 0017, AC-17); document adds and removes still carry the unlock reason
 - [x] Actor fields on every new row are the signed in user from the token (name, email, role), never a body value → AC-6
 - [x] Rows from one action: times are now, now+1 ms, now+2 ms in write order; the ticket's `lastActivityAt` equals the newest one; `updatedAt` equals now → AC-3b
 - [x] Mechanic names on the create row are the picked mechanics' names in the order picked → AC-5b
