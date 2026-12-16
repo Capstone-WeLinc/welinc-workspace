@@ -31,7 +31,7 @@ A gear in the bell opens the settings inside the same panel, with a back arrow.
 |---|---|---|
 | Requests to review | Admin | No |
 | WeLinc changes to review | Admin | No |
-| New bookings from WeLinc | Admin | Yes |
+| New bookings from WeLinc | Admin, Customer Support (CS added 2026-12-16, [0021](../0021-notifications-booking-actions-history-view/index.md) section 6) | Yes |
 | Decisions on your requests | CS | Yes |
 | Possible duplicate bookings | CS | No |
 | Bookings that need a new date | CS | No |

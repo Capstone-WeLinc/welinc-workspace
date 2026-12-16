@@ -1,6 +1,6 @@
 # Notifications from the backend, Booking view-only actions, History details fix, Approvals panel note
 
-Status: pushed, not yet in a pull request. Backend branch: `BMS/notifications-and-admin-fixes` in `welinc-backend-bms` (into `development`); web branch: `BMS/notifications-and-admin-fixes` in `welinc-web-bms` (into `development`); workspace branch: `docs/bms-notifications-and-admin-fixes` (into `main`).
+Status: merged. Backend branch: `BMS/notifications-and-admin-fixes` in `welinc-backend-bms` (into `development`); web branch: `BMS/notifications-and-admin-fixes` in `welinc-web-bms` (into `development`); workspace branch: `docs/bms-notifications-and-admin-fixes` (into `main`). Section 6: `BMS/notification-record-links` in `welinc-backend-bms` and `welinc-web-bms`, and `docs/bms-notification-record-links` in the workspace.
 
 Decision history: [rationale.md](rationale.md). Review checklist: [verify.md](verify.md).
 
@@ -30,6 +30,7 @@ Touches `welinc-backend-bms` (booking, dispatch and completion services, and the
 | Admin | Leave request / emergency leave needs review | Approvals → Crew leave |
 | The CS user who asked | Their reschedule, cancellation, collection or refund was approved, verified or rejected (with the reason) | My Submissions |
 | Customer Service | Post-Service details ready to verify | Post-Service |
+| Customer Service | New booking received from WeLinc (section 6) | Bookings |
 | Operations | A new booking needs team assignment | Scheduling |
 | Operations | A rescheduled booking needs team assignment again | Scheduling |
 | Operations | A booking was cancelled | Scheduling |
@@ -96,6 +97,29 @@ Admin, Customer Service, Operations, Driver and Helper may call the three public
 
 - The note is gone for every request type that had one: collections ("Verify confirms this payment and includes it in Daily Sales."), refunds ("Approval creates the linked reversal against the original payment.") and cancellations ("Cancelling withdraws pending collections. Any verified payment creates a refund request for review.").
 - The buttons, what they do, and the rejection reason step are unchanged.
+
+## 6. Show the record, keep reads, and tell CS about WeLinc bookings (2026-12-16)
+
+**Problems:** clicking a notification only opened its page, so the person had to look for the record. **Mark all read** was reported as not sticking. Only Admin was told about a new booking from WeLinc.
+
+**What it does:**
+
+- Clicking a notification goes to the table that holds the record and highlights its row (amber, with a bar on the left), scrolled into view. **Nothing is opened**: no dialog or side panel. The page's filters are cleared and its search box is set to the booking number, so the row can't be hidden on another page; clearing the search shows the whole list again.
+
+| Page | Highlighted row |
+|---|---|
+| Admin Booking, CS Bookings | The booking |
+| Scheduling (Operations and Admin) | The booking, in list view. One no longer on the schedule gets a message saying so |
+| Job Order | Its job order |
+| CS Post Service | The booking's record |
+| My Submissions | The request |
+| Approvals | The request, in Needs action or, once decided, in History |
+
+  The bell adds `record` (booking id) and `recordNo` to the address; approval, refund and leave notifications also carry `id`. The page reads them once and removes them. A dispatch reschedule link (`rescheduleBookingNo`) is left as it was. Notifications written before this change carry no `id`, so on Approvals and My Submissions they are matched by booking number.
+- A list that was fetched before or during a read being saved is thrown away, so it can't turn read notifications unread again. A failed save says "Couldn't mark as read" and reloads the list.
+- A new booking from WeLinc also notifies Customer Service ("New booking received from WeLinc", opens CS Bookings). CS can turn **New bookings from WeLinc** off in Settings, as Admin can ([0077](../0077-navbar-notification-settings-return-date/index.md)). Bookings that arrived before this change are not sent to CS.
+
+No new routes, tables or settings.
 
 ## Removed
 
