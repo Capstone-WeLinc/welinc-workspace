@@ -145,6 +145,7 @@ spec [0007](../../specs/vrms/0007-knowledge-base-fix-library/index.md) · spec [
 - Note (2026-12-05): spec 0007's boxes are done (designed, built, verified 2026-10-25). Its test box moves into this redesign's Test it.
 - Note (2026-12-05, `/architect`): spec 0044 accepted, cross checked together with spec 0042. Builds before feature 47. The repeat repair link and its window setting are built here and work with AI off. The library follows the locked KB-R3-Library board. On the ticket the known fix is a small button on each issue that opens a popup (no panel); its final look waits for the ticket page board.
 - Note (2026-12-07): the library list rework and the guide page round 4 (header counts, Applies to counts, usage periods with a custom range, funnel and trend) are merged (welinc-backend-vrms [#142](https://github.com/Capstone-WeLinc/welinc-backend-vrms/pull/142), welinc-web-vrms [#129](https://github.com/Capstone-WeLinc/welinc-web-vrms/pull/129)), after #138, #128 and auth #103. Left: the known fix on the ticket (waits for the ticket board), the phone Known fixes screens, the sweep. Staging shows the graded seed numbers only after a reseed.
+- Note (2026-12-16, from spec 0051): a guide's headline is its use, not a comeback rate. The Usage tab lists the repairs that used the guide with no comeback note; Needs review no longer checks a comeback rate; the two rate settings are removed. Built under row 80.
 - [x] Design it (spec): `/architect known fixes redesign`
 - [ ] Build it: `/develop known fixes redesign`
   - [x] Rename and routes, library and fix page shells on today's data (AC-1, AC-5 to AC-9, AC-7a, AC-14 to AC-16, AC-19)
@@ -173,6 +174,7 @@ One screen: pick a number, and the pane explains it by trend, garage, issue type
 - Note (2026-10-29): the page silently swapped in sample numbers when any of its nine calls failed, so CSV and PDF exports could carry fake data.
 - Note (2026-10-31, replan): feature 3 (spec 0013) fixed that: the sample data fallback is gone, and the page has error and empty states and a guarded export. What is left here is the token and chart restyle, and a phone check. Skip this if it looks fine to you.
 - Note (2026-12-08, `/architect`): spec 0043. The old tabs, charts, risk table and nine routes go. In house vs outsourced becomes a split in two charts. No migration. After the deploy, a suite admin turns on "See the Analytics page" for Chief Mechanic in the portal (the catalog sync doesn't change existing cells).
+- Note (2026-12-16, from spec 0051): eight numbers: Parts replaced added after Fixed first time; a Truck model filter; By truck model in Comeback rate. Built under row 80.
 spec [0043](../../specs/vrms/0043-analytics-refresh/index.md)
 - [x] Design it (spec): `/architect analytics refresh` (2026-12-08)
 - [x] Build it: `/develop analytics refresh` (2026-12-11 check: all milestones merged)
@@ -306,3 +308,16 @@ spec [0035 child 0002](../../specs/vrms/0035-mechanic-mobile-app/0002-repairs-ta
 - [ ] Verify it: `/check verify phone repairs tab redesign`
 - [ ] Test it: `/test phone repairs tab redesign`
 - [ ] Polish it (optional, ask first): `impeccable` or `emil-design-eng` (one taste skill per change) · `web-design-guidelines` · `break-ui` (long plates and issues, 20 steps, 30 tickets, nothing assigned, offline with 5 changes waiting)
+
+### 81. First time help · in-progress · from spec 0054
+Panel ask (final defense, Dec 12): a new person should know where to start. A Getting started dialog with steps for what they can do, and an About this page tip on eight pages, saved per person.
+**Done when:** the dialog opens by itself once per sign in until dismissed or every step is done, ticks a step on the first visit to its page, and reopens from the account menu; each of the eight pages has an About this page tip that opens by itself once; progress follows the person across devices.
+- Note (2026-12-16, `/architect`): spec [0054](../../specs/vrms/0054-first-time-help/index.md), accepted. New table `help_progress` (migration `20261217200000_help_progress`), `GET/PATCH /vrms/help`, no permission key. Operations role (spec 0053) dropped.
+- [x] Design it (spec): `/architect first time help` (2026-12-16)
+- [x] Build it: `/develop first time help` (shipped 2026-12-16: be #182, web #171; deployed to staging)
+  - [x] B1: table and routes (AC-11 to AC-14)
+  - [x] W1: Getting started dialog, step ticks, account menu (AC-1 to AC-7)
+  - [x] W2: About this page tips on eight pages (AC-8 to AC-10, AC-15)
+  - [x] W3: connect the routes (AC-13)
+- [ ] Verify it: `/check verify first time help` (waits for lock-in)
+- [ ] Test it: `/test first time help` (waits for lock-in)

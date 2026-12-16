@@ -18,12 +18,12 @@ _These are recommendations to keep your build orderly, not requirements. Skip an
 | Epic | File | Status |
 |---|---|---|
 | Foundations | [foundations.md](foundations.md) | 8 existing, 7 done, 1 planned |
-| UI refresh | [ui-refresh.md](ui-refresh.md) | 5 done, 9 in-progress, 1 dropped |
+| UI refresh | [ui-refresh.md](ui-refresh.md) | 5 done, 10 in-progress, 1 dropped |
 | Repair workflow | [repair-workflow.md](repair-workflow.md) | 14 done, 7 in-progress, 4 planned, 1 dropped |
-| Platform | [platform.md](platform.md) | 2 done, 7 in-progress, 1 planned, 3 dropped |
+| Platform | [platform.md](platform.md) | 2 done, 7 in-progress, 2 planned, 3 dropped |
 | Outsourcing | [outsourcing.md](outsourcing.md) | 4 in-progress |
 | Operations | [operations.md](operations.md) | 1 done, 2 in-progress, 4 planned, 1 dropped |
-| Reports & AI | [reports-ai.md](reports-ai.md) | 3 in-progress, 1 planned |
+| Reports & AI | [reports-ai.md](reports-ai.md) | 3 in-progress, 2 planned |
 
 ## At a glance
 
@@ -48,6 +48,7 @@ _These are recommendations to keep your build orderly, not requirements. Skip an
 | 55 | Integration kickoff prep | Integration | done |
 | 60 | Portal system picker for shared accounts | Integration | dropped |
 | 56 | Cross group integration contract | Integration | in-progress |
+| 79 | Referral details and photos | Integration | planned |
 | 61 | Suite admin model | Integration | dropped |
 | 8 | App shell & role badge | UI refresh | done |
 | 9 | Login & profile pages | UI refresh | done |
@@ -64,6 +65,7 @@ _These are recommendations to keep your build orderly, not requirements. Skip an
 | 70 | Navigation redesign | UI refresh | done |
 | 73 | Error scenes | UI refresh | done |
 | 76 | Phone Repairs tab redesign and polish | UI refresh | in-progress |
+| 81 | First time help | UI refresh | in-progress |
 | 16 | Ticket status lifecycle | Slice 1 | done |
 | 17 | Chief Mechanic role | Slice 1 | done |
 | 18 | New repair ticket & assignment | Slice 1 | done |
@@ -113,6 +115,7 @@ _These are recommendations to keep your build orderly, not requirements. Skip an
 | 46 | Ready made reports | Slice 6 | in-progress |
 | 47 | AI repair suggestions | Slice 6 | in-progress |
 | 54 | Account changes view | Slice 6 | planned |
+| 80 | Comebacks per part and truck model, parts list | Slice 6 | planned |
 | 48 | Mechanic mobile app (shared with VMMS) | Slice 7 | in-progress |
 | 49 | Offline save & sync | Slice 7 | in-progress |
 

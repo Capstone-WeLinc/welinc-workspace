@@ -11,6 +11,7 @@ WL-601 and WL-602. One place for every export, with filters and a preview.
 - Note (2026-11-03, replan): from spec 0020. Availability reports can join `vehicle_changes` on `repair_ticket_id`. Superseded by spec 0041: since spec 0029 the truck status is VMMS's, so days in the shop come from ticket intervals.
 - Note (2026-11-27, from spec 0030): add due date, Overdue, and on time versus late to the reports and their export (WL-207's "shown in reports").
 - Note (2026-12-05, `/architect`): spec [0041](../../specs/vrms/0041-reports/index.md), with row 46 built together. Its own Reports page (Insights, under Analytics) with 8 ready made reports, server side definitions feeding the paged preview, streamed CSV, Excel (About and Issues sheets) and PDF (2,000 rows), a column picker, saved reports shared with everyone who has Reports, and subscriptions (daily, weekly, monthly or yearly: in app plus email with counts and a link). Three welinc-auth keys (`reports.view`, `reports.export`, `reports.manage`), a Reports audit category, two tables (migrations `20261209000000_report_indexes`, `20261209010000_saved_reports`). The Analytics Reports tab and jsPDF go. Spec 0039's Labour section becomes Mechanic workload columns.
+- Note (2026-12-16, from spec 0051): Completed repairs accepts a `model` filter, shown as a removable chip. Built under row 80.
 - [x] Design it (spec): `/architect reports module`
 - [x] Build it: `/develop reports` (2026-12-11 check: all milestones merged)
   - [x] Thread: the welinc-auth keys, the report engine with Overdue tickets, the Reports page, preview, filters and phone cards (AC-1, AC-2, AC-4, AC-8, AC-14, AC-15, AC-17, AC-31 to AC-34, AC-41, AC-42) (shipped: be #136, #146 to #148, web #133 and later)
@@ -54,3 +55,16 @@ Admins see who changed an account and what changed, on the Users page, from the 
 - Note (2026-10-28): enrolled from spec 0009's follow up. Feature 5 scopes the endpoint by system first, so build this after it. Small and frontend led, so likely no spec.
 - [ ] Build it: `/develop account changes view`
 - [ ] Polish it (optional, ask first): `web-design-guidelines` · `break-ui` (many changes, long values)
+
+### 80. Comebacks per part and truck model, parts list · planned · from spec 0051
+Panel ask 1 (final defense, Dec 12): a comeback rate per guide measures the issue, not the guide. Guides show use instead; comebacks are judged per part and per truck model, with a Parts list and keep on hand hints.
+**Done when:** guides show only "Used on N repairs, last used D" (header, library, phone) with no comeback rate or note; Analytics has a Truck model filter, By truck model in Comeback rate, and Parts replaced as an eighth number (by garage and model, Most replaced parts with Needed again, Keep on hand); Settings has a Parts list (free text still allowed, exact names link).
+- Note (2026-12-16, `/architect`): spec [0051](../../specs/vrms/0051-parts-and-stock-hints/index.md), accepted. Needed again = the same truck got the same part again within the comeback window. The `LOW_RATE` Needs review rule, the "Most came back" sort and the two guide rate settings go. Migration `20261217100000_parts_list`. Strands A (guides) and B (model filter) first, no migration; then C (parts). About 5 days of work.
+- [x] Design it (spec): `/architect parts and comebacks` (2026-12-16)
+- [ ] Build it: `/develop parts and comebacks`
+  - [ ] A. Guides show use: backend, web, phone (AC-1 to AC-8)
+  - [ ] B. Truck model filter and comebacks by model: backend, web (AC-17 to AC-21, AC-32)
+  - [ ] C. Parts list, Parts replaced, Needed again, Keep on hand: backend, web (AC-9 to AC-16, AC-22 to AC-31, AC-33, AC-34)
+  - [ ] Staging: `parts:from-history --apply` or reseed (AC-35)
+- [ ] Verify it: `/check verify parts and comebacks` (waits for lock-in)
+- [ ] Test it: `/test parts and comebacks` (waits for lock-in)

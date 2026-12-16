@@ -174,6 +174,7 @@ One spec for everything VRMS shares with VMMS and BMS, written after the meeting
 - Note (2026-11-26, `/architect`): spec [0029](../../specs/vrms/0029-cross-group-integration/index.md). Outbox plus service token calls; VRMS's trucks and garages become a copy of VMMS's (change messages plus an hourly read; `fleet:link` archives unmatched rows); referrals on a Repairs tab; BMS Flow C with a live trips read and expedite requests; one permission, `integration.respond`. Slice 1 is flows 1 to 3; slice 2 (flows 4 to 7 and the register request) waits on VMMS's asks. Eight asks for VMMS and five for BMS are in the spec, to send once `docs/integration/repair-integration.md` exists. Cross checked on another model; its fixes applied.
 - Note (2026-11-27, `/sync`): slice 1 is merged into `development` in welinc-backend-vrms (#91 to #94), welinc-web-vrms (#93, #94) and welinc-auth (#81). `/check verify` is blocked, not failed: VMMS answers 500 on every repair event (their advisory lock, first item of `repair-integration.md`), so the end to end run with VMMS waits on their fix. The verify found and fixed two bugs (the settings changes filter refused camelCase keys, #92; the sync left `deletedAt` set on a truck VMMS lists, #93), and `/test` added the AC-35 tests (#94 in both repos).
 - Note (2026-11-27, replan): VMMS merged its advisory lock fix (`$executeRaw` in every receiver, their `development` PR #51, Nov 27), so the end to end run is no longer blocked. The same PR adds their side of flows 4 to 7 (retirement requests, repeat repair alerts, fuel anomaly referrals, odometer review). Your call: the verify run is set for 2026-11-28, then slice 2.
+- Note (2026-12-16, from spec 0052): route 1 gains optional inspection details and photo references, plus two new routes: 18 (VMMS serves referral photos) and 19 (BMS serves a truck's last finished trip, asked; reuses `schedule.read`). Built under row 79.
 - [x] Design it (spec): `/architect cross group integration`
 - [x] Build it: `/develop cross group integration` (slice 1; slice 2 is its own box below)
   - [x] Shared setup and plumbing: welinc-auth grants and `integration.respond`, migration 1, the integration guard, the outbox worker (AC-11, AC-21, AC-24, AC-26). Built 2026-11-27 on `feat/cross-group-integration`: welinc-auth `9ac78f2` (grants and the permission, applied locally with `catalog:sync` and `seed:clients`), welinc-backend-vrms `2c491d1` (migration `20261127000000_cross_group_integration`, applied locally; `@ServiceRoute(scope, { clients })`, which `PermissionsGuard` skips; the `no-store` middleware; `enqueueDelivery`, `DeliveryStore` and `DeliveryWorker`; the three settings; `SUITE_GATEWAY_INTERNAL_URL`, required, in compose and Bicep). Checked live: the worker took a real token, posted through the gateway, kept its 502 and waited 30 s, and per ticket order held through pending, failed and dismissed. Carried on: the web shows "None (from VMMS)" for the now nullable driver with milestone 2 (the API sends null), and staging needs `apply.sh staging --domains` before the backend deploys, or the new revision stops at the env check. Not pushed. Code in `welinc-backend-vrms/src/modules/integrations/`.
@@ -185,6 +186,23 @@ One spec for everything VRMS shares with VMMS and BMS, written after the meeting
 - [ ] Verify it: `/check verify cross group integration`
 - [x] Test it: `/test cross group integration` (2026-11-27: AC-35 tests added, welinc-backend-vrms #94 and welinc-web-vrms #94)
 - [ ] Document it: `/document cross group integration`
+
+### 79. Referral details and photos · planned · GA · from spec 0052
+Panel ask 2 (final defense, Dec 12): a VMMS referral brings what the inspection saw (photos, readings against limits, both mechanics' notes, who and which checklist, fuel facts), shown on the referral and read only on the ticket. Also: every new ticket prefills the truck's newest known driver from BMS's last trip or VRMS's last ticket.
+**Done when:** a referral's photos land as Before photos marked VMMS, removable only by an Admin with a reason; the referral and the ticket's "From VMMS" chip show the inspection; and the new ticket form prefills the newest known driver with its source, falling back to VRMS's own when BMS can't answer.
+- Note (2026-12-16, `/architect`): spec [0052](../../specs/vrms/0052-referral-photos/index.md), accepted. Route 1 gains optional, leniently read fields (no money, no driver); VRMS copies each photo through a new VMMS route 18 (`repair.referral-photo.read`); new key `ticket.files.remove_vmms`; migration `20261217000000_referral_details`. VMMS priority shown, never applied; the inspection dialog from the chip now. Driver: new BMS route 19 (C6, `schedule.read`, no new grant), amends specs 0016 and 0029. Needs VMMS (route 1 fields and route 18) and BMS (route 19); both texts are in the spec.
+- [x] Design it (spec): `/architect referral details and photos` (2026-12-16)
+- [ ] Build it: `/develop referral details and photos`
+  - [ ] welinc-auth scope and key (AC-34)
+  - [ ] Intake, migration, lenient readers (AC-1 to AC-9)
+  - [ ] Copy worker and link to tickets (AC-10, AC-11, AC-13, AC-21 to AC-24)
+  - [ ] Reads, remove and move rules, caps, sweep (AC-12, AC-14, AC-17, AC-25 to AC-31)
+  - [ ] Seed (AC-36)
+  - [ ] Web: referral dialog, prefill, priority hint, VMMS inspection dialog, Photos card (AC-15, AC-16, AC-18 to AC-20, AC-26, AC-32)
+  - [ ] Newest known driver: route, match and pick, DRIVER_ADDED, form prefill and marks (AC-20, AC-37 to AC-45)
+  - [ ] Docs and the VMMS and BMS asks (AC-35, AC-46)
+- [ ] Verify it: `/check verify referral details and photos` (waits for lock-in)
+- [ ] Test it: `/test referral details and photos` (waits for lock-in)
 
 ### 61. Suite admin model · dropped · replaced by suite S10
 A safe way to have "someone who can do everything" across VRMS, VMMS and BMS, the way industry does it, instead of one superadmin role that skips every check (which your Capstone 1 panel called insecure).
@@ -223,6 +241,7 @@ WL-802. The mechanic side as a native app on the same API. Epic sized: split int
 - Note (2026-11-28, from spec 0031): notifications for the VRMS tab. Point the app's inbox at `/vrms/notifications/inbox` (VMMS's envelope; VRMS's read path has no `source`, so the app needs a read URL per system), and add push as a third channel (a Push switch per type, Expo push tokens). Desktop and web already have the bell, email and opt in desktop pop ups.
 - Note (2026-12-01): spec 0035 decided it. VRMS is a Repairs tab in the shared app, shown by `audiences` from welinc-auth's mobile login (tries VMMS then VRMS, additive). My tickets and the ticket read through a local SQLite cache; writes online only; buttons from the server's `moves[]`. Push: `push_devices`, a `push` preference column, a PUSH outbox target with ids only payloads, on by default for floor work, lock screen shows repair number and plate only. Android builds through EAS; push waits on the Expo account, Firebase project and VMMS's app id.
 - Note (2026-12-01): push defaults also cover transfer requests (spec 0034): requested, approved and rejected all on, 17 push settings in all. Push calls Expo's API with fetch (expo-server-sdk is ESM only; the backend is CommonJS).
+- Note (2026-12-16, from spec 0051): known fixes on the phone show "Used on N repairs" instead of a comeback rate. Built under row 80.
 spec [0035](../../specs/vrms/0035-mechanic-mobile-app/index.md) · code in welinc-mobile-vrms_vmms/vrms/, welinc-backend-vrms/src/modules/notifications/ (push), welinc-auth mobile login
 - [x] Design it (spec): `/architect mechanic mobile app` (2026-12-01)
 - [x] Build it: `/develop mechanic mobile app` (2026-12-11 check: all milestones merged)
