@@ -5,7 +5,7 @@
 
 ## Summary
 
-A person opening VRMS on the web for the first time gets a small **Getting started** dialog: one line about what they can do, and up to four places to start, picked from the keys they hold (a mechanic sees My repairs and a ticket, an Admin sees Repair tickets, New repair, Referrals and Reports, Operations sees Repair tickets, Referrals, Reports and Analytics). Each place ticks once they have opened it. "Got it" puts it away for good, and **Getting started** in the account menu brings it back any time. The eight busiest pages get a small **About this page** button beside the title, whose two or three lines open by themselves on your first visit and never again unless you press it.
+A person opening VRMS on the web for the first time gets a small **Getting started** dialog: one line about what they can do, and up to four places to start, picked from the keys they hold (a mechanic sees My repairs and a ticket, an Admin sees Repair tickets, New repair, Referrals and Reports). Each place ticks once they have opened it. "Got it" puts it away for good, and **Getting started** in the account menu brings it back any time. The eight busiest pages get a small **About this page** button beside the title, whose two or three lines open by themselves on your first visit and never again unless you press it.
 
 For building: one small table and two routes in the VRMS backend store what each person has dismissed and seen, so it follows the person across computers and phones' browsers. The web adds one dialog, one popover button in the page header, one content file and one hook. No product tour library. The phone app gets nothing this round.
 
