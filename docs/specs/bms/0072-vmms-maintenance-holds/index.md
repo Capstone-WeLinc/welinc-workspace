@@ -1,6 +1,6 @@
 # 0072: VMMS maintenance holds (Flow B, routes B1 to B6)
 
-**Status:** B1 to B6 merged; the schedule feed (added 2026-12-11, branch `BMS/vmms-schedule-feed`) is merged and switched off. It asks for `maintenance.schedule.read` (restored 2026-12-16); switching it on needs that grant applied in each environment and the VMMS feed verified. **Acknowledge replaces Approve and Reject (2026-12-16): specified below, not yet built.** The merged source still has Approve and Reject.
+**Status:** B1 to B6 merged; the schedule feed is merged and switched off. It asks for `maintenance.schedule.read`; switching it on needs that grant applied in each environment and the VMMS feed verified. Acknowledge in place of Approve and Reject, flagging on ingest and per trip resolution are built locally (2026-12-17), tested against the local VMMS feed; pushed, not yet in a pull request.
 
 B1 to B6: Backend and web branch `BMS/vmms-maintenance-holds`; spec branch `docs/bms-vmms-maintenance-holds`.
 
@@ -83,18 +83,19 @@ This is the target behaviour. It follows [the integration document](../../../int
 6. Only a newer moved, cancelled, completed or deleted version releases a block.
 7. VMMS saves schedules with BMS stopped, unacknowledged or unavailable.
 
-### Changes needed in the current source
+### As built (2026-12-17)
 
-- Dispatch: block and flag on ingest instead of on Approve; an acknowledge route in place of approve and reject; acknowledgment and per-trip resolution fields (a migration); release and re-check rules above.
-- Web: one Acknowledge button, the two states, and the affected trips with their resolution.
-- Schedules waiting for review when this ships are flagged once, and show as Not acknowledged. Blocks already approved keep their flags and count as acknowledged; rejected ones show as Not acknowledged.
-- The customer "needs reschedule" email: **open.** Proposed: send it only when a trip has to move to another date, not on ingest or acknowledgment.
+- A feed block stays `PENDING` in `vmms_maintenance_holds` and counts like a confirmed one; acknowledging records `acknowledged_version` with who and when.
+- `vmms_maintenance_conflicts` remembers each trip a block clashed with. Resolution is worked out when the list is read: Resolved once the trip has left that truck or date.
+- "Waiting for Customer Support" means no other AVAILABLE truck of the customer's type is free and unblocked that day.
+- `DONE` is read as closed, with `CANCELLED`, `COMPLETED` and deleted.
+- The customer email is unchanged: flagging a trip sends the existing "needs reschedule" email, now on ingest. Still open below.
 
 ### Needed before switching on
 
 1. Apply the `maintenance.schedule.read` grant for client `bms`, audience `VMMS` (in welinc-auth's client seed since 2026-12-14) in each environment; Flow A continues to use `fleet.read`.
 2. VMMS's feed verified and deployed.
-3. Dispatch migration `20261211120000_vmms_schedule_review`; rebuild dispatch, booking (new notification category, spec 0077) and web.
+3. Dispatch migrations `20261211120000_vmms_schedule_review` and `20261217120000_vmms_maintenance_acknowledge`; rebuild dispatch, booking (new notification category, spec 0077) and web.
 4. `BMS_VMMS_SCHEDULE_FEED_ENABLED=true` on dispatch.
 
 ### Open with VMMS
