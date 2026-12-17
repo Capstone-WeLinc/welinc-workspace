@@ -46,3 +46,15 @@ Records of the Approve and Reject build. The approve and reject items are supers
 - [ ] Existing pending, approved and rejected schedules carry over as described
 - [ ] VMMS saves a schedule with BMS stopped
 - [ ] Backend and web checks pass
+
+## Acknowledge and resolution (2026-12-17)
+
+Unit tests pass (`schedule-feed.spec.ts`). Run locally on 2026-12-17 against the local VMMS feed (10 schedules read), with one test block pointed at a booked trip by editing the BMS database.
+
+- [x] A new active schedule blocks the truck and date and flags the booked trip before anyone acts.
+- [ ] Operations sees Acknowledge only; Admin sees the state without the button.
+- [x] After acknowledging, the schedule stays listed while a trip is Open or Waiting for Customer Support.
+- [x] Replacing the truck or rescheduling turns the trip to Resolved and the acknowledged schedule leaves the list.
+- [ ] A moved schedule needs a new acknowledgment; a cancelled or done one releases the block.
+
+Not run: the Admin view, rescheduling instead of replacing, a moved or cancelled schedule from VMMS, and the customer email (mail was switched off).
