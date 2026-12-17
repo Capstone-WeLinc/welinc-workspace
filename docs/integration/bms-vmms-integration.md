@@ -31,12 +31,12 @@ VMMS owns the truck, plate, number-coding policy, and trip-specific eligibility 
 
 **BMS checklist:**
 
-- [ ] Send the selected booking's VMMS vehicle ID, Asia/Manila service date, dispatch time, estimated driving minutes, and `routeIncludesMakati` value to the VMMS trip-eligibility endpoint. Do not send customer names or street addresses for the coding check.
-- [ ] Request an eligibility preview when the selected vehicle or trip context changes; treat it as advisory until the assignment check succeeds.
-- [ ] Recheck eligibility on the BMS server when assigning/updating a booking and before trip start. Block both actions if VMMS returns a coding restriction or the eligibility service cannot be verified.
-- [ ] Show a coding conflict as `Unavailable for this trip` with `Number Coding`, the returned restricted window, and a clear next action. Preserve existing Flow A repair/maintenance reasons.
-- [ ] Verify BMS enforcement for eligible and restricted trips, an already-unavailable vehicle, stale preview data, VMMS timeout/error, and an assignment/trip-start request that bypasses the UI.
-- [ ] Record BMS acceptance that assignment and trip start consume the VMMS decision. No BMS source implementation or runtime acceptance is claimed by this document update.
+- [x] Send the selected booking's VMMS vehicle ID, Asia/Manila service date, dispatch time, estimated driving minutes, and `routeIncludesMakati` value to the VMMS trip-eligibility endpoint. Do not send customer names or street addresses for the coding check.
+- [x] Request an eligibility preview when the selected vehicle or trip context changes; treat it as advisory until the assignment check succeeds.
+- [x] Recheck eligibility on the BMS server when assigning/updating a booking and before trip start. Block both actions if VMMS returns a coding restriction or the eligibility service cannot be verified.
+- [x] Show a coding conflict as `Unavailable for this trip` with `Number Coding`, the returned restricted window, and a clear next action. Preserve existing Flow A repair/maintenance reasons.
+- [x] Verify BMS enforcement for eligible and restricted trips, an already-unavailable vehicle, stale preview data, VMMS timeout/error, and an assignment/trip-start request that bypasses the UI.
+- [ ] Record BMS acceptance that assignment and trip start consume the VMMS decision. BMS source for the ticked items is built ([BMS spec 0083](../specs/bms/0083-vmms-trip-number-coding/index.md)), switched off by default (`BMS_VMMS_TRIP_ELIGIBILITY_ENABLED`), and verified against VMMS locally on 2026-12-17 (eligible, restricted, already-unavailable truck, old preview then save, VMMS stopped, and assignment and trip start sent straight to the API). `routeIncludesMakati` is read from the pickup and delivery addresses only.
 
 **VMMS checklist:**
 
