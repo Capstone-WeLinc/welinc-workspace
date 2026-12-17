@@ -1,7 +1,7 @@
 # 0052. Referral details and photos: a VMMS referral brings what the inspection saw
 
 **Date**: 2026-12-16
-**Status**: Accepted (2026-12-16)
+**Status**: In Progress (built and on staging 2026-12-17)
 **Scope**: Panel ask 2 from the final defense (2026-12-12), widened to a field by field audit of what a VMMS referral should carry. It extends route 1 of the repair integration and adds one VMMS route (18). It also changes how **every** new ticket prefills its driver: the newest of BMS's last finished trip and VRMS's last ticket, through one new BMS route (19).
 **Amends**: [0016](../0016-new-ticket-assignment/index.md) AC-11 and AC-12 (the driver prefill: last VRMS ticket only) and [0029](../0029-cross-group-integration/index.md) AC-8 and AC-12 (a referral ticket starts with no driver). See AC-37 to AC-46.
 **Builds on**: [0029](../0029-cross-group-integration/index.md) (route 1, the retry rule, service tokens, a referral ticket has no driver), [0016](../0016-new-ticket-assignment/index.md) (drivers, account type), [0017](../0017-file-upload-storage/index.md) (ticket files, private Blob Storage, signed links, the purge), [0018](../0018-before-after-photos/index.md) (Before and After photos), [0019](../0019-admin-ticket-editing/index.md) (reasons on finished tickets), [0024](../0024-ticket-detail-redesign/index.md) (the Photos card), [0038](../0038-outsourced-repairs/index.md) (a server made file: the job order), [0046](../0046-branches/index.md) (garage scope), [0048](../0048-new-ticket-form/index.md) (the new ticket form)
@@ -142,14 +142,14 @@ What VMMS holds that a referral could carry. "Sends today" is VMMS's sender as b
 - **AC-22**: A photo copied after its referral was linked is attached by the copier, under the ticket row lock, the same way. Linking is idempotent (`Attachment.referralPhotoId` is unique, and a removed one is never linked again). It also happens on a finished ticket: the photo was taken before the repair.
 - **AC-23**: A linked photo whose bytes match a live photo already on the ticket (spec 0018's photo group and `sha256` unique index) is not linked again; the referral photo stays `COPIED` and shows on the referral only.
 - **AC-24**: Each link writes one audit row on the ticket, `REFERRAL_PHOTOS_ADDED` (category FILES), system actor, with the count and the work order: "3 photos from VMMS WO-20261216-000123". No `ATTACHMENT_ADDED` rows for them.
-- **AC-25**: Referral photos do **not** count toward `uploads.max_vehicle_photos` (`checkCaps` counts only rows with no `referralPhotoId`).
-- **AC-26**: `GET /vrms/repairs/:id/referrals` (new) answers the referrals linked to the ticket, each with the AC-14 detail minus the decision fields, to anyone who can see the ticket (`ticket.view` and its garage rules); no `integration.respond` needed. The "From VMMS" chip on the ticket header becomes a button that opens a read only **VMMS inspection** dialog with the AC-15 content, one section per referral, without the decision buttons.
+- **AC-25**: Referral photos do **not** count toward `uploads.max_vehicle_photos` (`checkCaps` counts only rows with no `referralPhotoId`). A VMMS photo counts as the Before photo Start work asks for.
+- **AC-26**: `GET /vrms/repairs/:id/referrals` (new) answers the referrals linked to the ticket, each with the AC-14 detail minus the decision fields, to anyone who can see the ticket (`ticket.view` and its garage rules); no `integration.respond` needed. The "From VMMS" chip on the ticket header becomes a button that opens a read only **VMMS inspection** dialog with the AC-15 content, one section per referral, without the decision buttons. The route answers `{ items: [...] }`.
 
 *Removing and moving VMMS photos*
 - **AC-27**: Nobody moves a VMMS photo: `canMove` is false for any attachment with `referralPhotoId`, and the move route answers 409 `FILE_FROM_VMMS`, "Photos from the VMMS inspection can't be moved."
 - **AC-28**: Only a holder of the new key `ticket.files.remove_vmms` at the ticket's garage may remove one (`canRemove` true only for them). Anyone else, the uploader rule and `ticket.files.remove_any` included, gets 403 `FILE_FROM_VMMS`, "Only an Admin can remove a photo from the VMMS inspection."
 - **AC-29**: The remove always needs a `reason` of 5 to 500 characters after trimming (400 `REASON_REQUIRED` otherwise), on open tickets too. On a Closed or Cancelled ticket it also needs the ticket unlocked (409 `TICKET_FINISHED` otherwise), the same lock rule as the After photo removal. The removal is the usual soft delete and writes `ATTACHMENT_REMOVED` (category FILES) with the reason as its note, so it shows in the ticket's Activity with who removed it and why.
-- **AC-30**: A removed VMMS photo shows on the referral as "Removed on the ticket", without a link. After removal its blobs follow the normal purge of removed files; before that, the retention purge and the orphan sweep never delete a referral photo's blobs. The sweep gains the `referrals/` prefix, checked against `referral_photos.id`, for half written copies only (no row after 24 hours).
+- **AC-30**: A removed VMMS photo shows on the referral as "Removed on the ticket", without a link. After removal its blobs follow the normal purge of removed files; before that, the retention purge and the orphan sweep never delete a referral photo's blobs. The sweep gains the `referrals/` prefix, checked against `referral_photos.id`, for half written copies only (no row, or a row that ended SKIPPED or FAILED, after 24 hours).
 
 *Who sees them*
 - **AC-31**: Visibility is the ticket's: anyone who can see the ticket (spec 0046) sees its VMMS photos and its VMMS inspection. Before the ticket exists, only callers with `integration.respond` in the truck's garage see them (the referral routes). Photos are not cost paperwork (`costsOnly` false).
@@ -253,7 +253,7 @@ model ReferralPhoto {
 }
 ```
 
-- `Referral` gains `photosSent Int @default(0) @map("photos_sent")` (the count in the body, for "20 of 27") and `details Json?` (AC-6 and AC-7 as stored; nothing queries it, so one JSON column instead of eleven).
+- `Referral` gains `photosSent Int @default(0) @map("photos_sent")` (the photos left after AC-1's filters, before the cut to 20, for "20 of 27") and `details Json?` (AC-6 and AC-7 as stored; nothing queries it, so one JSON column instead of eleven).
 - `Referral.findings` keeps its JSON column; each stored finding gains the AC-5 keys (`StoredFinding` in `referral-intake.ts`). Older rows simply lack them.
 - `Attachment` gains `referralPhotoId String? @unique @map("referral_photo_id") @db.Uuid` with its relation (`onDelete: Restrict`).
 - `AUDIT_ACTIONS` (`audit-events.ts`, code only, no schema change) gains `REFERRAL_PHOTOS_ADDED` (FILES) and `DRIVER_ADDED` (EDITS, AC-45).
@@ -344,7 +344,8 @@ VRMS waits 3 s at most (AC-39).
 - `integrations/referrals/referral-intake.service.ts`: `details`, `photosSent` and the photo rows in the intake transaction.
 - `integrations/referrals/referral-photos.worker.ts` (new): claim, fetch, rebuild through the attachments pipeline (a new `AttachmentsService.storeReferralPhoto` beside `storeGeneratedFile`, so there is one rebuild path), next state through `retry-rule.ts`, then link when the referral has a ticket.
 - `integrations/referrals/referrals.service.ts`: the AC-14 view (`outOfRange`, the garage lookup, photo links); shared by the ticket route.
-- `attachments/attachments.service.ts`: `linkReferralPhotos(tx, referralId, ticketId)`; the AC-27 to AC-29 rules in `canRemove`, `canMove`, `remove` and `move`; `checkCaps` count; `fromVmms` in `view()`.
+- `attachments/referral-photo-link.ts`: `linkReferralPhotos(tx, referralId, ticketId)`; `attachments/referral-photo-store.ts`: the photo row SQL; `integrations/vmms/vmms-photo.client.ts`: the route 18 client.
+- `attachments/attachments.service.ts`: the AC-27 to AC-29 rules in `canRemove`, `canMove`, `remove` and `move`; `checkCaps` count; `fromVmms` in `view()`.
 - `attachments/attachment-purge.job.ts`: the `referrals/` prefix in the orphan sweep.
 - `vrms/repairs.service.ts` (create with `referralId`) and `vrms/referral-decisions.service.ts` (`addToTicket`): call `linkReferralPhotos` in their transactions; `vrms/repairs.controller.ts`: `GET :id/referrals`.
 - Driver strand: `integrations/bms/bms-schedule.client.ts` gains `lastTrip(vmmsVehicleId, before)` and a `parseLastTrip` beside `parseTrips` (same token, timeout and null on failure); `vrms/last-driver.ts` (new, pure): `matchBmsDriver` (AC-41) and `pickPrefill` (AC-40); `vrms/new-ticket.service.ts` and `new-ticket.controller.ts`: `GET last-driver`; `vrms/config/config.service.ts`: the AC-38 query (`driverId: { not: null }`), shared with the route; `vrms/ticket-inputs.ts` and `repairs.service.ts`: `DRIVER_ADDED` on create, `fromBmsTrip` in `NewDriverDto`; `audit-events.ts` and `audit-log/audit-words.ts`: the new action and its words.

@@ -1,7 +1,7 @@
 # 0054. First time help: a short welcome checklist and "About this page" tips
 
 **Date**: 2026-12-16
-**Status**: Accepted (2026-12-16)
+**Status**: In Progress (built and on staging 2026-12-16)
 
 ## Summary
 
