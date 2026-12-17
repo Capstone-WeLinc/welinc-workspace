@@ -48,7 +48,7 @@ Requirements: BR-01 to BR-03; FR-01.* to FR-03.*; SC-01, SC-02, SC-16.
   - FR-01.2â€“01.5: Generic failed-login messaging, five-attempt lockout, Admin unlock, and account-name validation are shared auth/portal responsibilities; no duplicate VMMS implementation. Verify these in the owning shared services.
   - FR-02.1: VMMS accepts only its four defined roles; account assignment itself is owned by shared auth.
   - FR-02.2: VMMS web routes admit Admin and Operations; the mobile flow is for Mechanic and Chief Mechanic, with Admin/Operations sent to web.
-  - Page access decision ([spec 0040](../../specs/vmms/0040-admin-operations-page-access/index.md)): Admin and Operations share VMMS web page access except Admin-only Settings and Audit Logs and the Operations-only Requests & reviews queue. Role-specific actions within shared pages remain governed by their existing feature permissions.
+  - Page access decision ([spec 0040](../../specs/vmms/0040-admin-operations-page-access/index.md)): Admin and Operations share VMMS web page access except Admin-only Settings and Audit Logs. Requests & reviews is shared with role-specific queues: Admin schedule cancellation/log/fuel decisions and Operations due-date extensions, vehicle requests, and cross-system evidence. Existing feature permissions remain in force; browser acceptance is pending.
   - FR-02.3: Web session refresh hydrates the in-memory auth store and role-based navigation immediately; mobile role state is applied at login. Runtime acceptance remains unexecuted.
   - FR-02.4: The shared web login returns users to their requested VMMS address, and the VMMS root/fallback routes to `/dashboard`; mobile routes users by role. A distinct role-specific web dashboard is not evidenced.
   - FR-02.5: Deactivation is owned by shared auth. VMMS consumes shared session status and ends a revoked session at its next check; immediate cross-platform cutoff timing needs integration verification.
@@ -273,7 +273,7 @@ Requirements: BR-27 and BR-28; FR-27.1 to FR-27.12 and FR-28.1 to FR-28.3; SC-16
   - FR-27.2: Implemented. The DuckDB sync prepares snapshot, status, trend, vehicle KPI, alert, summary and schedule tables.
   - FR-27.3: Implemented. Health, overview, vehicles, alerts, report, AI, work-order and legacy alias endpoints are exposed.
   - FR-27.4: Implemented in the web Analytics page. It loads KPI, status, trend, vehicle metrics and alert/report views from the analytics API.
-  - FR-27.5: Implemented. Vehicle analytics produces plate/model/risk/score/reason/action-style ranked maintenance-risk results.
+  - FR-27.5: Implemented. Vehicle analytics produces plate/model/risk/score/reason/action-style ranked maintenance-risk results. The Vehicle Risk Matrix adds explainable maintenance-risk factors and a cautious roadworthiness outlook under [spec 0061](../../specs/vmms/0061-analytics-roadworthiness-risk-matrix/index.md); it is not a statutory or physical inspection result.
   - FR-27.6: Implemented. Alerts include predictive risk/severity and vehicle threshold data, with below-threshold vehicles excluded by the alert/KPI logic.
   - FR-27.7: Implemented. Forecast logic supplies 7/30/90-day information and AI overview/trend/anomaly context.
   - FR-27.8: Partial. Embedding generation and coverage/vector-fixture validation are implemented. The current schedule search is text-based; no user-facing vector retrieval path was found in the inspected VMMS backend or analytics service.

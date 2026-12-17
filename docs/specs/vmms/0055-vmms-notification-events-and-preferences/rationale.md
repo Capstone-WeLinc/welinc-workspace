@@ -14,6 +14,12 @@ Use stable event codes and explicit audience rules. Assignment and role must bot
 
 Apply the relevant VRMS notification safeguards: define the allowed business events and their audiences explicitly, suppress notifications to the person whose action caused the event, keep writes within the transaction that records the action, and deduplicate recipients per event. Do not copy VRMS permission keys or its role matrix; VMMS uses its own role and work-order assignments. Scheduled jobs and system-originated integrations have no human actor to suppress.
 
+Fuel anomalies remain actionable for as long as they are open: send the established day 1, day 3, and day 7 notices, then continue daily from day 8 until the anomaly is resolved or its fill-up is voided. Use persisted delivery timing and idempotent notification keys so the minutely scheduler does not send duplicate daily notices. Mechanic extension requests and Operations decisions are actionable workflow events and therefore use stable event codes with required email and push delivery, in addition to the inbox.
+
+Work-order submission and Chief Mechanic review outcomes stay in the in-app inbox only, matching the existing role-specific mobile settings. They still receive stable event codes so channel routing is explicit and auditable; the delivery worker must not silently treat an unregistered code as a supported in-app-only event.
+
+Schedule cancellation, completed-log void, and maintenance-log unlock requests and decisions also stay in-app only. Give each transition a stable event code so it is distinguishable from supported email/push events, and commit decision notices with the corresponding business decision to prevent silent inbox gaps.
+
 Do not mirror another system's user preferences. Do not notify on generic integration health, retries, malformed input, or every partner status update. Notify only on the listed event transitions with a recipient action.
 
 This decision extends spec 0029's VMMS in-app inbox and replaces its in-app-only channel choice for this implementation. It does not change the inbox's system ownership, authenticated-user scoping, or typed action-target constraints.

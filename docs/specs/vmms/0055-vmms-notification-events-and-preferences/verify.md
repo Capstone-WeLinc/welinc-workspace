@@ -9,6 +9,11 @@ Checks derive from [index.md](index.md). Mark only evidence actually run.
 - [ ] Routine work-order alerts reach the active, permanent VMMS Mechanic specifically assigned to the work order and its assigned Chief Mechanic; overdue escalation uses schedule assignee IDs or a unique active Chief match for legacy name-only assignments, even if the person-role snapshot is stale; fuel and BMS notices remain Admin/Operations only.
 - [ ] The assigned Mechanic and Chief Mechanic can each list and mark their own schedule notifications read; an unrelated assigned role cannot read them.
 - [ ] Fuel anomaly/escalation notifications never include Chief Mechanic or Mechanic recipients.
+- [ ] An open fuel anomaly notifies at days 1, 3, and 7, then once per day from day 8; resolution or fill-up voiding stops the sequence and repeated scheduler runs do not duplicate a daily notice.
+- [ ] Extension request, approval, and rejection events carry their specified event codes and reach the inbox plus required email/push recipients, excluding the actor.
+- [ ] Work-order submission and review-decision events carry stable codes, remain in the inbox, and create no email/push deliveries; unknown event codes are logged rather than silently treated as an in-app-only policy.
+- [ ] Cancellation, log-void, and log-unlock requests and decisions carry their specified stable event codes, audiences, and in-app-only channel policy.
+- [ ] Extension, cancellation, log-void, and log-unlock decisions commit their inbox notices atomically with the underlying business decision.
 - [ ] VRMS referral accepted/rejected, repair completed, and repair cancelled transitions create the corresponding event notification once.
 - [ ] BMS odometer/defect events notify only after durable intake; messages clearly say pending review.
 - [ ] Email and push consume the same persisted event and audience as the in-app inbox; transport failure leaves the in-app row intact.
