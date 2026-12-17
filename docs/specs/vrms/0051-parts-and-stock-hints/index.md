@@ -1,7 +1,7 @@
 # 0051. Comebacks per part and truck model, parts list, keep on hand hints, guide usage
 
 **Date**: 2026-12-16
-**Status**: Accepted (2026-12-16)
+**Status**: In Progress (built and on staging 2026-12-17)
 **Scope**: Panel ask 1 from the final defense (2026-12-12). The panel found the per guide comeback rate ("78% didn't come back, 18 of 23 trucks") misleading: a guide for an issue that recurs by nature looks bad, a guide for a rare issue looks good, so the number measures the issue, not the guide. They asked to measure **comebacks per part and per vehicle** instead, plus parts replaced per truck model and stock recommendations. No scope row yet (the lead adds one, see Follow-up). It changes the guide page (spec 0044), the Analytics page (spec 0043) and the lookup lists (spec 0016).
 **Builds on**: [0016](../0016-new-ticket-assignment/index.md) (lookup lists), [0043](../0043-analytics-refresh/index.md) (Analytics), [0044](../0044-knowledge-base-redesign/index.md) (guide headline, Usage tab, repeat links), [0049](../0049-on-hold-for-parts/index.md) (hold parts), [0041](../0041-reports/index.md) (Completed repairs), [0046](../0046-branches/index.md) (garage scope), [0035](../0035-mechanic-mobile-app/index.md) (phone app)
 
@@ -43,11 +43,11 @@ What does not change: the repeat links themselves (spec 0044 AC-49; the guide's 
 - **AC-9**: A new lookup list `part` (title "Parts") joins `LOOKUP_LISTS` (`lookups/lookup-lists.ts`). It is managed like `transfer_reason`: create, rename, retire and bring back under `lookups.manage`, read under `config.read`, names 1 to 100 characters, unique by `nameKey` (spec 0016 AC-19). Settings, Lookup lists, gains a **Parts** panel (`LookupsSection.tsx`) after Transfer reasons. The migration seeds no values (AC-14, AC-15 and AC-35 fill it).
 - **AC-10**: `RepairPart` and `TicketHoldPart` each gain `partId` (nullable uuid, FK to `lookup_values`, `onDelete: Restrict`, indexed). The typed text stays stored as it is (`description`, `name`); `partId` only says which list value it is.
 - **AC-11 (linking on write)**: Every write of a part line resolves its link with one shared helper (`parts/part-link.ts`, `resolvePartLinks(tx, lines)`), used by `PATCH /vrms/repairs/:id/costs` (`updateCosts`), hold start (`POST /vrms/repairs/:id/holds`) and the hold parts add route (spec 0049 AC-18):
-  - a line that sends `partId` must name an active value of list `part`, or the value the same ticket line already had (a line kept while its value was retired); else 400 `VALIDATION_FAILED` "Pick a part from the list, or type it". A picked value's line stores the list name as its text when the text was left empty or differs only in case and spaces;
+  - a line that sends `partId` must name an active value of list `part`, or a value a line of the same ticket already had (a line kept while its value was retired); else 400 `VALIDATION_FAILED` "Pick a part from the list, or type it". A picked value's line stores the list name as its text when the text was left empty or differs only in case and spaces;
   - a line with no `partId` links to the active `part` value whose `nameKey` equals `lookupNameKey(text)`, else stays unlinked. No fuzzy matching;
   - the hold parts add route copies the hold part's `partId` onto the new `RepairPart`.
 - **AC-12**: `RepairPartDto` (`dto/update-costs.dto.ts`) and `HoldPartDto` (`dto/holds.dto.ts`) gain optional `partId` (uuid). `TicketPartView` and the hold part view gain `partId` (string or null). The cost editor sends back the `partId` of every line it loaded, as it does for `knowledgeEntryPartId`, so a hand edit never drops a link. The cost save's audit row is unchanged.
-- **AC-13 (picking on the web)**: In the ticket cost editor (`CostsSection.tsx`) and the Put on hold dialog, the part name field becomes a combobox over the active Parts list: typing filters it; picking fills the name and sets `partId`; text that matches no value is kept as typed, with a muted line "Not in the parts list". Add typical parts (spec 0044 AC-24) sends guide part names as text and links through AC-11. The phone app sends text and links through AC-11 (no phone change for parts).
+- **AC-13 (picking on the web)**: In the ticket cost editor (`CostsSection.tsx`) and the Put on hold dialog, the part name field becomes a combobox over the active Parts list: typing filters it; picking fills the name and sets `partId`; text that matches no value is kept as typed, with a muted line "Not in the parts list". Editing a part's name sets its link again; any other edit keeps it. Add typical parts (spec 0044 AC-24) sends guide part names as text and links through AC-11. The phone app sends text and links through AC-11 (no phone change for parts).
 
 *Old rows*
 - **AC-14 (link on list change)**: When Admin creates, renames or brings back a `part` value, the same transaction links every unlinked `repair_parts` and `ticket_hold_parts` row whose `lower(btrim(text))` equals the value's `nameKey`. Linked rows never move. Retiring a value leaves its links.
@@ -64,7 +64,7 @@ What does not change: the repeat links themselves (spec 0044 AC-49; the guide's 
 - **AC-21 (trucks that came back most)**: The pane's existing **Most comebacks** list (top 7 trucks by comeback tickets, with model, garage and repairs) stays and follows the Truck model filter, so "which Isuzu Forwards came back most" is one filter away.
 
 *Analytics: Parts replaced*
-- **AC-22**: The Analytics number list (spec 0043 AC-2) gains **Parts replaced** (key `replaced`, kind total, good neither) after Fixed first time and before AI suggestions used. Eight rows; the list must still fit a 1366 × 768 laptop without scrolling (check in the build; if it does not, rows lose their trend line height before anything else).
+- **AC-22**: The Analytics number list (spec 0043 AC-2) gains **Parts replaced** (key `replaced`, kind total, good neither) after Fixed first time and before AI suggestions used. Eight rows; the list must still fit a 1366 × 768 laptop without scrolling On short screens the value moves beside the label and the trend line shrinks under it. (Checked on staging 2026-12-17: the eight rows fit 1366 × 768.)
 - **AC-23**: Parts replaced counts part units (`SUM(quantity)`) on itemized part lines of `CLOSED` tickets whose `closed_at` is in the dates, with the page's Garage, Issue type and Truck model filters and the viewer's ticket scope (spec 0043 AC-5, `scopeSql`; spec 0046 garage rules). The list row shows the total and the change from the period before; the pane draws columns per step (spec 0043 AC-9 totals rule). Being a total, it always shows.
 - **AC-24**: The pane shows, in order: the headline and "on N repairs"; the columns; **By garage** (units per garage; a bar sets Garage); **By truck model** (units per model, "N trucks" in a tooltip, top 7; a row sets Truck model); **Most replaced parts** (AC-25); and the **Keep on hand** card (AC-27).
 - **AC-25 (Most replaced parts and Needed again)**: Top 10 part groups by units: name with the AC-16 tag, units, repairs, and **Needed again**:
@@ -79,6 +79,9 @@ What does not change: the repeat links themselves (spec 0044 AC-49; the guide's 
   - "Used U times on R repairs", and the models it went on (up to 3, then "and 2 more") when no model is picked;
   - when a spec 0049 hold that started in the window listed this part (by `partId`, else by the AC-16 text key): a chip "Waited for it N times, D days" (D = whole days on hold, an open hold counted to now).
   Rows sort by About N a month, then days waited, then name; at most 10. Under the list: "From what was used, not a forecast. VRMS doesn't count what's on the shelf." With no part used twice: "No part was used on more than one repair in the last 90 days."
+
+  The days since the first closed repair count every garage the viewer sees, whatever the filters. Rejected holds count too. The card also shows when no repair closed in the page's dates.
+
 - **AC-28 (lump sums)**: When closed tickets in the dates (or, for Keep on hand, the window) were saved as a lump sum with a parts cost above zero, the pane says "N repairs with parts as one lump sum aren't counted." under the headline (or under the card).
 - **AC-29**: No peso figure appears in Parts replaced, Needed again or Keep on hand, so they need only `analytics.view`. Counts follow the viewer's scope like every other number.
 - **AC-30**: "See these repairs" opens Completed repairs with the same dates, garage, issue type and model (AC-19). Part rows link nowhere in this spec.
@@ -89,7 +92,7 @@ What does not change: the repeat links themselves (spec 0044 AC-49; the guide's 
 
 *Demo data*
 - **AC-33**: The demo seed creates the Parts list from the unique part names in `prisma/seeds/catalog.ts` and links seeded `repair_parts` and hold parts by name; it types 3 lines with a spelling of its own, which show "Not in the parts list".
-- **AC-34**: The seed adds 3 closed repairs whose truck got the same part again on a ticket opened within 30 days (two trucks of one model), so Needed again and By truck model show real rows. The existing repeat links (`known-fixes.seed.ts`) are untouched; they keep feeding Comeback rate and Fixed first time.
+- **AC-34**: The seed picks 3 existing closed repairs and adds the same part to a later ticket on the same truck, opened within 30 days (two trucks of one model), so Needed again and By truck model show real rows. The existing repeat links (`known-fixes.seed.ts`) are untouched; they keep feeding Comeback rate and Fixed first time.
 - **AC-35**: On staging, `npm run parts:from-history --apply` (or a reseed) fills the list after the deploy.
 
 ## Decision

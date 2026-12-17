@@ -32,6 +32,9 @@ Your referral sender already works with VRMS (checked on local stacks on 2026-11
   - send the decision on route 16
 
 - [x] **Register request:** receive [route 17](#register-request-route-17), for VRMS to ask you to add a truck you don't have, and show waiting requests in your truck list for Operations (built on your `development`, PR #56). VRMS's Retry resends any request that failed before you served it.
+- [ ] **Asked 2026-12-16: referral details and photos** (VRMS spec [0052](../specs/vrms/0052-referral-photos/index.md)). Ship both together, after we say VRMS is live: VRMS refuses unknown top level fields until then.
+  - Send [route 1's optional fields](#route-1-details-and-photos-vmms-sends-optional), read from the work order as it was just before For Repair, because that step deletes the failed items' `partDetails` and blanks their execution notes. No costs. Photos are JPEG and PNG only, at most 20; keep those files and their storage names with the referral.
+  - Serve [route 18](#route-18-referral-photo-vmms-serves) behind `repair.referral-photo.read` for client `vrms`.
 - [x] **Route 14: accept `estimatedRepairCost`** (optional, pesos) in your retirement request DTO, store it and show it to Operations. Your `forbidNonWhitelisted` validation answers 400 to any request that carries it today.
 
 ## BMS checklist
@@ -55,6 +58,7 @@ BMS's server side is built ([spec bms/0057](../specs/bms/0057-vrms-repair-integr
 - [x] **Status and history reads, the outside shop picker, the fleet copy** (routes 4 to 8). Until route 8 exists, VRMS shows four stand in shops.
 - [x] **Flow 3:** trips card, repair updates, expedite requests and answers, the active repair read (routes 9 to 13), against a stand in for BMS. Checked against BMS once your routes land.
 - [x] **Flows 7, 6, 5, 4**, in that order: the opening and closing odometer, fuel anomaly referrals, the "Repeat repair" mark, "Close as beyond repair" (routes 14 to 16), and the register request (route 17). Checked with unit tests; checked with VMMS once your receivers land.
+- [ ] **Referral details and photos** (routes 1 and 18, spec [0052](../specs/vrms/0052-referral-photos/index.md)): VRMS's side is built and checked with a stand in for route 18. A referral without the new fields works as before.
 - [ ] **Driver prefill from BMS** (route 19, spec [0052](../specs/vrms/0052-referral-photos/index.md)): ships before BMS's route and uses VRMS's own last driver until it answers.
 - [ ] **On staging**: grants applied, fleet linked, all flows checked.
 
@@ -109,7 +113,7 @@ A failed message gets a Retry button for an Admin, and Retry restarts the 24 hou
 | `vmms` | `BMS` | `fleet.availability.write`, `fleet.change.write` |
 | `bms` | `VRMS` | `repair.status.read`, `repair.expedite.write` |
 
-Flows 4 and 5 and the register request add `vrms` on `VMMS`: `vehicle.retire.write`, `repair.repeat.write` and `vehicle.register.write`; and `vmms` on `VRMS`: `retirement.decision.write` (VRMS spec 0029 child 0005, AC-33).
+Flows 4 and 5 and the register request add `vrms` on `VMMS`: `vehicle.retire.write`, `repair.repeat.write` and `vehicle.register.write`; and `vmms` on `VRMS`: `retirement.decision.write` (VRMS spec 0029 child 0005, AC-33). Referral photos add `vrms` on `VMMS`: `repair.referral-photo.read` (VRMS spec 0052, AC-34).
 
 ## Routes
 
@@ -132,7 +136,8 @@ Flows 4 and 5 and the register request add `vrms` on `VMMS`: `vehicle.retire.wri
 | 15 | VRMS → VMMS | `POST /vmms/integrations/vrms/repeat-repairs` | `repair.repeat.write` | VRMS sender yes, VMMS no |
 | 16 | VMMS → VRMS | `POST /vrms/integrations/vmms/retirement-decisions` | `retirement.decision.write` | VRMS yes, VMMS sender no |
 | 17 | VRMS → VMMS | `POST /vmms/integrations/vrms/vehicle-register-requests` | `vehicle.register.write` | both |
-| 19 | VRMS → BMS | `GET /bms/integrations/vrms/vehicles/:vmmsVehicleId/last-trip` | `schedule.read` | asked (VRMS spec 0052; route 18 is that spec's VMMS photo route), neither |
+| 18 | VRMS → VMMS | `GET /vmms/integrations/vrms/repair-referrals/:referralId/photos/:photoId` | `repair.referral-photo.read` | VRMS reader yes, VMMS no |
+| 19 | VRMS → BMS | `GET /bms/integrations/vrms/vehicles/:vmmsVehicleId/last-trip` | `schedule.read` | asked (VRMS spec 0052), neither |
 
 ## Flows 1 and 2: VMMS and VRMS
 
@@ -166,6 +171,66 @@ Header `Idempotency-Key: <referralId>`.
 | 503 `VMMS_UNAVAILABLE` | VRMS doesn't know the truck yet and couldn't read it from you within 3 s; retry |
 
 Long text is cut, never refused: the plate at 20 characters, the work order number at 40, a finding's label at 200 and note at 2,000, the remarks at 4,000.
+
+### Route 1: details and photos (VMMS sends, optional)
+
+Every field here may be left out, and a referral without them works as before. The whole body counts for the duplicate check, so a resend must carry the same values.
+
+```ts
+{
+  // on each finding
+  mechanicNote?: string | null;      // 2,000: the execution note
+  expectedResult?: string | null;    // 500
+  measurement?: { label: string; unit: string; value: number; min: number | null; max: number | null } | null; // label 100, unit 30
+  partsUsed?: string | null;         // 200
+  quantity?: string | null;          // 20
+
+  // beside findings
+  photos?: { photoId: string; checklistItemId: string; fileName: string }[]; // both ids are uuids; fileName 255
+  inspection?: {                     // not with source FUEL_ANOMALY
+    scheduleTitle: string;           // 100
+    checklistType: string | null;    // 100
+    checklistVersion: number | null; // whole number
+    priority: 'HIGH' | 'MEDIUM' | 'LOW' | null;
+    mechanicName: string | null;     // 100
+    chiefMechanicName: string | null; // 100
+    outsourcedProvider: string | null; // 150, null when in house
+    garageId: string | null;         // your garage id, uuid
+    inspectedAt: string | null;      // the For Repair decision, ISO 8601 UTC
+    mechanicRemarks: string | null;  // 4,000
+  };
+  fuel?: {                           // only with source FUEL_ANOMALY
+    entryDate: string;               // YYYY-MM-DD
+    liters: number;
+    stationName: string;             // 100
+    efficiencyKmPerL: number;
+    rollingAverageKmPerL: number;
+    thresholdPercent: number | null;
+    filledBy: string | null;         // 100
+  };
+}
+```
+
+- **Read leniently.** Text is trimmed and cut at the length above. A value of the wrong type becomes null, and a measurement with no number in `value` is dropped. A key VRMS doesn't know inside `measurement`, `inspection` or `fuel` is ignored.
+- **Still refused (400):** a `photoId` or `checklistItemId` in `photos` that is not a uuid, and a top level or finding field VRMS doesn't know.
+- **Photos:** `photoId` is your attachment id. VRMS keeps the first 20 in your order. It leaves out a repeated `photoId` and a photo whose `checklistItemId` is not one of the findings.
+- A fuel anomaly referral carries no `photos` and no `inspection`; VRMS ignores them.
+- No costs and no driver.
+
+### Route 18: referral photo (VMMS serves)
+
+`GET /vmms/integrations/vrms/repair-referrals/:referralId/photos/:photoId`, `@ServiceRoute('repair.referral-photo.read', 'vrms')`, `Cache-Control: no-store`. Asked on 2026-12-16 (VRMS spec [0052](../specs/vrms/0052-referral-photos/index.md), AC-33).
+
+VRMS calls it once per photo, right after the referral arrives, and keeps its own copy.
+
+| VMMS answers | When | What VRMS does |
+|---|---|---|
+| 200, the file bytes with their `Content-Type` | that referral listed this photo | rebuilds and keeps it (JPEG, PNG or HEIC, up to VRMS's upload limit; anything else is skipped) |
+| 404 or 410 | not listed by that referral, or the file is gone | skips it as "Removed in VMMS" |
+| 401, 403, 408, 429, 5xx, or no answer in 30 s | | tries again with [the retry rule](#the-retry-rule), for 24 hours |
+| any other 4xx | | stops and shows the Admin a Retry |
+
+Read the file from what the referral stored: the work order no longer lists it after For Repair.
 
 ### Route 2: repair events (VRMS sends, VMMS receives, as built)
 

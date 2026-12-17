@@ -56,15 +56,15 @@ Admins see who changed an account and what changed, on the Users page, from the 
 - [ ] Build it: `/develop account changes view`
 - [ ] Polish it (optional, ask first): `web-design-guidelines` · `break-ui` (many changes, long values)
 
-### 80. Comebacks per part and truck model, parts list · planned · from spec 0051
+### 80. Comebacks per part and truck model, parts list · in-progress · from spec 0051
 Panel ask 1 (final defense, Dec 12): a comeback rate per guide measures the issue, not the guide. Guides show use instead; comebacks are judged per part and per truck model, with a Parts list and keep on hand hints.
 **Done when:** guides show only "Used on N repairs, last used D" (header, library, phone) with no comeback rate or note; Analytics has a Truck model filter, By truck model in Comeback rate, and Parts replaced as an eighth number (by garage and model, Most replaced parts with Needed again, Keep on hand); Settings has a Parts list (free text still allowed, exact names link).
 - Note (2026-12-16, `/architect`): spec [0051](../../specs/vrms/0051-parts-and-stock-hints/index.md), accepted. Needed again = the same truck got the same part again within the comeback window. The `LOW_RATE` Needs review rule, the "Most came back" sort and the two guide rate settings go. Migration `20261217100000_parts_list`. Strands A (guides) and B (model filter) first, no migration; then C (parts). About 5 days of work.
 - [x] Design it (spec): `/architect parts and comebacks` (2026-12-16)
-- [ ] Build it: `/develop parts and comebacks`
-  - [ ] A. Guides show use: backend, web, phone (AC-1 to AC-8)
-  - [ ] B. Truck model filter and comebacks by model: backend, web (AC-17 to AC-21, AC-32)
-  - [ ] C. Parts list, Parts replaced, Needed again, Keep on hand: backend, web (AC-9 to AC-16, AC-22 to AC-31, AC-33, AC-34)
-  - [ ] Staging: `parts:from-history --apply` or reseed (AC-35)
+- [x] Build it: `/develop parts and comebacks` (shipped 2026-12-16 and 17, on staging; live check fixes in web #177)
+  - [x] A. Guides show use: backend, web, phone (AC-1 to AC-8) (backend #184, web #173, phone #66)
+  - [x] B. Truck model filter and comebacks by model: backend, web (AC-17 to AC-21, AC-32) (backend #185, web #174)
+  - [x] C. Parts list, Parts replaced, Needed again, Keep on hand: backend, web (AC-9 to AC-16, AC-22 to AC-31, AC-33, AC-34) (backend #186, web #175)
+  - [x] Staging: `parts:from-history --apply` or reseed (AC-35) (reseeded 2026-12-17: 73 parts)
 - [ ] Verify it: `/check verify parts and comebacks` (waits for lock-in)
 - [ ] Test it: `/test parts and comebacks` (waits for lock-in)
