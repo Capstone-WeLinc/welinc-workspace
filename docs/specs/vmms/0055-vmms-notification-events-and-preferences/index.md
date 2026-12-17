@@ -20,7 +20,18 @@ Use event-specific VMMS notifications with explicit role and assignment recipien
 | `MAINTENANCE_OVERDUE` | Schedule passes its due date or odometer threshold | The active VMMS Mechanic specifically assigned to the work order and its active assigned VMMS Chief Mechanic |
 | `MAINTENANCE_ESCALATION` | Overdue work reaches the configured escalation stage | The work order's assigned Mechanic and assigned Chief Mechanic IDs (or a unique active Chief Mechanic match for a legacy name-only assignment), plus the existing eligible stage-policy recipients |
 | `MAINTENANCE_ODOMETER_REMINDER` | Vehicle enters the configured odometer buffer before a service threshold | The active VMMS Mechanic specifically assigned to the work order and its active assigned VMMS Chief Mechanic; at most one reminder per schedule |
-| `FUEL_ANOMALY` / `FUEL_ESCALATION` | Fuel anomaly detected or escalated | Admin and Operations only |
+| `FUEL_ANOMALY` / `FUEL_ESCALATION` | Fuel anomaly detected; follow-ups at day 1, day 3, day 7, then daily from day 8 while still open | Admin and Operations only |
+| `MAINTENANCE_EXTENSION_REQUESTED` | Assigned Mechanic requests more time on an eligible work order | Admin and Operations, plus its assigned Chief Mechanic; exclude the requesting Mechanic |
+| `MAINTENANCE_EXTENSION_APPROVED` / `MAINTENANCE_EXTENSION_REJECTED` | Operations approves or rejects an extension request | Requesting Mechanic and assigned Chief Mechanic; exclude the Operations actor |
+| `WORK_ORDER_SUBMITTED` | Mechanic submits completed work for inspection | The work order's assigned Chief Mechanic |
+| `WORK_ORDER_REVIEW_DECISION` | Chief Mechanic approves, returns, or transfers submitted work for repair | The assigned Mechanic; exclude the Chief Mechanic actor |
+| `MAINTENANCE_CANCELLATION_REQUESTED` | Operations requests cancellation of an eligible, unstarted schedule | Admin and assigned Chief Mechanic; exclude the Operations actor |
+| `MAINTENANCE_CANCELLATION_APPROVED` / `MAINTENANCE_CANCELLATION_REJECTED` | Admin approves or rejects a schedule cancellation request | Requesting Operations user and assigned Chief Mechanic; exclude the Admin actor |
+| `MAINTENANCE_WORK_ORDER_CANCELLED` | Admin approval cancels an assigned work order | The assigned Mechanic; exclude the Admin actor |
+| `MAINTENANCE_LOG_VOID_REQUESTED` | Operations requests voiding a completed maintenance log | Admin and assigned Chief Mechanic; exclude the Operations actor |
+| `MAINTENANCE_LOG_VOID_APPROVED` / `MAINTENANCE_LOG_VOID_REJECTED` | Admin approves or rejects a completed-log void request | Requesting Operations user and assigned Chief Mechanic; exclude the Admin actor |
+| `MAINTENANCE_LOG_UNLOCK_REQUESTED` | Operations requests temporary access to edit a closed maintenance log | Admin and assigned Chief Mechanic; exclude the Operations actor |
+| `MAINTENANCE_LOG_UNLOCK_APPROVED` / `MAINTENANCE_LOG_UNLOCK_REJECTED` | Admin approves or rejects a maintenance-log unlock request | Requesting Operations user and assigned Chief Mechanic; exclude the Admin actor |
 | `SCHEDULED_REPORT` | Daily or monthly report generated | Admin and Operations |
 | `SYSTEM_ANNOUNCEMENT` | VMMS operational announcement published | Audience selected by the authorized publisher |
 | `VRMS_REFERRAL_ACCEPTED` | VRMS links an accepted referral to a repair ticket | The active VMMS Chief Mechanic assigned to the work order who submitted the referral |
@@ -38,7 +49,8 @@ Future event, once the policy and lifecycle exist: `BMS_UTILIZATION_SUGGESTION` 
 ## Channel preferences
 
 - In-app delivery is always on and cannot be disabled.
-- Email and Push are required and locked on for maintenance assignment/due/overdue/escalation, fuel anomaly/escalation, and the listed VRMS/BMS event notifications.
+- Email and Push are required and locked on for maintenance assignment/due/overdue/escalation/extension, fuel anomaly/escalation, and the listed VRMS/BMS event notifications.
+- Work-order submission and review-decision events remain in-app only; cancellation and maintenance-log request/decision notices also remain in-app only.
 - Email and Push are optional for odometer reminders, scheduled reports, and system announcements.
 - The General fallback remains in-app only and is not used as a catch-all event type.
 - Push is delivered to registered VMMS mobile devices. Device operating-system permission may still block delivery.
@@ -58,6 +70,11 @@ Future event, once the policy and lifecycle exist: `BMS_UTILIZATION_SUGGESTION` 
 9. Odometer reminders are deduplicated per schedule. Other repeated cron, retry, or duplicate event delivery does not create duplicate notifications.
 10. Notifications preserve current data visibility: no repair costs, customer/booking data, service tokens, or BMS attachments are added to messages.
 11. For a user-triggered workflow change, the actor is excluded from its notification recipients; actorless jobs and system-originated integration events retain their listed audiences.
+12. An unresolved fuel anomaly produces one follow-up at days 1, 3, and 7, then one daily follow-up from day 8. Resolving or voiding the anomaly stops future follow-ups; retries do not duplicate a day's notifications.
+13. Extension request and decision notices carry stable event codes and enter required email/push delivery as well as the in-app inbox.
+14. Work-order submission and review-decision notices carry stable event codes, remain in the inbox, and do not create email/push deliveries.
+15. Cancellation, log-void, and log-unlock request and decision notices carry stable event codes, remain in the inbox only, and use their specified audiences.
+16. Extension, cancellation, log-void, and log-unlock decision notices persist in the same transaction as the decision so a notification-write failure cannot leave a committed decision without its inbox notice.
 
 ## Boundaries
 

@@ -12,9 +12,12 @@ to Admin but omitted for Operations without an explicit access decision.
 Use one explicit shared page set for Admin and Operations, with explicit
 role-specific exceptions. Keep Settings and Audit Logs Admin-only, consistent
 with the settings catalog policy in spec 0009 and the business audit policy in
-spec 0002. Keep the shared portal's Manage People link Admin-only. Limit
-Requests & reviews to Operations because it is an operational review queue.
-Preserve other feature-level permissions and all server-side role guards.
+spec 0002. Keep the shared portal's Manage People link Admin-only. Share
+Requests & reviews between Admin and Operations while showing each role the
+queues and actions it already owns. Admin uses one inbox for schedule
+cancellations, maintenance-log voids, and fuel voids; Operations sees due-date
+extensions together with vehicle requests and cross-system evidence. Preserve
+other feature-level permissions and all server-side role guards.
 Checklist Templates CRUD is separately approved for Operations in spec 0041.
 
 This changes page discoverability and direct-route access only. It does not
@@ -26,8 +29,8 @@ make the roles interchangeable for operations performed within shared pages.
    current drift risk.
 2. Give Operations every Admin destination. This would expose intentionally
    Admin-only oversight and configuration surfaces.
-3. Share the VMMS page set while explicitly retaining Admin-only destinations
-   and an Operations-only review queue (chosen). This gives both roles
-   consistent access to shared workflows while keeping role-specific queues
-   limited to their intended operators.
+3. Share the VMMS page set while retaining Admin-only destinations and
+   role-specific queues within Requests & reviews (chosen). This gives both
+   roles one discoverable inbox entry while keeping actions limited to their
+   intended reviewers.
 
