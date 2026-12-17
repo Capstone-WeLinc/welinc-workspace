@@ -41,4 +41,6 @@ See [verify.md](verify.md).
 
 ## Deploy notes
 
+- Staging turns the switch on in `infra/env/staging.parameters.json`; it takes effect when the infrastructure deployment runs. The staging token path to VMMS is not yet checked: if it fails, assigning and trip start are blocked until it is fixed or the switch is set back to off.
+
 No migration. The variable also needs adding to the hosted dispatch app settings.
