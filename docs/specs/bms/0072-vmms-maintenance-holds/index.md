@@ -89,7 +89,9 @@ This is the target behaviour. It follows [the integration document](../../../int
 - `vmms_maintenance_conflicts` remembers each trip a block clashed with. Resolution is worked out when the list is read: Resolved once the trip has left that truck or date.
 - "Waiting for Customer Support" means no other AVAILABLE truck of the customer's type is free and unblocked that day.
 - `DONE` is read as closed, with `CANCELLED`, `COMPLETED` and deleted.
-- The customer email is unchanged: flagging a trip sends the existing "needs reschedule" email, now on ingest. Still open below.
+- Customer email (decided 2026-12-18): flagging a trip sends nothing. `markNeedsReschedule` emails only when the caller passes `notify: true`, which nothing does. The customer is emailed by the existing reschedule flow when staff move the booking to another date; a truck swap sends no email.
+- Stale feed (decided 2026-12-18): a warning on the Maintenance panel after 5 minutes without a successful read, and a "Maintenance schedule not recently verified" note in the assign window. Trucks with known or provisional blocks stay refused; other assignments are allowed. The next successful poll (every minute) re-applies and validates the schedules.
+- Old B1-B6 routes: left in place. Nothing calls them and the local database has no old holds. Before removing them, check staging for holds in state HELD or CONFIRMED with no schedule version.
 
 ### Needed before switching on
 
@@ -101,6 +103,5 @@ This is the target behaviour. It follows [the integration document](../../../int
 ### Open with VMMS
 
 - Whether a job lasting several days should block every day (the feed also sends start and expected return dates).
-- When the customer email is sent (above).
 - Their spec 0045 still says BMS confirms or rejects; VMMS needs to align it.
-- Their document asks BMS to reconcile before accepting assignments while the feed is out of date; BMS only warns, so that a VMMS outage does not stop dispatch.
+- Their document asks BMS to reconcile before accepting assignments while the feed is out of date; BMS warns and keeps refusing only trucks with known blocks, so that a VMMS outage does not stop dispatch. VMMS to confirm.

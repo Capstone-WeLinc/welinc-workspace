@@ -58,3 +58,20 @@ Unit tests pass (`schedule-feed.spec.ts`). Run locally on 2026-12-17 against the
 - [ ] A moved schedule needs a new acknowledgment; a cancelled or done one releases the block.
 
 Not run: the Admin view, rescheduling instead of replacing, a moved or cancelled schedule from VMMS, and the customer email (mail was switched off).
+
+## Customer email and stale feed (2026-12-18)
+
+Unit tests pass (`mark-needs-reschedule.spec.ts`: no email by default, email only with `notify`). Run locally on 2026-12-18; local databases restored afterwards.
+
+- [x] A trip flagged on ingest sends the customer no email.
+- [x] Swapping the truck sends no email.
+- [x] Moving the booking to another date emails the customer once.
+- [x] The assign window shows "Maintenance schedule not recently verified" beside the Vehicle title when the feed is stale (status forced in the browser), and a truck with no block is assigned. The 5 minute wait itself was not run.
+- [x] A truck with a known block is refused (409 `VEHICLE_MAINTENANCE_PENDING`) and a free truck is assigned. Run with VMMS reachable and the feed off: assignment code does not read the stale flag. With VMMS unreachable the feed showed stale and kept the block listed.
+- [ ] After VMMS is reachable again the warning clears within a minute.
+
+Not run: a real VMMS outage (no truck can be assigned then, as before), the stale state reached by waiting, number coding with a stale feed, mail delivery to an inbox (emails were checked as queued), and staging.
+
+## Joint session with VMMS (to run together)
+
+Feed pagination across all pages; duplicate and older versions ignored; terminal statuses incl. DONE release the block; a new schedule blocks and flags trips before any acknowledgment; Acknowledge; resolution by truck swap and by reschedule; moved and cancelled schedules; stale feed behavior; VMMS saving a schedule while dispatch assigns the same truck (race).

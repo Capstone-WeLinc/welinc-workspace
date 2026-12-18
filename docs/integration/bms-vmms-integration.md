@@ -60,8 +60,8 @@ VMMS owns the truck, plate, number-coding policy, and trip-specific eligibility 
 - [x] **Track conflict resolution separately from acknowledgment** ([acknowledgment and resolution](#acknowledgment-and-resolution)). Built 2026-12-17: each trip shows Open, Waiting for Customer Support or Resolved. Tested locally; not yet with the deployed feed.
 - [x] **Resolve each affected trip** by reassigning another available truck or rescheduling it; with no replacement truck, Customer Support reschedules the booking first. Built 2026-12-17 on the existing replace truck and reschedule actions. Tested locally; not yet with the deployed feed.
 - [x] **On a newer inactive or moved VMMS version,** reconcile or release the BMS local block and leave booking resolution to BMS staff. Source is present, but terminal-status mapping and runtime behavior remain unverified (BMS spec 0072).
-- [ ] **When feed sync is stale or unavailable,** retain known blocks, show the stale-feed state, and apply the agreed assignment policy. BMS retains known blocks and shows a stale warning after 5 minutes, but assignment remains possible; the maintenance-priority requirement is not met (open question 2).
-- [ ] **Retire or reconcile the legacy B1-B6 synchronous handling** and any active holds from that contract before cutover. BMS still contains those routes; the new feed path does not remove or migrate them automatically.
+- [x] **When feed sync is stale or unavailable,** retain known blocks, show the stale-feed state, and apply the agreed assignment policy. Agreed 2026-12-18: BMS warns after 5 minutes without a successful read (Maintenance page and a "not recently verified" note in the assign window); trucks with known or provisional blocks stay refused; other assignments are allowed; the next successful poll (every minute) re-applies and validates the schedules.
+- [ ] **Retire or reconcile the legacy B1-B6 synchronous handling** and any active holds from that contract before cutover. Decided 2026-12-18 to leave the routes for now: nothing calls them and the local database has no old holds. The team checks staging for holds in state HELD or CONFIRMED with no schedule version first; the routes are removed in a later change.
 - [ ] **Flow A joint runtime acceptance:** re-run the end-to-end scenarios below after the current VMMS sender fixes. VMMS source and focused unit evidence are complete; this post-fix runtime check is not.
 - [ ] **Flow B joint runtime acceptance:** complete feed pagination, terminal-status reconciliation, immediate blocking and trip flagging, acknowledgment, conflict resolution, stale-feed, and dispatch-race scenarios after VMMS, BMS, gateway, and shared-auth changes are ready.
 
@@ -300,12 +300,12 @@ VMMS retains cancelled, completed, and deleted schedule rows in the feed as inac
 ## Open questions
 
 1. The BMS reader for B7 is implemented in source (BMS spec 0072) but switched off. The Auth seed with `maintenance.schedule.read` was applied to the configured Auth database; BMS can enable the consumer after authorized staging grant and route verification.
-2. BMS owners and VMMS must agree the feed polling/freshness target and the precise assignment behavior while the feed is stale. BMS source polls every minute and warns after 5 minutes, keeps known blocks, and allows assignment. That policy still needs explicit approval against maintenance priority.
+2. Settled by BMS 2026-12-18 (VMMS to confirm): poll every minute, warn after 5 minutes, keep known and provisional blocks refusing assignment, allow other assignments with a "not recently verified" note, and re-sync on the next successful read.
 3. BMS uses the dedicated `maintenance.schedule.read` grant for client `bms` on audience `VMMS`; Flow A retains `fleet.read`.
 4. BMS closes `CANCELLED`, `COMPLETED`, `DONE` and deleted snapshots (since 2026-12-17). VMMS to confirm no other status is terminal.
 5. Joint acceptance must verify page traversal, version deduplication, blocks and trip flags before any acknowledgment, stale-feed assignment behavior, and the schedule-save/dispatch race.
 6. Whether a job lasting several days should block every day. BMS blocks `serviceDate` only.
-7. When the customer's "needs reschedule" email is sent, now that trips are flagged on ingest. Proposed: only when a trip has to move to another date, not when another truck can take it.
+7. Settled 2026-12-18: flagging a trip on ingest sends no customer email. The customer is emailed only when staff move the booking to another date (the existing reschedule email); a truck swap sends nothing.
 8. BMS spec 0072 and VMMS spec 0045 still describe BMS Approve/Reject or confirmation. Their owners need to align them with this document.
 
 Settled:
