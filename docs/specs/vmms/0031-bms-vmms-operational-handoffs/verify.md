@@ -11,6 +11,7 @@ Steps derived from [spec 0031 acceptance criteria](index.md). VMMS D/E/F intake,
 - [ ] Verify no cross-system database access, caller-selected VMMS user identity, customer/route data, or arbitrary attachment URL is accepted.
 - [ ] Verify an identical retry returns the existing intake result; the same idempotency ID with changed content returns a conflict.
 - [ ] For Flow D, confirm positive whole-kilometre readings, the approved BMS trip identifier, and the authoritative trip-completion timestamp are validated. Keep CS finalization time distinct from completion time.
+- [ ] For Flow D, confirm the contract accepts the existing pre-trip inspection `tripId`, linked through `PreTripStart`, and the vehicle snapshot taken at trip start. The submitted mobile vehicle ID is compared with that snapshot, not substituted for it in the event.
 - [ ] For Flow D, submit the same trip with a second event ID and verify it cannot create a duplicate review; a correction after acceptance must use the agreed version/correction path.
 - [ ] Verify BMS retries transient failures using the approved schedule and does not retry other 4xx responses indefinitely.
 
@@ -18,12 +19,14 @@ Steps derived from [spec 0031 acceptance criteria](index.md). VMMS D/E/F intake,
 
 - [x] Source review: BMS Mobile has a closing-odometer field and saves the value with the post-service record in local SQLite.
 - [x] Source review: BMS Mobile sync includes `odometerKm` in its upload to BMS's `/bms/post-service/mine/:bookingUuid` endpoint; this is mobile-to-BMS sync, not Flow D delivery to VMMS.
+- [x] Source review: Mobile captures and persists the submission-time VMMS vehicle ID for offline sync; BMS preserves it when supplied, keeps a server receipt timestamp, and compares it to the trip-start snapshot. Older clients omitting the field retain the current-assignment fallback.
 - [x] Source review: BMS backend validates and persists the reported value, and the BMS Customer Service page displays it for review.
+- [ ] Use a device and BMS API fixture to submit with vehicle A while offline, change the booking assignment to B before sync, then confirm the record retains A and the backend compares A with the trip-start snapshot. Source review and unit tests alone are not runtime verification.
 - [ ] Use local mobile cache and BMS API fixtures to enter a reading offline,
       sync, reopen, and confirm it remains visible in the Customer Service
       response. Source review alone is not runtime verification.
 - [ ] Verify Customer Service can return the reading for driver correction and that only a verified, final reading can be queued for VMMS.
-- [ ] Implement and verify BMS's outbound Flow D sender and durable outbox after the route, service identity, scope, response, and correction contract are approved. Confirm retries and delivery failures are visible in BMS.
+- [ ] After route, service identity, scope, response, and correction contract approval, deploy and verify BMS's existing outbound Flow D sender and durable outbox. Confirm retries and delivery failures are visible in BMS.
 - [x] Deliver a completed trip reading and verify it appears pending with BMS trip/source metadata while `Vehicle.odometer` and schedules remain unchanged. `bms-operational-handoffs.service.spec.ts` covers pending persistence without master mutation.
 - [x] Confirm as Operations and verify master odometer audit and eligible schedule-state refresh use existing code paths. The same service suite covers canonical odometer update in the review transaction.
 - [ ] Dismiss as Operations and verify the master odometer remains unchanged with a review reason recorded.
@@ -61,6 +64,8 @@ Steps derived from [spec 0031 acceptance criteria](index.md). VMMS D/E/F intake,
   partner groups; verify the VMMS contract with local auth/BMS stubs instead.
 
 ## Status
+
+For the vehicle-identity update, the BMS mobile snapshot serializer tests (3 tests), BMS `team-submission.spec.ts` (40 tests), and BMS/mobile TypeScript checks passed. These local checks do not replace device-level or joint runtime verification.
 
 Implemented locally in VMMS: service-only D/E/F intake routes, exact BMS client and candidate per-flow scope checks, active-vehicle validation, event-id idempotency and changed-body conflicts, summary revision storage, pending Operations review records, D confirmation through the canonical odometer audit/schedule-refresh path, and web review/decision surfaces. Current D/F source validates UTC instants and enforces one review per trip/inspection across different event IDs; F checks failed items against the `bms-pretrip-v1` code/severity mapping. E has a review-only projection using period-average distance against current VMMS odometer and future open odometer-based schedule thresholds. Flow B has B1/B2 preview, B3-before-write, B4/B5/B6 outbox, issue retry/review controls, and schedule-create/move/cancellation callers in local code. These latest implementation changes have not been verified in this batch; shared grants, owner acceptance, and integrated runtime acceptance remain outstanding.
 

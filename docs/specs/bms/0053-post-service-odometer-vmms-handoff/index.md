@@ -20,7 +20,7 @@ The requirements cover BMS Mobile post-service entry, BMS persistence/API and ou
 
 ## Proposed end-to-end flow
 
-1. The Driver may enter the closing odometer on the existing post-service form in Mobile. BMS persists the value when provided (or `null` when omitted), mobile `submittedAt`, assigned VMMS vehicle ID, and a separate BMS server-received timestamp with the post-service record.
+1. The Driver may enter the closing odometer on the existing post-service form in Mobile. At submission time, Mobile saves the job order's VMMS vehicle ID with the record in local SQLite so offline sync sends the identity that accompanied the submission, not a later assignment. BMS persists the value when provided (or `null` when omitted), mobile `submittedAt`, submitted vehicle ID, and a separate BMS server-received timestamp with the post-service record.
 2. BMS resolves the trip ID from the pre-trip inspection linked through the recorded trip start; it uses the vehicle snapshot from that trip start, not a later mutable assignment.
 3. CS reviews the submitted value and finalizes or returns the record for Driver correction. A returned or still-pending record has no Flow D outbox event.
 4. On CS finalization, BMS creates one durable, immutable outbox event for a new eligible Driver submission in the same database transaction. Invalid Flow D values or unavailable/mismatched context are recorded as `BLOCKED` with an explicit reason; they do not prevent BMS finalization or alter the saved reading.
@@ -30,12 +30,12 @@ The requirements cover BMS Mobile post-service entry, BMS persistence/API and ou
 ## Acceptance criteria
 
 - **AC-1 — Driver entry:** The existing post-service create/edit workflow provides an optional odometer field for the Driver to enter the trip's closing reading in kilometres (`km`).
-- **AC-2 — Persistence:** The submitted value is persisted by BMS with the existing post-service record and trip. It is not stored only in client state or inferred from the VMMS master.
+- **AC-2 — Persistence:** The submitted value and the VMMS vehicle ID observed at submission are persisted through offline storage and sync with the existing post-service record and trip. BMS preserves the submitted vehicle ID and records its own receipt timestamp; neither value is inferred from the VMMS master.
 - **AC-3 — CS review:** CS can view the Driver-submitted odometer alongside the post-service information before deciding the record. CS verification is recorded using the existing post-service review workflow.
 - **AC-4 — Return for correction:** If CS does not verify the value, CS can return the post-service record with a reason. The Driver can correct and resubmit it through the existing workflow. No VMMS event is emitted while the record is pending or returned.
 - **AC-5 — Verification gate:** BMS creates Flow D evidence only after CS finalizes a submitted post-service record. A returned or pending record is not enqueued. CS finalization does not itself update a VMMS vehicle or constitute VMMS Operations approval.
 - **AC-6 — Minimal event:** The immutable event contains a stable UUID `eventId`, the existing trip ID from the pre-trip inspection linked to the recorded trip start, the trip-start VMMS vehicle UUID, an integer `odometerKm` from 1 through 2,147,483,647, and UTC `completedAt` derived from the mobile Driver's `submittedAt`. It excludes customer, booking, route, address, and attachment data.
-- **AC-7 — Vehicle identifier:** BMS snapshots the vehicle ID reported with the Driver submission and compares it with the vehicle ID recorded at trip start. The event uses the trip-start snapshot; missing or mismatched context blocks the handoff. No separate mapping table or guessed ID is introduced.
+- **AC-7 — Vehicle identifier:** Mobile captures and persists the assigned vehicle ID when the Driver submits, and sync sends that saved snapshot even if the job order is reassigned while the device is offline. BMS preserves the submitted ID and compares it with the vehicle ID recorded at trip start. The event uses the trip-start snapshot; missing or mismatched context blocks the handoff. For older clients that omit the field, BMS retains the compatibility fallback to the current assignment. No separate mapping table or guessed ID is introduced.
 - **AC-8 — Durable delivery:** BMS records the event in a durable outbox in the same transaction as finalization. Transient errors follow the implemented backoff policy; permanent 4xx responses are surfaced and are not retried indefinitely. Delivery remains off by default until approval.
 - **AC-9 — Idempotency:** Identical retries use the same event ID and body and return the existing VMMS intake state. Reusing an event ID with a changed body returns a conflict. Corrections after VMMS submission use a separately agreed correction/version contract.
 - **AC-10 — Intake response:** BMS handles only the response contract agreed for the receiver. A successful response means delivery acceptance only; BMS does not report it as review approval or master-data update.
@@ -51,7 +51,7 @@ The requirements cover BMS Mobile post-service entry, BMS persistence/API and ou
 
 ### BMS post-service record
 
-- Add Driver-submitted odometer value, vehicle snapshot, BMS receipt timestamp, and Flow D eligibility to the existing post-service record.
+- Add Driver-submitted odometer value, the submission-time vehicle snapshot, BMS receipt timestamp, and Flow D eligibility to the existing post-service record. Mobile persists the vehicle snapshot offline, including an explicit captured `null`; pre-upgrade queued records with no known snapshot remain distinguishable and omit the field on upload.
 - The stored value remains BMS post-service data; it is not the VMMS master reading.
 - The CS review surface displays the submitted value, mobile submission time, and BMS receipt time.
 - The value is optional for new post-service submissions, including when a VMMS-sourced vehicle is assigned. If omitted, preserve `null` in BMS; CS may finalize, and the Flow D candidate is blocked with `INVALID_ODOMETER_READING`. If no VMMS vehicle is assigned, preserve the existing BMS flow and do not enqueue a Flow D event.
@@ -80,8 +80,8 @@ The proposed successful response is `202 Accepted` with a VMMS review identifier
 
 ## Implementation status
 
-- Implemented locally: BMS Mobile capture/offline persistence; backend submission snapshot, receipt timestamp, and Flow D eligibility; Dispatch lookup of the trip-start inspection ID and vehicle snapshot; CS finalization transaction with immutable outbox creation; default-off sender/retry worker; Admin-visible status/reason and retry for `FAILED` events.
-- Verified locally: BMS accepts an omitted reading and CS finalization succeeds; Flow D blocks the missing value with `INVALID_ODOMETER_READING`. BMS continues to accept existing decimal readings unchanged, and Flow D blocks those as well. The sender accepts the VMMS maximum of 2,147,483,647 and blocks a higher reading. Focused backend tests cover these behaviors and the trip-context association.
+- Implemented locally: BMS Mobile captures the submission-time vehicle ID, persists it with offline post-service records, and uploads that snapshot; the backend preserves a submitted ID, records its server receipt timestamp, and uses the current assignment only for older requests that omit the field. Dispatch lookup supplies the trip-start inspection ID and vehicle snapshot; CS finalization creates the immutable outbox; the sender/retry worker remains default-off; Admin can view status/reason and retry `FAILED` events.
+- Verified locally: Mobile upload tests cover normal upload, offline reassignment, explicit `null`, and pre-upgrade queued records. Backend tests cover preservation of the submitted ID after reassignment, trip-start comparison, and the legacy-client fallback. BMS accepts an omitted reading and CS finalization succeeds; Flow D blocks the missing value with `INVALID_ODOMETER_READING`. BMS continues to accept existing decimal readings unchanged, and Flow D blocks those as well. The sender accepts the VMMS maximum of 2,147,483,647 and blocks a higher reading. Device acceptance and integrated runtime delivery remain pending.
 - Pending: approve the route, payload semantics, scope, response and correction contract; apply migrations in authorized environments; obtain service grants; deploy; then run joint runtime acceptance. Do not enable the flag before those gates.
 
 ## Not in this change
@@ -99,8 +99,8 @@ The proposed successful response is `202 Accepted` with a VMMS review identifier
 
 | System | Area | Proposed change |
 |---|---|---|
-| `welinc-mobile-bms` | Driver post-service form | Enter and submit the closing odometer with the post-service record |
-| `welinc-backend-bms` | Post-service persistence, trip context, and outbound delivery | Persist submission/receipt metadata; obtain linked trip-start identity; enqueue immutable outbox on CS finalization; deliver/retry only when enabled |
+| `welinc-mobile-bms` | Driver post-service form and offline sync | Capture and persist the closing odometer and submission-time VMMS vehicle ID; upload the saved snapshot on sync |
+| `welinc-backend-bms` | Post-service persistence, trip context, and outbound delivery | Preserve submitted identity and server receipt time; retain a fallback for older clients; compare with linked trip-start identity; enqueue immutable outbox on CS finalization; deliver/retry only when enabled |
 | BMS CS/Admin web workflow | Post-service review and operations | Display the reading and receipt time to CS; Admin sees outbox status/reason and retries only a failed handoff while enabled; CS finalizes/returns |
 
 Delivery remains disabled pending approval. The candidate sender uses `POST /vmms/integrations/bms/trip-odometer-readings` and `vehicle.odometer.evidence.write`; neither is an approved/deployed contract or active grant.

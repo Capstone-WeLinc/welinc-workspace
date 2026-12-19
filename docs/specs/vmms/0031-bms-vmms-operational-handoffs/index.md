@@ -23,6 +23,7 @@ Define three one-way BMS-to-VMMS handoffs while retaining VMMS ownership of vehi
 ### Flow D: completed-trip odometer evidence
 
 - BMS submits an immutable completed-trip odometer reading for a VMMS vehicle.
+- BMS captures the vehicle ID with the mobile submission, preserves it across offline sync, and checks it against the trip-start vehicle snapshot. The trip-start snapshot remains the vehicle identity in Flow D evidence; missing or mismatched identity blocks the handoff.
 - VMMS validates the service identity, active vehicle, trip identifier, timestamp, and reading; duplicate delivery is idempotent.
 - VMMS stores the reading as pending evidence. It does not update `Vehicle.odometer`, maintenance status, or schedule thresholds on receipt.
 - Operations reviews and confirms or dismisses the evidence. Confirmation calls the existing Operations-owned master-odometer update behavior, including its audit and eligible schedule refresh. A reading that is stale, lower than the current master, or otherwise invalid cannot silently lower or replace the master.
@@ -31,7 +32,7 @@ Define three one-way BMS-to-VMMS handoffs while retaining VMMS ownership of vehi
 
 ### Flow D end-to-end state handoff
 
-1. BMS owns Driver capture and its post-service record. Customer Service finalizes that record before BMS creates Flow D evidence; a pending or returned record is never sent.
+1. BMS owns Driver capture and its post-service record. Mobile saves the assigned VMMS vehicle ID with an offline post-service submission and syncs that saved snapshot, even if the assignment changes before sync. BMS preserves the submitted identity and compares it with the trip-start vehicle snapshot; older clients that omit the field use the current-assignment compatibility fallback. Customer Service finalizes that record before BMS creates Flow D evidence; a pending or returned record is never sent.
 2. BMS persists one immutable outbox event per eligible trip and sends it through the approved service API. `202 Accepted` means VMMS durably stored pending evidence, not that Operations reviewed or applied it.
 3. VMMS Operations confirms or dismisses the evidence with a reason. Confirmation uses VMMS's canonical odometer update and audit path; dismissal leaves the vehicle master unchanged.
 4. BMS records delivery acceptance/failure separately from its finalized post-service state and does not mirror the VMMS decision. Neither system rewrites accepted evidence in place.

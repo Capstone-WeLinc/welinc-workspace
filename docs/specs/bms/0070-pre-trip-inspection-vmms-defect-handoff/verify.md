@@ -11,6 +11,7 @@ Checklist derived from [spec 0070 acceptance criteria](index.md). The BMS checkl
 - [x] Add Operations/Admin-only hold review and clearance that requires a latest pass for the current vehicle and stores reviewer, reason, and time.
 - [x] Add the driver **Pre-trip Inspection** entry point and the Operations job-order detail review surface.
 - [x] Backend tests cover failed-inspection hold creation and trip-start blocking.
+- [x] Mobile disables **Start trip** unless the job order service date is today in Asia/Manila; backend rejects a new trip start for dates before or after today.
 - [x] Record the approved `bms-pretrip-v1` severity mapping: critical for tire, wheel, brake, steering, visible leak, and fuel/exhaust failures; high for other items; low unused.
 - [x] Implement the transactional failed-inspection outbox, authenticated sender, retry tracking, delivery status, and Admin retry path; delivery defaults to disabled.
 - [x] In local Compose, submit a failed inspection and verify one outbox row is stored as `BLOCKED` / `FLOW_F_DELIVERY_DISABLED` (2026-12-08). Dispatch became healthy after Prisma Client was regenerated inside its container.
@@ -40,6 +41,8 @@ Checklist derived from [spec 0070 acceptance criteria](index.md). The BMS checkl
 - [ ] Submit an all-pass inspection and confirm no trip-start record is created until the driver explicitly selects **Start trip**.
 - [ ] Leave an item unanswered or interrupt submission; confirm no pass or trip-start record is created.
 - [ ] Complete an all-pass inspection; confirm the full record is retained in BMS, no VMMS event is created, and the trip remains unstarted until **Start trip** is selected.
+- [ ] Complete and submit a passing inspection before the service date; confirm it is retained, but **Start trip** is disabled with an explanation. On the service date, confirm the button becomes enabled and starting the trip succeeds.
+- [ ] Confirm a direct start-trip API request is rejected both before and after the service date, even if the mobile UI is bypassed; confirm the request succeeds on the service date.
 - [ ] Complete an inspection with a failed item; confirm the BMS hold is applied and trip start is rejected.
 - [ ] Confirm submission is blocked when a failed item has no note or only whitespace, and that the selected **Defect found** control is clearly red while **Pass** retains its existing styling.
 - [ ] While held, confirm the job order remains active and assigned, its existing PENDING/ONGOING status is not repurposed, and a distinct trip-readiness hold is displayed.

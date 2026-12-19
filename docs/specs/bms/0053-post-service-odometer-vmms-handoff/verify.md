@@ -19,6 +19,9 @@ Checklist derived from [spec 0053 acceptance criteria](index.md). BMS-local beha
 
 - [ ] As a Driver, enter a valid closing odometer in the existing post-service form and submit it.
 - [ ] Reopen the post-service record and confirm the persisted value and unit are displayed.
+- [ ] Upgrade an existing mobile database and confirm the SQLite migration succeeds; verify an already-queued pre-upgrade record remains compatible and a newly captured vehicle snapshot survives app restart.
+- [ ] With the device offline, submit while the booking is assigned to vehicle A, reassign it to vehicle B before reconnecting, then sync. Confirm BMS retains A as the submitted vehicle ID, records server receipt time on sync, and compares A against the trip-start snapshot rather than using the current assignment.
+- [ ] For an older queued record or client that omits the vehicle ID, confirm the field remains absent and backend compatibility fallback uses the current assignment.
 - [ ] Confirm BMS stores the server-received timestamp separately from the mobile `submittedAt`.
 - [ ] Submit a malformed, negative, or out-of-range reading; confirm existing BMS validation still responds clearly and never reports an unsaved submission as successful.
 - [ ] Submit a zero or decimal reading that passes existing BMS validation; confirm it remains stored unchanged and the Flow D handoff is blocked with `INVALID_ODOMETER_READING` without preventing CS finalization.
@@ -56,9 +59,11 @@ Checklist derived from [spec 0053 acceptance criteria](index.md). BMS-local beha
 ## Automated checks run for optional odometer submission
 
 - Passed: BMS mobile `tsc --noEmit`.
-- Passed: `team-submission.spec.ts` (36 tests).
+- Passed: `team-submission.spec.ts` (40 tests), including offline reassignment and legacy-client fallback.
+- Passed: mobile post-service upload tests (3 tests), including normal upload, offline reassignment payload retention, explicit `null`, and pre-upgrade queued record compatibility.
 - Passed: `trip-odometer-vmms-outbox.spec.ts` (8 tests).
-- Pending: device acceptance for blank odometer submission and CS finalization.
+- Passed: BMS completion service and mobile TypeScript checks.
+- Pending: device acceptance for offline submission/reassignment, blank odometer submission, and CS finalization; authorized integrated delivery acceptance.
 
 ## Regression and boundaries
 
