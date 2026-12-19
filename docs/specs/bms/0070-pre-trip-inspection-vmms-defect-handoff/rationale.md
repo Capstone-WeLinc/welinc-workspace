@@ -20,7 +20,7 @@ This keeps the trip-start workflow usable without coupling dispatch to VMMS chec
 
 ### The inspection action is separate from trip start
 
-The assigned driver sees a **Pre-trip Inspection** action on the confirmed job order. Selecting it opens the checklist and does not immediately start the trip. After a complete passing inspection, the driver must explicitly choose **Start trip** when ready to depart; submitting the inspection alone never records the trip-start transition. BMS uses the driver and vehicle identifiers from the assignment; the driver cannot select another vehicle. The start transition is a separate BMS record and does not repurpose the existing date-derived `ONGOING` status.
+The assigned driver sees a **Pre-trip Inspection** action on the confirmed job order. Selecting it opens the checklist and does not immediately start the trip. The driver may complete the inspection before the service date, but after a passing inspection the separate **Start trip** action remains disabled until the service date in Asia/Manila. The backend enforces the same date rule so a direct API request cannot start a trip early or late. Job-order `ONGOING` status does not override the service-date requirement. BMS uses the driver and vehicle identifiers from the assignment; the driver cannot select another vehicle. The start transition is a separate BMS record and does not repurpose the existing date-derived `ONGOING` status.
 
 ### BMS makes the dispatch decision
 

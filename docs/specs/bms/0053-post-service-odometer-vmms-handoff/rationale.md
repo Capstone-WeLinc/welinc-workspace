@@ -4,7 +4,7 @@ Decision record for [index.md](index.md). The index is the proposed build contra
 
 ## Context
 
-The BMS–VMMS operational handoff proposal defines Flow D for completed-trip odometer evidence. BMS owns trips and driver activity; VMMS owns the vehicle master odometer and its maintenance effects. The discussed BMS workflow adds a closing odometer field to the Driver's post-service record and includes that value in the submission CS verifies.
+The BMS–VMMS operational handoff proposal defines Flow D for completed-trip odometer evidence. BMS owns trips and driver activity; VMMS owns the vehicle master odometer and its maintenance effects. The discussed BMS workflow adds a closing odometer field to the Driver's post-service record and includes that value in the submission CS verifies. The same submission must retain the VMMS vehicle ID visible to Mobile at submit time, including when it is queued offline.
 
 The existing Flow D proposal already requires pending VMMS evidence and an explicit VMMS Operations decision before the master reading changes. It does not explicitly state that CS verification of the BMS post-service record is a prerequisite to sending the evidence. This spec adds that proposed gate while preserving the original system ownership boundary.
 
@@ -58,14 +58,18 @@ The user accepted these recommendations for the BMS feature. The exact BMS-facin
 | CS action | CS verifies or returns the Driver's value for correction; CS does not silently edit it in place |
 | Event timing | Emit only after CS verification and final trip completion |
 | Historical records | Do not backfill or send existing post-service records automatically |
-| Vehicle identifier | Reuse the VMMS-sourced vehicle ID already used by BMS availability and dispatch; do not add a separate mapping |
+| Vehicle identifier | Reuse the VMMS-sourced vehicle ID already used by BMS availability and dispatch; capture and persist it at mobile submission for offline sync, compare it with the trip-start snapshot, and do not add a separate mapping |
 | Reading correction after delivery | Do not mutate an accepted event or reuse its event ID with a changed body; handle later corrections only through a separately agreed contract |
 | Downstream decision visibility | Track delivery acceptance/failure in BMS only; do not infer or mirror a downstream review outcome in this spec |
 | Field requiredness | Keep the value optional, including when a VMMS-sourced vehicle is assigned, to allow post-service submissions when an odometer is inoperative; a missing value blocks only the Flow D candidate and does not prevent BMS submission or CS finalization |
 | Flow D precision | Preserve existing BMS acceptance of zero and up to two decimals. The handoff requires an integer from 1 through 2,147,483,647 km, matching the current VMMS receiver DTO; invalid values remain saved in BMS and block only Flow D, without rounding or preventing CS finalization. |
 | `completedAt` | Use the mobile Driver's `submittedAt`; separately save BMS `reportedOdometerReceivedAt`. Offline synchronization can delay receipt, so `completedAt` is driver-reported submission time, not server-observed trip completion. |
-| Trip and vehicle identity | Reuse the pre-trip inspection's existing `tripId` via the recorded `PreTripStart.inspectionId`; use the vehicle snapshot from trip start and block if it differs from the Driver-submission vehicle snapshot. |
+| Trip and vehicle identity | Reuse the pre-trip inspection's existing `tripId` via the recorded `PreTripStart.inspectionId`; Mobile saves the assigned VMMS vehicle ID with the offline submission and sends that saved value on sync. BMS preserves it and compares it with the trip-start vehicle snapshot; the event uses the trip-start snapshot and is blocked on a mismatch. Requests from older clients that omit the field use the current-assignment fallback. |
 | Delivery gate | Keep `BMS_VMMS_FLOW_D_ENABLED=false` until route, payload, scope, response, and shared-auth grants are approved and deployed. |
+
+## Vehicle snapshot implementation update (2026-12-16)
+
+The Mobile post-service submission now captures the job order's VMMS vehicle ID alongside the form data and persists it in SQLite for offline sync. A captured `null` is distinct from an older queued row whose vehicle snapshot was never captured. Sync uploads the stored snapshot; editing an existing submission preserves its original snapshot rather than replacing it with a newer assignment. The BMS backend validates and preserves a supplied UUID or explicit `null`; only requests without the field use the compatibility fallback to the current assignment. BMS continues to record its own receipt timestamp when the submission reaches the server. Flow D finalization compares the submitted identity with the trip-start snapshot and uses the trip-start ID in any event.
 
 ## UAT update (2026-12-11)
 
