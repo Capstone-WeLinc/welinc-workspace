@@ -33,3 +33,9 @@ Tick an item only after the behavior has been tested. VMMS and VRMS repositories
 - Migration SQL: applied successfully in a new disposable database. The selected isolated workflow database and migration database are disposable test data; the existing BMS database was not changed.
 - The full 31-test mocked UI suite had 11 failures in unrelated monthly-report and shared-session tests; all 4 Flow A browser tests passed in that run.
 - Live VMMS sender-to-BMS container testing was not performed. No VMMS/VRMS code, database, or container was changed.
+
+## Repair chain with the real VRMS and VMMS (2026-12-20)
+
+- [x] A repair opened in VRMS on an Available truck: VMMS set Under Repair in about 20 seconds, BMS showed it within about a minute, the booking showed Needs Reschedule, its Job Order Pending, notifications were created, and assigning the truck was refused with 409 `VEHICLE_UNAVAILABLE`.
+- [x] A repair opened on a truck already Under Maintenance, then cancelled: VMMS and BMS went to Under Repair, then back to Under Maintenance (not Available).
+- [x] BMS followed VMMS in 20 to 60 seconds, not five: VMMS sends its A2 queue once a minute and BMS's catch-up runs every 30 seconds. The integration doc now says "about a minute". Test data was restored from backups afterwards.
