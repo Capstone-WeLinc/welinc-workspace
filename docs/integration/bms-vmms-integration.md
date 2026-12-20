@@ -19,6 +19,7 @@ Flow A's VMMS fleet reads and outbound availability/fleet-change events are impl
 - [x] **Refuse every unassignable truck** with a reason ([when assignment is refused](#when-assignment-is-refused)), including deactivated and deleted trucks. The specific lifecycle reason is available only when BMS received the corresponding A3 event; otherwise BMS uses a safe generic message.
 - [x] **Run the daily catch-up** ([daily catch-up](#daily-catch-up)): reconcile the uncached full list (route A1) on startup, every 30 seconds, and daily at 02:00 Asia/Manila; correct status and re-evaluate affected trips.
 - [x] **Update the availability page without a manual refresh:** the visible vehicle list refreshes every five seconds while the page is visible and the vehicle tab is selected.
+- [x] **Show In Transit from the driver's trip start** ([In Transit](#in-transit-bms-provides-it-vmms-only-shows-it)). Built on the BMS side (spec 0050). The read route that lets VMMS show it is proposed only.
 - [x] **Filter by garage and truck type**, next to the status filter. For example: "Available trucks in the Valenzuela garage". Built ([BMS spec 0026](../specs/bms/0026-fleet-page-filters-and-offline-list/index.md)).
 - [x] **Show "Managed in VMMS"** on the truck page instead of edit buttons. Built (spec 0026): a note in the truck details window.
 - [x] **Keep the last fleet list** and show it with "VMMS offline, last updated Nov 21, 9:40 AM" when VMMS can't be reached. Assigning still reads fresh and refuses with 503 ([fleet-api.md](fleet-api.md#bms-rules)): showing an old copy is fine, acting on one isn't. Built (spec 0026): the copy is kept in memory, so a dispatch restart while VMMS is down loses it.
@@ -67,16 +68,34 @@ VMMS owns the truck, plate, number-coding policy, and trip-specific eligibility 
 
 ## VMMS checklist
 
-Flow A's VMMS source implementation includes recurring rules for any year and an Admin-managed calendar for officially announced one-off dates. The calendar requires a migration that is authored but not applied; future official dates are added and reviewed through the two-Admin workflow after announcement. Auth's BMS client seed includes `fleet.trip-eligibility.read`, and `npm run seed:clients` completed against the configured Auth database; the authorized staging/runtime grant and token path have not been verified. VMMS Flow B feed source is present locally. A previously reported backend CI failure has not been rerun as CI. Latest local VMMS verification on 2026-12-17 passed backend lint and TypeScript with 79 Jest suites and 812 tests, plus web lint/build and 83 Vitest tests. BMS feature enablement, deployment, migration application, and joint runtime acceptance remain open.
+Two separate pieces of work. Do the Flow A list for the fleet and truck status, and the Flow B list for the maintenance-schedule feed. An item in one list does not need anything from the other.
 
-- [x] **Flow A A2 sender:** the advisory-lock transaction uses Prisma `$executeRaw`; HTTP 400 is terminal, later vehicle versions can proceed, and transient failures retain per-vehicle ordering. Focused service tests cover the lock, payload, retries, ordering, and terminal 400.
-- [x] **Flow A A3 sender:** HTTP 400 from either target is retained as a target-specific terminal error and is excluded from retries; transient delivery failures remain retryable. Focused service tests cover the BMS 400 path and transient retry behavior.
-- [x] **Flow A A1 inactive-vehicle behavior:** fleet lists contain only active, non-deleted vehicles; detail reads return 404 for inactive, deleted, or unknown IDs. Active detail responses include `availabilityVersion` and `isAssignable`. BMS uses the A3 `VEHICLE_DEACTIVATED`/`VEHICLE_DELETED` event for a specific lifecycle reason and treats an A1 404 as unassignable. No `isActive` field is needed on an active-only response.
-- [x] **Flow B, save independently:** schedule mutations use VMMS persistence and do not require a synchronous BMS request in the updated source. Backend CI was reported failed and has not been rerun; runtime verification remains pending.
-- [x] **Flow B, publish changes:** VMMS source exposes an authenticated, paginated schedule feed with per-schedule versions and inactive status snapshots. CI, runtime, and terminal-status mapping verification remain pending.
-- [x] **Flow B, BMS consumer source:** BMS source polls every page, applies active versions as provisional local blocks before review, and deduplicates stale or repeated versions. It requests `maintenance.schedule.read`; the feature flag is off. Runtime verification is pending.
-- [ ] **Flow B, acknowledgment and dispatch acceptance:** BMS blocks and flags on ingest, offers only Acknowledge, and resolves affected trips in BMS; no BMS action or outage changes the VMMS schedule or releases a known block. BMS source does this since 2026-12-17 and treats `DONE` as closed; stale-feed assignment behavior and runtime acceptance remain unresolved.
-- [ ] **Flow B, integrated acceptance:** grant `maintenance.schedule.read` to client `bms` for audience VMMS, enable the consumer, deploy the feed and consumer, and complete the feed/acknowledge/resolve/dispatch-race scenarios. These integration gates are not complete.
+### Flow A: fleet list, truck status and In Transit
+
+Flow A's VMMS source implementation includes recurring rules for any year and an Admin-managed calendar for officially announced one-off dates. The calendar requires a migration that is authored but not applied; future official dates are added and reviewed through the two-Admin workflow after announcement. Auth's BMS client seed includes `fleet.trip-eligibility.read`, and `npm run seed:clients` completed against the configured Auth database; the authorized staging/runtime grant and token path have not been verified. The number-coding migration, deployment and joint runtime acceptance remain open.
+
+- [x] **A2 sender:** the advisory-lock transaction uses Prisma `$executeRaw`; HTTP 400 is terminal, later vehicle versions can proceed, and transient failures retain per-vehicle ordering. Focused service tests cover the lock, payload, retries, ordering, and terminal 400.
+- [x] **A3 sender:** HTTP 400 from either target is retained as a target-specific terminal error and is excluded from retries; transient delivery failures remain retryable. Focused service tests cover the BMS 400 path and transient retry behavior.
+- [x] **A1 inactive-vehicle behavior:** fleet lists contain only active, non-deleted vehicles; detail reads return 404 for inactive, deleted, or unknown IDs. Active detail responses include `availabilityVersion` and `isAssignable`. BMS uses the A3 `VEHICLE_DEACTIVATED`/`VEHICLE_DELETED` event for a specific lifecycle reason and treats an A1 404 as unassignable. No `isActive` field is needed on an active-only response.
+- [ ] **In Transit ([route A5](#in-transit-bms-provides-it-vmms-only-shows-it)):** BMS serves the list; VMMS only reads and shows it. BMS source is built (spec bms/0050 AC-22); nothing on the VMMS side is done yet, and the auth grant is still to be added.
+  - [ ] Get a service token for client `vmms` with the scope `fleet.in-transit.read` for audience BMS (once auth grants it).
+  - [ ] Read `GET /bms/integrations/vmms/fleet/in-transit` through the BMS gateway, no faster than every 30 seconds.
+  - [ ] Match each item to a truck by `vmmsVehicleId` (the same id as route A1) and show the In Transit label and filter you already have.
+  - [ ] Keep it display only: do not store it as a truck status, change `availabilityVersion`, touch maintenance plans or work orders, or send anything back to BMS.
+  - [ ] Let Under Repair and Under Maintenance win over the label.
+  - [ ] If BMS does not answer or answers an error, show no In Transit rather than an old one.
+  - [ ] Test: a driver starts a trip in the BMS app, the truck shows In Transit in VMMS within a minute; the booking is Completed or Cancelled and the label goes away.
+
+### Flow B: maintenance-schedule feed
+
+VMMS Flow B feed source is present locally. A previously reported backend CI failure has not been rerun as CI. Latest local VMMS verification on 2026-12-17 passed backend lint and TypeScript with 79 Jest suites and 812 tests, plus web lint/build and 83 Vitest tests. BMS feature enablement, deployment and joint runtime acceptance remain open.
+
+- [x] **save independently:** schedule mutations use VMMS persistence and do not require a synchronous BMS request in the updated source. Backend CI was reported failed and has not been rerun; runtime verification remains pending.
+- [x] **publish changes:** VMMS source exposes an authenticated, paginated schedule feed with per-schedule versions and inactive status snapshots. CI, runtime, and terminal-status mapping verification remain pending.
+- [x] **BMS consumer source:** BMS source polls every page, applies active versions as provisional local blocks before review, and deduplicates stale or repeated versions. It requests `maintenance.schedule.read`; the feature flag is off. Runtime verification is pending.
+- [ ] **acknowledgment and dispatch acceptance:** BMS blocks and flags on ingest, offers only Acknowledge, and resolves affected trips in BMS; no BMS action or outage changes the VMMS schedule or releases a known block. BMS source does this since 2026-12-17 and treats `DONE` as closed; stale-feed assignment behavior and runtime acceptance remain unresolved.
+- [ ] **integrated acceptance:** grant `maintenance.schedule.read` to client `bms` for audience VMMS, enable the consumer, deploy the feed and consumer, and complete the feed/acknowledge/resolve/dispatch-race scenarios. These integration gates are not complete.
+
 ## When you can test
 
 **Flow A** (local source and focused unit checks are complete; run this joint runtime acceptance with shared, VMMS, and BMS up and migrated):
@@ -144,6 +163,7 @@ BMS keeps one flag per booking with its cause, shared with repairs ([bms-vrms-in
 | bms | VMMS | fleet.trip-eligibility.read | proposed route A4, trip-specific number-coding check | seed applied to the configured Auth database; environment identity and partner approval not verified |
 | bms | VMMS | maintenance.schedule.read | route B7, versioned maintenance-schedule feed | seed applied to the configured Auth database; staging/runtime verification pending |
 | vmms | BMS | fleet.availability.write, fleet.change.write | routes A2, A3 | yes (since 2026-11-27, VRMS spec 0029) |
+| vmms | BMS | fleet.in-transit.read | route A5, trucks In Transit (display only) | no: to be added by the auth owners; BMS checks the scope already |
 
 Route B7 requires the dedicated `maintenance.schedule.read` grant for client `bms` with audience `VMMS`, and additionally checks the exact service client. Proposed route A4 requires `fleet.trip-eligibility.read` for client `bms` with audience `VMMS`; the seed has been applied to the configured Auth database, while partner approval and staging verification remain open. Flow A1 continues to use `fleet.read`. The old `vmms-to-BMS` `schedule.read` and `maintenance.write` grants are not part of Flow B.
 ### Today's VMMS senders
@@ -198,6 +218,42 @@ BMS reads the one truck fresh at every assignment and refuses for the first reas
 | Truck already taken on that date | dispatch's existing answer | unchanged |
 
 Deleted, deactivated or not-Available trucks all answer `VEHICLE_UNAVAILABLE`. The A1 active-fleet snapshot detects missing assigned trucks during catch-up; the A3 event store gives a specific lifecycle reason when such an event was received. Because VMMS's single-truck 404 does not distinguish deactivated, deleted and unknown IDs, a missing lifecycle event yields a generic safe reason.
+
+### In Transit (BMS provides it, VMMS only shows it)
+
+**Who decides:** BMS. A truck is **In Transit** when its assigned driver starts the trip in the mobile app (the pre-trip check passes, then Start trip). VMMS never sets it and takes no action on it. VMMS stays the source of `AVAILABLE`, `UNDER_REPAIR` and `UNDER_MAINTENANCE`, and routes A1 and A2 do not change.
+
+**What BMS does with it** ([BMS spec 0050](../specs/bms/0050-weekly-crew-availability-and-assignment-validation/index.md), AC-19 to AC-21):
+
+- The truck shows **In Transit** (blue) on Vehicle Availability, with its own status filter. The Scheduling list has an In Transit filter for the booking.
+- It stays In Transit until the booking is Completed or Cancelled, and drops off by itself 24 hours after the trip started if neither happens.
+- Repair and maintenance win: a truck VMMS marks `UNDER_REPAIR` or `UNDER_MAINTENANCE` shows that status, not In Transit.
+- A truck on a started trip is not offered when assigning. Nothing is flagged "Needs Reschedule" because of it.
+
+**How VMMS reads it (route A5, built on the BMS side, VMMS not yet reading it).** VMMS already has an In Transit label and filter on its vehicle screens. BMS serves a read-only list, and VMMS reads it and shows the label.
+
+`GET /bms/integrations/vmms/fleet/in-transit` (through the BMS gateway, like the other VMMS calls; service token from client `vmms` with the new scope `fleet.in-transit.read`; see [auth grants](#auth-grants)). It answers 200, `Cache-Control: no-store`:
+
+```ts
+{
+  items: Array<{
+    vmmsVehicleId: string;   // the same id as route A1
+    bookingNo: string | null; // null only if BMS's booking service could not be read
+    startedAt: string;        // when the driver started the trip
+  }>;
+  generatedAt: string;
+}
+```
+
+Only trips open now are listed. An empty `items` means no truck is In Transit. Without a token, with a person's token, or from another client, BMS answers 401 or 403 like every route under this prefix.
+
+**What VMMS needs ready:**
+
+1. A service token for the `vmms` client with the `fleet.in-transit.read` scope for audience BMS. This grant does not exist yet: it has to be added in the shared auth service, which the BMS team does not own, so ask the auth owners.
+2. Matching by `vmmsVehicleId`, the same id BMS reads on route A1.
+3. Display only: show the In Transit label for a listed truck. Do not store it as a truck status, change `availabilityVersion`, touch maintenance plans or work orders, or send anything back to BMS because of it.
+4. A poll no faster than every 30 seconds. If BMS does not answer, show no In Transit rather than an old one.
+5. Repair and maintenance win here too: a truck that VMMS has Under Repair or Under Maintenance keeps that status.
 
 ### Daily catch-up
 

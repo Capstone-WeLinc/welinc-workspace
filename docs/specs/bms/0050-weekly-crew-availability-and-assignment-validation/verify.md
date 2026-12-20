@@ -44,3 +44,25 @@ Steps derived from [spec 0050 acceptance criteria](index.md). Tick only what was
 - [x] Booking service `approvals.crew.spec.ts`: 7 tests pass, including forwarding an Admin approval note to Dispatch.
 - [x] Dispatch service `crew-leave.spec.ts`: 33 tests pass, including saving a decision note and audit reason.
 - [x] Visual verification in a browser.
+
+## In Transit and crew status by time (2026-12-19)
+
+Dispatch tests `fleet/in-transit.spec.ts` (5) and web tests `lib/crew-shown.test.ts` (4) pass.
+
+- [x] A recorded trip start turns that truck to In Transit on Vehicle Availability, with a blue badge (checked with a trip start row added to the local database; the phone app itself was not used).
+- [x] The In Transit filter on Vehicle Availability lists it (checked in the browser and by API); Available and Assigned do not list it.
+- [x] Completing the booking takes the truck out of In Transit (checked in the browser and by API with the booking set to Completed).
+- [x] Drivers and Helpers tabs show no In Transit status or filter.
+- [x] Scheduling assign window: no Truck status dropdown (removed 2026-12-20); a truck on a started trip is not offered.
+- [x] A driver booked 8:00 AM that day, assigned a booking at 3:00 PM with time to spare, shows as Available; the same driver for a 9:00 AM booking shows On Duty with the Busy note.
+- [x] The Vehicle & Team Availability page still shows that driver On Duty: Drivers tab, service date Dec 22, shows Alberto Garcia On Duty with "Already assigned to another booking at 08:00".
+
+- [x] (2026-12-20) The phone app's real calls (driver login, checklist, passing inspection, start-trip, all 201) made the truck In Transit. Run over HTTP as the driver; a physical phone was not used.
+- [x] The 24 h cutoff: a trip started 23 h ago is still In Transit, 25 h ago it is not.
+- [x] Travel time unknown (target booking has no pickup address): the API answers `unverified` and the busy driver keeps the "Already assigned" note.
+- [x] A number-coded truck on a started trip lists under In Transit with no coding tag, and still under Unavailable (unit test).
+- [x] VMMS status `IN_TRANSIT` reads In Transit (unit test).
+- [x] Dispatch 363 tests, booking and dispatch builds, backend lint, web tsc/eslint/build/29 tests, workspace check all pass. Test data was restored from backups afterwards.
+- [x] (AC-21, 2026-12-20) Scheduling Filters shows In Transit and lists only the booking whose trip started (real start-trip calls as the driver, fresh browser); Assigned no longer lists it. Test data restored afterwards.
+- [x] (AC-22) Unit tests: the route lists open trips only, and still lists a trip with `bookingNo: null` when the booking service is down; it carries the `vmms` service-route guard.
+- [ ] (AC-22) Joint check with VMMS: their service token reads the route and the label shows on a truck whose trip started.
