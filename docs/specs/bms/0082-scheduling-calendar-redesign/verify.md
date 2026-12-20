@@ -23,3 +23,4 @@
 - [ ] Keyboard only pass (Tab order, selector, table)
 - [ ] Narrow screen
 - [ ] Admin account (no Assign or Edit)
+- [x] (2026-12-20) In Transit in the Status card: count and checkbox, blue booking card on its day, and the started-trip booking left Assigned (real start-trip calls as the driver, fresh browser). Test data restored afterwards.
