@@ -1,7 +1,7 @@
 # 0026. VMMS reads the trucks BMS has In Transit
 
 **Date**: 2026-12-20  
-**Status**: Proposed  
+**Status**: Source implementation complete; Auth database seeding and joint runtime acceptance pending. The Auth grant merged in PR #123.
 **Owners**: BMS owns the In Transit state and serves the list; VMMS reads it and shows a label; Auth holds the grant
 
 ## Purpose
@@ -35,4 +35,4 @@ BMS answers 401 without a token, and 403 for a person's token, a token from anot
 
 ## Not in scope
 
-VMMS reading the route and showing the label (VMMS group), and any change to BMS (done).
+VMMS's source consumer is tracked in [VMMS spec 0066](../../vmms/0066-bms-in-transit-read/index.md). The BMS route is built; database seeding and joint runtime acceptance remain pending. No additional BMS change is part of this Auth grant.
