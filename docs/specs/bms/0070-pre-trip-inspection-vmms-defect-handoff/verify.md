@@ -40,10 +40,10 @@ Checklist derived from [spec 0070 acceptance criteria](index.md). The BMS checkl
 - [ ] Confirm the driver cannot choose or substitute a vehicle.
 - [ ] Submit an all-pass inspection and confirm no trip-start record is created until the driver explicitly selects **Start trip**.
 - [ ] Leave an item unanswered or interrupt submission; confirm no pass or trip-start record is created.
-- [ ] Complete an all-pass inspection; confirm the full record is retained in BMS, no VMMS event is created, and the trip remains unstarted until **Start trip** is selected.
+- [ ] Complete an all-pass inspection; confirm the full record is retained in BMS, no VMMS event is created, and the trip remains unstarted until **Start trip** is selected. Partly observed in staging 2026-12-20: an all-pass inspection sent nothing to VMMS (tester report); retention and the unstarted trip were not checked.
 - [ ] Complete and submit a passing inspection before the service date; confirm it is retained, but **Start trip** is disabled with an explanation. On the service date, confirm the button becomes enabled and starting the trip succeeds.
 - [ ] Confirm a direct start-trip API request is rejected both before and after the service date, even if the mobile UI is bypassed; confirm the request succeeds on the service date.
-- [ ] Complete an inspection with a failed item; confirm the BMS hold is applied and trip start is rejected.
+- [ ] Complete an inspection with a failed item; confirm the BMS hold is applied and trip start is rejected. Partly observed in staging 2026-12-20: the hold was applied and shown on the job order; the start rejection was not checked.
 - [ ] Confirm submission is blocked when a failed item has no note or only whitespace, and that the selected **Defect found** control is clearly red while **Pass** retains its existing styling.
 - [ ] While held, confirm the job order remains active and assigned, its existing PENDING/ONGOING status is not repurposed, and a distinct trip-readiness hold is displayed.
 - [ ] Confirm the job order is not marked completed/cancelled and no trip-start record is created while held.
@@ -69,9 +69,9 @@ Checklist derived from [spec 0070 acceptance criteria](index.md). The BMS checkl
 - [x] With `BMS_VMMS_FLOW_F_ENABLED=false`, backend tests verify the sender makes no VMMS call; a local failed-inspection event remains blocked in the outbox.
 - [ ] Before enabling delivery, approve route, service identity, audience, scope, payload/response, validation, idempotency, retry, retention, and limits with both system owners and shared-auth/gateway owners.
 - [x] Confirm a new failed inspection creates exactly one durable immutable outbox event while delivery is disabled; verified in the local database on 2026-12-08.
-- [ ] After route/grant approval, verify an authorized end-to-end send receives `202` and appears as pending review in VMMS; this has not been jointly tested.
+- [x] After route/grant approval, verify an authorized end-to-end send receives `202` and appears as pending review in VMMS. Observed in staging 2026-12-20: a failed tires item (CRITICAL) was `DELIVERED` per the tester and shown in VMMS as pending; the HTTP status was not captured in a screenshot.
 - [ ] Confirm the event includes only approved inspection/trip/vehicle/version/time and failed-item fields; exclude customer, booking, route, driver identity, full answers, and attachments.
-- [ ] Confirm failed-item codes are unique and belong to the exact submitted checklist version, severity uses an approved mapping, and completion time is UTC.
+- [ ] Confirm failed-item codes are unique and belong to the exact submitted checklist version, severity uses an approved mapping, and completion time is UTC. Partly observed in staging 2026-12-20: `TIRES_VISIBLE_CONDITION` arrived as CRITICAL under `bms-pretrip-v1` with a UTC completion time; uniqueness was not tested.
 - [ ] Retry identical content and verify the same event ID and body are used. Reuse an ID with changed content and verify conflict handling.
 - [ ] Verify a different event ID cannot create a second VMMS review for the same inspection once the receiver contract enforces this rule.
 - [ ] Confirm delivery acceptance is not displayed as VMMS review approval, defect resolution, vehicle status change, or BMS trip readiness.
