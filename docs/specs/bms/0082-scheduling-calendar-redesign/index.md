@@ -19,7 +19,7 @@ Admin (view only) and Operations share the page. The List view is unchanged.
 ### Sidebar
 
 - Mini calendar, Sunday start, today in navy. The selected date has an outline; Week view shades its week.
-- Status filter (Assigned, Unassigned, Needs reschedule) with the month's counts.
+- Status filter (Assigned, In Transit, Unassigned, Needs reschedule) with the month's counts. In Transit (blue, added 2026-12-20) is a booking whose driver has started the trip and it is not Completed or Cancelled: the same rule as the In Transit filter in the list ([spec 0050](../0050-weekly-crew-availability-and-assignment-validation/index.md), AC-21). Such a booking counts and shows under In Transit only, not under Assigned; a crew conflict still shows red.
 - Today's bookings: at most 10, one line each, "Showing 10 of N", and **View all**.
 
 ### Main card
