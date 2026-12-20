@@ -26,8 +26,8 @@ the approval badge and the schedule badge):
 
 | Colour | Meaning | Examples |
 |---|---|---|
-| Grey | not started, neutral | For Plotting, Unassigned, Draft, Inactive, Off Duty |
-| Blue | active, informational | Assigned, Confirmed, Rescheduled, In Transit, On Duty, Active |
+| Grey | not started, neutral | For Plotting, Unassigned, Draft, Inactive, Off Duty, In Transit |
+| Blue | active, informational | Assigned, Confirmed, Rescheduled, On Duty, Active |
 | Light blue | paused, looks switched off | On Leave |
 | Yellow | warning or waiting | Pending, Partial, Needs Reschedule, Pending Review, Under Maintenance |
 | Green | success, complete | Completed, Paid, Distributed, Available, Finalized, Submitted |
