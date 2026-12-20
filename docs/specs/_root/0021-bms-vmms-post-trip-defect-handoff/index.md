@@ -1,6 +1,6 @@
 # 0021. BMS to VMMS post-trip defect handoff
 
-**Status**: Proposed. This contract needs BMS, VMMS, and shared-auth owner approval before either system implements or enables delivery.
+**Status**: Decisions approved by the BMS and VMMS owners (reported 2026-12-20): the post-trip trigger, the vehicle-level next-trip hold, reinspection by a passing pre-trip inspection plus authorized clearance, and reuse of the pre-trip item codes. The BMS design is [BMS spec 0085](../../bms/0085-post-trip-inspection-vmms-defect-handoff/index.md); the VMMS receiver exists in VMMS source. Still pending: shared-auth owner confirmation of the shared `maintenance.inspection-defect.write` scope, the correction/supersession rule, retention and bounds, the BMS implementation, and joint acceptance. Delivery stays disabled until those are complete.
 
 **Scope**: Add Flow F.2 to the shared BMS–VMMS operational-handoffs contract. BMS captures a post-trip vehicle inspection as part of its daily operating routine and sends failed-item evidence to VMMS for Operations review. This complements the existing Flow F.1 pre-trip inspection handoff.
 
