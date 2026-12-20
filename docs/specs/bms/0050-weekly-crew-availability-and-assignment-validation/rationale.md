@@ -85,3 +85,16 @@ The implementation adds one Dispatch row per crew member and weekday, using the 
 ## Decision 10: record Admin notes on leave decisions
 
 Admin can include an optional note when approving leave or emergency requests; rejection continues to require a reason. These notes explain the decision and belong in the request's history. Reuse Dispatch's existing `decisionReason` and leave-event `reason` fields, which already support both decisions, rather than adding a migration or changing the leave workflow. Keep this note behavior scoped to crew approvals; other approval types retain their existing behavior.
+
+## Decision 11: In Transit vehicles, and crew status by time in Scheduling (2026-12-19)
+
+- **In Transit comes from the trip start BMS already records** (`bms_pre_trip_starts`), not from a new column or a VMMS call. It is worked out when the fleet list is read. A start older than 24 hours is ignored so a trip whose completion was never recorded does not stay In Transit for ever. If the booking service cannot be read, the truck still shows In Transit rather than disappearing.
+- **The vehicle's own status is untouched.** `isInTransit` is an extra flag, so assignment checks that read the VMMS status are unaffected. A VMMS status of IN_TRANSIT now also reads In Transit (it read Assigned before).
+- **Teams get no In Transit.** Drivers and helpers keep Available, On Duty and On Leave.
+- **No truck status filter in the Scheduling assign window** (a dropdown was tried on 2026-12-19 and removed on 2026-12-20 at the team's request); In Transit trucks are simply not offered. The status shows in the Scheduling list's Filters panel instead (AC-21).
+- **Crew status by time is display-only and Scheduling-only.** The Availability page still says On Duty for anyone booked that day. The assign window already ran the pickup-time check for every person, so it now uses that result to decide whether On Duty is true for this booking. Assignment validation did not change.
+
+## Decision 12: A read route so VMMS can show In Transit (2026-12-20)
+
+- **BMS decides In Transit, VMMS only shows it.** So VMMS reads from BMS rather than BMS writing a truck status into VMMS, which would change VMMS's availability rules and flag trips.
+- **A new scope, `fleet.in-transit.read`,** because the `vmms` client holds no read scope for BMS today. The grant belongs in the shared auth service (not ours), so the BMS side only checks the scope.
