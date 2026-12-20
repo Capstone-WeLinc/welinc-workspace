@@ -52,6 +52,7 @@ services:
       SESSION_COOKIE_SECURE: "false"
       TRUST_PROXY_HOPS: "1"
       NODE_ENV: development
+      API_DOCS_ENABLED: "true"
     depends_on:
       vmms-db:
         condition: service_healthy
