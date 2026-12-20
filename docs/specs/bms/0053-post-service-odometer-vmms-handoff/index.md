@@ -1,7 +1,7 @@
 # 0053. Post-service odometer verification and VMMS handoff
 
 **Date**: 2026-12-04
-**Status**: BMS-local capture, CS review, trip-context lookup, immutable outbox, default-off sender/retry worker, and Admin monitoring/retry are implemented locally. Cross-system delivery remains disabled pending contract, route, and shared-auth approval.
+**Status**: BMS-local capture, CS review, trip-context lookup, immutable outbox, default-off sender/retry worker, and Admin monitoring/retry are implemented locally. Delivery was observed locally against the local VMMS (2026-12-11). A pull request enables `BMS_VMMS_FLOW_D_ENABLED` in the staging parameters; staging delivery is unverified until it is merged, deployed, and checked manually. Default-off elsewhere.
 **Scope**: BMS Driver post-service odometer capture, CS verification, and BMS's sender-side implementation of proposed Flow D.
 
 Decision history: [rationale.md](rationale.md). Review checklist: [verify.md](verify.md). Related proposal: [BMS–VMMS operational handoffs](../../../integration/bms-vmms-operational-handoffs.md), Flow D.
@@ -82,7 +82,9 @@ The proposed successful response is `202 Accepted` with a VMMS review identifier
 
 - Implemented locally: BMS Mobile captures the submission-time vehicle ID, persists it with offline post-service records, and uploads that snapshot; the backend preserves a submitted ID, records its server receipt timestamp, and uses the current assignment only for older requests that omit the field. Dispatch lookup supplies the trip-start inspection ID and vehicle snapshot; CS finalization creates the immutable outbox; the sender/retry worker remains default-off; Admin can view status/reason and retry `FAILED` events.
 - Verified locally: Mobile upload tests cover normal upload, offline reassignment, explicit `null`, and pre-upgrade queued records. Backend tests cover preservation of the submitted ID after reassignment, trip-start comparison, and the legacy-client fallback. BMS accepts an omitted reading and CS finalization succeeds; Flow D blocks the missing value with `INVALID_ODOMETER_READING`. BMS continues to accept existing decimal readings unchanged, and Flow D blocks those as well. The sender accepts the VMMS maximum of 2,147,483,647 and blocks a higher reading. Device acceptance and integrated runtime delivery remain pending.
-- Pending: approve the route, payload semantics, scope, response and correction contract; apply migrations in authorized environments; obtain service grants; deploy; then run joint runtime acceptance. Do not enable the flag before those gates.
+- Observed locally (2026-12-11): with the flag on in the local stack, two events were `DELIVERED` with HTTP 202 and VMMS stored both as `TRIP_ODOMETER` / `PENDING` review. Found by reading the BMS outbox and VMMS handoff table; no Operations confirmation, stale-reading, or changed-body (409) scenario has been run.
+- Staging: a pull request sets `BMS_VMMS_FLOW_D_ENABLED=true` for `bms-completion` in `infra/env/staging.parameters.json` (Flow E stays off). It takes effect when merged and deployed. Before the manual check, verify the staging Auth grant for `vehicle.odometer.evidence.write` on client `bms`, the completion-service migration, and the VMMS receiver plus `bms_operational_handoffs` migration.
+- Pending: owner approval of the route, payload semantics, scope, response and correction contract; staging verification of the items above; device acceptance; then joint runtime acceptance.
 
 ## Not in this change
 
@@ -103,7 +105,7 @@ The proposed successful response is `202 Accepted` with a VMMS review identifier
 | `welinc-backend-bms` | Post-service persistence, trip context, and outbound delivery | Preserve submitted identity and server receipt time; retain a fallback for older clients; compare with linked trip-start identity; enqueue immutable outbox on CS finalization; deliver/retry only when enabled |
 | BMS CS/Admin web workflow | Post-service review and operations | Display the reading and receipt time to CS; Admin sees outbox status/reason and retries only a failed handoff while enabled; CS finalizes/returns |
 
-Delivery remains disabled pending approval. The candidate sender uses `POST /vmms/integrations/bms/trip-odometer-readings` and `vehicle.odometer.evidence.write`; neither is an approved/deployed contract or active grant.
+Delivery defaults to disabled; the staging PR enables it for manual checking only. The candidate sender uses `POST /vmms/integrations/bms/trip-odometer-readings` and `vehicle.odometer.evidence.write`; neither is an approved/deployed contract or active grant.
 
 ## Implementation gates
 
@@ -112,4 +114,4 @@ Delivery remains disabled pending approval. The candidate sender uses `POST /vmm
 - Enforce and test the VMMS receiver's current Flow D bound of 1 through 2,147,483,647 km while preserving BMS's broader existing acceptance rules.
 - Confirm reuse of the pre-trip inspection trip ID linked by the recorded trip start and use of that start's vehicle snapshot.
 - Approve the candidate route, scope, payload, response, idempotency, and correction behavior; configure shared-auth grants only after approval.
-- Apply the BMS-owned migration, deploy both sides, and verify in an authorized integrated environment before enabling `BMS_VMMS_FLOW_D_ENABLED`.
+- Apply the BMS-owned migration, deploy both sides, and verify the grant and receiver in staging before or together with enabling `BMS_VMMS_FLOW_D_ENABLED` there.

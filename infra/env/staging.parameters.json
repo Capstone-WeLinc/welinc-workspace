@@ -63,7 +63,7 @@
             "CORS_ORIGINS": "https://staging-bms.welinc.app,https://staging-portal.welinc.app",
             "BOOKING_API_URL": "https://bms-booking-staging.internal.politepond-d521a4af.eastasia.azurecontainerapps.io",
             "DISPATCH_API_URL": "https://bms-dispatch-staging.internal.politepond-d521a4af.eastasia.azurecontainerapps.io",
-            "BMS_VMMS_FLOW_D_ENABLED": "false",
+            "BMS_VMMS_FLOW_D_ENABLED": "true",
             "BMS_VMMS_FLOW_E_ENABLED": "false"
           }
         },
