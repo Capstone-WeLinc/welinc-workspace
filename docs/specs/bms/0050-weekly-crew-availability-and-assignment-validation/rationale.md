@@ -98,3 +98,7 @@ Admin can include an optional note when approving leave or emergency requests; r
 
 - **BMS decides In Transit, VMMS only shows it.** So VMMS reads from BMS rather than BMS writing a truck status into VMMS, which would change VMMS's availability rules and flag trips.
 - **A new scope, `fleet.in-transit.read`,** because the `vmms` client holds no read scope for BMS today. The grant belongs in the shared auth service (not ours), so the BMS side only checks the scope.
+
+## AC-23 and AC-24 (2026-12-21)
+
+The badge took only the schedule's own status, which is Assigned for every booked row; In Transit comes from the vehicle list, so the filter knew it and the badge did not. The badge now takes the same flag the filter uses. For trucks, the Assigned flag was read for today's date only; widening it to today onward, and requiring the crew, makes it follow the assignment itself.

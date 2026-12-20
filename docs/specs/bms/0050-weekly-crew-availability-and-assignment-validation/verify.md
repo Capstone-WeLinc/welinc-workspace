@@ -66,3 +66,5 @@ Dispatch tests `fleet/in-transit.spec.ts` (5) and web tests `lib/crew-shown.test
 - [x] (AC-21, 2026-12-20) Scheduling Filters shows In Transit and lists only the booking whose trip started (real start-trip calls as the driver, fresh browser); Assigned no longer lists it. Test data restored afterwards.
 - [x] (AC-22) Unit tests: the route lists open trips only, and still lists a trip with `bookingNo: null` when the booking service is down; it carries the `vmms` service-route guard.
 - [ ] (AC-22) Joint check with VMMS: their service token reads the route and the label shows on a truck whose trip started.
+- [ ] (AC-23) With a started trip, the Scheduling list row, its dialog and the calendar badge read In Transit (grey), not Assigned.
+- [ ] (AC-24) Assign a driver and helper to a truck for a date after today: Vehicle Availability shows it Assigned and the Assigned filter lists it; unassign it and it is Available again.
