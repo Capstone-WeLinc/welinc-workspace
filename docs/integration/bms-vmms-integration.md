@@ -78,7 +78,7 @@ Flow A's VMMS source implementation includes recurring rules for any year and an
 - [x] **A3 sender:** HTTP 400 from either target is retained as a target-specific terminal error and is excluded from retries; transient delivery failures remain retryable. Focused service tests cover the BMS 400 path and transient retry behavior.
 - [x] **A1 inactive-vehicle behavior:** fleet lists contain only active, non-deleted vehicles; detail reads return 404 for inactive, deleted, or unknown IDs. Active detail responses include `availabilityVersion` and `isAssignable`. BMS uses the A3 `VEHICLE_DEACTIVATED`/`VEHICLE_DELETED` event for a specific lifecycle reason and treats an A1 404 as unassignable. No `isActive` field is needed on an active-only response.
 - [ ] **Send the status message right away:** today the A2 sender delivers its queue once a minute, on the minute, so a change can reach BMS up to 60 seconds late (BMS's 30-second catch-up from route A1 often gets there first). If A2 is sent as soon as the status changes, BMS shows it within about 5 seconds and this document can say so again.
-- [ ] **In Transit ([route A5](#in-transit-bms-provides-it-vmms-only-shows-it)):** BMS serves the list; VMMS only reads and shows it. BMS source is built (spec bms/0050 AC-22); nothing on the VMMS side is done yet, and the auth grant is still to be added.
+- [ ] **In Transit ([route A5](#in-transit-bms-provides-it-vmms-only-shows-it)):** BMS serves the list; VMMS only reads and shows it. BMS source is built (spec bms/0050 AC-22); nothing on the VMMS side is done yet, and the auth grant waits for its pull request to be merged and seeded.
   - [ ] Get a service token for client `vmms` with the scope `fleet.in-transit.read` for audience BMS (once auth grants it).
   - [ ] Read `GET /bms/integrations/vmms/fleet/in-transit` through the BMS gateway, no faster than every 30 seconds.
   - [ ] Match each item to a truck by `vmmsVehicleId` (the same id as route A1) and show the In Transit label and filter you already have.
@@ -169,7 +169,7 @@ BMS keeps one flag per booking with its cause, shared with repairs ([bms-vrms-in
 | bms | VMMS | fleet.trip-eligibility.read | proposed route A4, trip-specific number-coding check | seed applied to the configured Auth database; environment identity and partner approval not verified |
 | bms | VMMS | maintenance.schedule.read | route B7, versioned maintenance-schedule feed | seed applied to the configured Auth database; staging/runtime verification pending |
 | vmms | BMS | fleet.availability.write, fleet.change.write | routes A2, A3 | yes (since 2026-11-27, VRMS spec 0029) |
-| vmms | BMS | fleet.in-transit.read | route A5, trucks In Transit (display only) | no: to be added by the auth owners; BMS checks the scope already |
+| vmms | BMS | fleet.in-transit.read | route A5, trucks In Transit (display only) | in the auth seed ([root spec 0026](../specs/_root/0026-bms-vmms-in-transit-read/index.md), pull request pending); BMS checks the scope already; seed run and staging not verified |
 
 Route B7 requires the dedicated `maintenance.schedule.read` grant for client `bms` with audience `VMMS`, and additionally checks the exact service client. Proposed route A4 requires `fleet.trip-eligibility.read` for client `bms` with audience `VMMS`; the seed has been applied to the configured Auth database, while partner approval and staging verification remain open. Flow A1 continues to use `fleet.read`. The old `vmms-to-BMS` `schedule.read` and `maintenance.write` grants are not part of Flow B.
 ### Today's VMMS senders
@@ -255,7 +255,7 @@ Only trips open now are listed. An empty `items` means no truck is In Transit. W
 
 **What VMMS needs ready:**
 
-1. A service token for the `vmms` client with the `fleet.in-transit.read` scope for audience BMS. This grant does not exist yet: it has to be added in the shared auth service, which the BMS team does not own, so ask the auth owners.
+1. A service token for the `vmms` client with the `fleet.in-transit.read` scope for audience BMS. The grant is in the auth seed change of [root spec 0026](../specs/_root/0026-bms-vmms-in-transit-read/index.md); it takes effect once auth merges it and the seed runs.
 2. Matching by `vmmsVehicleId`, the same id BMS reads on route A1.
 3. Display only: show the In Transit label for a listed truck. Do not store it as a truck status, change `availabilityVersion`, touch maintenance plans or work orders, or send anything back to BMS because of it.
 4. A poll no faster than every 30 seconds. If BMS does not answer, show no In Transit rather than an old one.
