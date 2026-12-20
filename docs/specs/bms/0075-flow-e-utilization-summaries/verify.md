@@ -48,7 +48,7 @@ Checklist derived from [spec 0075 acceptance criteria](index.md). Delivery is di
 - [x] Disabled delivery creates no network call and retains an explicit disabled block reason.
 - [x] Valid producer data creates a durable outbox row.
 - [x] Invalid payload data creates `BLOCKED` and never sends.
-- [x] 2xx marks `DELIVERED` and retains the VMMS accepted response.
+- [x] 2xx marks `DELIVERED` and retains the VMMS accepted response. Also observed in staging (2026-12-20): a December summary for DAK 2917 showed `DELIVERED`, 1 attempt, response 202.
 - [x] 401/403/408/429/5xx/network/timeout follows transient retry handling.
 - [x] Other 4xx marks `FAILED` and does not retry indefinitely.
 - [x] Retry stops after 24 hours and resets on Operations retry.
