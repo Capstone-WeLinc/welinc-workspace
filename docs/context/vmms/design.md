@@ -1,9 +1,9 @@
 # VMMS design rules
 
-VMMS-specific design rules for the web app and shared mobile app, on top of the
-suite design direction in the root [design.md](../../../design.md). Where the
-two disagree for a VMMS screen, this file wins. Token values live in each
-client's stylesheets.
+All VMMS web pages and VMMS screens in the shared mobile app follow the suite
+design direction in the root [design.md](../../../design.md). This file adds
+VMMS-specific rules; where they disagree for a VMMS screen, this file wins.
+Token values live in each client's stylesheets.
 
 ## Who it is for
 
