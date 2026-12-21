@@ -11,7 +11,7 @@ Sign in for local testing: `vrms.admin@welinc.com` / `admin1234` (admin), `mech.
 - [x] At 768px the tiles sit two by two; at 375px Closed and Total spend take a full row with Completed and Cancelled paired between (a peso total can't fit a half tile; see the note in the build report) → AC-2
 - [x] Pick This month + Completed: tiles change to match only those rows; Total spend equals the sum of the Cost column across every page → AC-2, AC-3
 - [x] Garage filter lists the garages from `getGarages()`; picking one narrows rows and tiles → AC-3
-- [x] Date presets: This month, Last 90 days, This year each send `from`/`to` at local midnight (check the request in DevTools) → AC-3
+- [x] Date presets: This month, Last 90 days, This year each send `from`/`to` at Manila midnight, i.e. 16:00Z the day before (check the request in DevTools) → AC-3
 - [x] Custom with only "From" set: no request is sent. Set "To" before "From": the inline error "Start date must be on or before the end date." shows and no request is sent → AC-3
 - [x] Changing any filter while on page 3 returns to page 1 → AC-3
 - [x] At 375px the filters stack with no horizontal scroll → AC-3, AC-20
@@ -61,7 +61,7 @@ Sign in for local testing: `vrms.admin@welinc.com` / `admin1234` (admin), `mech.
 - [x] Cancellation reason and Locked / Unlocked: cancel with a reason, then unlock → the reason line shows and the badge switches to "Unlocked" for both roles → Value sourcing: Cancellation reason, Locked / Unlocked
 - [x] Cost column: as mechanic, check the API response has no `totalCost` (not just a hidden column) → Value sourcing: Cost
 - [x] Garage options: block `/vrms/config/garages` → the filter shows only "All garages" and the page still works → Value sourcing: Garage options
-- [x] `from`/`to`: switch the browser time zone (DevTools Sensors) to UTC and to Asia/Manila; This month sends a different instant but always local midnight on the 1st → Value sourcing: History filters from, to
+- [x] `from`/`to`: switch the browser time zone (DevTools Sensors) to UTC and to Asia/Manila; This month sends the same instant in both zones: Manila midnight on the 1st → Value sourcing: History filters from, to
 - [x] Day heading: an event at 23:59 yesterday reads under "Yesterday"; change the time zone and it can move to another day → Value sourcing: Day heading
 - [x] Actor name: update an audit row's email to upper case in the DB → the name still resolves (case insensitive); set it to an email no VRMS user has → that email shows as the name → Value sourcing: Actor name, Actor email
 - [x] Actor id: confirm `actor.id` equals the VRMS `users.id` (not the JWT `sub`) → Value sourcing: Actor id
