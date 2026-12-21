@@ -37,7 +37,7 @@ Dismissing a failed `REPAIR_UPDATE` on the Deliveries tab queues a fresh one wit
 
 BMS writes `statusReason` from `reason`, `expectedBackAt` from `expectedReturnAt` and `statusRemarks` from `changeReason` on `VehicleDispatchProfile`, and flags bookings before that date. The truck's availability itself still comes from VMMS (flow 2).
 
-**The one due date writer.** `setDueAt(tx, ticket, { dueAt, source, reason })` is the only code that writes `RepairTicket.dueAt` and `dueAtSource`. It writes the audit row and calls `queueBmsRepairUpdate` with `reason` whenever the value changes. Slice 1 calls it only from expedite acceptance (`source: MANUAL`). Feature 42's spec must route every due date write through it.
+**The one due date writer.** `setDueAt(tx, ticket, { dueAt, source, reason })` is the only code that writes `RepairTicket.dueAt` and `dueAtSource`. It writes the audit row and calls `queueBmsRepairUpdate` with `reason` whenever the value changes. Slice 1 calls it only from expedite acceptance (`source: MANUAL`, except `OUTSOURCE` when the truck is at an outside shop, where the shop job's expected return moves to the same date too; spec 0038 AC-20, backend PR #197). Feature 42's spec must route every due date write through it.
 
 ## BMS asks VRMS: expedite requests
 
@@ -62,7 +62,7 @@ In one transaction: hash the body. An existing id with the same hash answers 202
 A request can be answered while its ticket is in any open status, including `OUTSOURCED`, `PENDING_APPROVAL` and `FOR_VERIFICATION`. The priority change uses the spec 0019 edit path, and only fails where that path refuses.
 | `/vrms/expedite-requests/:id/decline` | POST | `reason` 5 to 500 | 409 `EXPEDITE_ALREADY_DECIDED` |
 
-Accept, in one transaction: lock the request (`FOR UPDATE`, must be `WAITING`). Set the ticket priority through the spec 0019 edit path with the reason "Expedite <JO>". If `dueAt` is set, call `setDueAt(…, { source: MANUAL, reason: 'Expedite <JO>' })`. Set the request to `ACCEPTED` with `newPriority`, `newDueAt` and the decider, then queue the answer.
+Accept, in one transaction: lock the request (`FOR UPDATE`, must be `WAITING`). Set the ticket priority through the spec 0019 edit path with the reason "Expedite <JO>". If `dueAt` is set, call `setDueAt(…, { source, reason: 'Expedite <JO>' })`, where `source` is `MANUAL`, except `OUTSOURCE` when the truck is at an outside shop, where the shop job's expected return moves to the same date too (spec 0038 AC-20, backend PR #197). Set the request to `ACCEPTED` with `newPriority`, `newDueAt` and the decider, then queue the answer.
 
 Decline sets `DECLINED` with `responseReason` and queues the answer.
 

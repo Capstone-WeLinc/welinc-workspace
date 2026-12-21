@@ -27,9 +27,9 @@ Reasoning and options: see [rationale.md](rationale.md).
 
 - **AC-1**: The `PageHeader` reads "Repair history" with the `History` icon and the subtitle "Finished repairs, closed and cancelled." There is no primary action button on the page.
 - **AC-2** (amended 2026-12-12, list redesign): A summary strip of `KpiCard`s sits under the header and is also the outcome filter: **Finished** (closed plus cancelled, all outcomes), **Closed** ("Repaired and checked") and **Cancelled** filter the list to that outcome when pressed (a pressed card shows selected and says "Click again to show all"; pressing it again shows every outcome), and for admins only **Total spend** (closed repairs, a plain number). The values come from the response's `summary` (`finished`, `closed`, `cancelled`, `spend`) and cover every row that matches the search, garage and date range whatever the outcome, not just the current page and not narrowed by the pressed card; a failed load shows "—" and the cards still filter. Mechanics see three tiles; the API never sends them spend. Four in a row from 1024px up; on phones Finished and Total spend take the full row with Closed and Cancelled paired between them.
-- **AC-3**: Filters: a search box (repair #, plate or driver, as today), **Garage** (All garages, then the list from `getGarages()`), and **Date range** with presets All time (default), This month, Last 90 days, This year, and Custom. Custom shows two date inputs (from and to, both inclusive, in the browser's local time); both are required, and no request is sent until both are set. If "from" is after "to", an inline error reads "Start date must be on or before the end date." and no request is sent. The outcome is no longer a select: it is picked on the summary cards (AC-2; amended 2026-12-12). Changing any filter or card goes back to page 1. At 375px the filters wrap with no horizontal scroll.
+- **AC-3**: Filters: a search box (repair #, plate or driver, as today), **Garage** (All garages, then the list from `getGarages()`), and **Date range** with presets All time (default), This month, Last 90 days, This year, and Custom. Custom shows two date inputs (from and to, both inclusive, in Manila time (Asia/Manila), not the device's time; amended 2026-12-22); both are required, and no request is sent until both are set. If "from" is after "to", an inline error reads "Start date must be on or before the end date." and no request is sent. The outcome is no longer a select: it is picked on the summary cards (AC-2; amended 2026-12-12). Changing any filter or card goes back to page 1. At 375px the filters wrap with no horizontal scroll.
 - **AC-4**: The list uses `DataTable` with these columns: **Repair #** (`mobile: 'title'`), with a lock icon (accessible name "Locked") when the ticket is locked, or an "Unlocked" badge when `isUnlocked` is true, for admins and mechanics alike (the API now sends `isUnlocked` to both); **Vehicle** plate (`mobile: 'subtitle'`); **Outcome** `StatusBadge` (`mobile: 'badge'`), and for cancelled tickets the cancellation reason as one muted line below it, cut off at one line with the full text in a tooltip; **Duration** (completed tickets: "Same day", "1 day" or "N days", see *Text and formatting rules*; cancelled: "—"); **Garage**; **Cost** (admins only, end aligned, `tabular-nums`); **Closed** (date). Rows are sorted by `closedAt`, newest first.
-- **AC-5**: Rows sit under month headings ("October 2026") by `closedAt` in the browser's local time: a full width heading row in the table, a heading between cards on phones. Headings are per page, so a month that carries over from the previous page shows its heading again.
+- **AC-5**: Rows sit under month headings ("October 2026") by `closedAt` in Manila time (Asia/Manila; amended 2026-12-22): a full width heading row in the table, a heading between cards on phones. Headings are per page, so a month that carries over from the previous page shows its heading again.
 - **AC-6**: Clicking a row opens `/repairs/:id?mode=readonly`. The row menu keeps **View details** for everyone and **Edit ticket** (`/repairs/:id`) for admins, as today.
 - **AC-7**: 20 rows per page, with the `DataTable` pagination.
 - **AC-8**: States: while loading, the summary tiles and the table show skeletons. On a load failure, an `ErrorState` with "Try again" replaces the table and the tiles. With no closed repairs at all: `EmptyState` (`Archive` icon) "No closed repairs yet" / "Completed and cancelled repairs show up here." With filters that match nothing: "No repairs match these filters" with a "Clear filters" button that resets every filter to its default.
@@ -128,7 +128,7 @@ CostSnapshot = { partsCost: number | null; laborCost: number | null; total: numb
 - Duration: whole days from `createdAt` to `closedAt`, rounded down: 0 gives "Same day", 1 gives "1 day", N gives "N days".
 - Closed date: `Oct 22, 2026`. Event time: `10:42 AM` (12 hour, local).
 - Month heading: `October 2026`. Day heading: "Today", "Yesterday", else `Mon, Oct 18`, plus `, 2025` when not the current year.
-- Date presets turn into `from` and `to` in the browser's local time: This month = the 1st at 00:00 to the 1st of next month; Last 90 days = today's 00:00 minus 89 days to tomorrow's 00:00; This year = Jan 1 to next Jan 1; Custom = the from day's 00:00 to the day after "to" at 00:00. All time sends neither.
+- Date presets turn into `from` and `to` in Manila time (Asia/Manila, UTC+8, whatever the device's zone; amended 2026-12-22): This month = the 1st at 00:00 Manila to the 1st of next month; Last 90 days = today's 00:00 minus 89 days to tomorrow's 00:00; This year = Jan 1 to next Jan 1; Custom = the from day's 00:00 to the day after "to" at 00:00. All time sends neither.
 
 **Value sourcing**:
 
@@ -142,8 +142,8 @@ CostSnapshot = { partsCost: number | null; laborCost: number | null; total: numb
 | History row | Locked / Unlocked | Closed status and `isUnlocked` (today admin only; the history response now sends it to every role). Amended 2026-12-12 (spec 0004 AC-31): shown only to holders of `ticket.unlock`, `ticket.edit`, `ticket.assign`, `ticket.costs.edit` or `ticket.time.manage` |
 | History row | Cost | `totalCost` (already returned to admins only) |
 | History filters | Garage options | `GET /vrms/config/garages` (`getGarages()`) |
-| History filters | `from`, `to` | Browser local time, per *Text and formatting rules* |
-| History grouping | Month heading | `closedAt` in the browser's local time zone |
+| History filters | `from`, `to` | Manila time (amended 2026-12-22), per *Text and formatting rules* |
+| History grouping | Month heading | `closedAt` in Manila time (amended 2026-12-22) |
 | Audit event | Type, time, ticket | `audit_logs.action`, `created_at`, `repair_ticket_id` joined to `repair_tickets.repair_number` |
 | Audit event | Actor name | Server: `users.name` of the user whose email equals `audit_logs.email`, case insensitive (soft deleted users included), `null` if no user matches. Client shows the name, else the email |
 | Audit event | Actor id | `users.id` of that same email match, else `null` |
@@ -183,7 +183,7 @@ CostSnapshot = { partsCost: number | null; laborCost: number | null; total: numb
 - Repair # search with under 2 characters: the client sends no filter, and the server ignores it if sent.
 - An audit row committed late with an earlier timestamp than rows already loaded: it shows after a reload, not via "Load older events" (AC-15).
 - Costs edited after a ticket closed (after an unlock): history cost and spend show the current values; the timeline shows the change.
-- Presets and Custom compute day boundaries with calendar math in local time (not "plus 24 hours"), so daylight saving changes never shift a boundary.
+- Presets and Custom compute day boundaries from the Manila calendar day, as Manila midnight (UTC+8, no daylight saving), never from the device's clock or zone.
 
 **Configuration required**: none.
 
