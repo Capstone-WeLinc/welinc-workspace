@@ -108,6 +108,7 @@ services:
       AUTH_CLIENT_ID: bms
       VMMS_INTERNAL_URL: http://vmms-backend:3010
       BMS_VMMS_TRIP_ELIGIBILITY_ENABLED: "${BMS_VMMS_TRIP_ELIGIBILITY_ENABLED:-false}"
+      BMS_VMMS_SCHEDULE_FEED_ENABLED: "${BMS_VMMS_SCHEDULE_FEED_ENABLED:-false}"
       SUITE_GATEWAY_INTERNAL_URL: http://api-gateway:3000
       DATABASE_URL: postgresql://bms_user:bms_pass@bms-dispatch-db:5432/bms_dispatch_db?schema=public
     depends_on: { bms-dispatch-db: { condition: service_healthy } }
