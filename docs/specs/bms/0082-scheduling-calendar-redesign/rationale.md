@@ -29,3 +29,4 @@ The card keeps its rules: **Assign** for an unassigned booking, **Edit** only fo
 ## Block length
 
 Bookings have no duration field, so a block is one hour.
+- **Operations' calendar leaves truck maintenance out (2026-12-21).** The request: the calendar should reflect scheduling only, not Under Repair or Under Maintenance. Maintenance blocks were the only truck status on it, so they are dropped for Operations, who still see maintenance where they act on it (Maintenance to review, the truck lists). Admin keeps the blocks as a read-only overview. The bookings' own "Needs reschedule" reasons stay: they are about the booking.

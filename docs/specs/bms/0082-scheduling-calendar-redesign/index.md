@@ -40,6 +40,14 @@ Admin (view only) and Operations share the page. The List view is unchanged.
 
 An assigned booking whose service date has passed reads: "Service date has passed and no completion is recorded. Confirm the trip, or ask CS to reschedule." The old wording told Operations that CS must reschedule, although the trip may have happened. Only the text changes: its status, badge and counts stay as before, and Assign and Edit stay blocked. Unassigned and truck-flagged bookings keep their notes.
 
+## Operations calendar: no truck maintenance (added 2026-12-21)
+
+**Problem:** Operations' calendar also showed grey "<plate> maintenance" blocks for trucks in VMMMS maintenance (spec 0072). That is truck status, not scheduling, and Operations sees maintenance in **Maintenance to review** and in the truck lists anyway.
+
+**What it does:** the Operations calendar (Month, Week and Day) shows bookings only: no "<plate> maintenance" blocks, and no truck status such as Under Repair or Under Maintenance. The Admin calendar is unchanged and still shows the blocks. Maintenance to review, the rule that stops assigning a truck on a held or blocked date, and the "Needs reschedule" reasons on bookings are unchanged.
+
+Where: `pages/admin/Scheduling.tsx` passes no maintenance blocks to the calendar when the page is the Operations one (`canAssign`). Web only.
+
 ## Removed
 
 - The KPI cards while the calendar is showing (the List view keeps them).
