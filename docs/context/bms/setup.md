@@ -27,9 +27,9 @@ if it still serves an older route after an edit.
 - Local seed identities: [suite seed guide](../../integration/seed-accounts.md)
 
 The office web client admits Admin, Customer Support and Operations through
-shared auth. Driver/helper accounts are reserved for the mobile client. VMMS
+shared auth. Driver/helper accounts are reserved for the mobile client. VMMMS
 being unavailable does not prevent BMS login. Its vehicle-dependent screens
-will report fleet unavailability until VMMS serves the fleet API.
+will report fleet unavailability until VMMMS serves the fleet API.
 
 ## Fresh clone / lead handoff
 
@@ -92,13 +92,13 @@ source services are ready; readiness is 503 until its first successful cycle.
 Run the commands in [verification.md](verification.md). The lead's updated
 17 November checklist reports login 16/16, fleet 5/5 and a clean scan on the
 coordinated PR branches. That is lead-reported evidence; it does not mean the
-local VMMS checkout has the endpoint or that new hosting changes are deployed.
+local VMMMS checkout has the endpoint or that new hosting changes are deployed.
 Official hosting PR checks, private provider keys, Azure deployment and written
 sign-off remain with the leads. See [hosting-handoff.md](hosting-handoff.md).
 
 ## Full default demo
 
-After the migrations and baseline commands above, with the actual VMMS fleet
+After the migrations and baseline commands above, with the actual VMMMS fleet
 API and shared auth/directory running:
 
 ```sh
@@ -107,7 +107,7 @@ npm --prefix welinc-backend-bms run seed
 
 This creates 150 demo scenarios, linked operational/payment records and the
 analytics projection without creating accounts or vehicles. It preserves edits
-and resumes interrupted runs. If VMMS is unavailable, baselines can still seed,
+and resumes interrupted runs. If VMMMS is unavailable, baselines can still seed,
 but operational demo creation stops with a clear fleet prerequisite error.
 Every seed refuses production unless a staging job has `SEED_ALLOW=staging`.
 For hosted owner-job order and manifest handling, use the hosting handoff.

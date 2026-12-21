@@ -40,7 +40,7 @@ A new index on `dispatch_assignments (state, service_date)` serves that date fil
 | `garage` | a garage name | all |
 | `type` | a truck type | all |
 
-The answer is `{ vehicles, fleet, total, page, pageSize, garages, types }`: the page's trucks (each row exactly as before), whether the list came from VMMS or BMS's last copy (spec 0026), how many trucks match, the page shown (a page past the end shows the last one), and every garage and type in the fleet for the filter menus. Bad values answer 400.
+The answer is `{ vehicles, fleet, total, page, pageSize, garages, types }`: the page's trucks (each row exactly as before), whether the list came from VMMMS or BMS's last copy (spec 0026), how many trucks match, the page shown (a page past the end shows the last one), and every garage and type in the fleet for the filter menus. Bad values answer 400.
 
 The search and filters use the same fields and rules the page used in the browser: plate, alias, type, brand, model, brand and model together, the assigned driver and helpers, and the garage; the status as the card shows it ("Assigned" means booked today); the garage and truck type as the menus list them.
 

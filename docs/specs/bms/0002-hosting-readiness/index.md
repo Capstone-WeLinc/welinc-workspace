@@ -39,7 +39,7 @@ existing BMS presentation and shared session semantics.
 Per-owner baseline seeds remain usable by shared setup. A backend-root default
 seed command orchestrates full demo phases, with each process writing only its
 own database. Standard catalogs/crew are idempotent and preserve edits; no BMS
-seed creates auth accounts. Full demo data uses actual VMMS vehicles and the
+seed creates auth accounts. Full demo data uses actual VMMMS vehicles and the
 suite identities, with no fabricated fleet, notifications, external provider
 calls, or destructive reset. All seed entrypoints reject production unless
 `SEED_ALLOW=staging`.

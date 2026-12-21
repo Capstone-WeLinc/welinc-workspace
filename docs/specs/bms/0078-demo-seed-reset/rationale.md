@@ -2,7 +2,7 @@
 
 ## Problem
 
-A suite reseed wipes VMMS and VRMS but BMS only added rows. Staging kept old holds, handoffs, test bookings and edited demo bookings, and newer features had no data.
+A suite reseed wipes VMMMS and VRMS but BMS only added rows. Staging kept old holds, handoffs, test bookings and edited demo bookings, and newer features had no data.
 
 ## Decisions
 

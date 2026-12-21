@@ -21,7 +21,7 @@ Reset empties every table except these, and restarts the number sequences:
 | dispatch | migrations, and the drivers and helpers listed in `people.json` (their edits cleared; anyone else is removed) |
 | completion | migrations |
 
-The seed ledger and stored plan are emptied too, so the demo is planned again from today and the current VMMS fleet. Reset refuses to run on production, as the seed does.
+The seed ledger and stored plan are emptied too, so the demo is planned again from today and the current VMMMS fleet. Reset refuses to run on production, as the seed does.
 
 ## 2. Staging
 
@@ -45,13 +45,13 @@ Tied to the seeded bookings, trucks and crew, and added by both commands.
 | Daily Sales | A transaction per finished trip and a report per submitted day, some with a second version |
 | Trip distance and utilization | A distance per finished trip; monthly totals per truck |
 
-Rows waiting to be sent to VMMS are written as already delivered, so seeding sends nothing to another system.
+Rows waiting to be sent to VMMMS are written as already delivered, so seeding sends nothing to another system.
 
 ## 4. Tables filled by sync or events
 
 | Tables | After a reset |
 |---|---|
-| `vmms_vehicle_statuses`, `vmms_vehicle_lifecycles`, `vmms_work_impacts`, `vmms_reconciliation_states` | Rebuild: dispatch reads VMMS again every 30 seconds |
+| `vmms_vehicle_statuses`, `vmms_vehicle_lifecycles`, `vmms_work_impacts`, `vmms_reconciliation_states` | Rebuild: dispatch reads VMMMS again every 30 seconds |
 | Analytics read model | Rebuilds: the projection removes bookings that are gone, on start and hourly |
 | `vrms_repairs`, `vehicle_dispatch_profiles` | Do not rebuild: the seed now fills them from VRMS |
 
@@ -67,5 +67,5 @@ Rows waiting to be sent to VMMS are written as already delivered, so seeding sen
 
 ## Limits
 
-- Seeded maintenance holds use made-up work order numbers (`WO-DEMO-…`) that VMMS does not have.
+- Seeded maintenance holds use made-up work order numbers (`WO-DEMO-…`) that VMMMS does not have.
 - Analytics can show old bookings for up to an hour after a reset, unless its projection restarts.

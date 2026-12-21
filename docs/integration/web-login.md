@@ -56,7 +56,7 @@ Sign in with the seed accounts and check each one:
 
 1. **One system** (a plain `vmms.*` or `bms.*` account): open a deep link in your app while signed out, sign in at the portal, and land on that exact address. Switch system is hidden. Opening the portal again sends you straight back. A one system **Admin** instead sees the launcher with the Suite management tile, and Switch system shows in your app.
 2. **Two systems** (`multi.chief@`, `multi.admin@` or `multi.mixed@` when they hold your system): the same deep link test, then Switch system opens the launcher with your card tagged "You're here".
-3. **Three systems** (`multi.lead@`): the launcher shows BMS, VMMS and VRMS in that order.
+3. **Three systems** (`multi.lead@`): the launcher shows BMS, VMMMS and VRMS in that order.
 4. **Sign out** in your app, then open another app: it asks for the password.
 
 Local welinc-auth mail flows send real email, so don't use forgot password with seed accounts while testing.

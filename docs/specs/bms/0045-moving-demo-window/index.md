@@ -28,7 +28,7 @@ Making a new plan each time wasn't enough by itself:
 
 ### What it does
 
-**A new plan each day.** Booking plans again when the stored plan's date isn't today's, as well as when the fleet changes or `BMS_SEED_REPLAN=1` is set. Running again the same day adds nothing. If VMMS can't be reached, the stored plan stays, as before.
+**A new plan each day.** Booking plans again when the stored plan's date isn't today's, as well as when the fleet changes or `BMS_SEED_REPLAN=1` is set. Running again the same day adds nothing. If VMMMS can't be reached, the stored plan stays, as before.
 
 **What changes is replaced, the rest stays (`rollPlan`).** A booking in both plans keeps its id while nothing the three seeds write for it changes. That includes its job order turning Distributed on its day, and an unpaid job that stops waiting for CS after two days. Otherwise it gets a new id, from a later second in the time it was made, so each service removes the old rows and writes the new ones. The result is the fresh plan for that day.
 

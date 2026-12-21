@@ -1,6 +1,6 @@
 # Security checks (ZAP, headers, secrets)
 
-How the suite checks itself for security weaknesses, where each group reads its results, and what VMMS and BMS can copy so their reports come back as clean as VRMS's. Nothing here blocks your work. It gives you findings to fix before the panel finds them, and evidence for your paper.
+How the suite checks itself for security weaknesses, where each group reads its results, and what VMMMS and BMS can copy so their reports come back as clean as VRMS's. Nothing here blocks your work. It gives you findings to fix before the panel finds them, and evidence for your paper.
 
 The VRMS side is scope feature 69 (`docs/scope/vrms/platform.md`). This page is the short version for every group.
 
@@ -46,7 +46,7 @@ Your web app's headers come from `public/staticwebapp.config.json`. You both alr
 ```
 
 - **`responseOverrides` (most of the Medium findings):** without it, a missing file like `/robots.txt` gets Azure's own error page, which loads jQuery and Bootstrap from Microsoft's CDN with none of your headers. With it, your app answers its own 404s.
-- **The CSP additions:** `form-action`, `base-uri` and `object-src` don't fall back to `default-src`, so ZAP flags them when they're missing. BMS already has `object-src` and `base-uri`; VMMS has neither.
+- **The CSP additions:** `form-action`, `base-uri` and `object-src` don't fall back to `default-src`, so ZAP flags them when they're missing. BMS already has `object-src` and `base-uri`; VMMMS has neither.
 - **Keep your own CSP allowances.** BMS loads Google Maps and Google Fonts, so keep its `maps.googleapis.com`, `maps.gstatic.com`, `fonts.googleapis.com` and `fonts.gstatic.com` entries. After any CSP change, open your app with the browser console open: a blocked resource shows as a CSP error there.
 - **`Permissions-Policy`:** if your app asks for the user's location, camera or microphone, change that entry from `()` to `(self)`, or the browser will refuse.
 - **Leave out `Cross-Origin-Embedder-Policy`.** It blocks images from blob storage unless the storage sends extra headers.

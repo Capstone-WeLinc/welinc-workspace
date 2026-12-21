@@ -1,10 +1,10 @@
-# 0026. Vehicle & Team Availability: filters, "Managed in VMMS", the offline list: rationale
+# 0026. Vehicle & Team Availability: filters, "Managed in VMMMS", the offline list: rationale
 
 Decision record for [index.md](index.md). The index is the build contract.
 
 ## Context
 
-BMS reads VMMS's trucks live and caches the list for 30 s. Assigning reads the one truck fresh. The rule agreed with VMMS on 2026-11-27 ([fleet-api.md](../../../integration/fleet-api.md#bms-rules)): when VMMS is down, show the last copy with "VMMS offline, last updated …", and keep refusing assignment with 503.
+BMS reads VMMMS's trucks live and caches the list for 30 s. Assigning reads the one truck fresh. The rule agreed with VMMMS on 2026-11-27 ([fleet-api.md](../../../integration/fleet-api.md#bms-rules)): when VMMMS is down, show the last copy with "VMMMS offline, last updated …", and keep refusing assignment with 503.
 
 ## Decision 1: how the page learns the list is an old copy
 
@@ -27,24 +27,24 @@ BMS reads VMMS's trucks live and caches the list for 30 s. Assigning reads the o
 ### Option 1: in the database
 
 **Pros:** it survives a dispatch restart.
-**Cons:** a new table and writes on every list read, to cover a rare case (VMMS down *and* dispatch restarted).
+**Cons:** a new table and writes on every list read, to cover a rare case (VMMMS down *and* dispatch restarted).
 
 ### Option 2: in memory, next to the existing 30 s cache (chosen)
 
 **Pros:** small, with no writes, and it reuses the code path that already exists. The spec states what's lost on a restart.
 
-## Decision 3: how often to ask a down VMMS again
+## Decision 3: how often to ask a down VMMMS again
 
-Each try waits up to 3 s. Asking on every page load would make every load slow while VMMS is down. Asking again every 10 s keeps loads quick, and the page still turns fresh within about 10 s of VMMS coming back.
+Each try waits up to 3 s. Asking on every page load would make every load slow while VMMMS is down. Asking again every 10 s keeps loads quick, and the page still turns fresh within about 10 s of VMMMS coming back.
 
 ## Decision 4: filter options
 
 The options come from the trucks in the list, not from a separate garages call. So an option never leads to an empty list, and the page needs no extra request. It uses the same `StatusFilter` dropdown as the status filter, so the controls look and behave the same.
 
-## Decision 5: "Managed in VMMS" placement
+## Decision 5: "Managed in VMMMS" placement
 
 The cards had no edit buttons already, so the note goes where someone looks for details: the truck details window, under the summary. Putting it on every card would add noise to a page of many cards.
 
 ## Rationale
 
-Each part reuses what's there (the cache, the dropdown, the details window) and needs nothing from VMMS or the shared gateway. The rule that matters most, never assigning from an old copy, is enforced by the code path that already existed and is covered by a test.
+Each part reuses what's there (the cache, the dropdown, the details window) and needs nothing from VMMMS or the shared gateway. The rule that matters most, never assigning from an old copy, is enforced by the code path that already existed and is covered by a test.

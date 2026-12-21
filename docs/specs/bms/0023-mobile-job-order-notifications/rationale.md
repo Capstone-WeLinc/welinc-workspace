@@ -75,7 +75,7 @@ Before this spec, approving a reschedule released the team and told everyone "Yo
 
 ### Phone pop-ups while the app is closed
 
-**Push notifications (Expo push or Firebase): out of scope.** Notifications are in-app only, like VMMS. Push would need a push service, device tokens on the server and native setup. The 45-second refresh from spec 0022 keeps the in-app list close to live while the app is open.
+**Push notifications (Expo push or Firebase): out of scope.** Notifications are in-app only, like VMMMS. Push would need a push service, device tokens on the server and native setup. The 45-second refresh from spec 0022 keeps the in-app list close to live while the app is open.
 
 ## Decisions and tradeoffs
 

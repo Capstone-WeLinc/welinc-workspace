@@ -12,11 +12,11 @@ Your app's "Users" menu item opens the portal in a new tab: `<VITE_PORTAL_URL>/a
 
 Every admin confirms each portal sign in with an emailed code. Until they do, any admin call (`/auth/activity`, sessions, deletion requests) answers **403 `ADMIN_CODE_REQUIRED`**. Show "Confirm your sign in in the portal" with a link to `<portal>/admin`; once the code is entered there, the same tokens work again with no new sign in.
 
-Handle it once, in the code every request passes through (VMMS: `apiRequest` in `src/lib/api/httpClient.ts`; BMS: the response interceptor in `src/lib/api.ts`).
+Handle it once, in the code every request passes through (VMMMS: `apiRequest` in `src/lib/api/httpClient.ts`; BMS: the response interceptor in `src/lib/api.ts`).
 
 ### Temporary roles in pick lists
 
-A suite admin with temporary access looks like anyone holding that role. The directory names those codes: `DirectoryUser.temporaryRoles` lists the codes in `roles` that come from a live temporary grant (empty for everyone else). Wherever a role makes someone pickable for work (VMMS mechanics on a schedule, BMS drivers and helpers on a dispatch), leave out the codes in `temporaryRoles`, so a suite admin looking around is never given a job. When the grant ends, a `roles_changed` change removes the role.
+A suite admin with temporary access looks like anyone holding that role. The directory names those codes: `DirectoryUser.temporaryRoles` lists the codes in `roles` that come from a live temporary grant (empty for everyone else). Wherever a role makes someone pickable for work (VMMMS mechanics on a schedule, BMS drivers and helpers on a dispatch), leave out the codes in `temporaryRoles`, so a suite admin looking around is never given a job. When the grant ends, a `roles_changed` change removes the role.
 
 ### The central permission matrix (optional)
 

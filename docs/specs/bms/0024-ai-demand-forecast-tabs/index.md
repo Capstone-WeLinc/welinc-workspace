@@ -146,7 +146,7 @@ This replaces spec 0017's row height and padding values; spec 0017's other decis
 
 A **Fleet & Crew Availability** panel was built to replace the Recommendation panel: today's trucks in service and drivers / helpers available, a table of trucks out of service (status, reason, return date, overdue returns in red), and a table of maintenance due in the forecast period (with a "Busiest day" tag). After the Capacity Calendar (part 9) was added, the user asked for it to be removed, and it is not in the final change. Its code and tests were deleted with it.
 
-So the Resource Planning tab no longer shows which trucks are out of service, their return dates or upcoming maintenance. That information is still in the API response (`unavailableVehicles`, `maintenanceInWindow`, `recommendations`) and in VMMS.
+So the Resource Planning tab no longer shows which trucks are out of service, their return dates or upcoming maintenance. That information is still in the API response (`unavailableVehicles`, `maintenanceInWindow`, `recommendations`) and in VMMMS.
 
 ## 9. Resource Planning: Capacity Calendar
 
@@ -169,7 +169,7 @@ So the Resource Planning tab no longer shows which trucks are out of service, th
 - **Dates** run along the top: every day labelled for 7 days, every 3rd for 30, weekly for 90; one-letter weekdays under them for periods up to a month.
 - **Size:** squares are at least 12px wide; for 90 days the calendar scrolls sideways inside the panel instead of shrinking.
 - **Screen readers** skip the coloured squares and get the same in words: each resource's summary and the short / tight days with their figures.
-- When availability isn't known (VMMS or dispatch unreachable), the panel says days can't be rated instead of colouring them.
+- When availability isn't known (VMMMS or dispatch unreachable), the panel says days can't be rated instead of colouring them.
 
 Figures: `resources.daily[].required` and `usable` per resource, the same numbers the Potential Shortage card and the trend chart use, so a red day here always matches a shortage there.
 

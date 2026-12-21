@@ -7,7 +7,7 @@ members). Until now `welinc-mobile-bms` was a blank Expo scaffold. Touches only
 `welinc-mobile-bms`. No change to `welinc-backend-bms`, `welinc-web-bms`, shared
 auth, portal or the suite gateway. The app uses routes they already have.
 
-The sign-in and forgot password flow follows the VRMS/VMMS mobile app
+The sign-in and forgot password flow follows the VRMS/VMMMS mobile app
 (`welinc-mobile-vrms_vmms`), which was only read, never changed.
 
 ## What the app does

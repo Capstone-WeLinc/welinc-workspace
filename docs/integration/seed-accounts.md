@@ -43,28 +43,28 @@ Admins (and `state.unverified@`) type a 6 digit code from their email when they 
 
 The two custom roles (`C_PARTS_CLERK`, `C_GARAGE_SUPERVISOR`) are made by the auth seed before it seeds the people (VRMS spec 0032, AC-19). Only VRMS has custom roles, so only VRMS people hold them.
 
-### VMMS office accounts
+### VMMMS office accounts
 
 | Id | Email | Name | Roles | Password |
 |---|---|---|---|---|
-| 2101 | `vmms.admin@welinc.com` | Valerio Mercado | VMMS Admin | `admin1234` |
-| 2102 | `vmms.admin2@welinc.com` | Cristina Velasco | VMMS Admin | `admin1234` |
-| 2103 | `vmms.admin3@welinc.com` | Dominic Sison | VMMS Admin | `admin1234` |
-| 2104 | `vmms.admin4@welinc.com` | Rowena Manalo | VMMS Admin | `admin1234` |
-| 2105 | `vmms.admin5@welinc.com` | Leonardo Abad | VMMS Admin | `admin1234` |
-| 2301 | `vmms.chief@welinc.com` | Ramon Garcia | VMMS Chief Mechanic | `chief1234` |
-| 2302 | `vmms.chief2@welinc.com` | Diego Martinez | VMMS Chief Mechanic | `chief1234` |
-| 2303 | `vmms.chief3@welinc.com` | Ariel Macaraeg | VMMS Chief Mechanic | `chief1234` |
-| 2304 | `vmms.chief4@welinc.com` | Benigno Tuazon | VMMS Chief Mechanic | `chief1234` |
-| 2305 | `vmms.chief5@welinc.com` | Celso Ramirez | VMMS Chief Mechanic | `chief1234` |
-| 2201 | `vmms.ops@welinc.com` | Oscar Ramos | VMMS Operations | `ops1234` |
-| 2202 | `vmms.ops2@welinc.com` | Imelda Fajardo | VMMS Operations | `ops1234` |
-| 2203 | `vmms.ops3@welinc.com` | Rafael Ilagan | VMMS Operations | `ops1234` |
-| 2204 | `vmms.ops4@welinc.com` | Josefina Dela Paz | VMMS Operations | `ops1234` |
-| 2205 | `vmms.ops5@welinc.com` | Noel Samonte | VMMS Operations | `ops1234` |
-| 2401 | `vmms.mech@welinc.com` | Ramil Aquino | VMMS Mechanic | `mechanic1234` |
+| 2101 | `vmms.admin@welinc.com` | Valerio Mercado | VMMMS Admin | `admin1234` |
+| 2102 | `vmms.admin2@welinc.com` | Cristina Velasco | VMMMS Admin | `admin1234` |
+| 2103 | `vmms.admin3@welinc.com` | Dominic Sison | VMMMS Admin | `admin1234` |
+| 2104 | `vmms.admin4@welinc.com` | Rowena Manalo | VMMMS Admin | `admin1234` |
+| 2105 | `vmms.admin5@welinc.com` | Leonardo Abad | VMMMS Admin | `admin1234` |
+| 2301 | `vmms.chief@welinc.com` | Ramon Garcia | VMMMS Chief Mechanic | `chief1234` |
+| 2302 | `vmms.chief2@welinc.com` | Diego Martinez | VMMMS Chief Mechanic | `chief1234` |
+| 2303 | `vmms.chief3@welinc.com` | Ariel Macaraeg | VMMMS Chief Mechanic | `chief1234` |
+| 2304 | `vmms.chief4@welinc.com` | Benigno Tuazon | VMMMS Chief Mechanic | `chief1234` |
+| 2305 | `vmms.chief5@welinc.com` | Celso Ramirez | VMMMS Chief Mechanic | `chief1234` |
+| 2201 | `vmms.ops@welinc.com` | Oscar Ramos | VMMMS Operations | `ops1234` |
+| 2202 | `vmms.ops2@welinc.com` | Imelda Fajardo | VMMMS Operations | `ops1234` |
+| 2203 | `vmms.ops3@welinc.com` | Rafael Ilagan | VMMMS Operations | `ops1234` |
+| 2204 | `vmms.ops4@welinc.com` | Josefina Dela Paz | VMMMS Operations | `ops1234` |
+| 2205 | `vmms.ops5@welinc.com` | Noel Samonte | VMMMS Operations | `ops1234` |
+| 2401 | `vmms.mech@welinc.com` | Ramil Aquino | VMMMS Mechanic | `mechanic1234` |
 
-`vmms.mech@` is the one person who holds VMMS Mechanic and nothing else (suite spec 0014, AC-8). The VMMS web app admits only Admin and Operations, so the portal shows them the phone only state, and the checker uses them for the `APP_NOT_ALLOWED` checks.
+`vmms.mech@` is the one person who holds VMMMS Mechanic and nothing else (suite spec 0014, AC-8). The VMMMS web app admits only Admin and Operations, so the portal shows them the phone only state, and the checker uses them for the `APP_NOT_ALLOWED` checks.
 
 ### BMS office accounts
 
@@ -90,19 +90,19 @@ The two custom roles (`C_PARTS_CLERK`, `C_GARAGE_SUPERVISOR`) are made by the au
 
 | Id | Email | Name | Roles | Password |
 |---|---|---|---|---|
-| 4001 | `multi.chief@welinc.com` | Teodoro Manalastas | VRMS Chief Mechanic, VMMS Chief Mechanic | `chief1234` |
-| 4002 | `multi.admin@welinc.com` | Felicidad Roxas | VRMS Admin, VMMS Admin | `admin1234` |
-| 4003 | `multi.mixed@welinc.com` | Arturo Pangilinan | VRMS Chief Mechanic, VMMS Operations | `chief1234` |
-| 4004 | `multi.lead@welinc.com` | Corazon Villareal | VRMS Chief Mechanic, VMMS Operations, BMS Operations | `chief1234` |
+| 4001 | `multi.chief@welinc.com` | Teodoro Manalastas | VRMS Chief Mechanic, VMMMS Chief Mechanic | `chief1234` |
+| 4002 | `multi.admin@welinc.com` | Felicidad Roxas | VRMS Admin, VMMMS Admin | `admin1234` |
+| 4003 | `multi.mixed@welinc.com` | Arturo Pangilinan | VRMS Chief Mechanic, VMMMS Operations | `chief1234` |
+| 4004 | `multi.lead@welinc.com` | Corazon Villareal | VRMS Chief Mechanic, VMMMS Operations, BMS Operations | `chief1234` |
 
 ### Broken state accounts
 
 | Id | Email | Name | Roles | Password | State |
 |---|---|---|---|---|---|
-| 5001 | `state.locked@welinc.com` | Lito Concepcion | VRMS Mechanic, VMMS Mechanic | `mechanic1234` | locked |
-| 5002 | `state.deactivated@welinc.com` | Nonoy Evangelista | VRMS Mechanic, VMMS Mechanic | `mechanic1234` | deactivated |
-| 5003 | `state.unverified@welinc.com` | Bong Rivera | VRMS Mechanic, VMMS Mechanic | `mechanic1234` | unverified |
-| 5004 | `state.deleted@welinc.com` | Junjun Marquez | VRMS Mechanic, VMMS Mechanic | `mechanic1234` | deleted |
+| 5001 | `state.locked@welinc.com` | Lito Concepcion | VRMS Mechanic, VMMMS Mechanic | `mechanic1234` | locked |
+| 5002 | `state.deactivated@welinc.com` | Nonoy Evangelista | VRMS Mechanic, VMMMS Mechanic | `mechanic1234` | deactivated |
+| 5003 | `state.unverified@welinc.com` | Bong Rivera | VRMS Mechanic, VMMMS Mechanic | `mechanic1234` | unverified |
+| 5004 | `state.deleted@welinc.com` | Junjun Marquez | VRMS Mechanic, VMMMS Mechanic | `mechanic1234` | deleted |
 
 ### Mechanics and crew
 
@@ -110,11 +110,11 @@ The two custom roles (`C_PARTS_CLERK`, `C_GARAGE_SUPERVISOR`) are made by the au
 
 | Id | Email | Name | Roles | Password |
 |---|---|---|---|---|
-| 4101 | `mech.juan@welinc.com` | Juan dela Cruz | VRMS Mechanic, VMMS Mechanic | `mechanic1234` |
-| 4102 | `mech.pedro@welinc.com` | Pedro Santos | VRMS Mechanic, VMMS Mechanic | `mechanic1234` |
-| 4103 | `mech.rommel@welinc.com` | Rommel Cruz | VRMS Mechanic, VMMS Mechanic | `mechanic1234` |
-| 4104 | `mech.isabel@welinc.com` | Isabel Reyes | VRMS Mechanic, VMMS Mechanic | `mechanic1234` |
-| 4105 | `mech.carl@welinc.com` | Carl Santos | VRMS Mechanic, VMMS Mechanic | `mechanic1234` |
+| 4101 | `mech.juan@welinc.com` | Juan dela Cruz | VRMS Mechanic, VMMMS Mechanic | `mechanic1234` |
+| 4102 | `mech.pedro@welinc.com` | Pedro Santos | VRMS Mechanic, VMMMS Mechanic | `mechanic1234` |
+| 4103 | `mech.rommel@welinc.com` | Rommel Cruz | VRMS Mechanic, VMMMS Mechanic | `mechanic1234` |
+| 4104 | `mech.isabel@welinc.com` | Isabel Reyes | VRMS Mechanic, VMMMS Mechanic | `mechanic1234` |
+| 4105 | `mech.carl@welinc.com` | Carl Santos | VRMS Mechanic, VMMMS Mechanic | `mechanic1234` |
 
 **BMS drivers:**
 
@@ -193,7 +193,7 @@ The two custom roles (`C_PARTS_CLERK`, `C_GARAGE_SUPERVISOR`) are made by the au
 | 3542 | `helper.edwin@welinc.com` | Edwin Lacsamana | BMS Helper | `helper1234` | `+639172350042` |
 
 <details>
-<summary><strong>Bulk mechanics</strong> (10, ids 4201 to 4210, VRMS Mechanic and VMMS Mechanic, password <code>mechanic1234</code>)</summary>
+<summary><strong>Bulk mechanics</strong> (10, ids 4201 to 4210, VRMS Mechanic and VMMMS Mechanic, password <code>mechanic1234</code>)</summary>
 
 | Id | Email | Name |
 |---|---|---|
@@ -212,7 +212,7 @@ The two custom roles (`C_PARTS_CLERK`, `C_GARAGE_SUPERVISOR`) are made by the au
 
 Drivers and helpers carry a `+63` phone. VRMS spec 0032 (AC-19a) grew the crew to 24 drivers and 42 helpers and removed bulk mechanics 4211 to 4260 and `vrms.chief4@` and `vrms.chief5@`; the auth seed deletes removed people like a portal delete. BMS no longer gives crew an employee ID (spec bms/0012), so they're matched by their account id.
 
-`vmms.mech@` holds only VMMS Mechanic, so the VMMS web app turns them away (phone app only). The `multi.*` people hold two or three systems: they land on the launcher after sign in, while a one system person goes straight in.
+`vmms.mech@` holds only VMMMS Mechanic, so the VMMMS web app turns them away (phone app only). The `multi.*` people hold two or three systems: they land on the launcher after sign in, while a one system person goes straight in.
 
 ## What the broken accounts show
 
@@ -243,7 +243,7 @@ Staging is seeded by the lead, never from your machine.
 
 ## Ids
 
-Every person has a fixed id: `00000000-0000-4000-8000-` plus a 12 digit number. First digit: 1 VRMS, 2 VMMS, 3 BMS, 4 more than one system, 5 broken account, 9 suite admin. Second digit: the role. Last two: the person.
+Every person has a fixed id: `00000000-0000-4000-8000-` plus a 12 digit number. First digit: 1 VRMS, 2 VMMMS, 3 BMS, 4 more than one system, 5 broken account, 9 suite admin. Second digit: the role. Last two: the person.
 
 An id is one person forever, never reused.
 

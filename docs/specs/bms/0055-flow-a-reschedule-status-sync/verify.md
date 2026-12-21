@@ -1,6 +1,6 @@
 # Verify: Flow A reschedule status synchronization · spec 0055
 
-Tick an item only after it has been verified. VMMS remains read-only throughout.
+Tick an item only after it has been verified. VMMMS remains read-only throughout.
 
 ## Backend and persistence
 
@@ -9,7 +9,7 @@ Tick an item only after it has been verified. VMMS remains read-only throughout.
 - [x] A matching Job Order changes to persisted `Pending` in the dispatch database while retaining the correct `bookingUuid` relationship.
 - [x] An unaffected booking, Job Order, discrepancy flag, Job Order `needsUpdate` flag, and assignment remain unchanged.
 - [x] Duplicate events and repeated reconciliation are idempotent and do not duplicate Operations or Customer Support notifications.
-- [x] Clearing a VMMS impact after the truck becomes available leaves Booking `Needs Reschedule` and Job Order `Pending` until staff resolve them.
+- [x] Clearing a VMMMS impact after the truck becomes available leaves Booking `Needs Reschedule` and Job Order `Pending` until staff resolve them.
 - [x] `expectedBackAt`, the seven-Manila-calendar-day fallback, and deactivated/deleted truck detection retain their existing behavior.
 
 ## BMS interfaces
@@ -25,6 +25,6 @@ Tick an item only after it has been verified. VMMS remains read-only throughout.
 - [x] Focused web tests cover Operations Scheduling, Customer Support Bookings, and Job Order status display/filtering.
 - [x] Relevant backend and web typecheck/build checks pass.
 - [x] `bms-vmms-integration.md` describes the persisted statuses and their recovery behavior accurately.
-- [x] No VMMS file, API, configuration, database, migration, seeder, documentation, container, or service was modified or restarted.
+- [x] No VMMMS file, API, configuration, database, migration, seeder, documentation, container, or service was modified or restarted.
 
 Verification used isolated backend test doubles and mocked browser APIs; the running BMS database was checked ready, and no existing Booking or Job Order record was changed for testing.

@@ -2,7 +2,7 @@
 
 ## Context
 
-VMMS's instruction: repair and maintenance are prioritized, and the booking moves. The route shapes are still a BMS proposal for VMMS to review.
+VMMMS's instruction: repair and maintenance are prioritized, and the booking moves. The route shapes are still a BMS proposal for VMMMS to review.
 
 ## Options considered
 
@@ -21,20 +21,20 @@ Clashing trips use the same flag list as unavailable trucks, so Operations has o
 
 ## Schedule feed (2026-12-11)
 
-**Why:** the hold flow made saving in VMMS depend on BMS being reachable. VMMS owns maintenance, so it saves on its own and BMS reads.
+**Why:** the hold flow made saving in VMMMS depend on BMS being reachable. VMMMS owns maintenance, so it saves on its own and BMS reads.
 
-- **VMMS's contract, not BMS's first draft.** VMMS shipped its feed the same day, and it owns the data.
+- **VMMMS's contract, not BMS's first draft.** VMMMS shipped its feed the same day, and it owns the data.
 - **Block as soon as it is read,** so no trip can be assigned between the save and the acknowledgment.
-- **Warn, don't stop, when the feed is out of date.** Refusing all assignments would let a VMMS outage halt dispatch.
+- **Warn, don't stop, when the feed is out of date.** Refusing all assignments would let a VMMMS outage halt dispatch.
 - **Reuses the hold table and the trip flagging path.** A missing schedule is not a cancellation, so a faulty answer cannot free a truck.
-- **Feature flag, off by default,** until VMMS's feed is deployed and verified.
-- **Dedicated schedule scope.** Flow B uses `maintenance.schedule.read`, while Flow A keeps `fleet.read`; the feed route also checks that the caller is client `bms`. VMMS moved the feed to `fleet.read` on 2026-12-11 and BMS followed on 2026-12-12; VMMS moved it back on 2026-12-14, and BMS followed on 2026-12-16.
+- **Feature flag, off by default,** until VMMMS's feed is deployed and verified.
+- **Dedicated schedule scope.** Flow B uses `maintenance.schedule.read`, while Flow A keeps `fleet.read`; the feed route also checks that the caller is client `bms`. VMMMS moved the feed to `fleet.read` on 2026-12-11 and BMS followed on 2026-12-12; VMMMS moved it back on 2026-12-14, and BMS followed on 2026-12-16.
 
 ## Acknowledge instead of Approve and Reject (2026-12-16)
 
-**Why:** VMMS owns the schedule, so BMS has nothing to approve or reject. Rejecting already changed nothing but a note, and approving decided when booked trips were flagged, which left a clash unhandled until someone clicked.
+**Why:** VMMMS owns the schedule, so BMS has nothing to approve or reject. Rejecting already changed nothing but a note, and approving decided when booked trips were flagged, which left a clash unhandled until someone clicked.
 
-- **Flag on ingest (chosen),** not on acknowledgment: acknowledging must change nothing, and a clash should show at once. The cost is that a schedule VMMS entered by mistake flags trips before anyone has looked.
+- **Flag on ingest (chosen),** not on acknowledgment: acknowledging must change nothing, and a clash should show at once. The cost is that a schedule VMMMS entered by mistake flags trips before anyone has looked.
 - **Acknowledgment apart from resolution:** having read a notice doesn't mean the trips have moved. One combined state would hide open clashes.
 - **A new acknowledgment when the truck or date changes,** because what was understood is no longer true.
 - **Replacement truck first, then a new date:** it keeps the customer's date whenever possible.

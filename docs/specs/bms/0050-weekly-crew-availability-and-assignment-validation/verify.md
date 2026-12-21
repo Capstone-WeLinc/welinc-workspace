@@ -61,10 +61,10 @@ Dispatch tests `fleet/in-transit.spec.ts` (5) and web tests `lib/crew-shown.test
 - [x] The 24 h cutoff: a trip started 23 h ago is still In Transit, 25 h ago it is not.
 - [x] Travel time unknown (target booking has no pickup address): the API answers `unverified` and the busy driver keeps the "Already assigned" note.
 - [x] A number-coded truck on a started trip lists under In Transit with no coding tag, and still under Unavailable (unit test).
-- [x] VMMS status `IN_TRANSIT` reads In Transit (unit test).
+- [x] VMMMS status `IN_TRANSIT` reads In Transit (unit test).
 - [x] Dispatch 363 tests, booking and dispatch builds, backend lint, web tsc/eslint/build/29 tests, workspace check all pass. Test data was restored from backups afterwards.
 - [x] (AC-21, 2026-12-20) Scheduling Filters shows In Transit and lists only the booking whose trip started (real start-trip calls as the driver, fresh browser); Assigned no longer lists it. Test data restored afterwards.
 - [x] (AC-22) Unit tests: the route lists open trips only, and still lists a trip with `bookingNo: null` when the booking service is down; it carries the `vmms` service-route guard.
-- [ ] (AC-22) Joint check with VMMS: their service token reads the route and the label shows on a truck whose trip started.
+- [ ] (AC-22) Joint check with VMMMS: their service token reads the route and the label shows on a truck whose trip started.
 - [ ] (AC-23) With a started trip, the Scheduling list row, its dialog and the calendar badge read In Transit (grey), not Assigned.
 - [ ] (AC-24) Assign a driver and helper to a truck for a date after today: Vehicle Availability shows it Assigned and the Assigned filter lists it; unassign it and it is Available again.

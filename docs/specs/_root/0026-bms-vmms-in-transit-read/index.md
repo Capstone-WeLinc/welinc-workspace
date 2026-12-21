@@ -25,7 +25,7 @@ Authorization: Bearer <service token, client vmms, audience BMS, scope fleet.in-
 { items: Array<{ vmmsVehicleId: string; bookingNo: string | null; startedAt: string }>; generatedAt: string }
 ```
 
-BMS answers 401 without a token, and 403 for a person's token, a token from another client, or one without the scope. The BMS side is built (BMS spec 0050, AC-22). Full detail and the VMMS checklist are in [bms-vmms-integration.md](../../../integration/bms-vmms-integration.md#in-transit-bms-provides-it-vmms-only-shows-it).
+BMS answers 401 without a token, and 403 for a person's token, a token from another client, or one without the scope. The BMS side is built (BMS spec 0050, AC-22). Full detail and the VMMS checklist are in [bms-vmms-integration.md](../../../integration/bms-vmms-integration.md#in-transit-bms-provides-it-vmmms-only-shows-it).
 
 ## Auth change (this spec)
 

@@ -12,7 +12,7 @@ Tick an item only after it has been checked.
 - [x] A flagged booking has the same badge as a past one, with its reason on screen.
 - [x] A flagged booking offers no Assign, Edit or Reassign in the list, calendar or details.
 
-Checked 2026-12-05 in a headless browser as BMS Operations, with CAK 9043 set Under Maintenance in the VMMS database and then put back. The list showed the cause under the badge and in the menu note; Edit was disabled. The calendar offered only View. The details window offered only Close. The cause text inside the calendar note was not seen, and the hover text was not checked.
+Checked 2026-12-05 in a headless browser as BMS Operations, with CAK 9043 set Under Maintenance in the VMMMS database and then put back. The list showed the cause under the badge and in the menu note; Edit was disabled. The calendar offered only View. The details window offered only Close. The cause text inside the calendar note was not seen, and the hover text was not checked.
 
 ## Calendar and cards, 2026-12-05 (headless browser, as BMS Operations)
 

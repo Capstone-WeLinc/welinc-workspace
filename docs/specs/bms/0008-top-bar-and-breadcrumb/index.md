@@ -4,14 +4,14 @@ Status: in review. Branch `BMS/top-bar-and-breadcrumb` in `welinc-web-bms`,
 pull request [#29](https://github.com/Capstone-WeLinc/welinc-web-bms/pull/29)
 into `development`.
 
-These changes copy the navigation update the VMMS front end (`welinc-web-vmms`,
+These changes copy the navigation update the VMMMS front end (`welinc-web-vmms`,
 PR #26, `f3e31ee`) made to its sidebar, breadcrumb and notification bell. BMS
 keeps its own colours. Touches only `welinc-web-bms`. No backend change, no
 database migrations, and no change to shared auth, portal or the suite
 gateway. `welinc-web-vmms` was only read, never changed.
 
 Builds on [0006](../0006-sidebar-and-profile-ui/index.md), which first matched
-the BMS sidebar to VMMS.
+the BMS sidebar to VMMMS.
 
 ## 1. New top bar with a breadcrumb
 
@@ -43,7 +43,7 @@ File: `src/components/shared/NotificationBell.tsx`
 ### What it does
 - The bell now sits at the right end of the top bar instead of in the sidebar
   footer.
-- It is a 40px square button with a light border, like VMMS. The unread count
+- It is a 40px square button with a light border, like VMMMS. The unread count
   sits on its top-right corner and still shows `99+` past 99.
 - The badge keeps the BMS gold `#d4a72c`.
 
@@ -67,10 +67,10 @@ File: `src/components/Sidebar.tsx`
   clip it.
 - **Back to home:** "Switch system" is renamed **Back to home**, with a house
   icon. It still shows to the same people and still opens the portal launcher
-  with BMS marked (`switchSystemUrl()`, BMS spec 0007 rules). VMMS hides it
+  with BMS marked (`switchSystemUrl()`, BMS spec 0007 rules). VMMMS hides it
   for its Operations role and links to the portal's home page; BMS kept its
   own rule.
-- **Flatter style**, as in VMMS:
+- **Flatter style**, as in VMMMS:
   - no shadow on the sidebar, the logo frame, the active link or the
     active-section dot
   - links and section headings use slightly less rounded corners
@@ -80,7 +80,7 @@ File: `src/components/Sidebar.tsx`
 
 ### Unchanged
 - The colours: navy `#020849`, the yellow `#f4c400` active link, `#9ba4db`
-  text and red sign out. The VMMS colour change was left out on purpose.
+  text and red sign out. The VMMMS colour change was left out on purpose.
 - The menu entries, sections and who sees them (`getNavItems(role)`).
 - Sign out still signs out straight away, with no confirm step.
 

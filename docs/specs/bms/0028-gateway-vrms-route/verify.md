@@ -6,7 +6,7 @@ Steps from [index.md](index.md). Ticked only where it was actually checked.
 
 - [x] `/bms/integrations/vrms/vehicles/veh-1/schedule`, `/repair-updates` and `/expedite-answers` go to dispatch, public, without `/bms` (`routes.spec.ts`)
 - [x] `/bms/integrations/vrms`, `/bms/integrations/vrms/` and `/bms/integrations/vrmsx/…` are refused (`routes.spec.ts`)
-- [x] The VMMS routing cases still pass (`routes.spec.ts`)
+- [x] The VMMMS routing cases still pass (`routes.spec.ts`)
 
 ## Local stack
 

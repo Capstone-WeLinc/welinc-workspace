@@ -28,7 +28,7 @@ Touches `welinc-web-bms` (Vehicle & Team Availability details modals and the sha
 
 **Checked first:**
 
-- **VMMS has no vehicle documents.** Its `vehicles` table (plate, make, model, year, engine type, size, capacity, status, odometer, maintenance defaults, garage) has no registration, insurance or other expiry field; its fleet API doesn't send any, and the VMMS web app has none. ("Registration" in VMMS code means adding a vehicle to the system.)
+- **VMMMS has no vehicle documents.** Its `vehicles` table (plate, make, model, year, engine type, size, capacity, status, odometer, maintenance defaults, garage) has no registration, insurance or other expiry field; its fleet API doesn't send any, and the VMMMS web app has none. ("Registration" in VMMMS code means adding a vehicle to the system.)
 - **BMS doesn't store them either.** No BMS table or column holds them (`vehicle_availability_sample_vehicles` and `vehicle_dispatch_profiles` included). The dispatch service never filled them; only an optional `regExpiry` / `insExpiry` on its vehicle type mentioned them.
 
 **What it does:**

@@ -2,11 +2,11 @@
 
 ## Problem
 
-The BMS mobile app needed a visual style consistent with VRMS/VMMS OneUI, as well as consistent status meanings so users can distinguish work in progress, items needing attention, and completed work.
+The BMS mobile app needed a visual style consistent with VRMS/VMMMS OneUI, as well as consistent status meanings so users can distinguish work in progress, items needing attention, and completed work.
 
 ## Decisions
 
-- Align BMS mobile auth, profile, navigation, page backgrounds, cards, text and headers with the VRMS/VMMS OneUI visual direction while leaving web and desktop unchanged.
+- Align BMS mobile auth, profile, navigation, page backgrounds, cards, text and headers with the VRMS/VMMMS OneUI visual direction while leaving web and desktop unchanged.
 - Use grey for a job order that has not started, blue for active or awaiting review,
   amber for revision or issue attention, green for successful completion, and red for
   unsuccessful delivery feedback.

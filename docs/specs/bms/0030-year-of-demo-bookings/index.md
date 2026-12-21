@@ -28,7 +28,7 @@ This covers asks C1 to C3 in [demo-data.md](../../../integration/demo-data.md#c-
 
 They run in that order, each on its own, as the reseed and the staging jobs already call them. No plan is passed between them:
 
-- **Booking** reads the VMMS fleet, plans the bookings and stores the plan in `bms_demo_seed_runs` (dataset `bms-demo-v2`).
+- **Booking** reads the VMMMS fleet, plans the bookings and stores the plan in `bms_demo_seed_runs` (dataset `bms-demo-v2`).
 - **Dispatch** reads the bookings from booking's internal API (`GET /internal/booking`) and picks out the demo ones by their id, which comes from the booking number and the time it was made.
 - **Completion** reads the bookings from booking and the trips from dispatch's internal API (`/internal/dispatch/assignments` and `/internal/dispatch/job-orders/:id`).
 
@@ -41,7 +41,7 @@ Safe to run again:
 
 ### C2: trucks, drivers and helpers that fit
 
-- **Truck type.** Each VMMS truck gets the BMS truck type a customer books:
+- **Truck type.** Each VMMMS truck gets the BMS truck type a customer books:
   - Light Duty: `4W L300 FB Van` for vans (by capacity, or by model when capacity is 0: L300, Hilux, Hiace, H100), else `10ft. Closed Van`;
   - Medium Duty: `6W 14ft. with Lifter`;
   - Heavy Duty: never booked, since BMS has no rate for it yet (ask C8).
@@ -64,8 +64,8 @@ Safe to run again:
   - More in summer and before Christmas.
   - Almost none on Christmas Eve, Christmas, New Year's Eve and New Year's Day.
 - **Scale:**
-  - The local fleet today has 3 bookable trucks (one L300 van, one 10ft van and one 6 wheeler; `WOB 2947` is inactive in VMMS): about 730 bookings, around 2 a day.
-  - VMMS's planned fleet in demo-data.md section A: about 18 a day, between 15 and 25 on most days.
+  - The local fleet today has 3 bookable trucks (one L300 van, one 10ft van and one 6 wheeler; `WOB 2947` is inactive in VMMMS): about 730 bookings, around 2 a day.
+  - VMMMS's planned fleet in demo-data.md section A: about 18 a day, between 15 and 25 on most days.
 - **States follow the calendar:**
   - Past bookings are Completed (about 94%) or Cancelled.
   - Today's are Assigned, with their job order Distributed.
@@ -88,7 +88,7 @@ Booking stores the plan and keeps it. It plans again, with today as the new "tod
 - the bookable fleet changes (a truck added or removed, or a change of type or garage); status changes don't count;
 - `BMS_SEED_REPLAN=1` is set.
 
-Each service then removes the old demo rows nobody edited (`updated_at` still equal to `created_at`) and adds the new ones. So once VMMS seeds the 36 trucks from section A, the next reseed brings BMS up to that volume.
+Each service then removes the old demo rows nobody edited (`updated_at` still equal to `created_at`) and adds the new ones. So once VMMMS seeds the 36 trucks from section A, the next reseed brings BMS up to that volume.
 
 ### The old demo
 

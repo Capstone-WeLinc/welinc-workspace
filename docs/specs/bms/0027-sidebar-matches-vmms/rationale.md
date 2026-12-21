@@ -1,10 +1,10 @@
-# 0027. Sidebar and top bar like VMMS, notifications like VRMS: rationale
+# 0027. Sidebar and top bar like VMMMS, notifications like VRMS: rationale
 
 Decision record for [index.md](index.md). The index is the build contract.
 
 ## Context
 
-The BMS sidebar was built on the same structure as VMMS (hover-to-open rail, collapsible sections, account menu at the bottom), but kept its own sizes and a yellow-heavy look. On 2026-11-30 the BMS group asked for the nav bar to follow VMMS's styling, layout, hover effects and behavior.
+The BMS sidebar was built on the same structure as VMMMS (hover-to-open rail, collapsible sections, account menu at the bottom), but kept its own sizes and a yellow-heavy look. On 2026-11-30 the BMS group asked for the nav bar to follow VMMMS's styling, layout, hover effects and behavior.
 
 ## Decision 1: how far to match
 
@@ -15,32 +15,32 @@ The BMS sidebar was built on the same structure as VMMS (hover-to-open rail, col
 
 ### Option 2: full match, keep the BMS logo (first choice, replaced)
 
-**Pros:** the same sizes, colors and hover states as VMMS, so moving between the two feels like one suite. The logo and subtitle still say which system you're in.
+**Pros:** the same sizes, colors and hover states as VMMMS, so moving between the two feels like one suite. The logo and subtitle still say which system you're in.
 **Cons:** BMS loses its yellow current-page pill, which stood out more.
 
-### Option 3: full match including VMMS's yellow "W" badge (chosen)
+### Option 3: full match including VMMMS's yellow "W" badge (chosen)
 
 **Pros:** identical headers and footers in both systems.
 **Cons:** the BMS logo image no longer shows in the sidebar.
 
-The BMS group first chose option 2, then on the same day asked for the VMMS "W" badge and footer too, after comparing screenshots. So option 3 is what was built: the header and footer now look exactly like VMMS's, and only the "Booking Management (BMS)" subtitle tells the systems apart.
+The BMS group first chose option 2, then on the same day asked for the VMMMS "W" badge and footer too, after comparing screenshots. So option 3 is what was built: the header and footer now look exactly like VMMMS's, and only the "Booking Management (BMS)" subtitle tells the systems apart.
 
 ## Decision 2: copy the classes, or share a component
 
 ### Option 1: a shared sidebar package
 
-**Cons:** the two apps are separate repos owned by separate groups; a shared package is a cross-repo change that needs a suite spec and the VMMS group's sign-off.
+**Cons:** the two apps are separate repos owned by separate groups; a shared package is a cross-repo change that needs a suite spec and the VMMMS group's sign-off.
 
-### Option 2: copy the VMMS class values into the BMS sidebar (chosen)
+### Option 2: copy the VMMMS class values into the BMS sidebar (chosen)
 
-**Pros:** BMS-only, no change in VMMS.
-**Cons:** if VMMS changes its sidebar later, BMS has to follow by hand. A comment in `Sidebar.tsx` points to the VMMS file and this spec.
+**Pros:** BMS-only, no change in VMMMS.
+**Cons:** if VMMMS changes its sidebar later, BMS has to follow by hand. A comment in `Sidebar.tsx` points to the VMMMS file and this spec.
 
 ## Decision 3: whose notifications to follow
 
-Later on 2026-11-30 the BMS group asked for the notification bell and panel to follow VRMS. That replaces the VMMS-style yellow badge from section 2. The sidebar stays VMMS-style.
+Later on 2026-11-30 the BMS group asked for the notification bell and panel to follow VRMS. That replaces the VMMMS-style yellow badge from section 2. The sidebar stays VMMMS-style.
 
-### Option 1: keep VMMS's (a large centered window with category filters)
+### Option 1: keep VMMMS's (a large centered window with category filters)
 
 **Cons:** not what was asked; VRMS's drop-down panel is lighter and keeps the page visible.
 

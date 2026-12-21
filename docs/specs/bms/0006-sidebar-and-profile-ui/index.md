@@ -3,12 +3,12 @@
 Status: built, not yet committed. Branch `BMS/sidebar-and-profile-ui` in
 `welinc-web-bms`, into `development`.
 
-Three front-end changes, using the VMMS front end (`welinc-web-vmms`) as the
+Three front-end changes, using the VMMMS front end (`welinc-web-vmms`) as the
 reference. Touches only `welinc-web-bms`. No backend change, no database
 migrations, and no change to shared auth, portal or the suite gateway.
 `welinc-web-vmms` was only read, never changed.
 
-## 1. Sidebar follows the VMMS sidebar
+## 1. Sidebar follows the VMMMS sidebar
 
 File: `src/components/Sidebar.tsx`
 
@@ -71,14 +71,14 @@ browser position "fixed" children inside the footer instead of the window.
 - Positioning the panel from the sidebar's edge.
 - Closing on any click outside the bell. The dimmed background handles this now.
 
-## 3. Profile page is the VMMS profile page
+## 3. Profile page is the VMMMS profile page
 
 Files: `src/components/ProfilePage.tsx`, and the three wrappers
 `src/pages/admin/AdminProfile.tsx`, `src/pages/customerservice/CsProfile.tsx`,
 `src/pages/operations/OperationsProfile.tsx`
 
 ### What it does
-The page is a copy of the VMMS profile page
+The page is a copy of the VMMMS profile page
 (`welinc-web-vmms/src/pages/Profile/Profile.tsx`), with the same sections, text
 and styling:
 
@@ -94,7 +94,7 @@ and styling:
   toasts.
 
 Adapted for BMS only where the two apps differ:
-- It uses the BMS `api` client and `useApp()` user instead of the VMMS ones.
+- It uses the BMS `api` client and `useApp()` user instead of the VMMMS ones.
 - "Administrator" is the BMS admin role name.
 - The portal link uses `system=BMS`.
 
@@ -111,10 +111,10 @@ the gateway:
 | `POST /auth/profile/verify-password` | Get the one-use token for deletion |
 | `GET`, `POST`, `DELETE /auth/profile/deletion-request` | Read, file or cancel a deletion request |
 
-The VMMS backend (`welinc-backend-vmms`) has no profile routes, so there was
+The VMMMS backend (`welinc-backend-vmms`) has no profile routes, so there was
 nothing to copy.
 
-### Removed (BMS-only features the VMMS page does not have)
+### Removed (BMS-only features the VMMMS page does not have)
 - The side card with the avatar, role badge, email and phone.
 - The Edit Details / Cancel mode. Fields are always editable.
 - First and last name as separate fields. There is now one Name field.
@@ -132,7 +132,7 @@ nothing to copy.
 
 ## Tried and reverted
 
-These were changed to the VMMS style, then put back to the original BMS version
+These were changed to the VMMMS style, then put back to the original BMS version
 on request. In the end, nothing changed:
 
 - the page header (`src/components/pageheader/Pageheader.tsx`)

@@ -21,7 +21,7 @@ The BMS gateway had no rule for `/bms/integrations/vrms/*`, so it answered 404 "
 ## What it does
 
 - The gateway sends everything under `/bms/integrations/vrms/<something>` to the **dispatch service**, with the `/bms` prefix removed, the same way it already sends `/bms/integrations/vmms/*` (spec 0025).
-- The gateway's own check is for people (session cookies), so it's skipped for these routes. Dispatch must check the service token, its scope (`schedule.read` or `repair.update.write`) and that the client is `vrms` on every route under this prefix, like the VMMS receivers do.
+- The gateway's own check is for people (session cookies), so it's skipped for these routes. Dispatch must check the service token, its scope (`schedule.read` or `repair.update.write`) and that the client is `vrms` on every route under this prefix, like the VMMMS receivers do.
 - `/bms/integrations/vrms` with nothing after it, and look-alikes such as `/bms/integrations/vrmsx/…`, are still refused by the gateway.
 - `/bms/integrations/vmms/*` was already routed; it's unchanged.
 
@@ -32,7 +32,7 @@ The BMS gateway had no rule for `/bms/integrations/vrms/*`, so it answered 404 "
 
 ## Testing
 
-- `bms-gateway/src/routes.spec.ts`: the three VRMS routes go to dispatch, marked public, without `/bms`; the bare prefix, the prefix with a trailing slash and `vrmsx` are refused; the VMMS cases still pass.
+- `bms-gateway/src/routes.spec.ts`: the three VRMS routes go to dispatch, marked public, without `/bms`; the bare prefix, the prefix with a trailing slash and `vrmsx` are refused; the VMMMS cases still pass.
 
 ## Deploy notes
 

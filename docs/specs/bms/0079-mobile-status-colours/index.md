@@ -6,7 +6,7 @@ Decision history: [rationale.md](rationale.md). Verification: [verify.md](verify
 
 ## 1. Mobile visual alignment
 
-The BMS mobile app's auth, profile, navigation and screen styling follow the OneUI visual direction used by the VRMS/VMMS mobile apps. This applies to the mobile app only; desktop interface are unchanged.
+The BMS mobile app's auth, profile, navigation and screen styling follow the OneUI visual direction used by the VRMS/VMMMS mobile apps. This applies to the mobile app only; desktop interface are unchanged.
 
 - Main pages and forms use the Profile's light-blue page background, with white content
   cards and dark, readable text.

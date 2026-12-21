@@ -8,7 +8,7 @@
 - [x] Gear opens Notification settings; required switches are disabled
 - [x] Turning "Job orders" off saves; Reset to defaults turns it back on
 - [x] At 390px the menu button opens the drawer; picking a page closes it
-- [x] The live VMMS response includes `expectedBackAt`
+- [x] The live VMMMS response includes `expectedBackAt`
 - [x] Admin sidebar: sub-pages indented, collapses to icons
 
 ## Notification settings, all web roles, 2026-12-10
@@ -33,8 +33,8 @@ Browser test as `bms.admin2@`, `bms.cs2@` and `bms.ops2@`, with temporary notice
 - [ ] A real operating system pop-up (the test recorded the browser call and simulated the hidden tab)
 
 ## Maintenance details, 2026-12-16
-- [x] Unit test: reason, start day (Philippine date) and remarks come from VMMS
+- [x] Unit test: reason, start day (Philippine date) and remarks come from VMMMS
 
 ## Still to check
 - [x] The Vehicle & Team Availability panel shows Reason, Since, Expected back and Remarks for a truck under maintenance (CAK 9043, TGD 908; local browser, 2026-12-16)
-- [ ] A truck under maintenance in VMMS shows its date on the Operations dashboard
+- [ ] A truck under maintenance in VMMMS shows its date on the Operations dashboard

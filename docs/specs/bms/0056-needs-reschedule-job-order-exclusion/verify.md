@@ -1,6 +1,6 @@
 # Verify: Needs Reschedule Job Order exclusion · spec 0056
 
-Tick an item only after it has been verified. VMMS remains read-only throughout.
+Tick an item only after it has been verified. VMMMS remains read-only throughout.
 
 ## Backend behavior
 
@@ -19,7 +19,7 @@ Tick an item only after it has been verified. VMMS remains read-only throughout.
 - [x] Existing Flow A status synchronization behavior remains intact, including the persistently Pending Job Order.
 - [x] Local Dispatch readiness and browser homepage return HTTP 200; the frontend guard is served by the local app.
 - [x] Existing affected Booking/Job Order rows were checked read-only and remain `Needs Reschedule` / `Pending`.
-- [x] No VMMS source, API, database, documentation, or container is changed or restarted.
+- [x] No VMMMS source, API, database, documentation, or container is changed or restarted.
 
 ## Amendment: reassign first, then request a new date (not built; tick when verified)
 
@@ -34,7 +34,7 @@ Tick an item only after it has been verified. VMMS remains read-only throughout.
 - [x] Booking, Scheduling and Job Order flows for other bookings still pass their tests (dispatch 39 suites / 333 tests, booking 21 suites, web 25 tests).
 - [x] Local browser check of Operations **Replace truck** and Customer Support **Send for approval** through Admin approval (booking flagged by hand).
 - [x] Browser check of an Admin rejection and a second request after it.
-- [x] A flag raised by Flow A itself (truck set to Under Repair in VMMS), then Replace truck in the browser: not flagged again.
+- [x] A flag raised by Flow A itself (truck set to Under Repair in VMMMS), then Replace truck in the browser: not flagged again.
 
 
 ## Crew notice and Scheduling note

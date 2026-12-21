@@ -30,4 +30,4 @@ Steps derived from [spec 0051 acceptance criteria](index.md). Mark only checks a
 ## Regression
 
 - [x] No backend, migration, or permission changes are required or introduced.
-- [x] VRMS and VMMS repositories remain unchanged.
+- [x] VRMS and VMMMS repositories remain unchanged.
