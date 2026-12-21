@@ -17,7 +17,7 @@ VRMS's top bar has a grid button (3×3 dots) between the bell and the avatar. It
 |---|---|---|
 | Header | "Switch to" and a **Launcher** pill | the portal launcher (`/?from=BMS`), same as "Back to home" |
 | BMS card | ticked, with "You are here" | your BMS dashboard; closes the panel |
-| One card per other system you hold | VMMS, then VRMS, with the one line the portal uses and your role there ("Admin", or your first role's name) | the portal launcher with `open=<system>`, which starts that system's sign in at once |
+| One card per other system you hold | VMMMS, then VRMS, with the one line the portal uses and your role there ("Admin", or your first role's name) | the portal launcher with `open=<system>`, which starts that system's sign in at once |
 | Suite management | only for a suite admin or anyone who is Admin somewhere | the portal's `/admin` |
 
 The role names come from welinc-auth's public role catalog (`GET /auth/systems`), so a custom role shows the name a suite admin gave it. Until the catalog answers, a code shows in plain words ("Fleet manager" from `FLEET_MANAGER`).
@@ -60,7 +60,7 @@ The sidebar's account menu code (its open state, outside click, positioning) is 
 
 ## 4. Inter as the whole app's font
 
-**Problem:** VRMS uses Inter everywhere. BMS never set a font, so every page showed the computer's default (Segoe UI on Windows). It loaded Poppins but nothing used it. VMMS also uses the computer's default.
+**Problem:** VRMS uses Inter everywhere. BMS never set a font, so every page showed the computer's default (Segoe UI on Windows). It loaded Poppins but nothing used it. VMMMS also uses the computer's default.
 
 **What it does:** Inter is now the BMS font on every page, for every role: `tailwind.config.js` puts `Inter` first in Tailwind's `sans` list (the page's base font), followed by the usual system fonts in case Inter can't load. `index.html` loads Inter from Google Fonts next to Poppins; the BMS security policy (`public/staticwebapp.config.json`) already allows Google Fonts, so staging needs no change. Toasts use it too: sonner sets its own system font on the toast area, so the `<Toaster>` in `src/App.tsx` takes the app's font (`fontFamily: 'inherit'`). Sizes and weights don't change, only the letter shapes. Print and export pages that name their own font keep it.
 

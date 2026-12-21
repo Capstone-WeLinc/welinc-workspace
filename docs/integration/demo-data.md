@@ -1,10 +1,10 @@
-# Demo data across the suite: a proposal for VMMS and BMS
+# Demo data across the suite: a proposal for VMMMS and BMS
 
-This page suggests how VMMS and BMS can line their seeds up with VRMS, so the defense demo shows one trucking company that has run for a year: the same trucks, garages, drivers and cross system records in all three systems. **Every item here is a suggestion.** Take it, change it or skip it; VRMS works either way. VRMS builds its own history on whatever trucks VMMS seeds, so with today's 6 trucks the VRMS screens still fill, only smaller.
+This page suggests how VMMMS and BMS can line their seeds up with VRMS, so the defense demo shows one trucking company that has run for a year: the same trucks, garages, drivers and cross system records in all three systems. **Every item here is a suggestion.** Take it, change it or skip it; VRMS works either way. VRMS builds its own history on whatever trucks VMMMS seeds, so with today's 6 trucks the VRMS screens still fill, only smaller.
 
 The design behind it is VRMS spec [0032](../specs/vrms/0032-realistic-demo-data/index.md). If something here doesn't fit your system, tell the lead and we change the page.
 
-## One fix needed first (VMMS)
+## One fix needed first (VMMMS)
 
 **VRMS can't read the fleet today.** Since commit `ce80317` (Nov 27), `GET /vmms/fleet/vehicles`, `/vmms/fleet/vehicles/:id` and `/vmms/fleet/garages` carry `@ServiceRoute('fleet.read', 'bms')`, which binds them to the `bms` client only. VRMS's token (client `vrms`, scope `fleet.read`, as in [repair-integration.md](repair-integration.md#routes)) now gets 403, so `fleet:link` and the fleet sync stop, locally and on staging. The fix we suggest: let both clients in (drop the client argument, or allow `vrms` and `bms`). This one is not optional for the integration to work.
 
@@ -13,26 +13,26 @@ The design behind it is VRMS spec [0032](../specs/vrms/0032-realistic-demo-data/
 One workspace command reseeds everything, in this order: `bash scripts/seed-demo.sh local` shows the plan and changes nothing; add `--confirm` to run it.
 
 1. **welinc-auth**: `npm run db:deploy`, `npm run seed`, `npm run seed:clients` (the people and clients every system uses)
-2. **VMMS**: `npm run seed` (trucks and garages come from here)
-3. **VRMS**: `npm run fleet:link` (a dry run), then `npm run fleet:link -- --confirm` (links VRMS to VMMS's trucks)
+2. **VMMMS**: `npm run seed` (trucks and garages come from here)
+3. **VRMS**: `npm run fleet:link` (a dry run), then `npm run fleet:link -- --confirm` (links VRMS to VMMMS's trucks)
 4. **VRMS**: `npm run seed` (the repair history on those trucks)
 5. **BMS**: `npm run seed` in booking, dispatch, completion and analytics, in that order
 
 The script only ever calls `npm run seed` in your services. Whatever your seed does inside is up to you; on staging the same command runs as a Container Apps job (`vmms-seed-staging`, `bms-booking-seed-staging` and so on).
 
-## A. The fleet (for VMMS)
+## A. The fleet (for VMMMS)
 
-36 trucks across the three garages: Marikina 16, Sta. Rosa 12, Pulilan 8. It keeps today's 22 hand written plates, including VMMS's 6 (marked "in VMMS today"), which keep their garage, make and model. Small trucks sit mostly in Marikina (city deliveries), the big ones mostly at Sta. Rosa (long hauls to the south).
+36 trucks across the three garages: Marikina 16, Sta. Rosa 12, Pulilan 8. It keeps today's 22 hand written plates, including VMMMS's 6 (marked "in VMMMS today"), which keep their garage, make and model. Small trucks sit mostly in Marikina (city deliveries), the big ones mostly at Sta. Rosa (long hauls to the south).
 
-- **VMMS class** is your `truckSizeCategory`. VRMS reads it for its repair mix (Light Duty trucks lean to brakes, suspension and electrical; Medium and Heavy Duty to brakes, clutch and tyres).
+- **VMMMS class** is your `truckSizeCategory`. VRMS reads it for its repair mix (Light Duty trucks lean to brakes, suspension and electrical; Medium and Heavy Duty to brakes, clutch and tyres).
 - **BMS truck type** is the type in BMS's truck rates catalog a customer books, so bookings land on a truck that fits.
 - **Odometer at the window start** is the reading 12 months before the run; **odometer today** is that plus the km per working day over about 313 working days. A changed odometer on PXW 382 and WOB 2947 is suggested so neither looks new; keeping yours works too.
 - **Status** is the status at the run. Two trucks are in maintenance on your side. Trucks in repair are not listed here: VRMS's open tickets set Under repair through the integration.
 
-| # | Plate | Make | Model | VMMS class | BMS truck type | Capacity (kg) | Garage | Odometer at the window start | Km per working day | Odometer today | Status |
+| # | Plate | Make | Model | VMMMS class | BMS truck type | Capacity (kg) | Garage | Odometer at the window start | Km per working day | Odometer today | Status |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| 1 | NDG 5821 (in VMMS today) | Isuzu | Isuzu Elf NKR | Light Duty | 10ft. Closed Van | 3,000 | Marikina | 9,005 | 115 | 45,000 | Available |
-| 2 | PXW 382 (in VMMS today) | Toyota | Toyota Hilux | Light Duty | 4W L300 FB Van | 1,000 | Marikina | 5,700 | 95 | 35,435 | Available |
+| 1 | NDG 5821 (in VMMMS today) | Isuzu | Isuzu Elf NKR | Light Duty | 10ft. Closed Van | 3,000 | Marikina | 9,005 | 115 | 45,000 | Available |
+| 2 | PXW 382 (in VMMMS today) | Toyota | Toyota Hilux | Light Duty | 4W L300 FB Van | 1,000 | Marikina | 5,700 | 95 | 35,435 | Available |
 | 3 | NCX 3359 | Isuzu | Isuzu Elf NKR | Light Duty | 10ft. Closed Van | 3,000 | Marikina | 18,270 | 110 | 52,700 | Available |
 | 4 | NFH 8814 | Mitsubishi | Mitsubishi Fuso Canter FE71 | Medium Duty | 6W 14ft. with Lifter | 3,500 | Marikina | 11,200 | 160 | 61,280 | Available |
 | 5 | DCR 5096 | Isuzu | Isuzu Elf NLR | Light Duty | 10ft. Closed Van | 3,500 | Marikina | 78,100 | 100 | 109,400 | Under maintenance |
@@ -47,8 +47,8 @@ The script only ever calls `npm run seed` in your services. Whatever your seed d
 | 14 | NEV 5531 | Isuzu | Isuzu Elf NLR | Light Duty | 10ft. Closed Van | 3,500 | Marikina | 27,970 | 110 | 62,400 | Available |
 | 15 | NFX 9306 | Mitsubishi | Mitsubishi Fuso Canter FE71 | Medium Duty | 6W 14ft. with Lifter | 3,500 | Marikina | 6,155 | 165 | 57,800 | Available |
 | 16 | NGB 1749 | Toyota | Toyota Hilux | Light Duty | 4W L300 FB Van | 1,000 | Marikina | 13,930 | 90 | 42,100 | Available |
-| 17 | CAK 9043 (in VMMS today) | Mitsubishi | Mitsubishi Fuso FE | Medium Duty | 6W 14ft. with Lifter | 4,000 | Sta. Rosa | 15,660 | 180 | 72,000 | Available |
-| 18 | TGD 908 (in VMMS today) | Foton | Foton Tornado | Heavy Duty | (none yet, see ask B6) | 5,000 | Sta. Rosa | 29,400 | 200 | 92,000 | Available |
+| 17 | CAK 9043 (in VMMMS today) | Mitsubishi | Mitsubishi Fuso FE | Medium Duty | 6W 14ft. with Lifter | 4,000 | Sta. Rosa | 15,660 | 180 | 72,000 | Available |
+| 18 | TGD 908 (in VMMMS today) | Foton | Foton Tornado | Heavy Duty | (none yet, see ask B6) | 5,000 | Sta. Rosa | 29,400 | 200 | 92,000 | Available |
 | 19 | DAK 2917 | Isuzu | Isuzu Elf NPR | Medium Duty | 6W 14ft. with Lifter | 4,000 | Sta. Rosa | 43,090 | 170 | 96,300 | Available |
 | 20 | NIE 4482 | Mitsubishi | Mitsubishi Fuso Canter FE71 | Medium Duty | 6W 14ft. with Lifter | 3,500 | Sta. Rosa | 9,025 | 175 | 63,800 | Available |
 | 21 | NAU 6620 | Isuzu | Isuzu Forward FRR | Heavy Duty | (none yet, see ask B6) | 7,000 | Sta. Rosa | 19,240 | 220 | 88,100 | Available |
@@ -59,8 +59,8 @@ The script only ever calls `npm run seed` in your services. Whatever your seed d
 | 26 | NKM 6395 | Isuzu | Isuzu Giga FVR | Heavy Duty | (none yet, see ask B6) | 10,000 | Sta. Rosa | 190,050 | 250 | 268,300 | Available |
 | 27 | NLT 2054 | Mitsubishi | Mitsubishi Fuso Fighter FK | Heavy Duty | (none yet, see ask B6) | 8,000 | Sta. Rosa | 64,405 | 215 | 131,700 | Available |
 | 28 | NMW 7618 | Hino | Hino 300 Dutro | Medium Duty | 6W 14ft. with Lifter | 4,000 | Sta. Rosa | 9,120 | 160 | 59,200 | Available |
-| 29 | WOB 2947 (in VMMS today) | Hino | Hino 300 Series | Light Duty | 10ft. Closed Van | 3,500 | Pulilan | 7,600 | 120 | 45,160 | Available |
-| 30 | NRE 471 (in VMMS today) | Isuzu | Isuzu Giga | Heavy Duty | (none yet, see ask B6) | 9,000 | Pulilan | 71,445 | 235 | 145,000 | Available |
+| 29 | WOB 2947 (in VMMMS today) | Hino | Hino 300 Series | Light Duty | 10ft. Closed Van | 3,500 | Pulilan | 7,600 | 120 | 45,160 | Available |
+| 30 | NRE 471 (in VMMMS today) | Isuzu | Isuzu Giga | Heavy Duty | (none yet, see ask B6) | 9,000 | Pulilan | 71,445 | 235 | 145,000 | Available |
 | 31 | NMS 3384 | Isuzu | Isuzu Elf NPR | Medium Duty | 6W 14ft. with Lifter | 4,000 | Pulilan | 6,555 | 165 | 58,200 | Available |
 | 32 | DFL 7790 | Mitsubishi | Mitsubishi Fuso Canter FE85 | Medium Duty | 6W 14ft. with Lifter | 4,500 | Pulilan | 48,490 | 170 | 101,700 | Available |
 | 33 | NPW 5213 | Isuzu | Isuzu Elf NKR | Light Duty | 10ft. Closed Van | 3,000 | Pulilan | 8,470 | 110 | 42,900 | Available |
@@ -70,9 +70,9 @@ The script only ever calls `npm run seed` in your services. Whatever your seed d
 
 ## B. Referrals and expedites with fixed ids
 
-VRMS seeds these rows on its side with the ids below, whether or not your seed has them. If VMMS and BMS seed the same ids, a referral or an expedite shows the same in every system. Dates count back from the day of the run (Manila time), so they move with the reseed. Work order and job order numbers use your own formats with a 9000 or 0900 range, so they can't clash with numbers your seed makes.
+VRMS seeds these rows on its side with the ids below, whether or not your seed has them. If VMMMS and BMS seed the same ids, a referral or an expedite shows the same in every system. Dates count back from the day of the run (Manila time), so they move with the reseed. Work order and job order numbers use your own formats with a 9000 or 0900 range, so they can't clash with numbers your seed makes.
 
-### Referrals (VMMS to VRMS)
+### Referrals (VMMMS to VRMS)
 
 | Referral id | Schedule id (`maintenanceScheduleId`) | Work order | Truck | Received | Outcome in VRMS |
 |---|---|---|---|---|---|
@@ -161,7 +161,7 @@ VRMS seeds these rows on its side with the ids below, whether or not your seed h
 | Reynaldo Valdez | driver.reynaldo@welinc.com | `00000000-0000-4000-8000-000000003423` | W01-26-642379 |
 | Domingo Ilagan | driver.domingo@welinc.com | `00000000-0000-4000-8000-000000003424` | G96-49-861382 |
 
-## D. Asks for VMMS
+## D. Asks for VMMMS
 
 1. **Let VRMS read the fleet** (the fix at the top).
 2. **Keep VRMS's integration rows on a reseed.** Your seed's `cleanDatabase` deletes them today, while your spec 0027 `verify.md` says it doesn't. Keeping them means a reseed never leaves a referral or a repair event pointing at nothing.

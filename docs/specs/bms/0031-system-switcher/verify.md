@@ -22,8 +22,8 @@ Checked on 2026-12-01 in a real Chromium (Playwright) on the local stack, signed
 - [x] Clicking it opens the panel under the button, aligned to the right
 - [x] "Launcher" opens the portal launcher with BMS marked "You're here"
 - [x] The BMS card is ticked with "You are here"; clicking it goes to your dashboard and closes the panel
-- [ ] Each other system you hold has a card (VMMS before VRMS) with its icon, one line and your role there
-- [ ] Clicking VMMS or VRMS opens that system signed in, without stopping at the launcher
+- [ ] Each other system you hold has a card (VMMMS before VRMS) with its icon, one line and your role there
+- [ ] Clicking VMMMS or VRMS opens that system signed in, without stopping at the launcher
 - [x] Suite management shows for an admin and opens the portal's `/admin`
 - [ ] Suite management is not shown to someone who isn't an admin anywhere
 - [x] Escape or clicking outside closes the panel; Tab moves through the cards with a visible focus ring

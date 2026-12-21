@@ -1,8 +1,8 @@
-# Repair integration (VRMS with VMMS and BMS)
+# Repair integration (VRMS with VMMMS and BMS)
 
-Repairs across the three systems: VMMS refers trucks for repair, VRMS runs the repair, and BMS plans bookings around it. Your checklist is first. The exact routes and payloads are in the [reference](#reference) below. Full design: VRMS spec [0029](../specs/vrms/0029-cross-group-integration/index.md). Every route VRMS serves, with each answer and error code, is in VRMS's API docs: `http://localhost:3000/vrms/docs` (or `https://staging-api.welinc.app/vrms/docs`), under *Integrations: VMMS* and *Integrations: BMS*.
+Repairs across the three systems: VMMMS refers trucks for repair, VRMS runs the repair, and BMS plans bookings around it. Your checklist is first. The exact routes and payloads are in the [reference](#reference) below. Full design: VRMS spec [0029](../specs/vrms/0029-cross-group-integration/index.md). Every route VRMS serves, with each answer and error code, is in VRMS's API docs: `http://localhost:3000/vrms/docs` (or `https://staging-api.welinc.app/vrms/docs`), under *Integrations: VMMMS* and *Integrations: BMS*.
 
-## VMMS checklist
+## VMMMS checklist
 
 Your referral sender already works with VRMS (checked on local stacks on 2026-11-27). One fix blocks the rest of flows 1 and 2; the others make them sturdier.
 
@@ -15,12 +15,12 @@ Your referral sender already works with VRMS (checked on local stacks on 2026-11
 - [ ] **Retry 401 and 403 within the 24 hours**, like 5xx (your referral sender fails them for good today).
 - [ ] **Accept any `eventVersion` above the last one**, not only +1, and ignore lower ones. A safety net: VRMS never skips.
 - [ ] **Let `LINKS_UPDATED` add only referrals**, without a new schedule. Until then VRMS sends `STATUS_UPDATED` for that case.
-- [x] **Accept a reopen** ([route 2](#route-2-repair-events-vrms-sends-vmms-receives-as-built)): a `STATUS_UPDATED` with an open status after `COMPLETED` or `CANCELLED` means a VRMS Admin reopened the same ticket (VRMS spec [0033](../specs/vrms/0033-admin-status-override/index.md)). Mark your record of that repair open again and the truck Under Repair, instead of refusing the event. A later close sends `COMPLETED` again. Until you accept it, each reopen shows as a failed delivery on VRMS's Deliveries page, and VRMS's Retry resends it, in order, once you do.
+- [x] **Accept a reopen** ([route 2](#route-2-repair-events-vrms-sends-vmmms-receives-as-built)): a `STATUS_UPDATED` with an open status after `COMPLETED` or `CANCELLED` means a VRMS Admin reopened the same ticket (VRMS spec [0033](../specs/vrms/0033-admin-status-override/index.md)). Mark your record of that repair open again and the truck Under Repair, instead of refusing the event. A later close sends `COMPLETED` again. Until you accept it, each reopen shows as a failed delivery on VRMS's Deliveries page, and VRMS's Retry resends it, in order, once you do.
 - [ ] **Mobile:** allow "For Repair" when any checklist item fails (today it needs more failed than passed).
 - [ ] **Your own fixes toward BMS:** stop retrying a 400 forever in the availability sender (it blocks that truck's later events), and check `client_id === 'bms'` on the fleet routes.
 - [ ] **Test flows 1 and 2 with us.** VRMS's side is built (see [When you can test](#when-you-can-test)); your receiver fix above comes first.
 
-**Flows 4 to 7** (build these alongside, smallest first; shapes in [Flows 4 to 7](#flows-4-to-7-vmms-and-vrms)):
+**Flows 4 to 7** (build these alongside, smallest first; shapes in [Flows 4 to 7](#flows-4-to-7-vmmms-and-vrms)):
 
 - [ ] **Flow 7, odometer:** accept `serviceOdometerReading` on `OPENED` (the reading when the repair starts). Treat the one on `COMPLETED` as a pending reading for Operations to confirm, as your odometer rule already works.
 - [ ] **Flow 6, fuel anomaly:** add "Refer for repair" on the fuel anomaly screen for the Admin and Chief Mechanic. It sends a referral (route 1) with `source: 'FUEL_ANOMALY'`, `fuelTransactionId`, the anomaly as the finding, and no `maintenanceScheduleId`.
@@ -38,33 +38,33 @@ Your referral sender already works with VRMS (checked on local stacks on 2026-11
 
 BMS's server side is built ([spec bms/0057](../specs/bms/0057-vrms-repair-integration-backend/index.md), checked on a local stack on 2026-12-05); its screens are built too. Flow 3 was rehearsed on one local stack with a real VRMS ticket on 2026-12-05; testing it together is still to do. VRMS's side is built, and your shapes below are the ones VRMS already sends and reads.
 
-- [x] **Route your gateway:** add `/bms/integrations/vrms/*` and `/bms/integrations/vmms/*` to `bms-gateway/src/routes.ts`. Both go to dispatch, which checks the service token (VMMS in spec bms/0025, VRMS in [spec bms/0028](../specs/bms/0028-gateway-vrms-route/index.md)).
+- [x] **Route your gateway:** add `/bms/integrations/vrms/*` and `/bms/integrations/vmms/*` to `bms-gateway/src/routes.ts`. Both go to dispatch, which checks the service token (VMMMS in spec bms/0025, VRMS in [spec bms/0028](../specs/bms/0028-gateway-vrms-route/index.md)).
 - [x] **Serve the truck's upcoming trips** ([route 9](#route-9-upcoming-trips-bms-serves)) behind `schedule.read` for client `vrms`.
 - [x] **Receive repair updates** ([route 10](#route-10-repair-update-vrms-sends-bms-receives)): write `VehicleDispatchProfile.statusReason`, `expectedBackAt` and `statusRemarks`, and flag bookings before `expectedReturnAt` as "Affected by repair REP-…" for Operations and Customer Support.
 - [x] **Send expedite requests** ([route 11](#route-11-expedite-request-bms-sends-vrms-serves)), one per affected Job Order, with the [retry rule](#the-retry-rule) and a BMS Admin retry button.
 - [x] **Receive expedite answers** ([route 12](#route-12-expedite-answer-vrms-sends-bms-receives)) and show them to Operations.
 - [x] **Show the active repair** ([route 13](#route-13-active-repair-vrms-serves)) on your booking and truck pages: status, issues done of total, expected back.
-- [x] **Receive VMMS's availability and fleet change events** (spec vmms/0026). Your grants come with this change. Built in [spec bms/0025](../specs/bms/0025-vmms-fleet-receivers/index.md).
+- [x] **Receive VMMMS's availability and fleet change events** (spec vmms/0026). Your grants come with this change. Built in [spec bms/0025](../specs/bms/0025-vmms-fleet-receivers/index.md).
 - [ ] **Test flow 3 with us** once both sides are in.
 - [ ] **Asked 2026-12-16: serve the truck's last finished trip** ([route 19](#route-19-last-finished-trip-bms-serves)) behind `schedule.read` for client `vrms` (no new grant). VRMS prefills a new ticket's driver from it and falls back to its own until you answer (VRMS spec [0052](../specs/vrms/0052-referral-photos/index.md)).
 
 ## VRMS checklist (ours, so you know when to test)
 
 - [x] **welinc-auth grants** for all three clients ([table](#auth-grants)). Your token requests are refused until this is on staging.
-- [x] **Referral intake, the Referrals tab, and repair events back to VMMS** (routes 1, 2, 3). VMMS can test flow 1 from here.
+- [x] **Referral intake, the Referrals tab, and repair events back to VMMMS** (routes 1, 2, 3). VMMMS can test flow 1 from here.
 - [x] **Status and history reads, the outside shop picker, the fleet copy** (routes 4 to 8). Until route 8 exists, VRMS shows four stand in shops.
 - [x] **Flow 3:** trips card, repair updates, expedite requests and answers, the active repair read (routes 9 to 13), against a stand in for BMS. Checked against BMS once your routes land.
-- [x] **Flows 7, 6, 5, 4**, in that order: the opening and closing odometer, fuel anomaly referrals, the "Repeat repair" mark, "Close as beyond repair" (routes 14 to 16), and the register request (route 17). Checked with unit tests; checked with VMMS once your receivers land.
+- [x] **Flows 7, 6, 5, 4**, in that order: the opening and closing odometer, fuel anomaly referrals, the "Repeat repair" mark, "Close as beyond repair" (routes 14 to 16), and the register request (route 17). Checked with unit tests; checked with VMMMS once your receivers land.
 - [ ] **Driver prefill from BMS** (route 19, spec [0052](../specs/vrms/0052-referral-photos/index.md)): ships before BMS's route and uses VRMS's own last driver until it answers.
 - [ ] **On staging**: grants applied, fleet linked, all flows checked.
 
 ## When you can test
 
-**VMMS, flow 1** (once VRMS's second box is ticked; local stacks with shared, VRMS and VMMS up and migrated):
-1. As a VMMS Chief Mechanic in the mobile app, mark an inspection with a failed item "For Repair".
-2. As `vrms.admin@welinc.com`, open Repairs, then Referrals, then "Open a ticket", and save. The work order shows the ticket number, and the truck shows Under Repair in VMMS (and in BMS's fleet list).
-3. Close the ticket in VRMS. VMMS starts its final check, and once that passes the truck is Available again.
-4. Stop VMMS, change a ticket's status, and start VMMS again. The event arrives within a minute, and VRMS's Deliveries tab (Audit Logs page) shows the retries.
+**VMMMS, flow 1** (once VRMS's second box is ticked; local stacks with shared, VRMS and VMMMS up and migrated):
+1. As a VMMMS Chief Mechanic in the mobile app, mark an inspection with a failed item "For Repair".
+2. As `vrms.admin@welinc.com`, open Repairs, then Referrals, then "Open a ticket", and save. The work order shows the ticket number, and the truck shows Under Repair in VMMMS (and in BMS's fleet list).
+3. Close the ticket in VRMS. VMMMS starts its final check, and once that passes the truck is Available again.
+4. Stop VMMMS, change a ticket's status, and start VMMMS again. The event arrives within a minute, and VRMS's Deliveries tab (Audit Logs page) shows the retries.
 
 **BMS, flow 3:** open a ticket on a truck with a confirmed Job Order. VRMS shows the trip, and BMS flags the booking. Send an expedite request, accept it in VRMS with a new date, and BMS gets the answer and the new date.
 
@@ -76,7 +76,7 @@ BMS's server side is built ([spec bms/0057](../specs/bms/0057-vrms-repair-integr
 
 | System | Owns | Never does |
 |---|---|---|
-| VMMS | trucks, garages, outside shops, truck status | stores repair data beyond ticket ids, numbers, status and shop |
+| VMMMS | trucks, garages, outside shops, truck status | stores repair data beyond ticket ids, numbers, status and shop |
 | VRMS | repair tickets, issues, parts, costs | writes truck status or edits trucks (it keeps a read only copy) |
 | BMS | bookings, dispatch, Job Orders | writes truck status, or sees repair costs and notes |
 
@@ -115,30 +115,30 @@ Flows 4 and 5 and the register request add `vrms` on `VMMS`: `vehicle.retire.wri
 
 | # | Caller → served by | Route | Scope | Built |
 |---|---|---|---|---|
-| 1 | VMMS → VRMS | `POST /vrms/integrations/vmms/repair-referrals` | `repair.referral.write` | both |
-| 2 | VRMS → VMMS | `POST /vmms/integrations/vrms/repair-events` | `fleet.repair-status.write` | both (VMMS answers 500, see your checklist) |
-| 3 | VRMS → VMMS | `POST /vmms/integrations/vrms/referral-events` | `repair.referral-status.write` | both (VMMS answers 500, same fix) |
-| 4 | VMMS → VRMS | `GET /vrms/integrations/vmms/repairs/:repairTicketId` | `repair.status.read` | both |
-| 5 | VMMS → VRMS | `GET /vrms/integrations/vmms/vehicles/:vmmsVehicleId/repair-history` | `repair.history.read` | both |
-| 6 | VMMS → VRMS | `POST /vrms/integrations/vmms/fleet-changes` | `fleet.change.write` | VRMS yes, VMMS sender no |
-| 7 | VRMS → VMMS | `GET /vmms/fleet/vehicles`, `/vehicles/:id`, `/garages` | `fleet.read` | both |
-| 8 | VRMS → VMMS | `GET /vmms/fleet/outsourced-providers` | `fleet.read` | VRMS reader yes, VMMS no |
+| 1 | VMMMS → VRMS | `POST /vrms/integrations/vmms/repair-referrals` | `repair.referral.write` | both |
+| 2 | VRMS → VMMMS | `POST /vmms/integrations/vrms/repair-events` | `fleet.repair-status.write` | both (VMMMS answers 500, see your checklist) |
+| 3 | VRMS → VMMMS | `POST /vmms/integrations/vrms/referral-events` | `repair.referral-status.write` | both (VMMMS answers 500, same fix) |
+| 4 | VMMMS → VRMS | `GET /vrms/integrations/vmms/repairs/:repairTicketId` | `repair.status.read` | both |
+| 5 | VMMMS → VRMS | `GET /vrms/integrations/vmms/vehicles/:vmmsVehicleId/repair-history` | `repair.history.read` | both |
+| 6 | VMMMS → VRMS | `POST /vrms/integrations/vmms/fleet-changes` | `fleet.change.write` | VRMS yes, VMMMS sender no |
+| 7 | VRMS → VMMMS | `GET /vmms/fleet/vehicles`, `/vehicles/:id`, `/garages` | `fleet.read` | both |
+| 8 | VRMS → VMMMS | `GET /vmms/fleet/outsourced-providers` | `fleet.read` | VRMS reader yes, VMMMS no |
 | 9 | VRMS → BMS | `GET /bms/integrations/vrms/vehicles/:vmmsVehicleId/schedule` | `schedule.read` | both |
 | 10 | VRMS → BMS | `POST /bms/integrations/vrms/repair-updates` | `repair.update.write` | both |
 | 11 | BMS → VRMS | `POST /vrms/integrations/bms/expedite-requests` | `repair.expedite.write` | both |
 | 12 | VRMS → BMS | `POST /bms/integrations/vrms/expedite-answers` | `repair.update.write` | both |
 | 13 | BMS → VRMS | `GET /vrms/integrations/bms/vehicles/:vmmsVehicleId/active-repair` | `repair.status.read` | both |
-| 14 | VRMS → VMMS | `POST /vmms/integrations/vrms/retirement-requests` | `vehicle.retire.write` | VRMS sender yes, VMMS no |
-| 15 | VRMS → VMMS | `POST /vmms/integrations/vrms/repeat-repairs` | `repair.repeat.write` | VRMS sender yes, VMMS no |
-| 16 | VMMS → VRMS | `POST /vrms/integrations/vmms/retirement-decisions` | `retirement.decision.write` | VRMS yes, VMMS sender no |
-| 17 | VRMS → VMMS | `POST /vmms/integrations/vrms/vehicle-register-requests` | `vehicle.register.write` | both |
-| 19 | VRMS → BMS | `GET /bms/integrations/vrms/vehicles/:vmmsVehicleId/last-trip` | `schedule.read` | asked (VRMS spec 0052; route 18 is that spec's VMMS photo route), neither |
+| 14 | VRMS → VMMMS | `POST /vmms/integrations/vrms/retirement-requests` | `vehicle.retire.write` | VRMS sender yes, VMMMS no |
+| 15 | VRMS → VMMMS | `POST /vmms/integrations/vrms/repeat-repairs` | `repair.repeat.write` | VRMS sender yes, VMMMS no |
+| 16 | VMMMS → VRMS | `POST /vrms/integrations/vmms/retirement-decisions` | `retirement.decision.write` | VRMS yes, VMMMS sender no |
+| 17 | VRMS → VMMMS | `POST /vmms/integrations/vrms/vehicle-register-requests` | `vehicle.register.write` | both |
+| 19 | VRMS → BMS | `GET /bms/integrations/vrms/vehicles/:vmmsVehicleId/last-trip` | `schedule.read` | asked (VRMS spec 0052; route 18 is that spec's VMMMS photo route), neither |
 
-## Flows 1 and 2: VMMS and VRMS
+## Flows 1 and 2: VMMMS and VRMS
 
-A Chief Mechanic's "For Repair" sends a referral (route 1). A VRMS Admin opens a ticket from it, adds it to the truck's open ticket, or rejects it (route 3). Every ticket change then goes to VMMS (route 2), and VMMS sets the truck's status and tells BMS.
+A Chief Mechanic's "For Repair" sends a referral (route 1). A VRMS Admin opens a ticket from it, adds it to the truck's open ticket, or rejects it (route 3). Every ticket change then goes to VMMMS (route 2), and VMMMS sets the truck's status and tells BMS.
 
-### Route 1: referral (VMMS sends, as built)
+### Route 1: referral (VMMMS sends, as built)
 
 Header `Idempotency-Key: <referralId>`.
 
@@ -160,14 +160,14 @@ Header `Idempotency-Key: <referralId>`.
 | 202 `{ referralId, status: 'WAITING', duplicate: false }` | stored |
 | 202 `{ …, duplicate: true }` | the same referral again |
 | 409 `REFERRAL_ID_REUSED` | the same id with a different body |
-| 422 `VEHICLE_NOT_FOUND` | VMMS itself doesn't have the truck |
+| 422 `VEHICLE_NOT_FOUND` | VMMMS itself doesn't have the truck |
 | 400 `IDEMPOTENCY_KEY_MISMATCH` | `Idempotency-Key` not equal to `referralId` |
 | 400 | a bad id, odometer or findings count |
 | 503 `VMMS_UNAVAILABLE` | VRMS doesn't know the truck yet and couldn't read it from you within 3 s; retry |
 
 Long text is cut, never refused: the plate at 20 characters, the work order number at 40, a finding's label at 200 and note at 2,000, the remarks at 4,000.
 
-### Route 2: repair events (VRMS sends, VMMS receives, as built)
+### Route 2: repair events (VRMS sends, VMMMS receives, as built)
 
 ```ts
 {
@@ -205,7 +205,7 @@ Every VRMS ticket is sent, not only referral ones. A ticket a person opened has 
 
 `{ eventId, referralId, eventType: 'REJECTED', reason /* 5 to 500 */, occurredAt }`
 
-### Routes 4 and 5: VMMS reads
+### Routes 4 and 5: VMMMS reads
 
 - **Route 4** answers `{ repairTicketId, repairTicketNumber, status, outsideShopName }`, with the status as in route 2 and the shop only while `OUTSOURCED` (else null). An unknown id answers 404 `REPAIR_NOT_FOUND`.
 - **Route 5**, `?limit=1..100` (default 50) `&cursor=<opaque>`, answers `{ items, nextCursor }`, newest first: closed tickets plus the open one, never cancelled ones. A truck VRMS has no tickets for answers no items, not 404. A cursor VRMS didn't make answers 400 `INVALID_CURSOR`; `nextCursor` is null on the last page.
@@ -229,7 +229,7 @@ Every VRMS ticket is sent, not only referral ones. A ticket a person opened has 
 - **Hourly:** VRMS reads the full lists to catch anything missed (`fleet.reconcileMinutes`, a VRMS setting). It skips a run when your list comes back empty or would archive more than 20% of the trucks, and reports it instead.
 - **Route 8:** feeds the outside shop picker when an Admin outsources a ticket. VRMS keeps the last good list for 24 hours. Until you serve it, a 404 there makes VRMS show four stand in shops.
 
-## Flows 4 to 7: VMMS and VRMS
+## Flows 4 to 7: VMMMS and VRMS
 
 **Flow 7, odometer.**
 - **On `OPENED`:** route 2 adds `serviceOdometerReading` (int), the reading when the repair starts. VRMS starts it from your last reading and refuses a lower one.
@@ -257,23 +257,23 @@ The anomaly goes in `findings` (one item, the anomaly as `label`, the details as
 - **The request:** VRMS sends route 14 instead of `COMPLETED`, so the truck stays Under Repair.
 
 ```ts
-// route 14, VRMS → VMMS
+// route 14, VRMS → VMMMS
 { eventId: string; requestId: string; vmmsVehicleId: string; repairTicketId: string; repairTicketNumber: string; reason: string; estimatedRepairCost?: number /* pesos, when given */; occurredAt: string }
-// route 16, VMMS → VRMS
+// route 16, VMMMS → VRMS
 { eventId: string; requestId: string; decision: 'APPROVED' | 'DECLINED'; reason?: string /* required when declined */; occurredAt: string }
 ```
 
 - **Approved:** you deactivate the truck and close your record of that repair. VRMS sends nothing more for it.
 - **Declined:** VRMS opens a new ticket on the truck, linked to the old one, and sends its `OPENED` first, then `COMPLETED` for the old one. That way the truck never shows without an open repair.
 - **Route 16 answers:** 202 `{ requestId, status, newRepairTicketNumber, duplicate }`, with the usual duplicate rule on `eventId` (a resend answers the stored answer; the same `eventId` with a changed body is 409 `EVENT_ID_REUSED`). An unknown `requestId` is 404 `RETIREMENT_REQUEST_NOT_FOUND` (don't retry); a second decision on one request is 409 `RETIREMENT_ALREADY_DECIDED`.
-- **While VMMS decides,** VRMS refuses a new ticket and a reopen on that truck (409 `RETIREMENT_PENDING`), so the truck never gets a second repair you haven't heard of.
+- **While VMMMS decides,** VRMS refuses a new ticket and a reopen on that truck (409 `RETIREMENT_PENDING`), so the truck never gets a second repair you haven't heard of.
 
 ### Register request (route 17)
 
 When a VRMS user can't find a truck in the new ticket form, they ask you to add it. VRMS sends one request per plate while it waits (a second is refused in VRMS with 409 `REGISTER_REQUEST_PENDING`):
 
 ```ts
-// route 17, VRMS → VMMS
+// route 17, VRMS → VMMMS
 { eventId: string; requestId: string; plateNumber: string; model: string; vmmsGarageId?: string; note?: string; requestedByName: string; occurredAt: string }
 ```
 
@@ -281,7 +281,7 @@ Nothing comes back on a route: once you add the truck, your fleet change (route 
 
 ## Flow 3: BMS and VRMS (BMS Flow C)
 
-VRMS sends BMS an update on every ticket change (route 10). BMS can read the current repair (route 13) and ask to hurry for a Job Order (route 11), and VRMS answers on route 12. VRMS shows the truck's upcoming trips from route 9. Truck availability still comes from VMMS only.
+VRMS sends BMS an update on every ticket change (route 10). BMS can read the current repair (route 13) and ask to hurry for a Job Order (route 11), and VRMS answers on route 12. VRMS shows the truck's upcoming trips from route 9. Truck availability still comes from VMMMS only.
 
 ### Route 9: upcoming trips (BMS serves)
 
@@ -310,7 +310,7 @@ The items are `DispatchAssignment` rows for that `vehicleId` in `PENDING` or `CO
   repairStatus: string; repairStatusLabel: string;  // VRMS's own status (all nine, not route 2's mapping) and its label, "On hold"
   reason: string;                  // issue categories, "Brakes, Electrical", or "Not yet diagnosed"
   expectedReturnAt: string | null; // null when unknown and once closed or cancelled
-  changeReason: string;            // "Repair opened", "Status changed to On hold", "Expedite JO-…", "Issues added from VMMS WO-…",
+  changeReason: string;            // "Repair opened", "Status changed to On hold", "Expedite JO-…", "Issues added from VMMMS WO-…",
                                    // "Repair finished", "Repair cancelled", "Resent after a failed delivery"
   occurredAt: string;
 }
@@ -376,4 +376,4 @@ Asked on 2026-12-16 (VRMS spec [0052](../specs/vrms/0052-referral-photos/index.m
 } | null }                        // no finished trip at or before `before`, or an unknown truck
 ```
 
-The trip is the newest `CONFIRMED` `DispatchAssignment` for that `vehicleId` whose booking's `WorkOutcome.submittedAt` (the driver's post service submission, the same time sent to VMMS as `completedAt`) is set and at or before `before`. The driver is `PreTripStart.driverId` when the driver started that trip in the app, else the assignment's `driverId`. Not the regular driver (`VehicleDispatchProfile.driverId`), and no client, address or rate. If the completion time is hard to reach from dispatch, the newest `PreTripStart.startedAt` may stand in as `endedAt`; say which. VRMS waits 3 s at most and, on any failure (404 included), uses the driver of the truck's last VRMS ticket.
+The trip is the newest `CONFIRMED` `DispatchAssignment` for that `vehicleId` whose booking's `WorkOutcome.submittedAt` (the driver's post service submission, the same time sent to VMMMS as `completedAt`) is set and at or before `before`. The driver is `PreTripStart.driverId` when the driver started that trip in the app, else the assignment's `driverId`. Not the regular driver (`VehicleDispatchProfile.driverId`), and no client, address or rate. If the completion time is hard to reach from dispatch, the newest `PreTripStart.startedAt` may stand in as `endedAt`; say which. VRMS waits 3 s at most and, on any failure (404 included), uses the driver of the truck's last VRMS ticket.

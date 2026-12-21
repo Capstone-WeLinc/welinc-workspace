@@ -72,12 +72,12 @@ The footer's "WeLinc Logistics" first got Inter on its own, to match VRMS's foot
 
 ### Option 1: Inter only where BMS copies VRMS (the footer)
 
-**Pros:** BMS keeps looking like VMMS, which also uses the computer's default font.
+**Pros:** BMS keeps looking like VMMMS, which also uses the computer's default font.
 **Cons:** two fonts side by side in one screen.
 
 ### Option 2: Inter everywhere (chosen)
 
 **Pros:** one font across BMS, the same as VRMS and the portal's look; it reads the same on every computer instead of depending on the system font.
-**Cons:** BMS no longer matches VMMS's font; one more font download (Inter from Google Fonts, cached by the browser).
+**Cons:** BMS no longer matches VMMMS's font; one more font download (Inter from Google Fonts, cached by the browser).
 
 Set once in Tailwind's `sans` list rather than per page, so every page and pop-up gets it and nothing needs a font class.

@@ -1,6 +1,6 @@
 # Verify: notifications, Booking view-only actions, History details, Approvals panel note · spec 0021
 
-Steps derived from [index.md](index.md). Ticked items were checked on 2026-11-27 against the local stack (`docker-compose.shared.yml`, `docker-compose.bms.yml`, VMMS running) with the seed accounts, through the real gateway and services. Test bookings used `@example.com` customer addresses.
+Steps derived from [index.md](index.md). Ticked items were checked on 2026-11-27 against the local stack (`docker-compose.shared.yml`, `docker-compose.bms.yml`, VMMMS running) with the seed accounts, through the real gateway and services. Test bookings used `@example.com` customer addresses.
 
 ## Notifications: who gets what (live)
 

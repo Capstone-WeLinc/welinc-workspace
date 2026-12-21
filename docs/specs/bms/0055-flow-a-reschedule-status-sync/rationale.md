@@ -14,10 +14,10 @@ Dispatch owns `dispatch_job_orders`. The Flow A impact reconciliation sets the l
 
 ## Decision 3: keep impact state separate from workflow status
 
-`vmms_work_impacts` continues to represent the current VMMS cause, vehicle, service date, and explanation. The Booking and Job Order statuses represent the staff action needed after Flow A identifies affected work. Clearing an impact when the truck recovers does not erase the staff-facing reschedule task; the statuses remain until Operations or Customer Support resolves it through the established BMS workflows.
+`vmms_work_impacts` continues to represent the current VMMMS cause, vehicle, service date, and explanation. The Booking and Job Order statuses represent the staff action needed after Flow A identifies affected work. Clearing an impact when the truck recovers does not erase the staff-facing reschedule task; the statuses remain until Operations or Customer Support resolves it through the established BMS workflows.
 
 ## Decision 4: preserve detection and notification behavior
 
 The assigned-work query, `expectedBackAt` window, seven-day fallback, lifecycle rules, and notification outbox remain the source of which records are affected. Status changes are applied only to those records and use idempotent internal service calls so repeated A1/A2/A3 reconciliation cannot fan out duplicate workflow effects.
 
-No maintenance dates are added to Flow A. No VMMS source, API, configuration, database, migration, documentation, or running container is changed.
+No maintenance dates are added to Flow A. No VMMMS source, API, configuration, database, migration, documentation, or running container is changed.

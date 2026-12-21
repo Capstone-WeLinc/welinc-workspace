@@ -95,13 +95,13 @@ explicitly has `SEED_ALLOW=staging`. Never set that override on production jobs.
 
 | Seed image | `npm run seed` does |
 |---|---|
-| bms-booking-seed | missing catalog rows, then plans a year of bookings on the VMMS fleet (two weeks ahead) and inserts what is missing |
+| bms-booking-seed | missing catalog rows, then plans a year of bookings on the VMMMS fleet (two weeks ahead) and inserts what is missing |
 | bms-dispatch-seed | links every driver and helper in people.json, then gives each Assigned or Completed demo booking a truck of its type, a driver and helpers, and its job order |
 | bms-completion-seed | work outcomes, collections, refunds and daily submissions of the completed demo bookings |
 | bms-analytics-seed | guarded no-op; the projection worker brings the demo into the read model |
 
 The suite reseed (`scripts/seed-demo.sh`) runs exactly these four, after auth,
-VMMS and VRMS. Dispatch and completion read bookings and trips through the
+VMMMS and VRMS. Dispatch and completion read bookings and trips through the
 internal APIs (`BOOKING_API_URL`, `DISPATCH_API_URL`, `BMS_INTERNAL_SERVICE_KEY`),
 so the services must be up. For the local running stack, from the workspace:
 
@@ -109,8 +109,8 @@ so the services must be up. For the local running stack, from the workspace:
 npm --prefix welinc-backend-bms run seed
 ```
 
-Booking needs the VMMS fleet API the first time (`FLEET_UNAVAILABLE_START_VMMS_FIRST`
-means restore VMMS and rerun); later runs use the stored plan if VMMS is down.
+Booking needs the VMMMS fleet API the first time (`FLEET_UNAVAILABLE_START_VMMS_FIRST`
+means restore VMMMS and rerun); later runs use the stored plan if VMMMS is down.
 Volume follows the fleet: about 0.75 jobs per bookable truck per day, at most
 one per truck. Heavy Duty trucks are never booked until BMS has a rate for them.
 The demo sends no customer notifications (emails are `@example.com`), creates no

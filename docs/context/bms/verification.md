@@ -7,7 +7,7 @@ deployment. See the [hosting handoff](hosting-handoff.md).
 ## Lead-reported acceptance
 
 The current [move guide](../../integration/move-bms.md) records a 17 November
-PR-stack run with VMMS: **login 16/16, fleet 5/5, clean static scan**. It marks
+PR-stack run with VMMMS: **login 16/16, fleet 5/5, clean static scan**. It marks
 fleet acceptance and coordinated PR creation complete. This supersedes the
 16 November local 15/16 result, which lacked VRMS. We did not repeat that
 cross-system run here. Only the shared lead ticks the shared checklist.
@@ -47,7 +47,7 @@ email was sent. Nest, React and Prisma framework major versions are retained.
 
 `npm --prefix welinc-backend-bms run test:seed:integration` passed using four
 isolated real PostgreSQL databases and actual booking, dispatch, completion
-and analytics APIs. Auth and VMMS were controlled upstream contract fixtures,
+and analytics APIs. Auth and VMMMS were controlled upstream contract fixtures,
 not live other-group services. The test verifies:
 
 - Fresh owner migrations using seed images with only DATABASE_URL.
@@ -76,9 +76,9 @@ baseline jobs applied without resetting database volumes. Gateway health
 returned 200 with all five upstream checks healthy. Live BMS route/role/crew
 checks and saved-report storage passed.
 
-The local VMMS checkout still lacks its fleet endpoint. The full root seed
+The local VMMMS checkout still lacks its fleet endpoint. The full root seed
 stops with FLEET_UNAVAILABLE_START_VMMS_FIRST and leaves local bookings at zero.
-Catalogs and linked crew are seeded. Actual VMMS is required to populate the
+Catalogs and linked crew are seeded. Actual VMMMS is required to populate the
 local full demo; no fallback trucks were inserted. This local prerequisite is
 separate from the lead's successful PR-stack run.
 

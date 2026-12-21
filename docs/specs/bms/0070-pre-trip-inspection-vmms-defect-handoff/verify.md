@@ -1,6 +1,6 @@
-# Verify: BMS pre-trip inspection and VMMS defect handoff · spec 0070
+# Verify: BMS pre-trip inspection and VMMMS defect handoff · spec 0070
 
-Checklist derived from [spec 0070 acceptance criteria](index.md). The BMS checklist and failed-inspection policy were approved for local and staging capstone testing on 2026-12-08. The checklist defaults to `ACTIVE`; set `BMS_PRE_TRIP_CHECKLIST_STATUS=DRAFT` to disable it in an environment. Do not enable the VMMS sender before contract and access approvals.
+Checklist derived from [spec 0070 acceptance criteria](index.md). The BMS checklist and failed-inspection policy were approved for local and staging capstone testing on 2026-12-08. The checklist defaults to `ACTIVE`; set `BMS_PRE_TRIP_CHECKLIST_STATUS=DRAFT` to disable it in an environment. Do not enable the VMMMS sender before contract and access approvals.
 
 ## Implementation evidence in this code cut
 
@@ -18,15 +18,15 @@ Checklist derived from [spec 0070 acceptance criteria](index.md). The BMS checkl
 - [x] Require a non-empty note for each failed item in the backend; focused tests reject missing and whitespace-only notes.
 - [x] Return the latest saved inspection for the currently assigned driver and vehicle when the checklist is reopened.
 - [ ] Add private BMS attachment upload/storage and verify authorized viewing/retention. Attachments are excluded from this text-only local test; decide their storage/retention before implementing them.
-- [x] Perform authenticated mobile submission and Operations/Customer Service web end-to-end testing against local development. The BMS owner reports the local inspection and reschedule-approval flow passed; this does not establish joint VMMS acceptance.
+- [x] Perform authenticated mobile submission and Operations/Customer Service web end-to-end testing against local development. The BMS owner reports the local inspection and reschedule-approval flow passed; this does not establish joint VMMMS acceptance.
 
 ## Ownership and checklist approval
 
 - [x] Record BMS owner approval of the current text-only checklist, stable item codes, and driver-safe wording for local and staging capstone testing (2026-12-08); future checklist changes still require review.
 - [x] Record BMS owner approval of the failed-inspection hold/block policy for local and staging capstone testing (2026-12-08), including passing reinspection, authorized clearance, reason, and audit.
-- [x] Confirm the local implementation has no exceptional override path; VMMS responses cannot clear a BMS hold.
+- [x] Confirm the local implementation has no exceptional override path; VMMMS responses cannot clear a BMS hold.
 - [x] Confirm the BMS Operations job-order detail page has a separate **Pre-trip Inspection / Dispatch Readiness** section, and any job-order list badge is distinct from the lifecycle status.
-- [x] Confirm the BMS review surface shows the assigned vehicle, inspection outcome/time, failed items, current hold, and appropriate inspection history without sending full inspection data to VMMS.
+- [x] Confirm the BMS review surface shows the assigned vehicle, inspection outcome/time, failed items, current hold, and appropriate inspection history without sending full inspection data to VMMMS.
 - [ ] Confirm checks do not require drivers to disassemble components, use mechanic-only tools, touch hot/moving parts, or perform an unsafe road test.
 - [ ] Confirm the checklist's goal is reducing preventable roadside breakdown risk, not guaranteeing a breakdown cannot occur or replacing scheduled maintenance/mechanic inspection.
 - [x] Backend tests verify the inactive draft cannot be used to submit an inspection or start a trip.
@@ -40,7 +40,7 @@ Checklist derived from [spec 0070 acceptance criteria](index.md). The BMS checkl
 - [ ] Confirm the driver cannot choose or substitute a vehicle.
 - [ ] Submit an all-pass inspection and confirm no trip-start record is created until the driver explicitly selects **Start trip**.
 - [ ] Leave an item unanswered or interrupt submission; confirm no pass or trip-start record is created.
-- [ ] Complete an all-pass inspection; confirm the full record is retained in BMS, no VMMS event is created, and the trip remains unstarted until **Start trip** is selected. Partly observed in staging 2026-12-20: an all-pass inspection sent nothing to VMMS (tester report); retention and the unstarted trip were not checked.
+- [ ] Complete an all-pass inspection; confirm the full record is retained in BMS, no VMMMS event is created, and the trip remains unstarted until **Start trip** is selected. Partly observed in staging 2026-12-20: an all-pass inspection sent nothing to VMMMS (tester report); retention and the unstarted trip were not checked.
 - [ ] Complete and submit a passing inspection before the service date; confirm it is retained, but **Start trip** is disabled with an explanation. On the service date, confirm the button becomes enabled and starting the trip succeeds.
 - [ ] Confirm a direct start-trip API request is rejected both before and after the service date, even if the mobile UI is bypassed; confirm the request succeeds on the service date.
 - [ ] Complete an inspection with a failed item; confirm the BMS hold is applied and trip start is rejected. Partly observed in staging 2026-12-20: the hold was applied and shown on the job order; the start rejection was not checked.
@@ -59,27 +59,27 @@ Checklist derived from [spec 0070 acceptance criteria](index.md). The BMS checkl
 - [ ] Confirm the original failed inspection remains in the audit history after reinspection, reassignment, or hold clearance.
 - [ ] Confirm any exception to passing reinspection follows an explicitly approved, audited BMS override policy.
 - [ ] Confirm hold clearance is available only to approved BMS Operations/Fleet roles, requires the approved reinspection/override conditions and a reason, and records actor, decision, reason, and time.
-- [ ] Confirm BMS staff clearance occurs in BMS and remains independent of VMMS Operations confirmation/dismissal.
+- [ ] Confirm BMS staff clearance occurs in BMS and remains independent of VMMMS Operations confirmation/dismissal.
 - [ ] Confirm the inspection retains the exact checklist version and item definitions after a newer version is published.
 - [ ] Confirm trip start is distinct from date-derived job-order `ONGOING` status.
-- [ ] Verify offline behavior only against the approved BMS policy; queued data must not be shown as server-accepted or VMMS-reviewed.
+- [ ] Verify offline behavior only against the approved BMS policy; queued data must not be shown as server-accepted or VMMMS-reviewed.
 
-## Failed-item event and VMMS review
+## Failed-item event and VMMMS review
 
-- [x] With `BMS_VMMS_FLOW_F_ENABLED=false`, backend tests verify the sender makes no VMMS call; a local failed-inspection event remains blocked in the outbox.
+- [x] With `BMS_VMMS_FLOW_F_ENABLED=false`, backend tests verify the sender makes no VMMMS call; a local failed-inspection event remains blocked in the outbox.
 - [ ] Before enabling delivery, approve route, service identity, audience, scope, payload/response, validation, idempotency, retry, retention, and limits with both system owners and shared-auth/gateway owners.
 - [x] Confirm a new failed inspection creates exactly one durable immutable outbox event while delivery is disabled; verified in the local database on 2026-12-08.
-- [x] After route/grant approval, verify an authorized end-to-end send receives `202` and appears as pending review in VMMS. Observed in staging 2026-12-20: a failed tires item (CRITICAL) was `DELIVERED` per the tester and shown in VMMS as pending; the HTTP status was not captured in a screenshot.
+- [x] After route/grant approval, verify an authorized end-to-end send receives `202` and appears as pending review in VMMMS. Observed in staging 2026-12-20: a failed tires item (CRITICAL) was `DELIVERED` per the tester and shown in VMMMS as pending; the HTTP status was not captured in a screenshot.
 - [ ] Confirm the event includes only approved inspection/trip/vehicle/version/time and failed-item fields; exclude customer, booking, route, driver identity, full answers, and attachments.
 - [ ] Confirm failed-item codes are unique and belong to the exact submitted checklist version, severity uses an approved mapping, and completion time is UTC. Partly observed in staging 2026-12-20: `TIRES_VISIBLE_CONDITION` arrived as CRITICAL under `bms-pretrip-v1` with a UTC completion time; uniqueness was not tested.
 - [ ] Retry identical content and verify the same event ID and body are used. Reuse an ID with changed content and verify conflict handling.
-- [ ] Verify a different event ID cannot create a second VMMS review for the same inspection once the receiver contract enforces this rule.
-- [ ] Confirm delivery acceptance is not displayed as VMMS review approval, defect resolution, vehicle status change, or BMS trip readiness.
-- [ ] Confirm VMMS confirm/dismiss actions require an Operations reason and do not automatically alter BMS dispatch state, VMMS vehicle status, schedules, odometer, or work orders.
+- [ ] Verify a different event ID cannot create a second VMMMS review for the same inspection once the receiver contract enforces this rule.
+- [ ] Confirm delivery acceptance is not displayed as VMMMS review approval, defect resolution, vehicle status change, or BMS trip readiness.
+- [ ] Confirm VMMMS confirm/dismiss actions require an Operations reason and do not automatically alter BMS dispatch state, VMMMS vehicle status, schedules, odometer, or work orders.
 - [ ] Verify correction after acceptance follows an approved supersession/version rule and never mutates accepted evidence.
 
 ## Regression and boundaries
 
 - [ ] Existing assignment, job-order display/status, completion, post-service, and sync workflows still work.
-- [ ] No cross-system database access, user-token impersonation, caller-selected VMMS actor, or arbitrary attachment URL is introduced.
+- [ ] No cross-system database access, user-token impersonation, caller-selected VMMMS actor, or arbitrary attachment URL is introduced.
 - [ ] No unapproved route, shared-auth grant, migration deployment, or joint runtime acceptance is claimed.

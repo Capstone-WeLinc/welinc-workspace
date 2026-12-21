@@ -4,7 +4,7 @@ Decision record for [index.md](index.md).
 
 ## Decision 1: Booking status remains authoritative
 
-Dispatch must read Booking status from the Booking service. It must not infer eligibility only from a VMMS impact record, because the impact can clear while staff still need to resolve the persistent `Needs Reschedule` status.
+Dispatch must read Booking status from the Booking service. It must not infer eligibility only from a VMMMS impact record, because the impact can clear while staff still need to resolve the persistent `Needs Reschedule` status.
 
 ## Decision 2: hide, do not delete
 
@@ -16,7 +16,7 @@ Use the existing Dispatch completeness rules for confirmed assignment, dispatch 
 
 ## Boundaries (original change)
 
-No schema migration or direct Booking database access is needed. No records are deleted, and no VMMS repository, API, database, documentation, or container is changed.
+No schema migration or direct Booking database access is needed. No records are deleted, and no VMMMS repository, API, database, documentation, or container is changed.
 
 ## Amendment decisions (2026-12-16)
 

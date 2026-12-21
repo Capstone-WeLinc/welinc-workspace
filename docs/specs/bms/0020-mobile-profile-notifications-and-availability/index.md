@@ -6,7 +6,7 @@ Decision history: [rationale.md](rationale.md). Review checklist: [verify.md](ve
 
 Touches `welinc-mobile-bms` only. No change to `welinc-backend-bms`, `welinc-web-bms`, shared auth, portal or the gateway. The app reads one shared auth route it wasn't using before (`GET /auth/profile/activity`), which already exists.
 
-The profile changes follow the VRMS/VMMS mobile app (`welinc-mobile-vrms_vmms`), which was only read, never changed.
+The profile changes follow the VRMS/VMMMS mobile app (`welinc-mobile-vrms_vmms`), which was only read, never changed.
 
 ## 1. Notifications come from the account's real activity
 
@@ -62,7 +62,7 @@ Other event types (sign-ins, codes, sessions) are not shown.
 | | Before | Now |
 |---|---|---|
 | Top card | Name, role, employee ID, email, mobile number, join date, Sign out button | Name, role, then **Email** and **Mobile number** rows. No employee ID or join date. An empty number reads "No mobile number on record" |
-| Personal details | Always editable; Cancel / Save Changes once something changed | Locked until **Edit** is tapped, then Cancel / Save Changes. Saving or cancelling locks them again (as in VRMS/VMMS) |
+| Personal details | Always editable; Cancel / Save Changes once something changed | Locked until **Edit** is tapped, then Cancel / Save Changes. Saving or cancelling locks them again (as in VRMS/VMMMS) |
 | Mobile number | Free text, e.g. 0917 123 4567 | "+63" box with a phone icon, then 10 digits only (numbers only, shown as "912 345 6789"). A pasted 09… or +63… number is cut to its 10 digits |
 | Mobile number error | "Enter a PH mobile number, e.g. 0917 123 4567" on save | "Enter a valid Philippine mobile number." as soon as the first digit isn't 9, and on save when the number is short |
 | Update Password | On once anything was typed | Off until all three fields are filled and the new password matches the confirmation |

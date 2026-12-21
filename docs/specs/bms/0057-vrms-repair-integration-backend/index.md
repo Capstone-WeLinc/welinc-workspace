@@ -47,7 +47,7 @@ The same `eventId` again answers `duplicate: true`; with a different body it ans
 ## Not in this change
 
 - Testing flow 3 together with the VRMS group.
-- Truck status. It still comes from VMMS only.
+- Truck status. It still comes from VMMMS only.
 
 ## Database
 

@@ -5,10 +5,10 @@ Steps from [index.md](index.md). Ticked only where it was actually checked.
 ## API / automated
 
 - [x] `test/demo-contract.test.mjs`: 8 tests pass (truck types, helpers, window, per day cap, volume, seasons, states, customers, numbering, determinism, identical helper copies)
-- [x] Planner at VMMS's planned fleet size (25 bookable trucks): median 18 bookings a day, 10th to 90th percentile 7 to 22
+- [x] Planner at VMMMS's planned fleet size (25 bookable trucks): median 18 bookings a day, 10th to 90th percentile 7 to 22
 - [ ] `npm run test:seed:integration` (rewritten for the new flow; needs the prebuilt seed images, not run)
 
-## Database (local stack, VMMS fleet of 6 trucks, 3 bookable)
+## Database (local stack, VMMMS fleet of 6 trucks, 3 bookable)
 
 - [x] Booking `npm run seed`: planned and inserted 731 bookings from 2025-11-30 to 2026-12-14; removed 148 old demo bookings, kept the 2 edited ones
 - [x] Dispatch `npm run seed`: crew linked (24 drivers, 42 helpers), 687 trips assigned; 134 old trips removed (the 2 kept old bookings keep theirs)

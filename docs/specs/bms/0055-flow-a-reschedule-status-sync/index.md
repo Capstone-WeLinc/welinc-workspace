@@ -1,7 +1,7 @@
 # Flow A keeps booking and Job Order statuses synchronized
 
 **Status:** Implemented; focused backend and web verification passed.
-**Scope:** BMS backend, BMS web, and the BMS–VMMS integration contract in `welinc-workspace`. VMMS remains read-only and unchanged.
+**Scope:** BMS backend, BMS web, and the BMS–VMMMS integration contract in `welinc-workspace`. VMMMS remains read-only and unchanged.
 
 **Later change:** [spec 0067](../0067-needs-reschedule-customer-notice-and-cs-reschedule/index.md) lets the customer be emailed once when a booking is first flagged, which replaces the customer-email part of acceptance criterion 5. Nothing else here changes.
 
@@ -29,8 +29,8 @@ The status must appear in Operations Scheduling, Customer Support Bookings, and 
 - For a deactivated or deleted truck, affect every upcoming trip.
 - Notify Operations and Customer Support once per new impact; retries and repeated reconciliation must not duplicate notifications.
 - Do not change booking discrepancy flags, the Job Order `needsUpdate` edit flag, assignments, or unrelated records as a side effect of status synchronization.
-- Keep the existing Flow A behavior that clears the VMMS impact when its cause resolves. Clearing that impact does **not** restore the Booking or Job Order status: they stay `Needs Reschedule` and `Pending` until staff resolve them.
-- Flow A must not receive or use VMMS maintenance dates. No VMMS code, API, configuration, database, migration, seeder, documentation, or container is changed or restarted.
+- Keep the existing Flow A behavior that clears the VMMMS impact when its cause resolves. Clearing that impact does **not** restore the Booking or Job Order status: they stay `Needs Reschedule` and `Pending` until staff resolve them.
+- Flow A must not receive or use VMMMS maintenance dates. No VMMMS code, API, configuration, database, migration, seeder, documentation, or container is changed or restarted.
 
 ## Acceptance criteria
 
@@ -39,6 +39,6 @@ The status must appear in Operations Scheduling, Customer Support Bookings, and 
 3. `Needs Reschedule` is supported by the booking list API, status filter, counts, frontend status type, and badge.
 4. Only affected assigned records change. Unaffected bookings and Job Orders retain their existing status and flags.
 5. Reconciliation and event retries are idempotent and do not create duplicate notifications or unintended booking approval, cancellation, customer-email, assignment, or Job Order distribution workflows.
-6. When the truck becomes available and the VMMS impact is cleared, Booking `Needs Reschedule` and Job Order `Pending` remain until staff resolves them.
+6. When the truck becomes available and the VMMMS impact is cleared, Booking `Needs Reschedule` and Job Order `Pending` remain until staff resolves them.
 7. Existing `expectedBackAt`, seven-Manila-calendar-day fallback, and deactivated/deleted-truck behavior remain unchanged.
-8. No VMMS repository, database, container, or service is modified or restarted.
+8. No VMMMS repository, database, container, or service is modified or restarted.

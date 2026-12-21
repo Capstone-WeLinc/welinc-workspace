@@ -67,4 +67,4 @@ The team asked for these to go into this spec.
 - **Badges:** "match the table" means each modal reuses its page's badge component, not a new shared palette. So Schedule details can differ slightly between Admin and Operations, as their tables do.
 - **Driver and helper tabs (items 15–16):** one tab component, also used by the vehicle modal, so the three can't drift apart. The license status box was removed as asked; it was not moved to the License tab because that was not asked.
 
-- **Tab renamed (2026-12-16):** "Status & Repair" became "Maintenance & Repair Status", as the panel shows VMMS maintenance details as well as repairs.
+- **Tab renamed (2026-12-16):** "Status & Repair" became "Maintenance & Repair Status", as the panel shows VMMMS maintenance details as well as repairs.

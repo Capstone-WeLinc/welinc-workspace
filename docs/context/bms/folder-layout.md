@@ -18,7 +18,7 @@ CAPSTONE-bms/
     ├── welinc-web-portal/              # shared SSO portal
     ├── welinc-backend-vrms/            # read-only integration reference
     ├── welinc-web-vrms/                # read-only integration reference
-    ├── welinc-backend-vmms/            # VMMS-owned fleet provider
+    ├── welinc-backend-vmms/            # VMMMS-owned fleet provider
     ├── welinc-backend-bms/
     │   ├── bms-gateway/
     │   ├── bms-booking-service/

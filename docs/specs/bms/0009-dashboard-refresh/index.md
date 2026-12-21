@@ -4,7 +4,7 @@ Status: pushed, not yet in a pull request. Branch `BMS/dashboard-refresh` in
 `welinc-web-bms`, into `development`.
 
 Adds a **Refresh** button to the Administrator, Customer Service and
-Operations dashboards. It works like the one on the VMMS dashboard
+Operations dashboards. It works like the one on the VMMMS dashboard
 (`welinc-web-vmms`, `src/pages/Dashboard/Dashboard.tsx`). Touches only
 `welinc-web-bms`. No backend change, no database migrations, and no change to
 shared auth, portal or the suite gateway. `welinc-web-vmms` was only read,
@@ -31,7 +31,7 @@ Files: `src/components/shared/RefreshButton.tsx` (new),
   automatic reload. If the load fails, the dashboard shows its usual "Live data
   couldn't be loaded" message with **Retry**, and keeps the last numbers on
   screen.
-- The look follows VMMS: a white button with a light border, a refresh icon
+- The look follows VMMMS: a white button with a light border, a refresh icon
   and the word "Refresh". Its border turns BMS navy `#1a1f6e` on hover.
 
 All three dashboards share the one button component, so they look and behave
@@ -43,9 +43,9 @@ the same.
 - On the Administrator dashboard, the reload when a booking's status changes.
 - What each dashboard shows.
 
-## Not copied from VMMS
+## Not copied from VMMMS
 
-The VMMS dashboard's header also has a date range picker (Today, This month,
+The VMMMS dashboard's header also has a date range picker (Today, This month,
 Custom range). It wasn't asked for, so BMS doesn't get it.
 
 ## Testing

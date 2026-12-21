@@ -4,7 +4,7 @@ Checklist derived from [index.md](index.md). Tick only what was actually checked
 
 ## Investigation
 
-- [x] VMMS `vehicles` table, fleet API mapping and web app: no registration, insurance or other document expiry field.
+- [x] VMMMS `vehicles` table, fleet API mapping and web app: no registration, insurance or other document expiry field.
 - [x] BMS schema (`vehicle_availability_sample_vehicles`, `vehicle_dispatch_profiles`, all models): no document column; nothing to drop.
 
 ## Web: Driver details

@@ -1,4 +1,4 @@
-# Vehicle & Team Availability: garage and truck type filters, "Managed in VMMS", the list while VMMS is offline
+# Vehicle & Team Availability: garage and truck type filters, "Managed in VMMMS", the list while VMMMS is offline
 
 Status: pushed, not yet in a pull request. Backend branch: `BMS/vmms-fleet-integration` in `welinc-backend-bms` (into `development`), shared with [spec 0025](../0025-vmms-fleet-receivers/index.md); web branch: `BMS/fleet-page-filters-and-offline-list` in `welinc-web-bms` (into `development`); workspace branch: `docs/bms-vmms-fleet-integration` (into `main`).
 
@@ -18,37 +18,37 @@ Touches `welinc-backend-bms` (the dispatch service's fleet reads) and `welinc-we
 - Changing a filter goes back to page 1. Changing tabs resets all filters.
 - When nothing matches, the message says "Try another filter or search term".
 
-## 2. "Managed in VMMS"
+## 2. "Managed in VMMMS"
 
 **Problem:** nothing on the truck page said where truck details come from, so it wasn't clear why BMS can't edit them.
 
-**What it does:** the truck details window shows a note under the summary: **"Managed in VMMS.** The plate, model, capacity, garage and status are changed in VMMS." The cards and the window already had no edit buttons, and that stays as it is.
+**What it does:** the truck details window shows a note under the summary: **"Managed in VMMMS.** The plate, model, capacity, garage and status are changed in VMMMS." The cards and the window already had no edit buttons, and that stays as it is.
 
-## 3. The last list while VMMS is offline
+## 3. The last list while VMMMS is offline
 
-**Problem:** BMS kept the truck list for only 30 seconds. After that, when VMMS was down, the page showed "Vehicle data could not be loaded" and no trucks at all.
+**Problem:** BMS kept the truck list for only 30 seconds. After that, when VMMMS was down, the page showed "Vehicle data could not be loaded" and no trucks at all.
 
 **What it does:**
 
-- **Backend:** dispatch keeps the last list VMMS sent, both trucks and garages. When VMMS doesn't answer (3 s timeout, 5xx, network error), the list routes answer with that last copy instead of 503.
-  - While VMMS is down, dispatch asks again at most every 10 s, so each page load doesn't wait for the timeout.
-  - Once VMMS answers again, the list is fresh again.
-- **Assigning still refuses.** The fresh read before an assignment never uses the copy, so it still answers 503 `FLEET_UNAVAILABLE` while VMMS is down. Showing an old copy is fine; acting on one isn't.
+- **Backend:** dispatch keeps the last list VMMMS sent, both trucks and garages. When VMMMS doesn't answer (3 s timeout, 5xx, network error), the list routes answer with that last copy instead of 503.
+  - While VMMMS is down, dispatch asks again at most every 10 s, so each page load doesn't wait for the timeout.
+  - Once VMMMS answers again, the list is fresh again.
+- **Assigning still refuses.** The fresh read before an assignment never uses the copy, so it still answers 503 `FLEET_UNAVAILABLE` while VMMMS is down. Showing an old copy is fine; acting on one isn't.
 - **Where the list came from:** `GET /bms/config/vehicles/availability?include=fleet` (and `/vehicle-availability?include=fleet`) answers `{ vehicles, fleet: { offline, updatedAt } }`.
   - `offline`: true when the list is the last copy.
-  - `updatedAt`: when VMMS last answered.
+  - `updatedAt`: when VMMMS last answered.
   - Without `include=fleet`, both routes answer the plain list as before.
-- **Page:** while `offline` is true, an amber note shows above the trucks: **"VMMS offline, last updated Nov 21, 9:40 AM.** Truck statuses may be out of date. Trucks can't be assigned until VMMS is back." The time is in Manila time.
-- **Only when BMS has never had a list** (VMMS down from the moment dispatch started) does the page still show "Vehicle data could not be loaded".
+- **Page:** while `offline` is true, an amber note shows above the trucks: **"VMMMS offline, last updated Nov 21, 9:40 AM.** Truck statuses may be out of date. Trucks can't be assigned until VMMMS is back." The time is in Manila time.
+- **Only when BMS has never had a list** (VMMMS down from the moment dispatch started) does the page still show "Vehicle data could not be loaded".
 
 ## Not in this change
 
-- The copy lives in memory, one per dispatch replica. A dispatch restart while VMMS is down loses it until VMMS answers again.
-- The Scheduling page reads the same list (`/bms/config/vehicles`). It gets the last copy too while VMMS is down, but no offline note yet.
+- The copy lives in memory, one per dispatch replica. A dispatch restart while VMMMS is down loses it until VMMMS answers again.
+- The Scheduling page reads the same list (`/bms/config/vehicles`). It gets the last copy too while VMMMS is down, but no offline note yet.
 
 ## Testing
 
-- `bms-dispatch-service/src/fleet/vmms-fleet.provider.spec.ts`: fresh before and after a good answer; the last list with its time when VMMS goes down; an assignment still refused with 503; no asking again for 10 s, then fresh once VMMS is back; 503 when there's no list yet.
+- `bms-dispatch-service/src/fleet/vmms-fleet.provider.spec.ts`: fresh before and after a good answer; the last list with its time when VMMMS goes down; an assignment still refused with 503; no asking again for 10 s, then fresh once VMMMS is back; 503 when there's no list yet.
 - `welinc-web-bms/tests-unit/fleetSource.logic.test.ts`: reading `{ vehicles, fleet }` and a plain list; the Manila time label; the filter options.
 
 ## Deploy notes

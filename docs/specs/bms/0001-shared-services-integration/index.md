@@ -4,10 +4,10 @@ Implements suite spec 0014 and `docs/integration/move-bms.md` in BMS only.
 
 ## Contract
 
-- Shared auth, portal, gateway, VRMS and VMMS source remain unchanged.
+- Shared auth, portal, gateway, VRMS and VMMMS source remain unchanged.
 - BMS gateway owns `/bms/session/*` and explicitly proxies BMS business routes.
 - All person-facing BMS services verify ES256 BMS access tokens and confirm sessions.
-- Dispatch owns crew and dispatch metadata; VMMS owns vehicles and garages.
+- Dispatch owns crew and dispatch metadata; VMMMS owns vehicles and garages.
 - Analytics owns its PostgreSQL read model and report storage.
 - Web access tokens stay in memory. Accounts are managed through the portal.
 - Public customer tracking and signed booking webhooks remain available.
@@ -26,7 +26,7 @@ and BMS role checks remain in place.
 
 Build and test each BMS component, run the supplied static checker, exercise
 portal sessions and BMS workflows, and retain evidence in the BMS checklist.
-VMMS fleet live verification and the lead's cross-system sign-off remain pending
+VMMMS fleet live verification and the lead's cross-system sign-off remain pending
 until their dependencies are available. No checklist item is marked verified
 without supporting results.
 

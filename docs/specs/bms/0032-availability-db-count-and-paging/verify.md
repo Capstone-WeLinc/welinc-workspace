@@ -27,6 +27,6 @@ Checked in a real Chromium (Playwright) on the local stack, signed in as a BMS A
 - [ ] Next and Previous ask the server for the next page (the local fleet has only 5 trucks, so there is no second page to click; the server's paging is covered by the contract tests)
 - [ ] Each filter menu (status, garage, truck type) narrows the cards and resets to page 1
 - [ ] A truck's details dialog opens with its current job and upcoming jobs
-- [ ] The VMMS offline note still shows when VMMS is down (spec 0026)
+- [ ] The VMMMS offline note still shows when VMMMS is down (spec 0026)
 - [ ] Operations sees the same page
 - [ ] On staging after the reseed: the page opens quickly and the request size stays about one page

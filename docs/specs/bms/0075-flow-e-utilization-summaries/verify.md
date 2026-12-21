@@ -1,16 +1,16 @@
-# 0075. Verify: BMS utilization summaries and VMMS maintenance suggestions
+# 0075. Verify: BMS utilization summaries and VMMMS maintenance suggestions
 
 Checklist derived from [spec 0075 acceptance criteria](index.md). Delivery is disabled and must remain disabled until the integration contract and authorization gates are approved.
 
 ## Contract and ownership
 
-- [ ] BMS and VMMS agree completed-trip definition and vehicle-period association.
-- [ ] VMMS approves the BMS proposal that periods are complete Asia/Manila calendar months, with trips assigned by Driver-submitted `submittedAt`.
-- [ ] VMMS approves route-estimated distance, rounded to three decimals, as a utilization metric (not actual distance driven).
-- [ ] VMMS approves zero-count empty-period behavior and recomputation when a late trip is finalized.
+- [ ] BMS and VMMMS agree completed-trip definition and vehicle-period association.
+- [ ] VMMMS approves the BMS proposal that periods are complete Asia/Manila calendar months, with trips assigned by Driver-submitted `submittedAt`.
+- [ ] VMMMS approves route-estimated distance, rounded to three decimals, as a utilization metric (not actual distance driven).
+- [ ] VMMMS approves zero-count empty-period behavior and recomputation when a late trip is finalized.
 - [ ] Owners approve `summaryId`, `revision`, event ID, and correction/conflict rules.
 - [ ] Owners approve payload bounds, numeric limits, retention, and unexpected-field handling.
-- [ ] VMMS owners approve utilization thresholds and suggestion lifecycle before UI implementation.
+- [ ] VMMMS owners approve utilization thresholds and suggestion lifecycle before UI implementation.
 - [ ] Shared-auth and gateway owners approve route, audience `VMMS`, exact client `bms`, and `maintenance.utilization.write`.
 - [ ] Record final 202/duplicate/409 response behavior.
 - [ ] Confirm no route or grant is described as active until deployed and approved.
@@ -18,10 +18,10 @@ Checklist derived from [spec 0075 acceptance criteria](index.md). Delivery is di
 ## BMS producer
 
 - [x] Add a migration-backed Flow E summary/outbox model and per-trip distance snapshot.
-- [x] Generate summaries only for finalized `COMPLETED` trips associated with the submitted VMMS vehicle and Driver-submitted completion time in the requested period.
+- [x] Generate summaries only for finalized `COMPLETED` trips associated with the submitted VMMMS vehicle and Driver-submitted completion time in the requested period.
 - [ ] Exclude cancelled, pending, returned, uncompleted, and deduplicated trips.
 - [x] Reject invalid monthly periods, invalid route distances, and periods exceeding 1,000 eligible trips.
-- [x] Enforce the current VMMS DTO maximum of 2,147,483,647 km; boundary tests accept the maximum and reject a higher value.
+- [x] Enforce the current VMMMS DTO maximum of 2,147,483,647 km; boundary tests accept the maximum and reject a higher value.
 - [x] Use one stable `summaryId` for a vehicle and period.
 - [ ] Revision 1 is the initial accepted revision; higher revisions remain ordered and immutable.
 - [ ] Recomputing the same source data produces the same revision/payload and does not create an unintended duplicate.
@@ -48,7 +48,7 @@ Checklist derived from [spec 0075 acceptance criteria](index.md). Delivery is di
 - [x] Disabled delivery creates no network call and retains an explicit disabled block reason.
 - [x] Valid producer data creates a durable outbox row.
 - [x] Invalid payload data creates `BLOCKED` and never sends.
-- [x] 2xx marks `DELIVERED` and retains the VMMS accepted response. Also observed in staging (2026-12-20): a December summary for DAK 2917 showed `DELIVERED`, 1 attempt, response 202.
+- [x] 2xx marks `DELIVERED` and retains the VMMMS accepted response. Also observed in staging (2026-12-20): a December summary for DAK 2917 showed `DELIVERED`, 1 attempt, response 202.
 - [x] 401/403/408/429/5xx/network/timeout follows transient retry handling.
 - [x] Other 4xx marks `FAILED` and does not retry indefinitely.
 - [x] Retry stops after 24 hours and resets on Operations retry.
@@ -64,11 +64,11 @@ Checklist derived from [spec 0075 acceptance criteria](index.md). Delivery is di
 - [x] Operations can retry only `FAILED` events while delivery is enabled; Admin has no generate/retry controls.
 - [x] Neither role can retry `BLOCKED` events.
 - [x] The BMS screen does not display customer, route, booking, or driver details.
-- [x] A `DELIVERED` state is shown as VMMS acceptance only, not suggestion approval or schedule change.
+- [x] A `DELIVERED` state is shown as VMMMS acceptance only, not suggestion approval or schedule change.
 
-## VMMS acceptance and privacy
+## VMMMS acceptance and privacy
 
-- [ ] VMMS associates the summary with only the identified vehicle and period.
+- [ ] VMMMS associates the summary with only the identified vehicle and period.
 - [ ] Identical retries return the existing accepted intake state.
 - [ ] Same event ID with changed body returns 409.
 - [ ] Revisions are retained or ordered according to the approved rule.
@@ -93,8 +93,8 @@ Checklist derived from [spec 0075 acceptance criteria](index.md). Delivery is di
 - [ ] Existing completed-trip and post-service workflows remain compatible.
 - [ ] Existing Flow D odometer behavior remains unchanged.
 - [ ] Existing Flow F inspection and hold behavior remains unchanged.
-- [ ] No shared database or direct VMMS database access is introduced.
-- [ ] No user JWT or arbitrary VMMS actor is accepted for BMS delivery.
+- [ ] No shared database or direct VMMMS database access is introduced.
+- [ ] No user JWT or arbitrary VMMMS actor is accepted for BMS delivery.
 - [ ] No unapproved route, scope, migration, gateway configuration, or feature flag activation is claimed.
 - [ ] Local and staging tests pass before joint runtime acceptance.
-- [ ] Joint acceptance verifies send, duplicate, revision/correction, conflict, privacy, and no automatic VMMS changes.
+- [ ] Joint acceptance verifies send, duplicate, revision/correction, conflict, privacy, and no automatic VMMMS changes.

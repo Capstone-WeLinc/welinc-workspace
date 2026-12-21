@@ -1,6 +1,6 @@
 # Hosting on Azure (staging)
 
-How VMMS and BMS run online next to the shared services and VRMS. Everything runs in one Azure subscription that the lead operates. **Staging is the only hosted environment** and the demo for every defense.
+How VMMMS and BMS run online next to the shared services and VRMS. Everything runs in one Azure subscription that the lead operates. **Staging is the only hosted environment** and the demo for every defense.
 
 ## Dates
 
@@ -14,7 +14,7 @@ How VMMS and BMS run online next to the shared services and VRMS. Everything run
 ## Status (2026-11-22)
 
 - **BMS:** on since Nov 21. All three repos deploy on every merge into `development`; booking mail and the Wix booking webhook work on staging. Left for BMS: point your Wix site at `POST https://staging-api.welinc.app/bms/integrations/wix/bookings` with the key in `x-api-key`, and confirm one booking arrives.
-- **VMMS:** live since Nov 22. All three repos deploy on every merge into `development` (`deploy.yml` from backend #36, analytics #23, web #23; analytics #23 also added the `migrate:deploy` script, keep it). `https://staging-vmms.welinc.app`, `/vmms/health` and `/vmms/analytics/health` answer 200; migrations and the seed ran; `check-system.mjs vmms` passes on staging (login 19 of 19, fleet 5 of 5), and BMS now reads the same trucks from your fleet API. Pull `development` before you branch.
+- **VMMMS:** live since Nov 22. All three repos deploy on every merge into `development` (`deploy.yml` from backend #36, analytics #23, web #23; analytics #23 also added the `migrate:deploy` script, keep it). `https://staging-vmms.welinc.app`, `/vmms/health` and `/vmms/analytics/health` answer 200; migrations and the seed ran; `check-system.mjs vmms` passes on staging (login 19 of 19, fleet 5 of 5), and BMS now reads the same trucks from your fleet API. Pull `development` before you branch.
 
 ## How it fits together
 
@@ -24,7 +24,7 @@ How VMMS and BMS run online next to the shared services and VRMS. Everything run
 - **Calls between your own services:** `https://<app>-staging.internal.<environment domain>`, port 443, no port in the address. The lead sets these in your settings; your code just reads them.
 - **Databases:** one PostgreSQL 16 server holds every database (`vmms`, `bms_booking`, `bms_dispatch`, `bms_completion`, `bms_analytics`). Each has an `<db>_owner` login (migrations) and an `<db>_app` login (your service: rows only).
 - **Web apps:** Static Web Apps.
-- **Mobile:** the VMMS app calls `https://staging-api.welinc.app`.
+- **Mobile:** the VMMMS app calls `https://staging-api.welinc.app`.
 
 ## Your apps
 
@@ -59,7 +59,7 @@ Since Nov 20 every staging app keeps one copy awake for the defenses. Once that 
 - [x] Your seed refuses `NODE_ENV=production` unless `SEED_ALLOW=staging` is set.
 - [x] With `NODE_ENV=production`, startup refuses `http://` and `localhost` addresses.
 
-### VMMS only
+### VMMMS only
 
 - [x] Work order and fuel attachments move from `private-uploads/` to blob storage, like VRMS's ticket files. Your container is `vmms-attachments`, and only `vmms-backend` can read or write it, using its own identity (no key). On staging the app gets `STORAGE_ACCOUNT_URL`, `STORAGE_PUBLIC_URL` and `STORAGE_CONTAINER`; locally, point the same code at Azurite. Copy `welinc-backend-vrms/src/modules/attachments/blob-file-store.ts` for the client and the signed links.
 - [x] Fuel receipt scanning: staging has an Azure AI Document Intelligence resource (free tier, prebuilt receipt model). The app gets `AZURE_DOCUMENT_INTELLIGENCE_ENDPOINT` and no key, so it calls the service with its own identity: when no key is set, get a token from `DefaultAzureCredential` for `https://cognitiveservices.azure.com/.default` and send `Authorization: Bearer <token>` instead of `Ocp-Apim-Subscription-Key` (your blob storage code already uses the same credential). Accept the endpoint without a key in `env.ts`. *(Done: with no key set it signs in through `DefaultAzureCredential`.)* For local testing, ask the lead for a key and keep it in your `.env` only. Keep scanning optional: if it's off or fails, staff type the receipt by hand.
@@ -80,7 +80,7 @@ Since Nov 20 every staging app keeps one copy awake for the defenses. Once that 
 ### Web app
 
 - [x] Builds with `VITE_API_BASE_URL` and `VITE_PORTAL_URL` (BMS also `VITE_GOOGLE_MAPS_API_KEY`), output in `dist/`.
-- [ ] Copy `welinc-web-vrms/public/staticwebapp.config.json` into `public/`. If your app loads from another site (BMS: Google Maps), add exactly those hosts to its `Content-Security-Policy`. *(VMMS done. BMS: drop `'unsafe-eval'` if the map works without it.)*
+- [ ] Copy `welinc-web-vrms/public/staticwebapp.config.json` into `public/`. If your app loads from another site (BMS: Google Maps), add exactly those hosts to its `Content-Security-Policy`. *(VMMMS done. BMS: drop `'unsafe-eval'` if the map works without it.)*
 
 ## Settings
 
@@ -88,7 +88,7 @@ Since Nov 20 every staging app keeps one copy awake for the defenses. Once that 
 
 **Send the lead** (in a direct message, never in a repo or the group chat):
 - every other setting your services read, with its staging value (`AUTH_CLIENT_ID`, `CORS_ORIGINS`, your service addresses, plain values);
-- keys only your accounts can make: Gemini (VMMS analytics), Groq (BMS analytics), Google Maps and Geocoding (BMS; restrict the browser key to `staging-bms.welinc.app`);
+- keys only your accounts can make: Gemini (VMMMS analytics), Groq (BMS analytics), Google Maps and Geocoding (BMS; restrict the browser key to `staging-bms.welinc.app`);
 - every PostgreSQL extension your migrations create;
 - your migration command and your seed command;
 - any app that runs a timer, and any files you store.
@@ -102,9 +102,9 @@ A changed setting reaches a running app only after a restart; the lead does both
 - **Migrations only add.** Never drop or rename a column or table, so older code still runs on the newer database.
 - **Rollback:** revert the bad change with a pull request into `development`.
 - **Your Azure login** can update and start only your group's apps and jobs.
-- **Workflow files:** copy [`deploy-templates/deploy-backend.yml`](deploy-templates/deploy-backend.yml) into each backend repo and [`deploy-templates/deploy-web.yml`](deploy-templates/deploy-web.yml) into your web repo, as `.github/workflows/deploy.yml`. In the backend file, keep only your repo's `services` lines (the comments list them). Each runs after your `CI` passes on a push to `development`. When your group is turned on, the lead sets the repo variables and opens a pull request with each `deploy.yml` (done for BMS and VMMS); BMS adds `VITE_GOOGLE_MAPS_API_KEY` as a repo secret in `welinc-web-bms`.
+- **Workflow files:** copy [`deploy-templates/deploy-backend.yml`](deploy-templates/deploy-backend.yml) into each backend repo and [`deploy-templates/deploy-web.yml`](deploy-templates/deploy-web.yml) into your web repo, as `.github/workflows/deploy.yml`. In the backend file, keep only your repo's `services` lines (the comments list them). Each runs after your `CI` passes on a push to `development`. When your group is turned on, the lead sets the repo variables and opens a pull request with each `deploy.yml` (done for BMS and VMMMS); BMS adds `VITE_GOOGLE_MAPS_API_KEY` as a repo secret in `welinc-web-bms`.
 - **First deploy of each app:** it fails at "Wait for the revision", because a new app starts on a placeholder image. Tell the lead; one rerun of the setup fixes the port and probes, then rerun the deploy.
-- **Two services, one database (VMMS):** `vmms-analytics` adds triggers to `vmms-backend`'s tables, so on an empty database the backend must migrate first. If analytics deploys first, its migration fails and leaves its tracking table behind, and the backend's Prisma then refuses the database (`P3005`, not empty). The fix: the lead drops that table, then the backend deploy is rerun before the analytics one (this happened on the first deploy, 2026-11-22).
+- **Two services, one database (VMMMS):** `vmms-analytics` adds triggers to `vmms-backend`'s tables, so on an empty database the backend must migrate first. If analytics deploys first, its migration fails and leaves its tracking table behind, and the backend's Prisma then refuses the database (`P3005`, not empty). The fix: the lead drops that table, then the backend deploy is rerun before the analytics one (this happened on the first deploy, 2026-11-22).
 
 ## When something is wrong
 

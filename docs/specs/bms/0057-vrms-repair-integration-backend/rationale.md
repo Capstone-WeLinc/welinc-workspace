@@ -12,7 +12,7 @@ The contract and VRMS's side already exist, so the shapes were fixed. These are 
 
 **Affected trips are worked out on read, not stored.** A stored flag goes stale when a trip is reassigned or the expected date moves. Reading it costs one query.
 
-**No expected date means 7 days.** VRMS often has no date when a ticket opens. Flagging nothing would hide the problem; flagging every future trip would be noise. Seven days matches the VMMS availability rule already in BMS. To confirm with the team.
+**No expected date means 7 days.** VRMS often has no date when a ticket opens. Flagging nothing would hide the problem; flagging every future trip would be noise. Seven days matches the VMMMS availability rule already in BMS. To confirm with the team.
 
 **The return day counts as affected.** The doc says "before `expectedReturnAt`", which is a time of day, so a trip on that date may start before the truck is back.
 

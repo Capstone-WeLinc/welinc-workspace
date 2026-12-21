@@ -43,7 +43,7 @@ The suite reseed and the staging jobs call only `npm run seed`, one service at a
 
 **Pros:**
 - Dispatch can always place every booking.
-- The demo grows by itself when VMMS adds trucks. At the planned fleet it lands at about 18 a day, inside the 15 to 25 asked for.
+- The demo grows by itself when VMMMS adds trucks. At the planned fleet it lands at about 18 a day, inside the 15 to 25 asked for.
 
 **Cons:** small fleets get a quiet demo (about 2 bookings a day locally today).
 
@@ -69,7 +69,7 @@ Booking already records whether a job is paid (`payment_hold`) and refunded (the
 
 ## Decision 5: when booking plans again
 
-The plan is stored and reused, so reruns are stable. Booking plans again only when the bookable fleet changes (ids, types, garages; not status) or when someone sets `BMS_SEED_REPLAN=1`. A replan uses today as its "today" and gives every booking a new id, so no old row is mistaken for a new one. That's how the demo picks up VMMS's 36 trucks without anyone resetting BMS.
+The plan is stored and reused, so reruns are stable. Booking plans again only when the bookable fleet changes (ids, types, garages; not status) or when someone sets `BMS_SEED_REPLAN=1`. A replan uses today as its "today" and gives every booking a new id, so no old row is mistaken for a new one. That's how the demo picks up VMMMS's 36 trucks without anyone resetting BMS.
 
 ## Decision 6: realistic customers now
 
@@ -81,4 +81,4 @@ demo-data.md suggests 1 helper on Light Duty jobs. Every 10ft closed van rate in
 
 ## Rationale
 
-Each service seeding its own data from what the service before it wrote is the only shape that runs as separate staging jobs without a hand-off. Tying volume to the real fleet keeps every booking placeable and lets the demo grow with VMMS.
+Each service seeding its own data from what the service before it wrote is the only shape that runs as separate staging jobs without a hand-off. Tying volume to the real fleet keeps every booking placeable and lets the demo grow with VMMMS.

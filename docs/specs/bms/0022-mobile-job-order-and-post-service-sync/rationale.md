@@ -49,7 +49,7 @@ Locking only at finalize allows a case where Customer Support corrects the recor
 
 **Lock the form as soon as Customer Support first saves: rejected.** Safe, but the driver can no longer fix a typo once the office has opened the record. This partly undoes the "lock at finalize" choice.
 
-**Refuse saves made from an outdated copy: chosen.** The phone sends the version it last saw (`baseVersion`). If the record changed after that, the server refuses and returns the office's version, which the phone shows to the driver. This is the same idea as the VMMS backend, which only saves a work order while `updatedAt` is unchanged since it was read.
+**Refuse saves made from an outdated copy: chosen.** The phone sends the version it last saw (`baseVersion`). If the record changed after that, the server refuses and returns the office's version, which the phone shows to the driver. This is the same idea as the VMMMS backend, which only saves a work order while `updatedAt` is unchanged since it was read.
 
 ### When the app syncs
 
@@ -57,7 +57,7 @@ Locking only at finalize allows a case where Customer Support corrects the recor
 
 **Background sending while the app is closed: rejected for now.** Android and iOS decide when background tasks run, often minutes to hours later, so it adds complexity without a reliable result.
 
-**Add a reconnect listener and a foreground timer: chosen.** NetInfo sends waiting forms as soon as the phone is online, as the VMMS app does. A timer keeps job orders close to live while the app is open.
+**Add a reconnect listener and a foreground timer: chosen.** NetInfo sends waiting forms as soon as the phone is online, as the VMMMS app does. A timer keeps job orders close to live while the app is open.
 
 ## Decisions and tradeoffs
 
@@ -66,14 +66,14 @@ Locking only at finalize allows a case where Customer Support corrects the recor
 - **Driver check in dispatch.** Completion doesn't know who is assigned. It asks dispatch through a service-key route, as it already does for post-service readiness. One route (`team-bookings`) serves both the check and the driver's status list.
 - **Post-service status from completion, not inside the job order route.** The first design had dispatch call completion to put the submitted and locked flags on each job order card. Dispatch has no `COMPLETION_API_URL` in Docker Compose or staging, so that would have added a new setting in two places, and a missing setting would only show up as a failing route in staging. Completion already calls dispatch, so the phone reads the flags from `GET /bms/post-service/mine` instead. The cost is one extra request per sync, for drivers only.
 - **Charge lines add up to the booking amount.** The app shows the sum of the lines as the total, and the booking amount already includes the add-ons. Listing the full amount plus each add-on would have counted them twice, so the service line carries the amount minus the priced add-ons.
-- **Names don't block the sync.** Driver, helper and vehicle names come from Auth and VMMS. When either is down, the cards load with placeholder names rather than failing, so a driver still sees the trip.
+- **Names don't block the sync.** Driver, helper and vehicle names come from Auth and VMMMS. When either is down, the cards load with placeholder names rather than failing, so a driver still sees the trip.
 - **Admin Retry keeps the finalizer.** Retry used to go through the web save and make the Admin the finalizer. On a driver's submission that would hide the booking from every Customer Support user's drafts, the same problem `submittedBy` solves. Retry re-sends the same content, so it now changes no owner.
 - **Guarded write.** The version check reads the record and then writes. The driver's write only applies while `updatedAt` is unchanged, so a web save landing between the two is not overwritten.
 - **`lastEditedBy` in the version check.** A plain `updatedAt` comparison would also refuse a driver's own retry when the save succeeded but the reply was lost. Refusing only when someone else saved last avoids false warnings, at the cost of one more column.
 - **Web save not version-checked.** Customer Support edits a page it just loaded and is the one who finalizes. Checking it too would add a conflict path to the web for little benefit.
 - **Bank transfer relabelled BDO.** Drivers and Customer Support see the same method name. The stored app value stays `BANK_TRANSFER`, so saved records need no migration.
 - **45-second refresh.** Short enough that a new assignment appears almost live, long enough to keep load low. It runs only in the foreground.
-- **Stop retrying on some errors.** The VMMS app retries every failed upload forever. A 400 or a finalized record will never succeed by retrying, so those stop until the driver acts. Offline, not-ready (409) and 5xx keep retrying.
+- **Stop retrying on some errors.** The VMMMS app retries every failed upload forever. A 400 or a finalized record will never succeed by retrying, so those stop until the driver acts. Offline, not-ready (409) and 5xx keep retrying.
 - **Real sign-in shows the downloaded list as is.** The screens filtered job orders by comparing their ids with `TeamMember.teamMemberId`. A real sign-in never fills it, and the server now sends team member record ids, so every real job order would have been hidden. Filling it would need another route. The server already sends only the caller's own job orders, and the cache is cleared when another user signs in, so the filter is kept only for seeder data.
 - **Submitted jobs can be opened again.** The Post Service list only let ongoing jobs open the form. With the lock at finalize, the driver needs a way back in after submitting, so a submitted job shows Edit Record and a finalized one View Record.
 - **403 stops retrying.** A form for a job the person isn't the driver of will never be accepted, so it is treated like a 400. A 404 keeps retrying, because it is what the app gets while the backend isn't deployed yet.

@@ -9,7 +9,7 @@ Touches `welinc-web-bms` only.
 ## Problem
 
 A booking flagged Needs Reschedule because of its truck showed the reason (for example "Truck NDG 5821 is
-under maintenance in VMMS.") on Scheduling, but not on the booking pages. Customer Support's table showed
+under maintenance in VMMMS.") on Scheduling, but not on the booking pages. Customer Support's table showed
 only "Clashes with maintenance" notes (spec 0072); Admin's showed none.
 
 ## What it does

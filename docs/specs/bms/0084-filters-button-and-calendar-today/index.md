@@ -5,7 +5,7 @@
 ## What changes
 
 1. The Scheduling calendar (Month, Week and Day) no longer has a **Today** button. The arrows, the mini calendar and the Today's bookings card stay.
-2. Every BMS list page now has one **Filters** button, laid out like the VMMS fleet page: a button with a count of active filters, a "Filters & sort" panel under it, and a **Clear** button at the bottom. It replaces the separate status, date, garage, type, role and action dropdowns and the date range in the page header.
+2. Every BMS list page now has one **Filters** button, laid out like the VMMMS fleet page: a button with a count of active filters, a "Filters & sort" panel under it, and a **Clear** button at the bottom. It replaces the separate status, date, garage, type, role and action dropdowns and the date range in the page header.
 
 ## Where
 

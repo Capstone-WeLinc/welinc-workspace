@@ -1,4 +1,4 @@
-# 0077: VMMS style sidebar, Notification settings and the maintenance return date
+# 0077: VMMMS style sidebar, Notification settings and the maintenance return date
 
 **Status:** merged. Backend and web branch `BMS/sidebar-notification-settings-return-date`; spec branch `docs/bms-sidebar-notification-settings-return-date`.
 
@@ -6,16 +6,16 @@ Decision history: [rationale.md](rationale.md). Review checklist: [verify.md](ve
 
 Touches `welinc-web-bms` and `welinc-backend-bms` (booking and dispatch).
 
-## 1. Sidebar, as in VMMS (web)
+## 1. Sidebar, as in VMMMS (web)
 
 Applies to Admin, Customer Support and Operations. The top bar keeps its look and breadcrumb.
 
 - **Groups** are normal rows, with no uppercase headings or dividers. Sub-pages are indented along a thin line.
 - Groups start closed and open on click, each on its own (before, one at a time). The group holding the current page is open.
-- The footer uses the VMMS sizes; the collapse button and the brand block keep their BMS look.
+- The footer uses the VMMMS sizes; the collapse button and the brand block keep their BMS look.
 - **Below 1280px** the sidebar is hidden. A menu button in the top bar opens it as a drawer from the left. The drawer closes on picking a page, the close button, Escape or a click outside. This replaces the narrow icon rail below 768px.
 - **From 1280px** the sidebar stays, and collapses to icons as before.
-- BMS keeps its own pages and icons. VMMS's red count badges are not included.
+- BMS keeps its own pages and icons. VMMMS's red count badges are not included.
 
 ## 2. Notification settings
 
@@ -57,12 +57,12 @@ New table `notification_mutes` (`user_id`, `category`). A row means off.
 
 `GET /vmms/fleet/vehicles` already sends `expectedBackAt` (`YYYY-MM-DD` or `null`) for trucks under maintenance. BMS now reads it:
 
-- Under maintenance: BMS shows the VMMS date, or none when VMMS has none.
+- Under maintenance: BMS shows the VMMMS date, or none when VMMMS has none.
 - Under repair and otherwise: unchanged (the VRMS date).
 
 It shows wherever BMS already showed an expected return date, such as the Operations dashboard. No new field or endpoint, and nothing is stored.
 
-**Reason, Since and Remarks (2026-12-16).** VMMS also sends `statusReason`, `statusSince` and `statusRemarks`, as required by [spec _root/0020](../../_root/0020-bms-vmms-maintenance-vehicle-details/index.md). BMS had not been reading them. Under maintenance, BMS now shows the VMMS value, and uses its own stored value only when VMMS has none. `statusSince` is shown as the Philippine date. Under repair and otherwise: unchanged.
+**Reason, Since and Remarks (2026-12-16).** VMMMS also sends `statusReason`, `statusSince` and `statusRemarks`, as required by [spec _root/0020](../../_root/0020-bms-vmms-maintenance-vehicle-details/index.md). BMS had not been reading them. Under maintenance, BMS now shows the VMMMS value, and uses its own stored value only when VMMMS has none. `statusSince` is shown as the Philippine date. Under repair and otherwise: unchanged.
 
 **Not changed:** which bookings get flagged for maintenance. That still follows confirmed maintenance dates (spec 0072) and the existing fallback window, not this date.
 

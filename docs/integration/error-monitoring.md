@@ -1,6 +1,6 @@
 # Error monitoring with Sentry (optional)
 
-How VMMS and BMS can report crashes and server errors to Sentry the same way VRMS, auth and the portal do. This is optional. If you skip it, nothing in the suite breaks. If you do it, you find out about a crash before the panel does.
+How VMMMS and BMS can report crashes and server errors to Sentry the same way VRMS, auth and the portal do. This is optional. If you skip it, nothing in the suite breaks. If you do it, you find out about a crash before the panel does.
 
 What you get: an email for every new error, with the release (the commit), the environment, the stack trace mapped back to your TypeScript, and the user's id and role. Never a name, email, code or token. A web app also gets a calm crash screen instead of a white page.
 
@@ -118,7 +118,7 @@ GitHub, in your web repo (Settings → Secrets and variables → Actions):
 - **Secret** `SENTRY_AUTH_TOKEN`: an organization token from Sentry (Settings → Developer Settings → Organization Tokens). Only CI uses it. Never put it in a `VITE_*` value.
 - **Variables** `SENTRY_ORG` (your org's slug), `SENTRY_PROJECT` (the web project), and your DSN variable.
 
-## 5. Mobile (VMMS, Expo)
+## 5. Mobile (VMMMS, Expo)
 
 Use `@sentry/react-native` and send straight to Sentry. A phone app has no ad blocker or content policy in the way, so it needs no tunnel. Apply the same rules: user as an id and a role only, `sendDefaultPii: false`, the same redaction, no reporting of API errors (the backend reports its own), and `environment` set to `staging`.
 

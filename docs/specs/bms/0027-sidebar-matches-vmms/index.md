@@ -1,18 +1,18 @@
-# Sidebar and top bar like VMMS, notifications like VRMS
+# Sidebar and top bar like VMMMS, notifications like VRMS
 
 Status: pushed, not yet in a pull request. Web branch: `BMS/sidebar-matches-vmms` in `welinc-web-bms` (into `development`); workspace branch: `docs/bms-sidebar-matches-vmms` (into `main`).
 
 Decision history: [rationale.md](rationale.md). Review checklist: [verify.md](verify.md).
 
-Touches only `welinc-web-bms`: `src/components/Sidebar.tsx`, `src/components/Navbar.tsx` and `src/components/shared/NotificationBell.tsx`. No backend, no migration, no mobile change. The references are `welinc-web-vmms/src/components/Sidebar/Sidebar.tsx` and `Navbar/Navbar.tsx` for sections 1 and 2, and `welinc-web-vrms/src/components/layout/notifications/` (VRMS spec 0031) for section 3. VMMS and VRMS aren't changed.
+Touches only `welinc-web-bms`: `src/components/Sidebar.tsx`, `src/components/Navbar.tsx` and `src/components/shared/NotificationBell.tsx`. No backend, no migration, no mobile change. The references are `welinc-web-vmms/src/components/Sidebar/Sidebar.tsx` and `Navbar/Navbar.tsx` for sections 1 and 2, and `welinc-web-vrms/src/components/layout/notifications/` (VRMS spec 0031) for section 3. VMMMS and VRMS aren't changed.
 
 ## 1. Sidebar
 
-**Problem:** the BMS sidebar works like the VMMS one (a narrow rail that opens on hover, one section open at a time), but it looks different. It's wider, its header is taller, its items are smaller, and it uses a lot of yellow. Moving between the two systems feels like two different products.
+**Problem:** the BMS sidebar works like the VMMMS one (a narrow rail that opens on hover, one section open at a time), but it looks different. It's wider, its header is taller, its items are smaller, and it uses a lot of yellow. Moving between the two systems feels like two different products.
 
-**What it does:** the sidebar now uses the VMMS sizes and colors.
+**What it does:** the sidebar now uses the VMMMS sizes and colors.
 
-| | Before (BMS) | Now (same as VMMS) |
+| | Before (BMS) | Now (same as VMMMS) |
 |---|---|---|
 | Rail width, closed / open on hover | 80px / 280px | 64px / 240px |
 | Header height | 80px | 64px |
@@ -27,11 +27,11 @@ Touches only `welinc-web-bms`: `src/components/Sidebar.tsx`, `src/components/Nav
 | Avatar in the footer | yellow circle | see-through white circle, white initials |
 | Account menu | `#061056`, light blue text, red "Sign out" | `#1a2158`, white text, soft red "Sign out" |
 | Focus ring | yellow | white |
-| Logo | BMS logo image in a 40px yellow-bordered frame | VMMS's 36px yellow badge with a navy "W" |
-| Name and role in the footer | left-aligned | role centered under the name, as in VMMS |
+| Logo | BMS logo image in a 40px yellow-bordered frame | VMMMS's 36px yellow badge with a navy "W" |
+| Name and role in the footer | left-aligned | role centered under the name, as in VMMMS |
 | Nav item and section icons | 18px | 24px (see the note below) |
 
-**Icon size note:** the VMMS code says `h-4.5 w-4.5` (18px), but its Tailwind 3.4 has no `4.5` size and its config doesn't add one, so the class does nothing and the icons show at lucide's default 24px. BMS uses `h-6 w-6` to match what VMMS actually shows. If VMMS ever fixes the class to 18px, BMS should follow. Fonts already matched: both apps use the same system font (Tailwind's default) and the same text sizes (`text-sm` 14px, `text-xs` 12px, labels 10px). The footer icons (18px house, 14px chevron), the 36px avatar and the top bar icons were already the same size.
+**Icon size note:** the VMMMS code says `h-4.5 w-4.5` (18px), but its Tailwind 3.4 has no `4.5` size and its config doesn't add one, so the class does nothing and the icons show at lucide's default 24px. BMS uses `h-6 w-6` to match what VMMMS actually shows. If VMMMS ever fixes the class to 18px, BMS should follow. Fonts already matched: both apps use the same system font (Tailwind's default) and the same text sizes (`text-sm` 14px, `text-xs` 12px, labels 10px). The footer icons (18px house, 14px chevron), the 36px avatar and the top bar icons were already the same size.
 
 What stays:
 
@@ -42,13 +42,13 @@ What stays:
 
 ## 2. Top bar
 
-**Problem:** the top bar already matched VMMS except the notification bell, which was a bordered square.
+**Problem:** the top bar already matched VMMMS except the notification bell, which was a bordered square.
 
 **What it does:**
 
-- The bell is a round button with no border. Its look and badge now follow VRMS (section 3), which replaced the VMMS yellow badge this section first used.
-- The gap between the breadcrumb and the bell is the VMMS 8px.
-- The breadcrumb and the dark mode colors stay as they are. VMMS has no dark mode.
+- The bell is a round button with no border. Its look and badge now follow VRMS (section 3), which replaced the VMMMS yellow badge this section first used.
+- The gap between the breadcrumb and the bell is the VMMMS 8px.
+- The breadcrumb and the dark mode colors stay as they are. VMMMS has no dark mode.
 
 ## 3. Notifications, like VRMS
 
@@ -90,7 +90,7 @@ The BMS list is the newest 40, so Unread, All and "Show more" work on those 40 i
 
 - The pages themselves and the mobile app.
 - The backend: no unread filter or paging on `GET /notifications`.
-- VMMS's `ConfirmationModal` before sign out. BMS still signs out straight from the account menu.
+- VMMMS's `ConfirmationModal` before sign out. BMS still signs out straight from the account menu.
 
 ## Testing
 

@@ -11,8 +11,8 @@ Staging is the only hosted environment. Its addresses start with `staging-` on `
 | Gateway | http://localhost:3000/health | https://staging-api.welinc.app/health |
 | welinc-auth | http://localhost:3000/auth/health | https://staging-api.welinc.app/auth/health |
 | VRMS | http://localhost:3000/vrms/health | https://staging-api.welinc.app/vrms/health |
-| VMMS | http://localhost:3000/vmms/health | https://staging-api.welinc.app/vmms/health |
-| VMMS analytics | http://localhost:3000/vmms/analytics/health | https://staging-api.welinc.app/vmms/analytics/health |
+| VMMMS | http://localhost:3000/vmms/health | https://staging-api.welinc.app/vmms/health |
+| VMMMS analytics | http://localhost:3000/vmms/analytics/health | https://staging-api.welinc.app/vmms/analytics/health |
 | BMS | http://localhost:3000/bms/health | https://staging-api.welinc.app/bms/health |
 
 Healthy is 200 with `{"status":"ok", ...}`. A group not yet turned on in staging answers 502 `UPSTREAM_UNAVAILABLE`.
@@ -43,7 +43,7 @@ Full check of a system on your local stack: `node scripts/check-system.mjs <vrms
 - **File storage:** Azurite on `localhost:10000` (container `welinc_vrms_azurite`). Open it in Azure Storage Explorer: *Attach to a local emulator*.
 - **Logs:** `docker logs -f welinc_vrms_backend`.
 
-## VMMS
+## VMMMS
 
 | Repo | Local app | Port | Hosted |
 |---|---|---|---|

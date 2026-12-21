@@ -6,7 +6,7 @@
 
 Decision history: [rationale.md](rationale.md). Verification plan: [verify.md](verify.md).
 
-Follow-up to [0010. Mobile app first version](../0010-mobile-app-first-version/index.md), which left `TEAM_JOB_ORDER_ROUTES_READY = false` until these routes existed. The sync pattern follows the VMMS mobile backend and app (`welinc-backend-vmms-mobile_development`, `welinc-mobile-vrms_vmms`), used as a read-only reference.
+Follow-up to [0010. Mobile app first version](../0010-mobile-app-first-version/index.md), which left `TEAM_JOB_ORDER_ROUTES_READY = false` until these routes existed. The sync pattern follows the VMMMS mobile backend and app (`welinc-backend-vmms-mobile_development`, `welinc-mobile-vrms_vmms`), used as a read-only reference.
 
 ## Summary
 
@@ -37,7 +37,7 @@ Drivers and helpers see the job orders assigned to them in the mobile app, and a
 
 ## Decision
 
-Follow the VMMS pattern: ordinary routes that return only the caller's records, with the app doing the sync. Each route lives in the service that owns its data, under a path the gateway already routes. The driver route records `submittedBy` and reported payment fields separately from the office's fields. It refuses saves made from an outdated copy only when someone else changed the record. See [rationale.md](rationale.md) for the options considered.
+Follow the VMMMS pattern: ordinary routes that return only the caller's records, with the app doing the sync. Each route lives in the service that owns its data, under a path the gateway already routes. The driver route records `submittedBy` and reported payment fields separately from the office's fields. It refuses saves made from an outdated copy only when someone else changed the record. See [rationale.md](rationale.md) for the options considered.
 
 ## Feature design
 
@@ -92,7 +92,7 @@ Nothing is sent while the app is fully closed. A waiting form is sent the next t
 | `postServiceFormSubmitted` | Always `false` from dispatch; the app fills it from `GET /bms/post-service/mine` and its own records |
 
 - Cancelled bookings and superseded job orders are left out, so the phone deletes them on the next sync.
-- Names of the driver, helpers and vehicle come from Auth and VMMS. If either is down, the cards still load with "Assigned driver", "Assigned helper" and the job order's truck, instead of failing the sync.
+- Names of the driver, helpers and vehicle come from Auth and VMMMS. If either is down, the cards still load with "Assigned driver", "Assigned helper" and the job order's truck, instead of failing the sync.
 - Sorted by service date, newest first.
 
 ### `GET /bms/post-service/mine` (completion)
