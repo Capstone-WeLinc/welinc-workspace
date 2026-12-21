@@ -87,6 +87,7 @@
         "vmms-backend": {
           "settings": {
             "AUTH_CLIENT_ID": "vmms",
+            "API_DOCS_ENABLED": "true",
             "CORS_ORIGINS": "https://staging-vmms.welinc.app,https://staging-portal.welinc.app",
             "SMTP_HOST": "smtp-relay.brevo.com",
             "SMTP_PORT": "587",
@@ -96,6 +97,8 @@
         },
         "vmms-analytics": {
           "settings": {
+            "SEMANTIC_INDEX_ENABLED": "true",
+            "EMBEDDING_CATCHUP_INTERVAL_SECONDS": "3600",
             "VMMS_API_BASE_URL": "https://vmms-backend-staging.internal.politepond-d521a4af.eastasia.azurecontainerapps.io/vmms",
             "DUCKDB_PATH": "/tmp/vmms_datamart.duckdb"
           }
