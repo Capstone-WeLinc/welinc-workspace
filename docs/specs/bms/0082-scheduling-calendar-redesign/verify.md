@@ -24,3 +24,12 @@
 - [ ] Narrow screen
 - [ ] Admin account (no Assign or Edit)
 - [x] (2026-12-20) In Transit in the Status card: count and checkbox, blue booking card on its day, and the started-trip booking left Assigned (real start-trip calls as the driver, fresh browser). Test data restored afterwards.
+
+## Operations calendar: no truck maintenance (2026-12-21)
+
+Web type check, lint and build were clean. Browser checks on 2026-12-22 (headless Chrome, local stack). The local database has no confirmed maintenance, so a maintenance block was fed to the page by changing the `maintenance-blocks` answer in the browser.
+
+- [x] As Operations, with a truck that has confirmed VMMMS maintenance (fed in as above): Month, Week and Day show no "<plate> maintenance" block and no Under Repair or Under Maintenance text.
+- [x] As Admin, the same maintenance block still shows in all three views.
+- [ ] As Operations, Maintenance to review still lists the maintenance, and assigning that truck on a blocked date is still refused.
+- [ ] A booking flagged Needs reschedule still shows its reason.

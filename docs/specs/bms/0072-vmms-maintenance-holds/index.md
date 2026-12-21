@@ -17,7 +17,7 @@ VMMMS had no way to see a truck's trips or reserve its maintenance dates in BMS.
 - **B4** confirm: the hold becomes the block, replacing the schedule's earlier one. **B5** release.
 - An expired hold stops counting straight away.
 - Assigning a truck on a held or blocked date is refused. Hold and assignment share a per-truck database lock (new).
-- The scheduling calendar shows "Maintenance scheduled (VMMMS WO-…)".
+- The scheduling calendar shows "Maintenance scheduled (VMMMS WO-…)" (Admin only since 2026-12-21: Operations' calendar shows bookings only, see [0082](../0082-scheduling-calendar-redesign/index.md)).
 - On confirm, each confirmed trip on those dates: Booking "Needs Reschedule", Job Order "Pending", "Clashes with maintenance WO-…". Operations and Customer Support are notified, and the customer gets the existing "needs reschedule" email (spec 0067, worded "under maintenance").
 - Customer Support's booking table shows "Clashes with maintenance WO-…" under the status.
 - **B6** cancel: removes the block and checks the trips again. Statuses already set stay until staff resolve them.
