@@ -187,20 +187,20 @@ One spec for everything VRMS shares with VMMS and BMS, written after the meeting
 - [x] Test it: `/test cross group integration` (2026-11-27: AC-35 tests added, welinc-backend-vrms #94 and welinc-web-vrms #94)
 - [ ] Document it: `/document cross group integration`
 
-### 79. Referral details and photos · planned · GA · from spec 0052
+### 79. Referral details and photos · in-progress · GA · from spec 0052
 Panel ask 2 (final defense, Dec 12): a VMMS referral brings what the inspection saw (photos, readings against limits, both mechanics' notes, who and which checklist, fuel facts), shown on the referral and read only on the ticket. Also: every new ticket prefills the truck's newest known driver from BMS's last trip or VRMS's last ticket.
 **Done when:** a referral's photos land as Before photos marked VMMS, removable only by an Admin with a reason; the referral and the ticket's "From VMMS" chip show the inspection; and the new ticket form prefills the newest known driver with its source, falling back to VRMS's own when BMS can't answer.
 - Note (2026-12-16, `/architect`): spec [0052](../../specs/vrms/0052-referral-photos/index.md), accepted. Route 1 gains optional, leniently read fields (no money, no driver); VRMS copies each photo through a new VMMS route 18 (`repair.referral-photo.read`); new key `ticket.files.remove_vmms`; migration `20261217000000_referral_details`. VMMS priority shown, never applied; the inspection dialog from the chip now. Driver: new BMS route 19 (C6, `schedule.read`, no new grant), amends specs 0016 and 0029. Needs VMMS (route 1 fields and route 18) and BMS (route 19); both texts are in the spec.
 - [x] Design it (spec): `/architect referral details and photos` (2026-12-16)
-- [ ] Build it: `/develop referral details and photos`
-  - [ ] welinc-auth scope and key (AC-34)
-  - [ ] Intake, migration, lenient readers (AC-1 to AC-9)
-  - [ ] Copy worker and link to tickets (AC-10, AC-11, AC-13, AC-21 to AC-24)
-  - [ ] Reads, remove and move rules, caps, sweep (AC-12, AC-14, AC-17, AC-25 to AC-31)
-  - [ ] Seed (AC-36)
-  - [ ] Web: referral dialog, prefill, priority hint, VMMS inspection dialog, Photos card (AC-15, AC-16, AC-18 to AC-20, AC-26, AC-32)
-  - [ ] Newest known driver: route, match and pick, DRIVER_ADDED, form prefill and marks (AC-20, AC-37 to AC-45)
-  - [ ] Docs and the VMMS and BMS asks (AC-35, AC-46)
+- [x] Build it: `/develop referral details and photos` (VRMS side shipped 2026-12-16 and 17: auth #120; backend #183, #187; web #172, #176, #178; on staging. Waits on VMMS for route 1's fields and route 18, and on BMS for route 19)
+  - [x] welinc-auth scope and key (AC-34)
+  - [x] Intake, migration, lenient readers (AC-1 to AC-9)
+  - [x] Copy worker and link to tickets (AC-10, AC-11, AC-13, AC-21 to AC-24)
+  - [x] Reads, remove and move rules, caps, sweep (AC-12, AC-14, AC-17, AC-25 to AC-31)
+  - [x] Seed (AC-36)
+  - [x] Web: referral dialog, prefill, priority hint, VMMS inspection dialog, Photos card (AC-15, AC-16, AC-18 to AC-20, AC-26, AC-32)
+  - [x] Newest known driver: route, match and pick, DRIVER_ADDED, form prefill and marks (AC-20, AC-37 to AC-45)
+  - [ ] Docs and the VMMS and BMS asks (AC-35, AC-46) (docs done 2026-12-17; both asks written, not sent yet)
 - [ ] Verify it: `/check verify referral details and photos` (waits for lock-in)
 - [ ] Test it: `/test referral details and photos` (waits for lock-in)
 
