@@ -41,7 +41,7 @@ For building: two new permission keys, one small table, one garage rule inside t
 - **AC-14**: With one garage picked, rows don't repeat the garage. Otherwise each row shows it.
 
 *Borrowing*
-- **AC-15**: Every assign picker, web and phone, lists the ticket's garage first, then the others. Anyone assignable can be picked. On a ticket, a mechanic whose home garage differs from the ticket's reads "Juan dela Cruz, from Pulilan".
+- **AC-15**: Every assign picker, web and phone, starts with the ticket's garage only. Typing in the picker's search also finds assignable people from other garages, and anyone assignable can be picked, on New ticket and when editing mechanics. On a ticket, a mechanic whose home garage differs from the ticket's reads "Juan dela Cruz, from Pulilan".
 - **AC-16**: A garage's Team shows people whose home is there, people with no home garage, and anyone on one of its open tickets. Jobs the viewer can't read show only as a count, "1 at another garage".
 
 *Moving a ticket*
