@@ -51,7 +51,7 @@ Whole form
 
 Server
 - **AC-23**: `POST /vrms/repairs` accepts an optional `dueAt`. It must be after now (400 `DUE_DATE_OUT_OF_RANGE`, the code the due date edit already uses), needs `ticket.due_date.edit` (403 otherwise), saves `dueAtSource = MANUAL` and writes the same audit row as a later due date change (from none, to the date, reason none) through a helper shared with `changeDueDate`. Without it, 0030's rule sets the due date as today.
-- **AC-24**: A create with a non empty `mechanics` list needs `ticket.assign` (403 otherwise), closing today's gap where `ticket.create` alone could assign. Each mechanic must be assignable and belong to the ticket's garage (400 `MECHANIC_NOT_ASSIGNABLE`).
+- **AC-24**: A create with a non empty `mechanics` list needs `ticket.assign` (403 otherwise), closing today's gap where `ticket.create` alone could assign. Each mechanic must be active and assignable (400 `MECHANIC_NOT_ASSIGNABLE`); a mechanic from another garage is allowed (spec [0046](../0046-branches/index.md) AC-15). The mechanic list on the form shows the ticket's garage only; typed text also finds mechanics from other garages, each marked "from {garage}" (`GET /vrms/repairs/new/assignees` takes an optional `search` and returns each person's `homeGarage`).
 - **AC-25**: The manual due date cap (`MAX_MANUAL_DAYS`, 90) is removed from create, `changeDueDate` and `previewDueAt` (and any web copy), so every path allows any time after now. A far date is an accepted risk; the audit row and the due date edit correct it.
 - **AC-26**: The four read routes below answer within one garage's scope for a limited person (spec 0046) and never leak another garage's mechanics.
 
@@ -120,7 +120,7 @@ The server keeps owning the saved due date (0030); the web mirrors `computeDueAt
 - Mechanics without `ticket.assign` in the body get 403, verifies **AC-24**
 - BMS down: trucks load, trips show "Trips unavailable", the When card says no trip info, create still works, verifies **AC-2**, **AC-12**
 - Mirror check: the shared vectors (with `now` fixed as an input) give equal dues in the server's `computeDueAt` and the web mirror; live, the preview and the saved date match to the minute, verifies **AC-9**
-- A mechanic from another garage, or not assignable, in the create body gets 400 `MECHANIC_NOT_ASSIGNABLE`, verifies **AC-24**
+- A mechanic who is not assignable (or unknown), in the create body, gets 400 `MECHANIC_NOT_ASSIGNABLE`; one from another garage is accepted, verifies **AC-24**
 - One end to end browser flow: Create with step 1 empty jumps to step 1 with its line; all steps fit 1280x800; 390px stacks the panel, verifies **AC-17**, **AC-20**
 - Earliest start: two picked mechanics both on jobs due 15:00 and 16:00 gives a start of 15:00, verifies **AC-13**
 - Limited Chief of Marikina asks assignees for Sta. Rosa: 403, verifies **AC-26**
