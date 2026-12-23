@@ -1,3 +1,5 @@
+> Historical decision record. The current contract is [Module 2](../0003-operations-odometer-ownership/index.md), based on VMMS repository behavior.
+
 # 0014. Outsourced provider lifecycle: rationale
 
 Decision record for [index.md](index.md). The index is the build contract.

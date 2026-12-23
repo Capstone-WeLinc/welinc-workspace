@@ -1,3 +1,5 @@
+> Historical decision record. The current contract is [Module 2](../0003-operations-odometer-ownership/index.md), based on VMMS repository behavior.
+
 # Rationale
 
 VMMS now owns fleet and maintenance scheduling, while VRMS owns repair tickets.
@@ -22,4 +24,4 @@ maintenance audit behavior and controls remain unchanged. Current maintenance
 schedules and their work-order lifecycle are outside this change.
 
 VRMS completion callbacks, repair handoff behavior, and vehicle-status
-ownership remain a separate cross-system contract and are not implemented here.
+ownership remain subject to their separate cross-system contract.

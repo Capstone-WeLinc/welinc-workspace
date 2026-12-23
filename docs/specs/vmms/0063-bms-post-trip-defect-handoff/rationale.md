@@ -1,3 +1,5 @@
+> Historical decision record. The current contract is [Module 8](../0021-analytics-data-readiness-and-ai-evidence/index.md), based on VMMS repository behavior.
+
 # Rationale
 
 Post-trip evidence is separate from pre-trip readiness. BMS retains the complete inspection and controls whether the vehicle may start another trip. VMMS receives only failed-item evidence for Operations review and does not decide or clear BMS's hold.

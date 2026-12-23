@@ -12,6 +12,7 @@ entity "vehicles" as vehicles {
   year : integer
   engine_type : varchar(50)
   truck_size_category : varchar(50)
+  dimensions : varchar(100)
   * capacity : integer
   * status : VehicleStatus
   * availability_version : integer
@@ -27,6 +28,7 @@ entity "vehicles" as vehicles {
 entity "garages" as garages {
   * <<PK>> * id : uuid
   * name : varchar(50)
+  address : varchar(500)
   * is_active : boolean
   deleted_at : timestamptz
   * created_at : timestamptz
@@ -85,6 +87,10 @@ entity "checklist_items" as checklist_items {
   expected_result : text
   * requires_note : boolean
   * requires_photo : boolean
+  measurement_label : varchar(100)
+  measurement_unit : varchar(30)
+  measurement_minimum : decimal(12,4)
+  measurement_maximum : decimal(12,4)
   * order : integer
   deleted_at : timestamptz
   * created_at : timestamptz
@@ -145,6 +151,7 @@ entity "maintenance_schedule_cancellations" as maintenance_schedule_cancellation
   * actor_id : uuid
   * actor_name : varchar(100)
   * actor_email : varchar(255)
+  actor_role : varchar(30)
   * reason : text
   * previous_status : MaintenanceStatus
   * review_status : MaintenanceCancellationReviewStatus
@@ -231,6 +238,47 @@ entity "maintenance_log_edit_audits" as maintenance_log_edit_audits {
   new_value : text
   * changed_at : timestamptz
 }
+entity "number_coding_calendar_state" as number_coding_calendar_state {
+  * <<PK>> * id : varchar(40)
+  * revision : integer
+  * updated_at : timestamptz
+}
+entity "number_coding_exceptions" as number_coding_exceptions {
+  * <<PK>> * id : uuid
+  * service_date : date
+  * label : varchar(120)
+  * scope : NumberCodingExceptionScope
+  suspend_from : varchar(5)
+  suspend_until : varchar(5)
+  * authority : varchar(120)
+  * authority_reference : varchar(160)
+  * source_url : varchar(2048)
+  * status : NumberCodingExceptionStatus
+  * created_by_id : uuid
+  * created_by_name : varchar(255)
+  * updated_by_id : uuid
+  * updated_by_name : varchar(255)
+  published_by_id : uuid
+  published_by_name : varchar(255)
+  review_note : varchar(1000)
+  published_at : timestamptz
+  revoked_by_id : uuid
+  revoked_by_name : varchar(255)
+  revoke_reason : varchar(1000)
+  revoked_at : timestamptz
+  * created_at : timestamptz
+  * updated_at : timestamptz
+}
+entity "number_coding_calendar_audits" as number_coding_calendar_audits {
+  * <<PK>> * id : uuid
+  * exception_id : uuid <<FK>>
+  * action : NumberCodingCalendarAuditAction
+  * actor_id : uuid
+  * actor_name : varchar(255)
+  reason : varchar(1000)
+  * snapshot : jsonb
+  * created_at : timestamptz
+}
 garages |o--o{ vehicles
 vehicles ||--o{ vehicle_audit_logs
 checklist_templates ||--o{ checklist_items
@@ -247,4 +295,5 @@ maintenance_schedule_extensions |o--o{ maintenance_schedule_reschedule_audits
 maintenance_schedules ||--o{ maintenance_log_edit_unlocks
 maintenance_schedules ||--o{ maintenance_log_edit_audits
 maintenance_log_edit_unlocks ||--o{ maintenance_log_edit_audits
+number_coding_exceptions ||--o{ number_coding_calendar_audits
 @enduml

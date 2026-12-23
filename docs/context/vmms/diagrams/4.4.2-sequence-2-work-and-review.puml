@@ -30,7 +30,8 @@ API -> DB : Read assignment, lifecycle state and progress
 DB --> API : Assignment, schedule, checklist, work history
 API --> Mobile : Render current work and available actions
 
-Mechanic -> Mobile : Start work; record service reading
+Mechanic -> Mobile : Start work; record service reading as work evidence
+note right of Mobile : Work-order readings do not update the vehicle master odometer.
 Mechanic -> Mobile : Mark each checklist item Checked or Changed
 opt Attach work evidence
   Mechanic -> Mobile : Add work photos / evidence

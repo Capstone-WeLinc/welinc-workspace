@@ -22,6 +22,7 @@ entity "vmms_notification_preferences" as vmms_notification_preferences {
   scheduled_report_push : boolean
   system_announcement_email : boolean
   system_announcement_push : boolean
+  web_review_email : boolean
 }
 entity "vmms_push_devices" as vmms_push_devices {
   * <<PK>> id : uuid

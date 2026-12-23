@@ -1,3 +1,5 @@
+> Historical decision record. The current contract is [Module 5](../0005-fuel-receipt-scanning/index.md), based on VMMS repository behavior.
+
 # Rationale — 0017 Fuel operations reconciliation and anomaly follow-up
 
 ## Context

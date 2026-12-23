@@ -1,4 +1,6 @@
-﻿# Rationale
+> Historical decision record. The current contract is [Module 2](../0003-operations-odometer-ownership/index.md), based on VMMS repository behavior.
+
+# Rationale
 
 ## Context
 

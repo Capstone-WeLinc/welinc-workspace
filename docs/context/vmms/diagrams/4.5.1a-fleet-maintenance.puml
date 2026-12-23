@@ -12,11 +12,12 @@ entity "vehicles" as vehicles {
   year : integer
   engine_type : varchar(50)
   truck_size_category : varchar(50)
-  capacity : integer
+  dimensions : varchar(100)
 }
 entity "garages" as garages {
   * <<PK>> id : uuid
   name : varchar(50)
+  address : varchar(500)
   is_active : boolean
 }
 entity "outsourced_providers" as outsourced_providers {
@@ -62,7 +63,7 @@ entity "checklist_items" as checklist_items {
   expected_result : text
   requires_note : boolean
   requires_photo : boolean
-  order : integer
+  measurement_label : varchar(100)
 }
 entity "vehicle_maintenance_defaults" as vehicle_maintenance_defaults {
   * <<PK>> vehicle_id : uuid <<FK>>
@@ -140,6 +141,27 @@ entity "maintenance_log_edit_audits" as maintenance_log_edit_audits {
   new_value : text
   changed_at : timestamptz
 }
+entity "number_coding_calendar_state" as number_coding_calendar_state {
+  * <<PK>> id : varchar(40)
+  revision : integer
+}
+entity "number_coding_exceptions" as number_coding_exceptions {
+  * <<PK>> id : uuid
+  service_date : date
+  label : varchar(120)
+  scope : NumberCodingExceptionScope
+  suspend_from : varchar(5)
+  suspend_until : varchar(5)
+  authority : varchar(120)
+  authority_reference : varchar(160)
+}
+entity "number_coding_calendar_audits" as number_coding_calendar_audits {
+  * <<PK>> id : uuid
+  exception_id : uuid <<FK>>
+  action : NumberCodingCalendarAuditAction
+  reason : varchar(1000)
+  snapshot : jsonb
+}
 garages |o--o{ vehicles
 vehicles ||--o{ vehicle_audit_logs
 checklist_templates ||--o{ checklist_items
@@ -156,4 +178,5 @@ maintenance_schedule_extensions |o--o{ maintenance_schedule_reschedule_audits
 maintenance_schedules ||--o{ maintenance_log_edit_unlocks
 maintenance_schedules ||--o{ maintenance_log_edit_audits
 maintenance_log_edit_unlocks ||--o{ maintenance_log_edit_audits
+number_coding_exceptions ||--o{ number_coding_calendar_audits
 @enduml

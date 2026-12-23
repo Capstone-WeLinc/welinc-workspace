@@ -1,4 +1,6 @@
-﻿# Rationale: VMMS notification events and preferences
+> Historical decision record. The current contract is [Module 8](../0021-analytics-data-readiness-and-ai-evidence/index.md), based on VMMS repository behavior.
+
+# Rationale: VMMS notification events and preferences
 
 Decision record for [index.md](index.md).
 

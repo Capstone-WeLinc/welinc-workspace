@@ -1,3 +1,5 @@
+> Historical decision record. The current contract is [Module 7](../0015-fleet-dashboard-enhancement/index.md), based on VMMS repository behavior.
+
 # 0035. Maintenance and fuel reports completion: rationale
 
 Decision record for [index.md](index.md).

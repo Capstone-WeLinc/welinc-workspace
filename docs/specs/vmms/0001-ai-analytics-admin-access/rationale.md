@@ -1,3 +1,5 @@
+> Historical decision record. The current contract is [Module 8](../0021-analytics-data-readiness-and-ai-evidence/index.md), based on VMMS repository behavior.
+
 # Rationale — 0001 AI/Analytics Admin and Operations access
 
 ## Context

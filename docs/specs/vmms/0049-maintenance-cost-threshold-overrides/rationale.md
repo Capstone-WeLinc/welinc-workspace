@@ -1,3 +1,5 @@
+> Historical decision record. The current contract is [Module 6](../0018-maintenance-costing-exports-and-analysis/index.md), based on VMMS repository behavior.
+
 # Rationale — 0049 Maintenance cost threshold overrides
 
 ## Context

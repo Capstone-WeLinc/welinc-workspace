@@ -1,3 +1,5 @@
+> Historical decision record. The current contract is [Module 5](../0005-fuel-receipt-scanning/index.md), based on VMMS repository behavior.
+
 # Rationale — 0068 Fuel anomaly attachment management
 
 Fuel anomaly reports already have a 10 MB per-file limit and private storage,

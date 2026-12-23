@@ -1,3 +1,5 @@
+> Historical decision record. The current contract is [Module 8](../0021-analytics-data-readiness-and-ai-evidence/index.md), based on VMMS repository behavior.
+
 # 0011. Mobile global search: rationale
 
 Decision record for [index.md](index.md). The index is the build contract.

@@ -1,3 +1,5 @@
+> Historical decision record. The current contract is [Module 3](../0008-maintenance-status-lifecycle/index.md), based on VMMS repository behavior.
+
 # 0012. Predictive maintenance readiness: rationale
 
 Decision record for [index.md](index.md).

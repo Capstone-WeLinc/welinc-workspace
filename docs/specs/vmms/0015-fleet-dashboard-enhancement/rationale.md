@@ -1,3 +1,5 @@
+> Historical decision record. The current contract is [Module 7](../0015-fleet-dashboard-enhancement/index.md), based on VMMS repository behavior.
+
 # Rationale — 0015 Fleet dashboard enhancement and completion
 
 ## Context

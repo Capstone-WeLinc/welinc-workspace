@@ -1,3 +1,5 @@
+> Historical decision record. The current contract is [Module 4](../0053-work-order-inspection-return/index.md), based on VMMS repository behavior.
+
 # 0010. Append-only business audit: rationale
 
 Decision record for [index.md](index.md). The index is the build contract.

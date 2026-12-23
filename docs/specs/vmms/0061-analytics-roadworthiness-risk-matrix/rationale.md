@@ -1,3 +1,5 @@
+> Historical decision record. The current contract is [Module 8](../0021-analytics-data-readiness-and-ai-evidence/index.md), based on VMMS repository behavior.
+
 # Rationale — 0061 Analytics roadworthiness risk matrix
 
 Decision record for [index.md](index.md).

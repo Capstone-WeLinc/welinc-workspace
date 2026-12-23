@@ -1,3 +1,5 @@
+> Historical decision record. The current contract is [Module 5](../0005-fuel-receipt-scanning/index.md), based on VMMS repository behavior.
+
 # 0005. Fuel receipt scanning and review: rationale
 
 Decision record for [index.md](index.md). The index is the build contract.

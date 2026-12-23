@@ -1,3 +1,5 @@
+> Historical decision record. The current contract is [Module 4](../0053-work-order-inspection-return/index.md), based on VMMS repository behavior.
+
 # Rationale: Maintenance-log unlock review
 
 ## Context
