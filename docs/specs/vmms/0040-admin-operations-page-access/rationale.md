@@ -1,3 +1,5 @@
+> Historical decision record. The current contract is [Module 1](../0040-admin-operations-page-access/index.md), based on VMMS repository behavior.
+
 # Rationale — 0040 Admin and Operations page access
 
 ## Context

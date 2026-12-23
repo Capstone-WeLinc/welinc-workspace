@@ -45,12 +45,12 @@ for (const [model, lines] of models) {
 }
 
 const areas = [
-  ['a-fleet-maintenance', 'Fleet and maintenance', ['vehicles','garages','outsourced_providers','mechanics','vehicle_audit_logs','checklist_templates','checklist_items','vehicle_maintenance_defaults','maintenance_schedules','maintenance_schedule_cancellations','maintenance_schedule_extensions','maintenance_schedule_extension_audits','maintenance_schedule_reschedule_audits','maintenance_log_edit_unlocks','maintenance_log_edit_audits']],
-  ['b-fuel', 'Fuel', ['fuel_stations','fuel_anomaly_settings','fuel_anomaly_threshold_audits','fuel_import_drafts','fuel_fill_ups','fuel_anomalies','fuel_anomaly_attachments','fuel_receipt_attachments','fuel_audit_logs']],
+  ['a-fleet-maintenance', 'Fleet and maintenance', ['vehicles','garages','outsourced_providers','mechanics','vehicle_audit_logs','checklist_templates','checklist_items','vehicle_maintenance_defaults','maintenance_schedules','maintenance_schedule_cancellations','maintenance_schedule_extensions','maintenance_schedule_extension_audits','maintenance_schedule_reschedule_audits','maintenance_log_edit_unlocks','maintenance_log_edit_audits','number_coding_calendar_state','number_coding_exceptions','number_coding_calendar_audits']],
+  ['b-fuel', 'Fuel', ['fuel_stations','fuel_anomaly_settings','fuel_anomaly_threshold_audits','fuel_import_drafts','fuel_fill_ups','fuel_change_requests','fuel_anomalies','fuel_anomaly_attachments','fuel_receipt_attachments','fuel_audit_logs']],
   ['c-integrations', 'Integrations', ['vrms_repair_integration_states','vrms_repair_event_receipts','vrms_repair_odometer_reviews','vmms_repair_referrals','vrms_retirement_requests','vrms_retirement_decision_outbox','vrms_vehicle_register_requests','vrms_repeat_repair_alerts','vrms_repair_referral_event_receipts','bms_vehicle_availability_events','bms_fleet_change_events','bms_operational_handoffs','bms_maintenance_holds','bms_maintenance_events']],
   ['d-notifications', 'Notifications and reports', ['notifications','vmms_notification_preferences','vmms_push_devices','notification_deliveries','scheduled_fleet_reports','maintenance_notifications']],
   ['e-costing', 'Maintenance costing', ['maintenance_costing_settings','maintenance_costing_vehicle_thresholds','maintenance_costing_threshold_audit','maintenance_costing_vehicle_threshold_audit','maintenance_costing_export_audit']],
-  ['f-system', 'Directory and system support', ['directory_sync_state','vmms_people']],
+  ['f-system', 'Directory and system support', ['directory_sync_state','vmms_people','workflow_history_events','help_progress']],
 ];
 const byName = new Map(tables.map((t) => [t.name, t]));
 const placed = new Set(areas.flatMap(([, , names]) => names));

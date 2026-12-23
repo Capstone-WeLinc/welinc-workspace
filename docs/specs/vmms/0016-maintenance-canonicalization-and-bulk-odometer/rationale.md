@@ -1,3 +1,5 @@
+> Historical decision record. The current contract is [Module 2](../0003-operations-odometer-ownership/index.md), based on VMMS repository behavior.
+
 # Rationale — 0016 Maintenance canonicalization, navigation alignment, and bulk odometer API
 
 ## Context

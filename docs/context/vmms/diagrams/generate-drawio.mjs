@@ -110,7 +110,7 @@ const diagrams = [
       node('errors','Show validation errors;\ncorrect and resubmit',80,460,'process',250,84),
       node('save','Persist schedule and\nmaintain lifecycle state',650,570,'store',300,100),
       node('assign','Assignment available\nto assigned Mechanic',1170,570,'process',270,90),
-      node('execute','Start work; record service\nreading and each checklist item\n(Checked or Changed)',1160,710,'process',290,120),
+      node('execute','Start work; record service reading\nas work evidence, not a master update;\ncomplete each checklist item',1160,710,'process',290,120),
       node('submit','Submit completed work\nfor Chief review',1190,870,'process',240,82),
       node('inspect','Inspect work, evidence\nand parts; record findings',1540,870,'process',290,100),
       node('result','Inspection result?',1610,1010,'decision',140,110),
@@ -194,7 +194,7 @@ const diagrams = [
     edges: [
       edge('ops','vmms','schedule, fleet and fuel commands • reports'), edge('field','vmms','assigned work, checklist, evidence and review'),
       edge('vmms','auth','JWT keys and role validation'), edge('vmms','vrms','vehicle API requests / responses'),
-      edge('vmms','bms','read-only schedule snapshots • cursor + version'),
+      edge('vmms','bms','contract: read-only schedule snapshots • cursor + version'),
       edge('vmms','mail','notification events'), edge('vmms','db','operational reads and writes'),
       edge('analytics','db','read / refresh reporting mart'), edge('ops','analytics','report and analytics queries'),
     ],
@@ -300,7 +300,7 @@ const diagrams = [
       edge('core','db','private TLS • least-privilege app login'), edge('analytics','db','private TLS • reporting reads'),
       edge('core','blob','managed identity • private object access'), edge('core','docai','managed identity • optional outbound call'),
       edge('core','vrms','authenticated API • no cross-DB access'), edge('bms','edge','service JWT • scoped feed request'),
-      edge('core','bms','read-only schedule snapshots • cursor + version'),
+      edge('core','bms','contract: read-only schedule snapshots • cursor + version'),
     ],
   },
   {
@@ -378,7 +378,7 @@ const diagrams = [
       node('bmsWeb','welinc-web-bms • port 8003\nBMS booking web app',2290,155,'client',320,95),
       node('bmsMobile','welinc-mobile-bms\nDriver / helper mobile app',2290,300,'client',320,95),
       node('peerBoundary','PEER SYSTEM BOUNDARY\nVRMS and BMS expose APIs.\nEach system owns its database; no cross-system reads.',1930,1240,'note',700,100),
-      node('processMap','P1  Sign-in and app requests — Portal / Auth / Gateway\nP2  People and per-system permissions — shared Auth\nP3  Fleet copy — VMMS ↔ VRMS (integration in progress)\nP4  Repair referrals / status — VMMS ↔ VRMS (acceptance pending)\nP5  Retire / register trucks — VMMS ↔ VRMS (partial)\nP6  Repair dates, Job Orders, expedite — VRMS ↔ BMS (joint test pending)\nP7  Fleet availability — BMS fleet reads live; event acceptance pending\nP8  Maintenance dates — VMMS → BMS (consumer feature off)\nP9  Trip handoffs — BMS → VMMS (contract / delivery off)',1930,1370,'note',700,280),
+      node('processMap','P1  Sign-in and app requests — Portal / Auth / Gateway\nP2  People and per-system permissions — shared Auth\nP3  Fleet master data and availability — VMMS ↔ VRMS / BMS APIs\nP4  Repair referrals, status and history — VMMS ↔ VRMS APIs\nP5  Vehicle registration and retirement — VMMS ↔ VRMS APIs\nP6  Repair dates, Job Orders and expedite — VRMS ↔ BMS APIs\nP7  BMS fleet reads and availability events\nP8  Versioned VMMS maintenance schedule feed — BMS consumer\nP9  Trip odometer and defect handoffs — BMS ↔ VMMS\nSee suite integration checklist for current partner enablement and acceptance.',1930,1370,'note',700,300),
     ],
     edges: [
       edge('portal','gateway','P1 sign-in', { exit: 'bottom', entry: 'top', entryX: 0.106 }),
@@ -466,7 +466,7 @@ for (const d of selectedDiagrams) {
   d.nodes.forEach(n => cells.push(`<mxCell id="${esc(n.id)}" value="${esc(n.label)}" style="${styleFor(n.kind)}" vertex="1" parent="1"><mxGeometry x="${n.x}" y="${n.y + contentOffset}" width="${n.w}" height="${n.h}" as="geometry"/></mxCell>`));
   cells.push(`<mxCell id="legend-label" value="READING THE DIAGRAM" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontColor=#52677A;fontSize=10;fontStyle=1;spacing=0;" vertex="1" parent="1"><mxGeometry x="40" y="${d.height + 165}" width="260" height="14" as="geometry"/></mxCell>`);
   legend.forEach(([label, fill, stroke], i) => cells.push(`<mxCell id="legend${i}" value="${label}" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=${fill};strokeColor=${stroke};strokeWidth=1.5;fontColor=${i === 1 ? '#FFFFFF' : '#173B57'};fontSize=10;fontStyle=1;align=center;verticalAlign=middle;" vertex="1" parent="1"><mxGeometry x="${40 + i * 230}" y="${d.height + 184}" width="220" height="34" as="geometry"/></mxCell>`));
-  const xml = `<?xml version="1.0" encoding="UTF-8"?><mxfile host="app.diagrams.net" modified="2026-12-11T00:00:00.000Z" agent="VMMS diagram generator" version="24.7.17" type="device"><diagram id="${esc(d.file)}" name="${esc(d.title)}"><mxGraphModel dx="${d.width}" dy="${pageHeight}" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="${d.width}" pageHeight="${pageHeight}" background="#F4F7FA" math="0" shadow="0"><root>${cells.join('')}</root></mxGraphModel></diagram></mxfile>`;
+  const xml = `<?xml version="1.0" encoding="UTF-8"?><mxfile host="app.diagrams.net" modified="${new Date().toISOString()}" agent="VMMS diagram generator" version="24.7.17" type="device"><diagram id="${esc(d.file)}" name="${esc(d.title)}"><mxGraphModel dx="${d.width}" dy="${pageHeight}" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="${d.width}" pageHeight="${pageHeight}" background="#F4F7FA" math="0" shadow="0"><root>${cells.join('')}</root></mxGraphModel></diagram></mxfile>`;
   writeFileSync(path.join(here, d.file), xml);
 }
 console.log(`Generated ${selectedDiagrams.length} detailed editable Draw.io diagrams.`);

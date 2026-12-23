@@ -1,186 +1,49 @@
-# 0021. Analytics data readiness and evidence-backed AI
+# Module 8. Analytics, mobile, and integrations
 
-**Status**: Implementation complete; runtime acceptance pending
-**Scope**: [Analytics, mobile synchronization, and release readiness](../../../scope/vmms/index.md#8-analytics-mobile-synchronization-and-release-readiness)
+**Canonical module contract.** Source of truth: current VMMS repositories. Shared and partner-owned behavior is named separately; suite scope and earlier numbered slices provide context, not evidence that another system is active.
 
-Decision history: [rationale.md](rationale.md). Verification plan: [verify.md](verify.md).
+## Analytics and AI
 
-## Summary
+The separate analytics API builds a derived DuckDB read model from VMMS operational data. It exposes fleet summaries, trends, vehicle metrics, alerts, report/AI context, and data age/health where available. Analytics sync does not write to VMMS operational records. Admin and Operations can read fleet analytics; manual sync is Admin-only.
 
-Complete VMMS analytics runtime readiness and improve the trustworthiness of
-AI-generated fleet insights. Validate the DuckDB reporting mart and pgvector
-index against core VMMS sources, make data freshness and coverage visible,
-and attach source metrics and limitations to AI insights. Analytics remains
-a derived, read-only view rather than an operational source of truth.
+Vehicle risk is a maintenance follow-up signal, not a physical inspection, statutory roadworthiness certification, or BMS dispatch restriction. Work-order AI recommendations are not part of the current work-order flow.
 
-## Source requirements and related decisions
+Semantic maintenance-schedule search is implemented in the analytics service
+through `GET /maintenance-schedules/search` and its embedding index when
+configured. The API falls back to keyword search when the semantic index or
+provider is unavailable; coverage and fallback state are exposed through
+data-health reporting.
 
-- VMMS cross-cutting FR-27.8: semantic maintenance search and embeddings.
-- VMMS cross-cutting FR-27.9: contextual work-order advisory and
-  recommendations.
-- VMMS cross-cutting FR-27.11: generated time, source update time, data age,
-  and stale status.
-- VMMS cross-cutting FR-27.12: data-mart migrations and validation.
-- VMMS success criteria SC-16 and SC-17.
-- Preserve the approved Admin/Operations access and API fleet-role guard in
-  [spec 0001](../0001-ai-analytics-admin-access/index.md).
-- Predictive maintenance remains bounded by
-  [spec 0013](../0013-predictive-maintenance-readiness/index.md) and the VMMS
-  non-goals; this slice does not add advanced mechanical-failure prediction
-  or telemetry.
+Analytics data freshness uses `current`, `stale`, or `unavailable`. AI report
+generation separately reports `waiting`, `queued`, `generating`, `completed`,
+`failed`, `blocked`, or `current`; `blocked` means analytics data is not current,
+and retry is available only when the service marks a failed job retryable. A
+temporary status-request failure is shown separately and preserves the last
+successfully received state; without a prior result, the UI reports status as
+unavailable.
 
-## Behavior
+## Mobile and notifications
 
-### Runtime data readiness
+VMMS mobile synchronizes vehicles, maintenance schedules, and checklists to SQLite. Snapshot replacement is transactional; partial network failure retains the last successful cache and checklist state. VMMS screens cover assigned work, status, inspections, service odometer evidence, and role-specific review. Global search uses the signed-in user's role-visible cache and notifications; history is account-scoped.
 
-- Run existing DuckDB migrations and validators against clean and populated
-  analytics stores. Repeated migration and sync runs must be safe and must
-  not silently lose valid data.
-- Compare a fixed core-VMMS source snapshot with the derived mart for vehicle
-  and schedule counts, every schedule status, and report aggregates. Vehicle,
-  schedule, and status parity is exact; maintenance-cost totals may differ by
-  less than 0.01 due to numeric representation.
-- Require 100% embedding coverage for eligible records: every non-deleted
-  schedule and each checklist template with non-empty type/item content,
-  matching current migration behavior.
-- Run three fixed synthetic 1536-dimensional pgvector ranking queries; each
-  expected fixture record must appear in the top three. This validates the
-  vector ranking operator, not natural-language relevance over live records.
-  User-facing semantic retrieval is outside this slice; current schedule
-  search remains text-based.
-- Do not publish a partial or failed refresh as a current, validated
-  snapshot.
+VMMS notifications use event types, recipient rules, deduplication, and action targets. The in-app inbox is retained as the user-facing record. VMMS preferences are separate from VRMS; channel behavior follows each event's mandatory/optional policy. Request/review and fuel-anomaly histories preserve actor, time, and outcome.
 
-### Data health and freshness
+## First visit help
 
-- Show Admin and Operations a concise Analytics data-health state: current,
-  stale, or unavailable; generated time; source update time; and data age.
-- Reuse existing source metadata and the configured stale threshold rather
-  than introducing a second freshness rule.
-- Include safe source-coverage and semantic-index validation summaries. Do
-  not expose raw stack traces, secrets, or provider credentials in the UI.
-- Keep core mart freshness/parity separate from semantic-index coverage so
-  an incomplete embedding index remains visible without misrepresenting the
-  underlying reporting snapshot.
-- Treat a missing snapshot, invalid timestamp, or failed source-to-mart
-  validation as unavailable. Do not present synthetic zero-valued data as a
-  fresh, successful result.
-- Keep health display read-only. Manual sync remains Admin-only under the
-  existing API policy.
+VMMS web provides a first visit **Getting started** checklist and **About this page** tips. The checklist is limited to routes available to the signed-in VMMS web role, marks a step after its page loads, and can be dismissed or reopened from the account menu. Page tips cover Dashboard, Vehicles, Garages, Outsourced Providers, Scheduling, Requests & reviews, Work Orders, Checklists, Service Logs, Reports, Analytics, Maintenance Costing, Fuel Management, Settings, and Audit Logs. Progress is stored per shared-auth user in the Core VMMS `help_progress` table through `GET` and `PATCH /vmms/help`; the API authorizes VMMS Admin and Operations and scopes every change to the authenticated user. Help request failures do not block ordinary app use. This is web help; the shared mobile app has no first-run guide in this slice.
 
-### Evidence-backed AI insights
+## Integrations
 
-- Add a backward-compatible, structured evidence object to aggregate AI
-  insights while retaining the existing `aiSummary` field for callers.
-- Each displayed aggregate report identifies its reporting period and
-  analytics snapshot, shows the supporting metric labels and values, and
-  states material limitations. Evidence values are read from the snapshot,
-  not generated by the model.
-- Mark insights based on stale data as stale. Do not generate or refresh
-  insights from a missing, invalid, stale, or source-to-mart-invalid
-  snapshot. A previously generated insight may remain visible if explicitly
-  marked stale.
-- Persist a latest-revision AI insight job in DuckDB and debounce validated
-  source changes for 30 seconds. Newer pending revisions replace older ones;
-  one failed attempt is not retried until source data changes. On restart,
-  reconcile an interrupted job against the saved insight and otherwise mark
-  it failed without repeating a provider call.
-- Expose job status through a read-only endpoint. The web UI distinguishes
-  current, queued, generating, failed, waiting, and blocked states, and polls
-  only while a job is queued or generating. Reloading the report remains a
-  saved-result read and never triggers generation.
-- Keep insights advisory. Do not create or update work orders, maintenance
-  schedules, alerts, or operational records from generated content.
-- Preserve the current response shape for work-order advisory endpoints and
-  their assignment checks; those endpoints are not part of this response
-  change.
+VMMS APIs serve BMS fleet/availability and maintenance-schedule data, plus trip-specific number-coding eligibility. Coding uses trip context and VMMS vehicle/calendar rules and does not change fleet status. BMS trip odometer, utilization, and defect submissions enter reviewable VMMS evidence; intake alone must not change the master odometer, schedule, or work order.
 
-## Settled decisions
+VRMS owns repair tickets and costs. VMMS exchanges only the agreed referral, status, and history data. Shared Auth grants, gateway routing, BMS/VRMS sender behavior, partner approval, and joint acceptance remain with their owners.
 
-- Source vehicle/schedule counts and every schedule-status total require
-  exact parity; the aggregate maintenance-cost tolerance is less than 0.01.
-- Embedding coverage must be 100% of eligible records. Three fixed synthetic
-  vector queries must each retrieve their expected fixture within the top
-  three results.
-- Semantic-search validation is internal to the repeatable validator. This
-  slice does not add a public semantic-search API or UI and does not claim
-  natural-language relevance for operational records.
-- Performance is recorded as a baseline with environment and dataset size;
-  it is not a release gate until an owner sets a target runtime and threshold.
-- Stale insights may remain visible with an explicit stale label. New
-  generation is blocked when the snapshot is stale, missing, invalid, or
-  fails source-to-mart validation.
-- Use a durable single-job DuckDB queue with a 30-second quiet window rather
-  than adding queue infrastructure. Keep deterministic analytics independent
-  from provider calls; status reads and page refreshes remain non-generative.
+## Current source areas
 
-## API, data, and migration impact
+Analytics: `welinc-backend-vmms-analytics-ai/src/analytics/`. Core API: `integrations`, notification delivery, workflow history, read-model endpoints, and `src/modules/vmms/help/`. Web: `AIAnalytics`, `BmsHandoffs`, `features/help`, shared navigation/inbox, and page headers. Mobile: VMMS screens, SQLite sync, search, and notifications within `welinc-mobile-vrms_vmms`.
 
-- Analytics remains a derived read model over core VMMS data. Core VMMS
-  records remain authoritative.
-- Add a fleet-role-protected `/analytics/data-health` endpoint. Reuse
-  existing `generatedAt`, `sourceMaxUpdatedAt`, age, and stale metadata.
-  Add evidence to aggregate insights while keeping `aiSummary` available to
-  existing callers. Add a read-only `/analytics/insights/status` endpoint
-  for durable job and saved-report state.
-- Migration and validation changes are limited to the analytics DuckDB and
-  pgvector data. No core VMMS schema change is proposed.
-- No shared auth, portal, gateway, mobile, or cross-system API change is
-  included.
+## Acceptance boundary
 
-## Security and failure behavior
+Database-backed analytics validation, provider behavior, mobile device acceptance, Auth grants, partner deployment, and joint runtime acceptance are not inferred from source presence. See [VMMS scope](../../../scope/vmms/index.md) for requirement-level evidence and ownership notes.
 
-- Preserve Admin/Operations access to fleet analytics and the server-side
-  fleet-role guard from spec 0001. Keep sync Admin-only and preserve
-  assignment-scoped work-order access.
-- Do not treat analytics as authoritative for authorization, assignment, or
-  current operational state.
-- On migration, sync, validation, or provider failure, surface an explicit
-  unavailable/error state. Never turn failure into a fresh zero report or
-  unsupported AI claim.
-- Keep generated insights advisory and validate every referenced value
-  against the reporting snapshot.
-
-## Affected repositories
-
-- `welinc-backend-vmms-analytics-ai`: transactional sync, runtime validation,
-  embedding coverage checks, data-health metadata, and the additive insight
-  evidence response and durable AI insight queue.
-- `welinc-web-vmms`: visible data-health state, evidence/limitations, and
-  queued/generating/current/failed states for aggregate AI insights.
-- `docs/scope/vmms` and `docs/specs/vmms`: acceptance traceability and
-  implementation/verification evidence.
-
-## Acceptance criteria
-
-1. Migrations are repeatable on clean and populated analytics stores, and
-   failures do not publish partial data as a current validated snapshot.
-2. For a fixed source snapshot, vehicle/schedule counts and every status
-   total reconcile exactly; maintenance-cost totals differ by less than
-   0.01.
-3. Eligible embedding coverage is exactly 100%, and all three synthetic
-   pgvector fixtures return their expected record in the top three.
-4. Admin and Operations can distinguish current, stale, and unavailable
-   analytics and can see snapshot/source times, age, source coverage, and
-   semantic-index coverage.
-5. Missing or invalid snapshots and failed source-to-mart validation never
-   appear as a fresh all-zero report.
-6. Aggregate AI insights retain the `aiSummary` field and include a validated
-   reporting period, snapshot, supporting metrics, and limitations.
-7. Stale insights are visibly marked, and new AI generation is blocked when
-   the snapshot is stale, missing, invalid, or fails source-to-mart
-   validation.
-8. AI/provider failures are explicit and never result in invented metrics
-   or operational writes.
-9. Existing Admin/Operations fleet access, Admin-only sync, and
-   assignment-scoped work-order policies remain unchanged.
-10. Validated changes coalesce into one durable latest-revision job after a
-    30-second quiet window. The status endpoint is read-only, the UI polls
-    only while queued or generating, and interrupted/failed revisions do not
-    cause duplicate provider attempts.
-
-## Implementation and verification status
-
-The implementation is recorded in [verify.md](verify.md). Runtime database,
-provider, migration-repeatability, and measured performance evidence remain
-pending; implementation status does not imply runtime acceptance.
+This contract consolidates feature slices 0001, 0011, 0021, 0027, 0030, 0031, 0050, 0051, 0055, 0061–0064, 0066, 0067, and 0069 and 0070. [Rationale](rationale.md) preserves analytics and data-readiness decisions.

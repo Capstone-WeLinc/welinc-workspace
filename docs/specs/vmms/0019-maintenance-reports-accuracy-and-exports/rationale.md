@@ -1,3 +1,5 @@
+> Historical decision record. The current contract is [Module 7](../0015-fleet-dashboard-enhancement/index.md), based on VMMS repository behavior.
+
 # Rationale — 0019 Maintenance report accuracy and exports
 
 ## Context
@@ -77,4 +79,4 @@ The user authorized implementation of specs 0018, 0019, and 0020 in order.
 The decisions above were therefore treated as approved for implementation.
 Verification remains separate from approval: builds passed, while browser,
 runtime audit, migration deployment, responsive, and accessibility checks
-remain open as recorded in [verify.md](verify.md).
+remain open pending local acceptance.

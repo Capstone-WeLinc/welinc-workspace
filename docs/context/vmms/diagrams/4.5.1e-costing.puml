@@ -7,15 +7,19 @@ skinparam linetype ortho
 entity "maintenance_costing_settings" as maintenance_costing_settings {
   * <<PK>> id : varchar(40)
   threshold : decimal(12,2)
+  threshold_period : MaintenanceCostThresholdPeriod
 }
 entity "maintenance_costing_vehicle_thresholds" as maintenance_costing_vehicle_thresholds {
   * <<PK>> vehicle_id : uuid <<FK>>
   threshold : decimal(12,2)
+  threshold_period : MaintenanceCostThresholdPeriod
 }
 entity "maintenance_costing_threshold_audit" as maintenance_costing_threshold_audit {
   * <<PK>> id : uuid
   previous_threshold : decimal(12,2)
   new_threshold : decimal(12,2)
+  previous_threshold_period : MaintenanceCostThresholdPeriod
+  new_threshold_period : MaintenanceCostThresholdPeriod
   changed_at : timestamptz
 }
 entity "maintenance_costing_vehicle_threshold_audit" as maintenance_costing_vehicle_threshold_audit {
@@ -25,7 +29,8 @@ entity "maintenance_costing_vehicle_threshold_audit" as maintenance_costing_vehi
   action : varchar(10)
   previous_threshold : decimal(12,2)
   new_threshold : decimal(12,2)
-  changed_at : timestamptz
+  previous_threshold_period : MaintenanceCostThresholdPeriod
+  new_threshold_period : MaintenanceCostThresholdPeriod
 }
 entity "maintenance_costing_export_audit" as maintenance_costing_export_audit {
   * <<PK>> id : uuid

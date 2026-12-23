@@ -1,3 +1,5 @@
+> Historical decision record. The current contract is [Module 8](../0021-analytics-data-readiness-and-ai-evidence/index.md), based on VMMS repository behavior.
+
 # 0027. Complete VMMS development seed: rationale
 
 Decision record for [index.md](index.md).
@@ -122,11 +124,10 @@ attachment records through the application upload flows.
   fixtures from this seed. The existing manual integration tests own them.
 - Do not call VRMS, BMS, Azure Blob Storage, OCR, or any other external
   service from the seed.
-- Supply one synthetic PNG with explicit demo markings for manual receipt and
-  anomaly-attachment upload at
-  [synthetic-demo-fuel-receipt.png](synthetic-demo-fuel-receipt.png). Until
-  those uploads are completed, the two attachment tables are intentionally not
-  populated by the seed.
+- The earlier proposal called for a synthetic PNG with explicit demo markings
+  for manual receipt and anomaly-attachment upload. That image is not present
+  in the current checkout; the seed therefore must not depend on a local sample
+  file or external storage service.
 - Preserve the current schema and reuse existing business helpers where
   practical. Attachment behavior remains owned by the authorized upload flows;
   do not add migrations just to simplify fixture generation.

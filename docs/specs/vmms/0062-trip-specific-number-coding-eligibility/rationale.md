@@ -1,3 +1,5 @@
+> Historical decision record. The current contract is [Module 8](../0021-analytics-data-readiness-and-ai-evidence/index.md), based on VMMS repository behavior.
+
 # Rationale
 
 VMMS owns the vehicle plate and evaluates vehicle restrictions. BMS owns the selected trip context and decides whether to enforce the result during assignment and trip start. A trip-specific read avoids turning a temporary coding restriction into a persistent fleet status.

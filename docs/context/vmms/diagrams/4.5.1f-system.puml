@@ -21,5 +21,21 @@ entity "vmms_people" as vmms_people {
   is_active : boolean
   erased : boolean
 }
+entity "workflow_history_events" as workflow_history_events {
+  * <<PK>> id : uuid
+  subject_type : varchar(32)
+  subject_id : uuid
+  event_type : varchar(48)
+  source : varchar(32)
+  reason : text
+  from_status : varchar(32)
+  to_status : varchar(32)
+}
+entity "help_progress" as help_progress {
+  * <<PK>> auth_user_id : uuid
+  welcome_dismissed_at : timestamptz
+  steps_done : varchar(30)[]
+  tips_seen : varchar(30)[]
+}
 
 @enduml

@@ -9,6 +9,7 @@ This catalog mirrors the diagram deliverables used by VRMS, with VMMS-owned cont
 | 4.2.1 | System context | [Draw.io](4.2.1-context.drawio) | [PNG](4.2.1-context.png) |
 | 4.3.1 | Maintenance scheduling, current flow | [Draw.io](4.3.1-bpmn-as-is.drawio) | [PNG](4.3.1-bpmn-as-is.png) |
 | 4.3.2 | Maintenance scheduling, BMS schedule-feed flow | [Draw.io](4.3.2-bpmn-to-be.drawio) | [PNG](4.3.2-bpmn-to-be.png) |
+| 4.3.3 | VMMS user and operational flow | [Draw.io](4.3.3-vmms-operational-flow.drawio) | [PNG](4.3.3-vmms-operational-flow.png) ([Markdown flowchart](4.3.3-vmms-operational-flow.md)) |
 | 4.4.1 | Component architecture | [PlantUML](4.4.1-component.puml) | [PNG](4.4.1-component.png) |
 | 4.4.2 | Use cases | [PlantUML](4.4.2-use-case.puml) | [PNG](4.4.2-use-case.png) |
 | 4.4.2 | Domain classes | [PlantUML](4.4.2-class.puml) | [PNG](4.4.2-class.png) |
@@ -68,12 +69,14 @@ Render PlantUML sources from the diagram folder:
 docker run --rm -v "${PWD}/docs/context/vmms/diagrams:/data" -w /data plantuml/plantuml -tpng -scale 1.5 *.puml
 ```
 
-Render Draw.io files with the Docker-based Draw.io exporter, for example:
+Render a Draw.io file with the Docker-based exporter from the workspace root.
+Keep the output folder outside the input folder and pass one source file at a
+time so large pages can use a lower scale:
 
 ```powershell
-docker run --rm -v "${PWD}/docs/context/vmms/diagrams:/data" rlespinasse/drawio-export --format png --output /data/rendered --output-mode relative --scale 2 --remove-page-suffix /data
-Copy-Item docs/context/vmms/diagrams/rendered/*.png docs/context/vmms/diagrams -Force
-Remove-Item docs/context/vmms/diagrams/rendered -Recurse
+docker run --rm -v "${PWD}/docs/context/vmms/diagrams:/data" -v "${PWD}/docs/context/vmms:/out" rlespinasse/drawio-export --format png --output /out/diagrams-rendered --output-mode absolute --scale 1 --remove-page-suffix /data/4.3.3-vmms-operational-flow.drawio
+Copy-Item docs/context/vmms/diagrams-rendered/*.png docs/context/vmms/diagrams -Force
+Remove-Item docs/context/vmms/diagrams-rendered -Recurse
 ```
 
 The Draw.io CLI path varies by operating system. Re-run both generators after schema or source changes as applicable. Generated ERD PlantUML files should not be hand-edited; change the schema or generator area mapping and regenerate.

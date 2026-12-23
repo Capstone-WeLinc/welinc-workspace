@@ -35,6 +35,16 @@ entity "fuel_fill_ups" as fuel_fill_ups {
   entry_date : date
   liters : decimal(10,2)
 }
+entity "fuel_change_requests" as fuel_change_requests {
+  * <<PK>> id : uuid
+  fill_up_id : uuid <<FK>>
+  kind : varchar(20)
+  reason : text
+  review_status : varchar(20)
+  reviewed_by_id : uuid
+  review_reason : text
+  reviewed_at : timestamptz
+}
 entity "fuel_anomalies" as fuel_anomalies {
   * <<PK>> id : uuid
   fill_up_id : uuid <<FK>>
@@ -73,6 +83,7 @@ entity "vehicles" as vehicles #EEEEEE {
 }
 vehicles ||--o{ fuel_fill_ups
 fuel_stations ||--o{ fuel_fill_ups
+fuel_fill_ups ||--o{ fuel_change_requests
 fuel_fill_ups ||--o{ fuel_anomalies
 vehicles ||--o{ fuel_anomalies
 fuel_anomalies ||--o{ fuel_anomaly_attachments

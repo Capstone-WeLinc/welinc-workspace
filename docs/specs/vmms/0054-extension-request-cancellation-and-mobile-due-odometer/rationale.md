@@ -1,4 +1,6 @@
-﻿# Rationale
+> Historical decision record. The current contract is [Module 3](../0008-maintenance-status-lifecycle/index.md), based on VMMS repository behavior.
+
+# Rationale
 
 ## Context
 

@@ -57,6 +57,23 @@ entity "fuel_fill_ups" as fuel_fill_ups {
   * created_at : timestamptz
   * updated_at : timestamptz
 }
+entity "fuel_change_requests" as fuel_change_requests {
+  * <<PK>> * id : uuid
+  * fill_up_id : uuid <<FK>>
+  * kind : varchar(20)
+  * actor_id : uuid
+  * actor_email : varchar(255)
+  * actor_role : varchar(30)
+  * reason : text
+  * review_status : varchar(20)
+  reviewed_by_id : uuid
+  reviewed_by_email : varchar(255)
+  review_reason : text
+  reviewed_at : timestamptz
+  activated_at : timestamptz
+  consumed_at : timestamptz
+  * created_at : timestamptz
+}
 entity "fuel_anomalies" as fuel_anomalies {
   * <<PK>> * id : uuid
   * fill_up_id : uuid <<FK>>
@@ -77,6 +94,7 @@ entity "fuel_anomalies" as fuel_anomalies {
   notified_day_1_at : timestamptz
   notified_day_3_at : timestamptz
   notified_day_7_at : timestamptz
+  notified_last_followup_at : timestamptz
   * created_at : timestamptz
 }
 entity "fuel_anomaly_attachments" as fuel_anomaly_attachments {
@@ -112,6 +130,7 @@ entity "vehicles" as vehicles #EEEEEE {
 }
 vehicles ||--o{ fuel_fill_ups
 fuel_stations ||--o{ fuel_fill_ups
+fuel_fill_ups ||--o{ fuel_change_requests
 fuel_fill_ups ||--o{ fuel_anomalies
 vehicles ||--o{ fuel_anomalies
 fuel_anomalies ||--o{ fuel_anomaly_attachments

@@ -43,7 +43,7 @@ rectangle "VMMS" {
   package "Maintenance operations" {
     usecase "Create and publish\nmaintenance schedule" as Schedule
     usecase "Assign mechanic and\nmonitor scheduled work" as Assign
-    usecase "Perform assigned work; record\nservice reading and checklist" as Execute
+    usecase "Perform assigned work; record\nservice reading evidence and checklist" as Execute
     usecase "Submit work for inspection" as Submit
     usecase "Inspect work and parts" as Inspect
     usecase "Approve completed work" as Approve

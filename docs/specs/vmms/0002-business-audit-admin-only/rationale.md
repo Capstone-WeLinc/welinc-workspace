@@ -1,3 +1,5 @@
+> Historical decision record. The current contract is [Module 1](../0040-admin-operations-page-access/index.md), based on VMMS repository behavior.
+
 # 0002. Restrict VMMS business audit logs to Admin: rationale
 
 Decision record for [index.md](index.md). The index is the build contract.
