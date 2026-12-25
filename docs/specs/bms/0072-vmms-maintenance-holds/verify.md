@@ -75,3 +75,10 @@ Not run: a real VMMMS outage (no truck can be assigned then, as before), the sta
 ## Joint session with VMMMS (to run together)
 
 Feed pagination across all pages; duplicate and older versions ignored; terminal statuses incl. DONE release the block; a new schedule blocks and flags trips before any acknowledgment; Acknowledge; resolution by truck swap and by reschedule; moved and cancelled schedules; stale feed behavior; VMMMS saving a schedule while dispatch assigns the same truck (race).
+
+## Confirmation dialog (2026-12-25)
+
+- [x] Web `lint`, `typecheck`, `test`, `build:prod`
+- No unit test: the repo has no component-test setup
+- [x] Local browser, as Operations (2026-12-25, two test schedules, removed after): affected trip listed; empty message; Cancel and Escape send nothing; Acknowledge saves once and records user, time and version
+- [x] Redesigned dialog and the booking rows without the repeated date (2026-12-25): local browser, desktop and phone width; web checks rerun

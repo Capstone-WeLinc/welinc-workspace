@@ -38,3 +38,11 @@ Clashing trips use the same flag list as unavailable trucks, so Operations has o
 - **Acknowledgment apart from resolution:** having read a notice doesn't mean the trips have moved. One combined state would hide open clashes.
 - **A new acknowledgment when the truck or date changes,** because what was understood is no longer true.
 - **Replacement truck first, then a new date:** it keeps the customer's date whenever possible.
+
+## Confirmation before Acknowledge (2026-12-25)
+
+**Why:** one click recorded the acknowledgment, with no chance to check which bookings the maintenance affects.
+
+- **Web only:** the list already carries each schedule's trips, so there is no API or integration change.
+- **Resolved trips are left out,** because they are no longer on that truck or date.
+- **The list is read again when the dialog opens,** so it doesn't show trips that are up to 30 seconds old.

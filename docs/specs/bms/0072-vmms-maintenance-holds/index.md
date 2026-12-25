@@ -1,6 +1,6 @@
 # 0072: VMMMS maintenance holds (Flow B, routes B1 to B6)
 
-**Status:** B1 to B6 merged; the schedule feed is merged and switched off. It asks for `maintenance.schedule.read`; switching it on needs that grant applied in each environment and the VMMMS feed verified. Acknowledge in place of Approve and Reject, flagging on ingest and per trip resolution are built locally (2026-12-17), tested against the local VMMMS feed; pushed, not yet in a pull request.
+**Status:** B1 to B6 merged; the schedule feed is merged and switched off. It asks for `maintenance.schedule.read`; switching it on needs that grant applied in each environment and the VMMMS feed verified. Acknowledge in place of Approve and Reject, flagging on ingest and per trip resolution are built locally (2026-12-17), tested against the local VMMMS feed, and merged. The confirmation dialog on Acknowledge is built locally (2026-12-25), not yet in a pull request.
 
 B1 to B6: Backend and web branch `BMS/vmms-maintenance-holds`; spec branch `docs/bms-vmms-maintenance-holds`.
 
@@ -57,6 +57,7 @@ This is the target behaviour. It follows [the integration document](../../../int
 **Acknowledge**
 
 - The only action on a schedule, in "Maintenance to review" on the Scheduling page, for Operations. There is no Approve, Accept or Reject.
+- Clicking it opens a confirmation dialog first (added 2026-12-25), with **Acknowledge** and **Cancel**. The dialog shows the truck, work order and maintenance dates, and every affected booking date (trips not yet Resolved) with its booking number, client and status. With none it says "There are no affected booking dates during the set maintenance schedule." Acknowledge saves as before; Cancel closes the dialog and changes nothing. The booking rows in the list no longer repeat the service date. Layout (redesigned 2026-12-25 from a reference image): a maintenance card with the truck, date range and number of days, then "Affected bookings" with a count and one card per booking (date tile, client, booking number, status).
 - Records who acknowledged which schedule version and when. It changes no block, booking, Job Order or conflict, and nothing is sent to VMMMS.
 - Admin sees the schedule, its acknowledgment and its conflicts, but does not acknowledge.
 - A new truck or date starts again at Not acknowledged.
@@ -82,6 +83,7 @@ This is the target behaviour. It follows [the integration document](../../../int
 5. A trip is resolved by a replacement truck or a new date. With no replacement truck, only Customer Support can move it forward.
 6. Only a newer moved, cancelled, completed or deleted version releases a block.
 7. VMMMS saves schedules with BMS stopped, unacknowledged or unavailable.
+8. Nothing is acknowledged until the user confirms in the dialog; the dialog lists the affected booking dates or says there are none.
 
 ### As built (2026-12-17)
 
