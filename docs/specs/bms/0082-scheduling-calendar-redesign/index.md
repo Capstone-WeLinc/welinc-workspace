@@ -33,7 +33,7 @@ Admin (view only) and Operations share the page. The List view is unchanged.
 
 ### Popups
 
-- **View all:** Day/Week/Month switch, status chips and a table (Date, Time, Customer, Status). Closes with ×, Close, Esc or the backdrop.
+- **View all:** Day/Week/Month switch, status chips and a table (Date, Time, Customer, Status). Closes with ×, Close, Esc or the backdrop. Restyled 2026-12-26 from a mockup: one grouped Day/Week/Month control with the booking count beside it; status chips tinted with a filled dot when on and a hollow dot when off; a light table header that stays put; outlined uppercase status badges (blue Assigned, slate In Transit, amber Unassigned, red Needs reschedule); the same Close button and footer as Booking details.
 - **Booking:** the existing booking card (job details, route, truck and team, actions), with the status pill in the popup header. The card no longer repeats the pickup time and customer name at the top. Job details, Route, and Truck and team are each a white card with a gold bar beside the title, on the light blue-grey body, as in Schedule details. The reschedule note sits at the top, as an amber box with an info icon (the note style of the schedule list). Opened from View all, it sits on top of it.
 
 ### Note on a past assigned booking

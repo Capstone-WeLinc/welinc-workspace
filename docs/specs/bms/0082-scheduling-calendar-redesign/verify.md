@@ -33,3 +33,9 @@ Web type check, lint and build were clean. Browser checks on 2026-12-22 (headles
 - [x] As Admin, the same maintenance block still shows in all three views.
 - [ ] As Operations, Maintenance to review still lists the maintenance, and assigning that truck on a blocked date is still refused.
 - [ ] A booking flagged Needs reschedule still shows its reason.
+
+## View all restyle (2026-12-26)
+
+- [x] Local browser, as Operations: header, controls and table match the mockup; a status chip updates rows and count; closes with ×, Close, Esc and backdrop
+- [ ] Phone width: the Status column needs a sideways scroll
+- [x] Web `lint`, `typecheck`, `test`, `build:prod` (2026-12-26)
