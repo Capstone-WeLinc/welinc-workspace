@@ -1,6 +1,6 @@
 # 0072: VMMMS maintenance holds (Flow B, routes B1 to B6)
 
-**Status:** B1 to B6 merged; the schedule feed is merged and switched off. It asks for `maintenance.schedule.read`; switching it on needs that grant applied in each environment and the VMMMS feed verified. Acknowledge in place of Approve and Reject, flagging on ingest and per trip resolution are built locally (2026-12-17), tested against the local VMMMS feed, and merged. The confirmation dialog on Acknowledge is merged (2026-12-25). The collapsible banner is built locally (2026-12-26), not yet in a pull request.
+**Status:** B1 to B6 merged; the schedule feed is merged and switched off. It asks for `maintenance.schedule.read`; switching it on needs that grant applied in each environment and the VMMMS feed verified. Acknowledge in place of Approve and Reject, flagging on ingest and per trip resolution are built locally (2026-12-17), tested against the local VMMMS feed, and merged. The confirmation dialog on Acknowledge is merged (2026-12-25). The collapsible banner is merged (2026-12-26). Its button restyle is built locally, not yet in a pull request.
 
 B1 to B6: Backend and web branch `BMS/vmms-maintenance-holds`; spec branch `docs/bms-vmms-maintenance-holds`.
 
@@ -79,7 +79,7 @@ This is the target behaviour. It follows [the integration document](../../../int
 1. A newly read active schedule blocks the truck and date, and flags every overlapping trip, before anyone acts.
 2. The only schedule action offered is Acknowledge; Approve and Reject are gone from the page and the API.
 3. Acknowledging records the user, time and version, and changes nothing else. Nothing is written to VMMMS.
-4. Acknowledgment and resolution are stored separately. The banner starts collapsed (its toggle button shows a 1px black border only on hover and keyboard focus), shows the number of unacknowledged schedules, and hides when there are none (unless the feed is out of date).
+4. Acknowledgment and resolution are stored separately. The banner starts collapsed (its toggle button looks like the Filters button, with a chevron, and its border turns black on hover and keyboard focus), shows the number of unacknowledged schedules, and hides when there are none (unless the feed is out of date).
 5. A trip is resolved by a replacement truck or a new date. With no replacement truck, only Customer Support can move it forward.
 6. Only a newer moved, cancelled, completed or deleted version releases a block.
 7. VMMMS saves schedules with BMS stopped, unacknowledged or unavailable.

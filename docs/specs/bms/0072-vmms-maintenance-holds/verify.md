@@ -88,3 +88,4 @@ Feed pagination across all pages; duplicate and older versions ignored; terminal
 - [x] Web `lint`, `typecheck`, `test`, `build:prod`
 - [x] Local browser, as Operations (2026-12-26, eight test schedules, removed after): starts collapsed, expands and collapses (click and Enter), acknowledging removes the row and updates the count, banner hides at 0 and stays hidden after reload
 - [x] Toggle button: no border until hover or keyboard focus, and no count on it (2026-12-26); web checks rerun
+- [x] Toggle button styled like Filters, with a chevron (2026-12-26): web checks rerun
