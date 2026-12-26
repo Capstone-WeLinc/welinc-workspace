@@ -46,3 +46,11 @@ Clashing trips use the same flag list as unavailable trucks, so Operations has o
 - **Web only:** the list already carries each schedule's trips, so there is no API or integration change.
 - **Resolved trips are left out,** because they are no longer on that truck or date.
 - **The list is read again when the dialog opens,** so it doesn't show trips that are up to 30 seconds old.
+
+## Collapsible review banner (2026-12-26)
+
+**Why:** with many schedules the banner filled the page. It now starts collapsed, and acknowledged schedules leave it.
+
+- **Web only:** the API still returns acknowledged, unresolved schedules; the page filters them out.
+- **Cost:** nobody, Admin included, sees an acknowledged schedule's open trips in this banner any more.
+- **The out-of-date feed warning stays visible,** collapsed or with nothing left to review.
