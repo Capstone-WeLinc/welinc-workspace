@@ -82,3 +82,9 @@ Feed pagination across all pages; duplicate and older versions ignored; terminal
 - No unit test: the repo has no component-test setup
 - [x] Local browser, as Operations (2026-12-25, two test schedules, removed after): affected trip listed; empty message; Cancel and Escape send nothing; Acknowledge saves once and records user, time and version
 - [x] Redesigned dialog and the booking rows without the repeated date (2026-12-25): local browser, desktop and phone width; web checks rerun
+
+## Collapsible banner (2026-12-26)
+
+- [x] Web `lint`, `typecheck`, `test`, `build:prod`
+- [x] Local browser, as Operations (2026-12-26, eight test schedules, removed after): starts collapsed, expands and collapses (click and Enter), acknowledging removes the row and updates the count, banner hides at 0 and stays hidden after reload
+- [x] Toggle button: no border until hover or keyboard focus, and no count on it (2026-12-26); web checks rerun

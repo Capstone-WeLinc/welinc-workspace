@@ -1,6 +1,6 @@
 # 0072: VMMMS maintenance holds (Flow B, routes B1 to B6)
 
-**Status:** B1 to B6 merged; the schedule feed is merged and switched off. It asks for `maintenance.schedule.read`; switching it on needs that grant applied in each environment and the VMMMS feed verified. Acknowledge in place of Approve and Reject, flagging on ingest and per trip resolution are built locally (2026-12-17), tested against the local VMMMS feed, and merged. The confirmation dialog on Acknowledge is built locally (2026-12-25), not yet in a pull request.
+**Status:** B1 to B6 merged; the schedule feed is merged and switched off. It asks for `maintenance.schedule.read`; switching it on needs that grant applied in each environment and the VMMMS feed verified. Acknowledge in place of Approve and Reject, flagging on ingest and per trip resolution are built locally (2026-12-17), tested against the local VMMMS feed, and merged. The confirmation dialog on Acknowledge is merged (2026-12-25). The collapsible banner is built locally (2026-12-26), not yet in a pull request.
 
 B1 to B6: Backend and web branch `BMS/vmms-maintenance-holds`; spec branch `docs/bms-vmms-maintenance-holds`.
 
@@ -66,7 +66,7 @@ This is the target behaviour. It follows [the integration document](../../../int
 
 - After acknowledging, Operations resolves each trip by assigning another available truck (the date stays) or by rescheduling it through the existing reschedule process.
 - With no replacement truck, the trip shows that Customer Support must reschedule the booking first ([0056](../0056-needs-reschedule-job-order-exclusion/index.md)). Operations assigns a truck once the new date is in effect.
-- Resolution is tracked per trip, apart from acknowledgment: **Open**, **Waiting for Customer Support**, **Resolved**. An acknowledged schedule with an open or waiting trip stays in the list. It leaves the list when it is acknowledged and no trip is open or waiting.
+- Resolution is tracked per trip, apart from acknowledgment: **Open**, **Waiting for Customer Support**, **Resolved**. An acknowledged schedule with an open or waiting trip stays in the list. Since 2026-12-26 the banner lists only unacknowledged schedules, so an acknowledged one leaves it at once, even with a trip open or waiting. Those trips stay flagged "Needs Reschedule" in the booking lists.
 
 **When VMMMS publishes a newer version**
 
@@ -79,7 +79,7 @@ This is the target behaviour. It follows [the integration document](../../../int
 1. A newly read active schedule blocks the truck and date, and flags every overlapping trip, before anyone acts.
 2. The only schedule action offered is Acknowledge; Approve and Reject are gone from the page and the API.
 3. Acknowledging records the user, time and version, and changes nothing else. Nothing is written to VMMMS.
-4. Acknowledgment and resolution are stored and shown separately; an acknowledged, unresolved schedule stays visible.
+4. Acknowledgment and resolution are stored separately. The banner starts collapsed (its toggle button shows a 1px black border only on hover and keyboard focus), shows the number of unacknowledged schedules, and hides when there are none (unless the feed is out of date).
 5. A trip is resolved by a replacement truck or a new date. With no replacement truck, only Customer Support can move it forward.
 6. Only a newer moved, cancelled, completed or deleted version releases a block.
 7. VMMMS saves schedules with BMS stopped, unacknowledged or unavailable.
