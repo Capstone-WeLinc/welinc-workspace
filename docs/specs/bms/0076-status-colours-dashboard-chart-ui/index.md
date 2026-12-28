@@ -76,7 +76,7 @@ Locally the gateway serves `/uploads/` correctly (checked), so this fix is for t
 
 ### 8. Reports as Admin Dashboard tabs (2026-12-28)
 
-Web only. No API, database, calculation or export changes. Built and checked locally, not pushed.
+Web only. No API, database, calculation or export changes. Built and checked locally.
 
 - The Admin Dashboard has a tab bar under its header: Overview, Daily Report, Operational Report, Monthly Report, AI Demand Forecast. It looks like the Daily / Weekly / Monthly / Yearly tabs on Sales Report, with narrower tabs.
 - Overview is the default and is the dashboard as it was. Each report tab shows what the Analytics & AI page showed, with the same filters, Save report and Export.
@@ -94,6 +94,15 @@ The web's 30 lint warnings are fixed, with no change meant in what anyone sees.
 - Helper functions moved out of component files: `components/booking/costLines.ts`, `components/scheduling/scheduleRules.ts`, `lib/licenseExpiry.ts`, `lib/postService.ts`. `components/ui/index.tsx` became `index.ts`; two unused exports in `StandardTable` were removed.
 - Hook dependency lists completed in DatePicker, Scheduling, Vehicle Availability and Daily Sales, so each effect still runs at the same moments.
 
+### 10. Repository cleanup (2026-12-28)
+
+Removes only what nothing uses. No behaviour, API or database change.
+
+- **Web:** 26 unused source files (old UI wrappers, `OperationsScheduling`, `CsSettings`, `DbDataGrid`, `sample-data`, `roles`, a PDF helper) and template assets; unused components and helpers in `StandardTable`, the forecast `shared.tsx` and `src/lib`; 37 unused packages; the duplicate `test:e2e:ecosystem` script.
+- **Mobile:** three unused navigation packages, `splash-icon.png` and `trucks_moving.gif`.
+- **Backend:** two unused sales queries and a few unused types.
+- **Kept:** truck rate card constants (price records), manual smoke test scripts, code copied per service so each deploys alone.
+
 ## Testing
 
 - Web: `tsc`, `lint`, `vitest` pass. Backend: dispatch `scheduling-dashboard.spec.ts` passes.
@@ -102,3 +111,7 @@ The web's 30 lint warnings are fixed, with no change meant in what anyone sees.
 
 Dispatch service and web both need a rebuild. No migration. Older web builds still work with the new
 dispatch (they ignore `weeklyVolume`) except the removed table rows.
+
+### 11. Sales Report under Administration (2026-12-28)
+
+The reports moved to Dashboard tabs (section 8), which left **Reports & Analytics** holding only Sales Report. For the Admin, that sidebar group is removed and **Sales Report** is now the last item under **Administration**. Its path (`/admin/sales-report`), page and access are unchanged.
