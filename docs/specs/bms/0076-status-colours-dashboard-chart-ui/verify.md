@@ -35,3 +35,13 @@
 ## Lint warnings (section 9, 2026-12-28)
 - [x] Lint with no warnings, type check, unit and session tests, production build
 - [ ] In the browser: scheduling assign dialog (also from the dashboard's Assign button), truck details, date picker, CS Daily Sales
+
+## Repository cleanup (section 10, 2026-12-28)
+- [x] Web: lint, type check, unit and session tests, production build, truck rate tests
+- [x] Backend and analytics: lint, type check, build and tests
+- [x] Mobile: type check, three test files, Android bundle export
+- [ ] Mobile app started on a device
+- [x] Web UI tests (`npm run test:ui`, mocked API): 31 of 31 pass, after updating the tests to the current screens (30 of 31 failed before, with and without the cleanup). Run locally with an installed Chromium, not the Playwright bundled one
+
+## Sales Report under Administration (section 11, 2026-12-28)
+- [ ] Admin sidebar has no Reports & Analytics group; Sales Report is under Administration, opens, and the group opens and highlights on that page
