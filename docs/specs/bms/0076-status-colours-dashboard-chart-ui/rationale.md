@@ -11,3 +11,8 @@ Six UI requests from the team in one batch (see [index.md](index.md)).
 
 ## Rationale
 Smallest change per request, shared where the same rule applies.
+
+## Reports on the Dashboard (section 8)
+
+- **Options:** (a) show the existing reports component inside the Dashboard, (b) split each report into its own component.
+- **Chosen:** (a). The request was layout and navigation only, so calculations, exports and API calls stay untouched. `pages/admin/Reports.tsx` keeps its name although it is no longer a page. The Overview became its own component so its 15 second reload stops while a report is open.

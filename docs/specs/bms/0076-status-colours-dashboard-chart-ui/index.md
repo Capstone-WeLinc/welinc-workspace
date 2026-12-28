@@ -74,6 +74,26 @@ Locally the gateway serves `/uploads/` correctly (checked), so this fix is for t
 - **Weekly Job Volume heading:** left aligned, title case, same style as "Booking this week" on the CS dashboard (`text-lg font-medium text-slate-900`).
 - **Operations dashboard layout:** Weekly Job Volume and Today's Jobs swapped places: the chart is now top left, Today's Jobs below it.
 
+### 8. Reports as Admin Dashboard tabs (2026-12-28)
+
+Web only. No API, database, calculation or export changes. Built and checked locally, not pushed.
+
+- The Admin Dashboard has a tab bar under its header: Overview, Daily Report, Operational Report, Monthly Report, AI Demand Forecast. It looks like the Daily / Weekly / Monthly / Yearly tabs on Sales Report, with narrower tabs.
+- Overview is the default and is the dashboard as it was. Each report tab shows what the Analytics & AI page showed, with the same filters, Save report and Export.
+- The open tab is in the URL (`/admin/dashboard?tab=forecast`). A tab loads its data only when it is open.
+- Filters and a generated forecast are kept while moving between report tabs. Opening Overview clears them.
+- The tabs work with the keyboard (arrows, Home, End) and the bar scrolls sideways on small screens.
+- The header's Refresh button reloads the open tab. It never generates a new forecast.
+- First time help (spec 0089) counts a report tab as the reports page.
+- **Removed:** the Analytics & AI page and its sidebar item (Sales Report stays). `/admin/reports` redirects to the Daily Report tab, or the tab named by `?tab=`.
+
+### 9. Lint warnings cleared (2026-12-28)
+
+The web's 30 lint warnings are fixed, with no change meant in what anyone sees.
+
+- Helper functions moved out of component files: `components/booking/costLines.ts`, `components/scheduling/scheduleRules.ts`, `lib/licenseExpiry.ts`, `lib/postService.ts`. `components/ui/index.tsx` became `index.ts`; two unused exports in `StandardTable` were removed.
+- Hook dependency lists completed in DatePicker, Scheduling, Vehicle Availability and Daily Sales, so each effect still runs at the same moments.
+
 ## Testing
 
 - Web: `tsc`, `lint`, `vitest` pass. Backend: dispatch `scheduling-dashboard.spec.ts` passes.

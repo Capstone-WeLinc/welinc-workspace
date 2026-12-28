@@ -22,3 +22,16 @@
 
 ## Commands
 - `docker compose -f docker-compose.bms.yml up -d --build --no-deps bms-dispatch frontend` (service names per the compose file)
+
+## Reports as Dashboard tabs (section 8, 2026-12-28)
+- [x] Type check, lint (no errors), unit tests (`tests-unit/dashboardTabs.test.ts`) and production build
+- [x] Daily and Monthly open straight from their links; the arrow key moves tabs and updates the URL
+- [x] Operational and Monthly show their filters, Save report and Export
+- [x] `/admin/reports` opens the Daily Report tab; on a narrow screen the bar scrolls sideways
+- [ ] Final narrower tab size seen on screen
+- [ ] Save report and both export formats from the new place; generating a forecast
+- [ ] `tests/ecosystem-screens.spec.ts` (updated path, not run) and staging
+
+## Lint warnings (section 9, 2026-12-28)
+- [x] Lint with no warnings, type check, unit and session tests, production build
+- [ ] In the browser: scheduling assign dialog (also from the dashboard's Assign button), truck details, date picker, CS Daily Sales
